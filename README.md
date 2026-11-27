@@ -1,6 +1,6 @@
-# **Desafio técnico — Desenvolvedor Full Stack Júnior**
+# Desafio técnico — Desenvolvedor Full Stack Júnior
 
-## **1. Objetivo**
+## 1. Objetivo
 
 O objetivo deste desafio é avaliar suas habilidades de desenvolvimento Full Stack, organização de código, integração com APIs externas, resolução de problemas e capacidade de desenvolver uma aplicação funcional.
 
@@ -8,46 +8,47 @@ Você terá liberdade para definir a ideia, a finalidade e as funcionalidades da
 
 Não existe uma linguagem de programação obrigatória. Utilize as linguagens, frameworks e tecnologias com as quais você se sente mais confortável.
 
-## **2. Proposta do desafio**
+## 2. Proposta do desafio
 
-Desenvolva uma aplicação Full Stack que possua uma funcionalidade de pagamento integrada ao gateway indicado abaixo.
+Desenvolva uma aplicação Full Stack que possua uma funcionalidade de pagamento integrada a pelo menos um dos gateways indicados abaixo.
 
 A aplicação poderá ser uma loja virtual, plataforma de serviços, sistema de pedidos, plataforma de produtos digitais ou qualquer outra solução proposta por você.
 
 A escolha do projeto, da identidade visual e das regras de negócio ficará a seu critério.
 
-## **3. Integração obrigatória**
+## 3. Integração obrigatória
 
-É obrigatório utilizar o seguinte gateway de pagamentos:
+É obrigatório utilizar pelo menos um dos seguintes gateways de pagamentos:
 
-**Gateway:** [https://www.juntosefaz.com.br/gateway](https://www.juntosefaz.com.br/gateway?utm_source=chatgpt.com)
+- **Juntos Se Faz:** https://www.juntosefaz.com.br/gateway
+- **Pagsmile:** https://www.pagsmile.com/
 
-O gateway disponibiliza um ambiente de testes (Sandbox/Staging), permitindo simular transações financeiras sem movimentar dinheiro real.
+O candidato terá liberdade para escolher o gateway com o qual deseja trabalhar, devendo consultar a documentação disponibilizada pela respectiva plataforma e realizar a integração de forma autônoma.
 
-O candidato deverá consultar a documentação disponibilizada na plataforma e realizar a integração de forma autônoma.
+A integração deverá ser realizada em ambiente de testes (Sandbox/Staging), sem movimentação de dinheiro real.
 
-Não é necessário realizar pagamentos reais ou contratar qualquer serviço.
+Não é necessário contratar serviços pagos ou realizar pagamentos reais para participar do desafio. Caso existam dificuldades na obtenção das credenciais de teste, entre em contato com a equipe avaliadora.
 
-## **4. Requisitos mínimos**
+## 4. Requisitos mínimos
 
-### **Front-end**
+### Front-end
 
 - Interface funcional e responsiva.
 - Formulário para iniciar uma transação.
 - Exibição do status do pagamento.
 - Tratamento de erros e feedback visual ao usuário.
 
-### **Back-end**
+### Back-end
 
 - Desenvolvimento de uma API.
-- Integração com o gateway de pagamentos indicado.
+- Integração com pelo menos um dos gateways indicados.
 - Criação e consulta de pagamentos.
 - Persistência de dados em um banco de dados.
 - Validação dos dados recebidos.
 - Tratamento de erros e exceções.
 - Armazenamento seguro das credenciais de integração.
 
-## **5. Liberdade tecnológica**
+## 5. Liberdade tecnológica
 
 A escolha das tecnologias será inteiramente do candidato, incluindo:
 
@@ -58,57 +59,79 @@ A escolha das tecnologias será inteiramente do candidato, incluindo:
 - Identidade visual.
 - Regras de negócio.
 
-Não será concedida preferência a uma tecnologia específica.
+Não será concedida preferência a uma tecnologia ou gateway específico.
 
-## **6. Diferenciais**
+## 6. Diferenciais
 
 Os seguintes itens são opcionais, mas serão considerados positivamente durante a avaliação:
 
 - Autenticação de usuários.
 - Histórico de transações.
+- Integração com ambos os gateways.
 - Integração com webhooks, caso disponibilizados pelo gateway.
 - Testes automatizados.
-- Docker.
+- Docker e Docker Compose.
 - Deploy da aplicação.
 - Boas práticas de segurança.
 - Documentação da API.
 
-## **7. Critérios de avaliação**
+## 7. Critérios de avaliação
 
-| Critério                              | Peso |
-| ------------------------------------- | ---- |
-| Funcionalidade da aplicação           | 25%  |
-| Integração com o gateway              | 25%  |
-| Organização e qualidade do código     | 20%  |
-| Segurança e validação de dados        | 10%  |
-| Criatividade e experiência do usuário | 10%  |
-| Documentação                          | 10%  |
+| Critério | Peso |
+|---|---:|
+| Funcionalidade da aplicação | 25% |
+| Integração com o gateway | 25% |
+| Organização e qualidade do código | 20% |
+| Segurança e validação de dados | 10% |
+| Criatividade e experiência do usuário | 10% |
+| Documentação | 10% |
+| **Total** | **100%** |
 
-## **8. Utilização de inteligência artificial**
+## 8. Utilização de inteligência artificial
 
 É permitida a utilização de ferramentas de inteligência artificial como suporte ao desenvolvimento.
 
-Entretanto, o candidato deverá compreender o código apresentado e estar preparado para explicar suas decisões técnicas em uma eventual entrevista.
+Entretanto, **o uso de inteligência artificial deverá ser obrigatoriamente explicado e documentado no arquivo README.md do projeto**, incluindo:
 
-## **9. Entrega**
+- Quais ferramentas de inteligência artificial foram utilizadas.
+- Em quais etapas do desenvolvimento foram utilizadas.
+- Quais funcionalidades ou trechos de código foram desenvolvidos com auxílio de IA.
+- Qual foi a finalidade da utilização dessas ferramentas.
+- Como o código gerado foi revisado, validado e testado pelo candidato.
 
-O projeto deverá ser disponibilizado em um repositório GitHub acessível à equipe avaliadora, contendo um arquivo `README.md` com:
+Caso nenhuma ferramenta de inteligência artificial tenha sido utilizada, essa informação também deverá constar na documentação.
 
-- Descrição e objetivo da aplicação.
+A utilização de IA não será considerada um fator negativo na avaliação.
+
+Entretanto, o candidato deverá compreender integralmente o código apresentado e estar preparado para explicar suas decisões técnicas, arquitetura, regras de negócio e implementação em uma eventual entrevista técnica.
+
+## 9. Entrega
+
+O projeto deverá ser disponibilizado em um repositório GitHub acessível à equipe avaliadora, contendo um arquivo README.md com:
+
+- Nome e descrição do projeto.
+- Objetivo da aplicação.
 - Tecnologias utilizadas.
 - Instruções para execução local.
 - Configuração das variáveis de ambiente.
+- Identificação do gateway escolhido.
 - Explicação da integração com o gateway.
+- Descrição das principais funcionalidades.
+- Explicação sobre a utilização de inteligência artificial.
 - Link da aplicação hospedada, caso exista.
+
+As credenciais de integração e demais informações sensíveis não deverão ser disponibilizadas no repositório. Utilize um arquivo .env.example para exemplificar as variáveis de ambiente necessárias.
 
 Os links deverão ser encaminhados em resposta ao e-mail recebido.
 
 **Prazo de entrega:** 3 dias úteis, contados a partir da data de envio do e-mail.
 
-## **10. Considerações finais**
+## 10. Considerações finais
 
 Não esperamos uma aplicação de grande complexidade ou pronta para produção. Uma aplicação simples, funcional e bem estruturada será mais valorizada do que um projeto complexo e incompleto.
 
+Valorize a qualidade do código, a organização, a segurança e a clareza da documentação.
+
 A ideia do projeto é inteiramente sua. Queremos conhecer sua maneira de pensar, desenvolver e solucionar problemas.
 
-Boa sorte e bom desenvolvimento!
+**Boa sorte e bom desenvolvimento!**
