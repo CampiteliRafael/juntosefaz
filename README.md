@@ -27,7 +27,6 @@ O candidato terá liberdade para escolher o gateway com o qual deseja trabalhar,
 
 A integração deverá ser realizada em ambiente de testes (Sandbox/Staging), sem movimentação de dinheiro real.
 
-Não é necessário contratar serviços pagos para participar do desafio. Caso existam dificuldades na obtenção das credenciais de teste, entre em contato com a equipe avaliadora.
 
 ## 4. Requisitos mínimos
 
