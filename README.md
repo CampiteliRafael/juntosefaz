@@ -27,6 +27,7 @@ O candidato terá liberdade para escolher o gateway com o qual deseja trabalhar,
 
 A integração deverá ser realizada em ambiente de testes (Sandbox/Staging), sem movimentação de dinheiro real.
 
+Não é necessário contratar serviços pagos para participar do desafio. Caso existam dificuldades na obtenção das credenciais de teste, entre em contato com a equipe avaliadora.
 
 ## 4. Requisitos mínimos
 
@@ -104,9 +105,17 @@ A utilização de IA não será considerada um fator negativo na avaliação.
 
 Entretanto, o candidato deverá compreender integralmente o código apresentado e estar preparado para explicar suas decisões técnicas, arquitetura, regras de negócio e implementação em uma eventual entrevista técnica.
 
-## 9. Entrega
+## 9. Criação do repositório
 
-O projeto deverá ser disponibilizado em um repositório GitHub acessível à equipe avaliadora, contendo um arquivo README.md com:
+**IMPORTANTE: NÃO REALIZE UM FORK DO NOSSO REPOSITÓRIO.**
+
+O candidato deverá criar um novo repositório, independente, em sua própria conta do GitHub para desenvolver e disponibilizar a solução.
+
+Essa orientação tem como objetivo evitar que outros candidatos localizem e utilizem sua implementação por meio da lista de forks do repositório original, preservando a individualidade das entregas e a integridade do processo seletivo.
+
+## 10. Entrega
+
+O projeto deverá ser disponibilizado em um repositório GitHub acessível à equipe avaliadora, contendo um arquivo `README.md` com:
 
 - Nome e descrição do projeto.
 - Objetivo da aplicação.
@@ -119,13 +128,13 @@ O projeto deverá ser disponibilizado em um repositório GitHub acessível à eq
 - Explicação sobre a utilização de inteligência artificial.
 - Link da aplicação hospedada, caso exista.
 
-As credenciais de integração e demais informações sensíveis não deverão ser disponibilizadas no repositório. Utilize um arquivo .env.example para exemplificar as variáveis de ambiente necessárias.
+As credenciais de integração e demais informações sensíveis não deverão ser disponibilizadas no repositório. Utilize um arquivo `.env.example` para exemplificar as variáveis de ambiente necessárias.
 
 Os links deverão ser encaminhados em resposta ao e-mail recebido.
 
 **Prazo de entrega:** 3 dias úteis, contados a partir da data de envio do e-mail.
 
-## 10. Considerações finais
+## 11. Considerações finais
 
 Não esperamos uma aplicação de grande complexidade ou pronta para produção. Uma aplicação simples, funcional e bem estruturada será mais valorizada do que um projeto complexo e incompleto.
 
