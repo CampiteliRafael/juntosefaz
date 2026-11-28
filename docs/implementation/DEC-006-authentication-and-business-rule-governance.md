@@ -27,6 +27,13 @@ Registrar a estratégia de autenticação aprovada e a exigência de aprovação
 - Recuperação de senha incluída no MVP, com token/link seguro de uso único e validade limitada.
 - Disponibilização dos links de verificação e recuperação por mecanismo local/simulado no ambiente de desenvolvimento; integração com provedor real de envio de e-mails desativada e fora do MVP.
 - Limitação de tentativas de autenticação com bloqueio temporário progressivo; sem bloqueio permanente automático por tentativas. Os limites e parâmetros operacionais permanecem pendentes (ADR-0013).
+- Logout invalida somente a sessão atual.
+- Alteração autenticada de senha, recuperação de senha concluída, alteração de e-mail confirmada, bloqueio administrativo e desativação/encerramento da conta invalidam todas as sessões existentes.
+- Bloqueio administrativo impede novas autenticações até o desbloqueio; após desbloqueio, é necessário novo login e sessões anteriores não são restauradas.
+- Bloqueio temporário por tentativas de autenticação não invalida automaticamente sessões já autenticadas.
+- Desativação do perfil público de prestador não invalida a sessão da conta.
+- O usuário pode encerrar todas as outras sessões, preservando a sessão atual; painel completo de dispositivos fica fora do MVP.
+- Após autenticação bem-sucedida, será utilizado identificador de sessão novo, sem reutilização de identificadores anteriores (ADR-0014).
 
 ### Governança das regras de negócio
 
@@ -58,6 +65,7 @@ Correções de bugs também exigem aprovação quando a correção modificar o c
 - Parâmetros operacionais do Argon2id para hash de senha.
 - Detalhes técnicos dos fluxos locais/simulados de verificação de e-mail e recuperação de senha (disponibilização dos links, validade dos tokens e limites de solicitação).
 - Parâmetros operacionais da limitação progressiva de tentativas (limites, janela, progressão, duração, escopo e controles contra abuso).
+- Detalhes técnicos da revogação imediata, encerramento das outras sessões, rotação do identificador e limpeza de sessões (política geral definida no ADR-0014).
 - Comunicação Next.js ↔ NestJS.
 
 ## Validação documental
@@ -66,6 +74,7 @@ Correções de bugs também exigem aprovação quando a correção modificar o c
 - [x] Aprovação explícita da regra de governança de alterações de negócio.
 - [x] Estratégia CSRF por token e validação de Origin aprovada.
 - [x] ADR-0008 atualizado.
+- [x] Política de invalidação e gerenciamento de sessões aprovada e registrada no ADR-0014.
 - [ ] Implementação da autenticação e proteção CSRF — ainda não iniciada.
 - [ ] Testes automatizados — ainda não aplicáveis, pois não há código implementado.
 
