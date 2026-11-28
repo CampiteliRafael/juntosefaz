@@ -69,7 +69,7 @@ O diagrama representa responsabilidades lógicas, não uma topologia de implanta
 
 ## 5. Fronteiras e dependências
 
-- O navegador acessa a camada web Next.js na mesma origem; o Next.js atua como BFF/Proxy e encaminha requisições à API NestJS por comunicação servidor-servidor, conforme ADR-0011.
+- O navegador acessa a camada web Next.js na mesma origem; o Next.js atua como BFF/Proxy e encaminha requisições à API NestJS por comunicação servidor-servidor, conforme ADR-0011. A API NestJS será privada na rede interna no MVP, e a comunicação interna exigirá credencial compartilhada configurada em variável de ambiente.
 - O BFF limita-se ao encaminhamento HTTP e adaptações necessárias à fronteira web; não duplica regras de negócio nem substitui autenticação, validação de sessão ou autorização no NestJS.
 - O Next.js é responsável pela experiência web; o NestJS é responsável pela API e pelas regras executadas no servidor.
 - A API valida identidade, permissões e dados antes de executar casos de uso.
@@ -78,7 +78,7 @@ O diagrama representa responsabilidades lógicas, não uma topologia de implanta
 - A credencial `JUNTOS_SE_FAZ_API_TOKEN` existe somente no backend.
 - O PostgreSQL da aplicação é a fonte persistente do histórico, inclusive porque o Staging não persiste pagamentos.
 - Os registros de sessão serão persistidos no PostgreSQL; o NestJS valida e gerencia as sessões, com acesso à persistência integrado ao Prisma. A sessão expira após 30 minutos de inatividade e possui duração máxima absoluta de 24 horas desde sua criação; atividade válida renova o prazo de inatividade, sem estender o limite absoluto.
-- Para proteção CSRF, o NestJS emitirá e validará um token associado à sessão. O Next.js o enviará em cabeçalho próprio nas requisições mutáveis; o backend também validará `Origin` contra uma lista explícita de origens autorizadas. Os detalhes de transporte do token, política para ausência de Origin e configuração CORS serão definidos na implementação.
+- Para proteção CSRF, o NestJS emitirá e validará um token associado à sessão. O token permanecerá válido durante a sessão; uma nova sessão receberá outro token e logout ou revogação invalidará o anterior. O Next.js obterá o token por mecanismo disponibilizado pela API e o encaminhará em cabeçalho próprio nas requisições mutáveis. POST, PUT, PATCH e DELETE exigirão token válido e `Origin` correspondente a uma allowlist explícita por ambiente, sem curingas. Requisições mutáveis sem `Origin` serão rejeitadas, sem fallback para `Referer`. O navegador acessará o Next.js na mesma origem; CORS será configurado conforme a topologia efetiva, sem liberar acesso público direto à API NestJS.
 - BullMQ utilizará Redis para coordenar filas e workers. Redis não armazenará sessões nem substituirá o PostgreSQL como fonte de verdade dos dados e estados de negócio.
 - Jobs deverão tolerar repetição e falhas. Resultados relevantes ao negócio devem ser persistidos no PostgreSQL; publicação e gravação devem ser coordenadas para evitar inconsistências.
 - O Prisma é a ferramenta aprovada para mapear o modelo de dados da aplicação para PostgreSQL e gerar o cliente tipado utilizado pela camada de persistência.
@@ -139,17 +139,17 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 
 ### 8.3. Pendentes
 
-As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
-- Detalhes de implementação do BFF/Proxy (Route Handlers ou rewrites), URL interna da API, encaminhamento seguro de Cookie/Set-Cookie/Origin/CSRF, timeouts, limites de payload, acesso direto à API e configuração final de CORS/cookies.
-- Detalhes de transporte, endpoint e ciclo de vida do token CSRF; cabeçalho HTTP; comportamento para requisições sem Origin; lista de origens permitidas.
-- Detalhes técnicos de renovação do identificador e revogação/limpeza das sessões; parâmetros finais do cookie; algoritmo e parâmetros do hash; verificação e recuperação de conta.
+As decisões abaixo permanecem para a implementação e não devem ser presumidas:
+- Escolha entre Route Handlers e rewrites no BFF, URL interna concreta da API, topologia de rede, configuração de proxy confiável/identificação de IP e CORS conforme os ambientes.
+- Endpoint de obtenção do token CSRF, nome do cabeçalho próprio e allowlist concreta de Origins por ambiente.
+- Detalhes técnicos para revogação imediata transacional, endpoint para encerrar outras sessões, rotação/anti-reuso do identificador e limpeza de sessões expiradas ou revogadas.
+- Parâmetros operacionais do Argon2id e mecanismo local restrito para disponibilizar links de verificação e recuperação; limites específicos contra abuso desses fluxos.
+- Valores numéricos da progressão de bloqueios temporários de autenticação, distintos dos limiares de alerta já aprovados.
 - Topologia de execução dos workers, políticas de retry/backoff, retenção de jobs, monitoramento e eventual uso de outbox.
-- Estratégia de hospedagem e deploy.
-- Ferramentas de testes unitários, integração e E2E.
-- Versões específicas e configuração do Prisma/PostgreSQL.
-- Contratos e rotas definitivas da API.
+- Estratégia de hospedagem e deploy, ferramentas de testes unitários/integração/E2E e versões específicas das dependências.
+- Contratos, DTOs e rotas definitivas da API, que serão registrados a partir da implementação real.
 
-Cada decisão relevante será registrada em `docs/adr/` com contexto, alternativas, decisão, consequências e estado.
+Cada decisão técnica relevante será registrada em `docs/adr/` com contexto, alternativas, decisão, consequências e estado.
 
 ## 9. Critérios para revisar a arquitetura
 
@@ -162,7 +162,7 @@ Revisar este documento quando uma mudança:
 
 A arquitetura deve refletir o código existente. Propostas futuras devem estar identificadas como propostas.
 
-## 8.3. Decisões complementares aprovadas em 2026-11-28
+## 10. Decisões complementares aprovadas em 2026-11-28
 
 - O navegador acessa somente o Next.js; o BFF encaminha chamadas server-to-server ao NestJS.
 - A API NestJS permanece privada na rede interna no MVP. A comunicação interna utiliza credencial compartilhada em variáveis de ambiente, não exposta ao navegador.

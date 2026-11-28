@@ -26,7 +26,7 @@ Definir padrões consistentes para contratos HTTP, validação, autenticação, 
 
 ## 4. Autenticação e autorização
 
-Estratégia aprovada: cadastro/login por e-mail e senha e sessão identificada por cookie com atributos `HttpOnly`, `Secure` e `SameSite`. O NestJS autentica credenciais, valida sessões e executa autorização; o Next.js apresenta as interfaces de autenticação. Os detalhes do ciclo de vida da sessão, proteção CSRF, CORS e contrato final dos endpoints permanecem pendentes.
+Estratégia aprovada: cadastro/login por e-mail e senha e sessão identificada por cookie `HttpOnly`, `SameSite=Lax`, `Path=/`, sem atributo `Domain` e com `Secure` habilitado em produção/HTTPS (desabilitado somente no desenvolvimento local por HTTP). A sessão expira após 30 minutos de inatividade, respeitando duração absoluta máxima de 24 horas. O NestJS autentica credenciais, valida sessões e executa autorização; o Next.js apresenta as interfaces de autenticação. A política de invalidação está definida no ADR-0014. A implementação técnica da revogação e os endpoints concretos ainda serão desenvolvidos.
 
 - Endpoints privados exigem sessão/token válido conforme estratégia de autenticação adotada.
 - A autorização é aplicada no backend em cada operação e recurso.
@@ -36,7 +36,9 @@ Estratégia aprovada: cadastro/login por e-mail e senha e sessão identificada p
 
 ## 5. Comunicação web por BFF
 
-O navegador acessará a API por meio do BFF/Proxy no Next.js, conforme ADR-0011. O BFF encaminhará as requisições à API NestJS e não será uma segunda camada de regras de negócio ou autorização. O NestJS continuará validando sessão, permissões, dados e operações. O encaminhamento deverá preservar somente os cabeçalhos e cookies necessários ao contrato de sessão e CSRF, com tratamento explícito de cabeçalhos hop-by-hop e dados sensíveis. Os detalhes operacionais e testes de integração serão definidos durante a implementação.
+O navegador acessará exclusivamente o Next.js, que atuará como BFF/Proxy e encaminhará requisições server-to-server à API NestJS, conforme ADR-0011. A API NestJS permanecerá privada na rede interna no MVP, protegida também por credencial compartilhada configurada em variável de ambiente no servidor. O BFF não será uma segunda camada de regras de negócio ou autorização: o NestJS continuará validando sessão, permissões, dados, CSRF e operações.
+
+O BFF deverá encaminhar explicitamente somente os elementos necessários, incluindo cookie de sessão, `Origin` original e cabeçalho CSRF; deverá repassar `Set-Cookie` quando aplicável, não confiar em cabeçalhos de identidade enviados pelo navegador e não encaminhar indiscriminadamente cabeçalhos hop-by-hop. O timeout padrão de chamadas Next.js → NestJS é de 15 segundos e o limite geral do corpo é de 1 MB. Uploads/anexos terão limites específicos definidos quando o módulo for implementado. Operações mutáveis não deverão ser repetidas automaticamente após timeout. CORS deverá refletir o acesso same-origin do navegador ao Next.js, sem expor a API privada.
 
 ## 6. Formato de erro
 
@@ -98,7 +100,8 @@ Toda alteração de endpoint deve atualizar a especificação OpenAPI, exemplos 
 - Timeout padrão do BFF para chamadas ao NestJS: 15 segundos.
 - Limite geral do corpo: 1 MB. Uploads de arquivos/anexos não estão cobertos por exceção implícita; terão política específica quando o módulo for implementado.
 - Erros devem usar códigos HTTP apropriados e formato estruturado. O BFF preserva status relevantes; detalhes internos, stack traces e consultas SQL não podem ser expostos.
-- Requisições mutáveis autenticadas exigem token CSRF e `Origin` autorizado; ausência de `Origin` é rejeitada. O BFF preserva o `Origin` original e o cabeçalho CSRF no encaminhamento.
+- Requisições mutáveis (POST, PUT, PATCH e DELETE) exigem token CSRF associado à sessão e `Origin` correspondente a allowlist explícita por ambiente, sem curingas. Ausência de `Origin` ou origem não autorizada é rejeitada, sem fallback para `Referer`. O BFF preserva o `Origin` original e o cabeçalho CSRF no encaminhamento.
+- O token CSRF permanece válido durante a sessão; nova sessão recebe token novo e logout/revogação invalida o anterior. Endpoint de obtenção e nome do cabeçalho serão definidos durante a implementação.
 - O navegador chama somente o BFF Next.js. A API NestJS é privada no MVP e recebe chamadas server-to-server autenticadas por credencial interna.
 
 Os detalhes exatos dos schemas OpenAPI, DTOs, cabeçalhos, endpoints e limites específicos de anexos serão definidos junto à implementação. Esta seção não declara endpoints implementados.
