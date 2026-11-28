@@ -166,8 +166,35 @@ A plataforma terá dois tipos distintos de conta:
 - As permissões devem ser validadas no back-end em todas as operações protegidas; ocultar ações na interface não é controle de autorização suficiente.
 - Os detalhes de autenticação, recuperação de acesso e eventual processo administrativo para alteração de papel serão definidos na especificação técnica.
 
-## 6. Próximos tópicos a especificar
+## 6. Cancelamentos e ocorrências
+
+### 6.1. Princípios
+
+- A política de cancelamento deve proteger tanto o cliente quanto o prestador.
+- A aplicação de taxas ou consequências financeiras não deve depender apenas de quem iniciou o cancelamento; deve considerar o motivo, as responsabilidades e o estágio da contratação.
+- Não deve haver cobrança de taxa de cancelamento ao cliente quando o cancelamento decorrer de descumprimento atribuível ao prestador, como não cumprir o prazo acordado, abandonar o serviço ou executar algo substancialmente diferente do combinado, após análise da ocorrência.
+- O prestador também deve poder registrar uma ocorrência quando o cliente descumprir suas obrigações.
+- As condições de cancelamento devem ser apresentadas às partes antes da confirmação da contratação.
+
+### 6.2. Fluxo de ocorrência
+
+1. Cliente ou prestador registra uma ocorrência vinculada à contratação e informa o motivo.
+2. A outra parte é notificada e pode apresentar sua resposta.
+3. O sistema mantém o histórico da ocorrência e permite anexar informações ou evidências pertinentes.
+4. A ocorrência é analisada conforme a política da plataforma.
+5. A decisão e sua justificativa ficam registradas, incluindo o resultado para a contratação e os pagamentos.
+
+### 6.3. Regras financeiras e pontos pendentes
+
+- Não haverá cobrança de taxa adicional de cancelamento quando a ocorrência for julgada procedente contra a parte responsável pelo descumprimento.
+- A possibilidade de estorno de valores já pagos dependerá dos recursos e das regras do gateway integrado; a plataforma não mantém custódia dos valores.
+- Não será prometido reembolso automático antes de validar a operação de estorno no gateway escolhido.
+- Critérios objetivos para caracterizar descumprimento, prazos de resposta, processo de análise, consequências para cada parte e tratamento de reembolsos ainda precisam ser definidos.
+- Cancelamentos consensuais e desistências sem descumprimento serão tratados por regras específicas ainda pendentes.
+
+## 7. Próximos tópicos a especificar
 
 - Requisitos detalhados de autenticação e autorização;
-- Regras para cancelamentos, falhas, reembolsos e expiração;
-- Regras detalhadas de novas tentativas e conciliação com o gateway.
+- Critérios, prazos e decisões do fluxo de ocorrências;
+- Regras para reembolsos, falhas, expiração e novas tentativas;
+- Conciliação dos pagamentos com o gateway.
