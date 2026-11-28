@@ -143,6 +143,9 @@ O sinal e o saldo serão calculados automaticamente pelo sistema como 50% do val
 - Somente o cliente proprietário da solicitação pode aceitar ou recusar suas propostas.
 - Somente o prestador autor da proposta pode retirá-la.
 - A retirada só é permitida enquanto ela estiver no estado `PENDING`.
+- O prestador poderá editar uma proposta enquanto ela estiver `PENDING` e a solicitação correspondente continuar `OPEN`.
+- Cada edição deverá atualizar a versão vigente apresentada ao cliente e preservar o histórico das alterações, incluindo os dados anteriores, os dados atualizados e a data/hora da edição.
+- Propostas nos estados `ACCEPTED`, `REJECTED`, `WITHDRAWN`, `CANCELLED` ou `EXPIRED` não poderão ser editadas.
 - Quando uma proposta for aceita, todas as demais propostas `PENDING` da mesma solicitação passam automaticamente para `REJECTED`.
 - Uma proposta aceita, recusada ou retirada não pode voltar ao estado `PENDING`.
 - Uma proposta aceita poderá passar para `CANCELLED` quando a contratação correspondente for cancelada conforme as regras de negócio; a transição deverá permanecer registrada no histórico.
