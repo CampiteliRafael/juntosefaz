@@ -174,6 +174,10 @@ O sinal e o saldo serão calculados automaticamente pelo sistema como 50% do val
 - O prestador pode informar a conclusão do serviço quando a contratação estiver em `IN_PROGRESS`.
 - Ao registrar a conclusão, a contratação passa por `COMPLETED` e fica apta a disponibilizar a cobrança final, passando para `AWAITING_FINAL_PAYMENT`.
 - O pagamento final só pode ser iniciado depois da conclusão do serviço.
+- O cliente terá 24 horas, contadas a partir da disponibilização da cobrança final após a conclusão do serviço, para realizar o pagamento.
+- Se o pagamento final não for confirmado dentro das 24 horas, a contratação permanecerá em `AWAITING_FINAL_PAYMENT`, com o saldo registrado como pendente; não haverá cancelamento automático da contratação, pois o serviço já foi concluído.
+- O sistema deverá notificar o cliente sobre a pendência do pagamento final e manter o registro no histórico da contratação.
+- O término do prazo de 24 horas não representa confirmação de falha, cancelamento ou quitação do pagamento; o estado deverá ser reconciliado com o gateway.
 - A contratação só passa para `PAID` quando os dois pagamentos estiverem confirmados pelo gateway.
 - A interface não pode, por si só, determinar que um pagamento foi realizado; a confirmação deve vir de uma fonte confiável do gateway, conforme o mecanismo de integração escolhido.
 - As regras de cancelamento e seus efeitos sobre pagamentos já realizados serão definidas separadamente.
@@ -216,6 +220,9 @@ Cada etapa terá seu próprio registro, identificador interno e referência da t
 - Ao atingir o prazo sem confirmação, o sistema deverá encerrar a tentativa de pagamento conforme o suporte do gateway, cancelar a contratação e atualizar a proposta correspondente para `CANCELLED`.
 - A expiração do prazo interno não poderá ser tratada como confirmação de falha ou cancelamento no gateway sem que o estado da transação seja verificado; a integração deverá reconciliar a situação para evitar pagamentos tardios ou estados financeiros inconsistentes.
 - O pagamento final só pode ser criado ou disponibilizado após a conclusão do serviço.
+- O prazo de 24 horas para pagamento final começa quando a cobrança é disponibilizada ao cliente após a conclusão do serviço.
+- Se o prazo terminar sem confirmação, o pagamento permanecerá pendente e a contratação continuará em `AWAITING_FINAL_PAYMENT`; o sistema deverá notificar o cliente, sem cancelar automaticamente a contratação.
+- O término do prazo interno deverá ser tratado separadamente do estado informado pelo gateway, sem marcar o pagamento como `FAILED`, `CANCELLED`, `EXPIRED` ou `PAID` sem evidência confiável.
 - O valor de cada etapa corresponde a 50% do valor total da proposta aceita, respeitando a precisão monetária e a regra de arredondamento que será definida na especificação técnica.
 - Uma falha no pagamento inicial não autoriza o início do serviço.
 - Uma falha ou expiração não deve criar uma contratação duplicada; o cliente poderá realizar uma nova tentativa conforme as regras de integração.
@@ -307,6 +314,7 @@ A plataforma terá dois tipos distintos de conta:
   - Proposta aceita ou recusada.
   - Pagamento confirmado ou com falha.
   - Serviço marcado como concluído.
+  - Pagamento final pendente após o prazo de 24 horas.
   - Nova ocorrência aberta.
   - Resposta adicionada a uma ocorrência.
   - Decisão administrativa registrada para uma ocorrência.
