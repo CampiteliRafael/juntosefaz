@@ -50,3 +50,4 @@ Decisões devem ser pequenas, explícitas e atualizadas quando substituídas. Um
 - [ADR-0011 — Comunicação do navegador com a API por BFF no Next.js](./0011-nextjs-bff-to-nestjs.md) — Accepted.
 - [ADR-0012 — Hash de senhas com Argon2id](./0012-password-hashing-argon2id.md) — Accepted.
 - [ADR-0013 — Limitação progressiva de tentativas de autenticação](./0013-progressive-auth-rate-limiting.md) — Accepted.
+- [ADR-0014 — Invalidação e gerenciamento de sessões](./0014-session-revocation-and-management.md) — Accepted.
