@@ -59,17 +59,18 @@ Avaliações, chat em tempo real, aplicativos móveis nativos, carteira, custód
 | [ADRs](docs/adr/README.md) | Registro das decisões arquiteturais |
 | [Check-ins](docs/implementation/README.md) | Modelo de registro de implementação |
 
-Os documentos identificam explicitamente o que já foi decidido e o que depende da escolha da stack ou da implementação.
+Os documentos identificam explicitamente o que já foi decidido e o que depende da implementação.
 
 ## 5. Tecnologias
 
-A stack está sendo definida por decisões incrementais. Até o momento, foram aprovados:
+Foram aprovados:
 - **Linguagem:** TypeScript no frontend e no backend.
 - **Frontend:** Next.js (baseado em React).
 - **Backend/API:** NestJS.
 - **Banco de dados:** PostgreSQL.
+- **ORM e migrações:** Prisma ORM e Prisma Migrate.
 
-Permanecem pendentes a escolha do ORM/ferramenta de migrações, gerenciador de pacotes, estratégia de monorepo, autenticação detalhada, ferramentas de testes e demais componentes. Consulte os [ADRs](docs/adr/README.md) para o histórico das decisões. A aplicação ainda não foi implementada.
+Permanecem pendentes o gerenciador de pacotes, estratégia de monorepo, autenticação detalhada, comunicação entre Next.js e NestJS, versões específicas, configuração de ambiente e demais componentes. Consulte os [ADRs](docs/adr/README.md) para o histórico das decisões. A aplicação ainda não foi implementada.
 
 ## 6. Execução local
 
@@ -80,7 +81,7 @@ Quando a implementação começar, esta seção será preenchida com:
 - Instalação de dependências.
 - Configuração do `.env`.
 - Inicialização via Docker Compose.
-- Migrações e dados de desenvolvimento.
+- Aplicação das migrações Prisma e dados de desenvolvimento.
 - Comandos para frontend, backend e testes.
 
 ## 7. Qualidade e integração contínua
@@ -95,8 +96,9 @@ Consulte [Estratégia de Testes e CI](docs/08-testing-and-ci.md).
 
 O arquivo `.env.example` será criado junto ao esqueleto da aplicação. Ele conterá apenas nomes e placeholders, nunca credenciais reais.
 
-Variável já definida:
+Variáveis já identificadas:
 - `JUNTOS_SE_FAZ_API_TOKEN`: token de Staging utilizado somente pelo backend.
+- `DATABASE_URL`: conexão do Prisma com o PostgreSQL; formato e escopo serão definidos na configuração da aplicação.
 
 ## 9. Uso de inteligência artificial
 
@@ -122,7 +124,7 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Documentação inicial de arquitetura e qualidade.
 - [x] Definição da linguagem e dos frameworks principais (TypeScript, Next.js e NestJS).
 - [x] Escolha do banco de dados: PostgreSQL.
-- [ ] Definição do ORM e estratégia de migrações.
+- [x] Escolha do ORM e ferramenta de migrações: Prisma ORM e Prisma Migrate.
 - [ ] Definição do gerenciador de pacotes e estrutura do repositório.
 - [ ] Definição da autenticação e autorização.
 - [ ] Esqueleto da aplicação e scripts de qualidade.
