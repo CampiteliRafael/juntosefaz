@@ -46,3 +46,4 @@ Decisões devem ser pequenas, explícitas e atualizadas quando substituídas. Um
 - [ADR-0007 — Organização do repositório e gerenciador de pacotes](./0007-pnpm-workspaces-monorepo.md) — Accepted.
 - [ADR-0008 — Autenticação por e-mail, senha e sessão via cookie](./0008-authentication-session-cookies.md) — Accepted.
 - [ADR-0009 — Persistência de sessões e processamento assíncrono](./0009-session-storage-and-async-processing.md) — Accepted.
+- [ADR-0010 — Proteção CSRF por token e validação de origem](./0010-csrf-token-and-origin-validation.md) — Accepted.
