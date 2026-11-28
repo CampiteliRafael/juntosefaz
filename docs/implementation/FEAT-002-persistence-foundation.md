@@ -1,0 +1,69 @@
+# FEAT-002 — Fundação da persistência
+
+- **Estado:** IN_PROGRESS
+- **Data:** 2026-11-28
+- **Requisitos/regras:** infraestrutura técnica de persistência; sem criação ou alteração de regras funcionais de negócio
+- **Tasks:** TASK-005 (PostgreSQL local), TASK-006 (Prisma), TASK-007 (integração API e testes), TASK-008 (CI e operação)
+- **Dependências:** FEAT-001 concluída; decisões ADR-0005 (PostgreSQL) e ADR-0006 (Prisma) aceitas
+
+## Objetivo e escopo
+
+Disponibilizar uma base de persistência PostgreSQL local e integrar o Prisma à API NestJS, com configuração segura, validação de conectividade, testes reais contra PostgreSQL e execução automatizada.
+
+Incluído:
+- Serviço PostgreSQL local via Docker Compose, com volume persistente, healthcheck e porta vinculada ao loopback.
+- Variáveis locais documentadas e arquivo de exemplo sem credenciais reais.
+- Prisma ORM e Prisma Migrate na API NestJS, com cliente gerado e ciclo de conexão/desconexão.
+- Verificação técnica de conectividade com o banco, sem expor informações de conexão.
+- Testes de integração que utilizem PostgreSQL real e dados isolados.
+- CI preparada para executar os testes de integração com um serviço PostgreSQL.
+- Documentação de setup, migrações, troubleshooting e validação.
+
+Fora do escopo:
+- Entidades e regras funcionais de usuários, perfis, solicitações, propostas, contratos, pagamentos, notificações ou auditoria.
+- Redis/BullMQ, workers e sessões persistidas; serão implementados nos fluxos próprios.
+- Dados reais, credenciais de produção, deploy ou provisionamento de banco remoto.
+
+## Decisão de modelagem nesta Feature
+
+Não será criada uma tabela técnica artificial nem uma migração SQL vazia apenas para demonstrar o Prisma Migrate. O schema permanecerá sem modelos de negócio nesta Feature. A primeira migração será criada junto da primeira entidade persistente aprovada, com constraints e testes correspondentes. Isso evita introduzir estruturas sem responsabilidade de domínio e mantém o histórico de migrações significativo.
+
+A versão do Prisma será fixada em uma versão estável suportada, evitando release candidates. A versão exata e o adapter PostgreSQL serão registrados na Task/ADR antes da instalação.
+
+## Critérios de aceite
+
+- [ ] PostgreSQL inicia localmente por Docker Compose e passa no healthcheck.
+- [ ] Porta do banco fica acessível somente no loopback por padrão.
+- [ ] Volume mantém os dados após reiniciar o container.
+- [ ] Variáveis locais estão documentadas e não há segredos versionados.
+- [ ] Prisma Client é gerado e integrado ao ciclo de vida da API.
+- [ ] API consegue executar uma consulta técnica real ao PostgreSQL sem expor detalhes internos.
+- [ ] Testes de integração executam contra PostgreSQL real e isolado.
+- [ ] CI executa os testes de integração com PostgreSQL e instalação frozen.
+- [ ] Migrações futuras têm comandos separados para desenvolvimento e aplicação controlada.
+- [ ] README, arquitetura, modelo de dados, testes e guia de operação refletem o estado implementado.
+
+## Cenários de validação integrada
+
+| Cenário | Requisito | Tipo | Resultado | Evidência |
+|---|---|---|---|---|
+| Subida do PostgreSQL local | Infraestrutura | Integração | Pendente | Aguardando execução de Docker Compose |
+| Persistência do volume | Infraestrutura | Integração | Pendente | Aguardando reinício do serviço |
+| Conexão Prisma → PostgreSQL | Persistência | Integração | Pendente | Aguardando implementação e execução |
+| Consulta técnica pela API | Persistência | Integração | Pendente | Aguardando implementação e execução |
+| Testes de integração no CI | Qualidade | CI | Pendente | Aguardando workflow atualizado |
+
+## Verificações da Feature
+
+- [ ] Todas as Tasks vinculadas estão DONE.
+- [ ] Critérios de aceite validados no conjunto integrado.
+- [ ] Testes de integração/regressão aplicáveis executados.
+- [ ] Documentação revisada e atualizada.
+- [ ] Limitações e itens N/A registrados.
+
+## Evidências e pendências
+
+- FEAT-001 concluída e CI inicial aprovada no run #15, conforme README.
+- TASK-005 iniciada: composição local do PostgreSQL e configuração de ambiente.
+- As versões específicas do PostgreSQL e Prisma serão fixadas e registradas durante as Tasks correspondentes.
+- A execução local de Docker, instalação de dependências, geração do Prisma Client e testes reais dependem de execução no ambiente de desenvolvimento do responsável; não serão declaradas aprovadas sem evidência.
