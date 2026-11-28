@@ -28,7 +28,7 @@ Fora do escopo desta Feature:
 - [ ] Node.js e pnpm alinhados às versões aprovadas.
 - [x] Aplicação Next.js inicializável e compilável (typecheck, build e smoke test local registrados na TASK-002).
 - [x] API NestJS inicializável e compilável (typecheck, build e smoke test local registrados na TASK-003).
-- [ ] Scripts reais de formatação, lint, typecheck e testes disponíveis.
+- [x] Scripts reais de formatação, lint, typecheck e testes declarados na raiz; execução local ainda pendente.
 - [ ] GitHub Actions executando as verificações aplicáveis em PR.
 - [ ] README e guias de ambiente/testes atualizados com comandos verificados (comandos web verificados; atualização integrada final da Feature ainda pendente).
 
@@ -38,7 +38,7 @@ Fora do escopo desta Feature:
 |---|---|---|---|---|
 | Instalação determinística do workspace | Preparação técnica | Integração | Pendente | Aguardando lockfile |
 | Build das aplicações web e API | Preparação técnica | Integração | Parcial | Build web e API aprovados individualmente; validação integrada permanece pendente |
-| Verificações automatizadas no PR | Qualidade | CI | Pendente | Workflow ainda não criado |
+| Verificações automatizadas no PR | Qualidade | CI | Bloqueado | Aguardando lockfile versionado e instalação frozen da TASK-001 antes de criar workflow |
 
 ## Verificações da Feature
 
