@@ -54,3 +54,15 @@ Esses parâmetros serão definidos na especificação técnica, considerando seg
 Revisar os parâmetros se métricas de abuso, falsos positivos, impacto em usuários legítimos ou mudanças nas recomendações de segurança demonstrarem necessidade.
 
 Esta ADR registra uma decisão de política. A limitação e os bloqueios ainda não foram implementados ou testados.
+
+## Complemento aprovado — 2026-11-28
+
+- O controle permanece no backend e utiliza bloqueio temporário progressivo; não haverá bloqueio permanente automático por falhas de autenticação.
+- O rate limiting geral da API será de 100 requisições por minuto por IP, com resposta HTTP 429 ao exceder. Rotas de autenticação, verificação e recuperação de senha permanecem sujeitas aos controles específicos.
+- Alertas: 5 tentativas negadas em 5 minutos geram alerta; 10 tentativas negadas em 15 minutos geram alerta de prioridade elevada.
+- A contagem de alertas será independente por usuário e por IP.
+- Alertas serão registrados no PostgreSQL e consultados na área administrativa; não haverá notificações externas no MVP.
+
+**Nota de rastreabilidade:** a aprovação da progressão dos bloqueios foi confirmada na conversa, mas os valores numéricos exatos da sequência de bloqueios não estão presentes de forma verificável no conteúdo recuperado para esta atualização. Por isso, não são inventados nem substituídos pelos limiares de alerta acima, que são uma política distinta. A sequência e suas durações devem ser consolidadas antes de codificar esse controle.
+
+Os parâmetros gerais acima complementam esta ADR. A calibração numérica da progressão de bloqueios permanece pendente de registro explícito.
