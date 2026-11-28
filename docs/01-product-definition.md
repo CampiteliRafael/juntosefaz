@@ -142,13 +142,13 @@ A documentação deverá refletir o comportamento realmente implementado. Itens 
 
 As principais regras de negócio e o escopo funcional do MVP estão definidos nos Requisitos Funcionais. Permanecem pendentes as decisões de implementação e identidade que dependem de análise técnica ou de produto:
 
-- **Gateway de pagamento:** comparar a documentação oficial e as capacidades de Juntos Se Faz e Pagsmile antes de selecionar a integração.
-- **Mecanismo de confirmação:** definir, conforme o gateway escolhido, o uso de webhooks, consultas à API ou combinação dos mecanismos. Webhooks serão implementados quando disponibilizados e documentados.
-- **Limitações operacionais financeiras:** confirmar os recursos, prazos e condições de criação, consulta, cancelamento e reembolso oferecidos pelo gateway; a aplicação não deverá simular confirmações.
+- **Gateway de pagamento:** Pagsmile selecionada para o MVP, condicionada à confirmação de acesso ao Sandbox e à validação dos métodos habilitados para a conta e para o Brasil.
+- **Mecanismo de confirmação:** detalhar a integração Pagsmile após confirmar a versão da API aplicável à conta e ao Brasil. Priorizar webhooks autenticados quando disponíveis; utilizar consulta à API para reconciliação, recuperação de notificações perdidas e confirmação de estados inconclusivos.
+- **Limitações operacionais financeiras:** validar no Sandbox os fluxos de PIX, cartão de crédito à vista, consulta, expiração, cancelamento e reembolso. Confirmar também os dados obrigatórios do pagador, limites, prazos e condições de habilitação de cada método. A aplicação não deverá simular confirmações.
 - **Tecnologias e arquitetura:** definir a stack e as decisões arquiteturais na etapa de especificação técnica.
 - **Nome e identidade visual:** definir em etapa própria, sem bloquear a consolidação dos requisitos funcionais.
 
-O gateway será utilizado em ambiente Sandbox/Staging para os testes do MVP, sem movimentação de dinheiro real. As políticas funcionais de cancelamento, ocorrências, falhas, expiração e reembolsos já estão registradas nos Requisitos Funcionais; o que depende do gateway é sua execução técnica e operacional.
+A Pagsmile é o gateway selecionado para o MVP. A escolha não presume que todos os recursos estejam automaticamente habilitados: o início da implementação depende da confirmação de acesso ao Sandbox e da validação dos métodos e operações disponíveis para a conta. Os testes serão realizados sem movimentação de dinheiro real. As políticas funcionais de cancelamento, ocorrências, falhas, expiração e reembolsos já estão registradas nos Requisitos Funcionais; sua execução técnica deverá respeitar as capacidades efetivamente disponibilizadas pela Pagsmile.
 
 ## 12. Critério de sucesso
 
