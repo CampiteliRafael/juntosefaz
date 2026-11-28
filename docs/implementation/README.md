@@ -52,6 +52,7 @@ Links para commits, PRs, relatórios ou capturas sanitizadas.
 - [DEC-004 — Escolha do ORM e ferramenta de migrações](./DEC-004-prisma-orm.md)
 - [DEC-005 — Organização do repositório e gerenciador de pacotes](./DEC-005-pnpm-workspaces-monorepo.md)
 - [DEC-006 — Estratégia inicial de autenticação e governança de regras de negócio](./DEC-006-authentication-and-business-rule-governance.md)
+- [DEC-007 — Armazenamento de sessões e filas assíncronas](./DEC-007-session-storage-and-async-queues.md)
 
 Regras:
 - Não marcar testes como aprovados sem execução.
