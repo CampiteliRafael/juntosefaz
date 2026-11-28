@@ -42,7 +42,11 @@ O MVP contempla a jornada central completa:
 
 Avaliações, chat em tempo real, aplicativos móveis nativos, carteira, custódia e repasses automáticos ficam fora do MVP.
 
-## 4. Desenvolvimento local\n\nO PostgreSQL local é definido em `compose.yaml`. Copie `.env.example` para `.env`, substitua `POSTGRES_PASSWORD` por uma senha local própria e execute `docker compose up -d postgres`. Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) para os comandos de status, logs e parada. O serviço publica a porta somente em `127.0.0.1` e utiliza volume nomeado. A configuração foi adicionada, mas ainda aguarda validação prática com Docker.\n\n## 5. Documentação do projeto
+## 4. Desenvolvimento local
+
+O PostgreSQL local é definido em `compose.yaml`. Copie `.env.example` para `.env`, substitua `POSTGRES_PASSWORD` por uma senha local própria e execute `docker compose up -d postgres`. Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) para os comandos de status, logs e parada. O serviço publica a porta somente em `127.0.0.1` e utiliza volume nomeado. A configuração foi adicionada, mas ainda aguarda validação prática com Docker.
+
+## 5. Documentação do projeto
 
 | Documento | Conteúdo |
 |---|---|
@@ -74,7 +78,7 @@ Foram aprovados:
 
 Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O navegador se comunicará com a API por um BFF/Proxy no Next.js, que encaminhará as requisições ao NestJS sem duplicar regras de negócio; o NestJS continuará sendo a autoridade para autenticação, autorização e execução dos casos de uso. Os detalhes de encaminhamento de cookies, CSRF, cabeçalhos e topologia serão definidos na implementação (ADR-0011). O diretório `packages/shared` será criado somente se houver código compartilhado justificado. A estratégia geral de autenticação foi aprovada: cadastro/login por e-mail e senha, senhas armazenadas com hash Argon2id no backend, sessão por cookie HttpOnly/Secure/SameSite, interfaces no Next.js e validação de sessão/autorização no NestJS. A verificação de e-mail e a recuperação de senha fazem parte do MVP por mecanismos locais/simulados; a integração com serviço real de envio de e-mails fica desativada e fora do MVP, como evolução futura. A autenticação também contará com limitação de tentativas e bloqueio temporário progressivo, sem bloqueio permanente automático por tentativas; limites e durações serão definidos na especificação técnica. A política de sessões também define logout somente da sessão atual, revogação de todas as sessões após mudanças relevantes de credenciais ou estado da conta, e opção para encerrar as outras sessões manualmente; os detalhes estão no ADR-0014. Os parâmetros operacionais do Argon2id serão definidos e revisados durante a implementação. Os registros de sessão serão persistidos no PostgreSQL, com expiração após 30 minutos de inatividade e duração máxima absoluta de 24 horas desde a criação. A proteção CSRF aprovada utiliza token associado à sessão, enviado pelo frontend em cabeçalho próprio nas requisições mutáveis, e validação de Origin no backend. Os detalhes de transporte do token, política para requisições sem Origin e lista final de origens ainda serão definidos na implementação. Para processamento assíncrono, foram aprovados BullMQ e Redis; Redis será utilizado pelas filas, não como armazenamento de sessões. Consulte os [ADRs](docs/adr/README.md). A aplicação ainda não possui funcionalidades de produto implementadas.
 
-## 5.1. Decisões complementares de segurança e API (2026-11-28)
+## 6.1. Decisões complementares de segurança e API (2026-11-28)
 
 As decisões abaixo complementam e prevalecem sobre menções anteriores a detalhes ainda pendentes nos documentos relacionados:
 
@@ -96,7 +100,7 @@ O detalhamento numérico completo da progressão de bloqueios de autenticação 
 
 Estas decisões são documentais e ainda não representam funcionalidades implementadas ou testadas.
 
-## 6. Execução local
+## 7. Execução local
 
 Pré-requisitos aprovados:
 - Node.js 26.13.1.
@@ -125,7 +129,7 @@ pnpm --filter @juntosefaz/api build
 
 Com o servidor iniciado, o endpoint técnico provisório deverá responder em `http://localhost:3001/api/v1`.
 
-## 7. Qualidade e integração contínua
+## 8. Qualidade e integração contínua
 
 As ferramentas comuns foram configuradas na raiz do monorepo:
 - Prettier 3.10.1 para formatação.
@@ -146,7 +150,7 @@ Os comandos comuns foram executados localmente em 2026-11-28: `pnpm format:check
 
 A CI está configurada em `.github/workflows/ci.yml` para executar em push na `main` e Pull Requests direcionados à `main`. A primeira execução ainda precisa ser observada e validada. Consulte a TASK-004 e a Estratégia de Testes e CI.
 
-## 8. Variáveis de ambiente
+## 9. Variáveis de ambiente
 
 O arquivo `.env.example` será criado junto à configuração das aplicações. Ele conterá apenas nomes e placeholders, nunca credenciais reais.
 
@@ -155,7 +159,7 @@ Variáveis já identificadas:
 - `DATABASE_URL`: conexão do Prisma com o PostgreSQL; formato e escopo serão definidos na configuração da aplicação.
 - `REDIS_URL`: conexão do BullMQ com o Redis; formato e escopo serão definidos na configuração da aplicação.
 
-## 9. Uso de inteligência artificial
+## 10. Uso de inteligência artificial
 
 O ChatGPT foi utilizado como ferramenta de apoio nas etapas de pesquisa técnica, análise da documentação do gateway, organização dos requisitos e elaboração/revisão inicial da documentação do projeto.
 
@@ -163,7 +167,7 @@ A IA também foi utilizada como apoio na criação do esqueleto técnico inicial
 
 As decisões e os documentos devem ser revisados pelo responsável pelo projeto. Na implementação, qualquer código produzido com auxílio de IA deverá ser compreendido, revisado, executado e testado. Este registro será atualizado conforme o desenvolvimento avançar.
 
-## 10. Segurança e limitações
+## 11. Segurança e limitações
 
 - Nenhuma credencial real deve ser versionada.
 - Não utilizar credenciais de produção.
@@ -172,7 +176,7 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - Não declarar webhooks, reembolsos ou recursos externos como funcionais sem evidência verificável.
 - Não afirmar que funcionalidades planejadas já foram implementadas.
 
-## 11. Estado atual
+## 12. Estado atual
 
 - [x] Definição do produto e requisitos funcionais.
 - [x] Seleção do Juntos Se Faz Staging.
