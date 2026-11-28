@@ -437,13 +437,13 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - As informações exibidas deverão corresponder somente às solicitações, propostas, contratações e pagamentos do cliente autenticado.
 - O painel deverá permitir navegar para os detalhes de cada item, respeitando as permissões de acesso.
 
-## 10. Itens fora do MVP
+## 10. Painel do prestador\n\n- O prestador deverá ter um painel inicial com uma visão consolidada de suas oportunidades e serviços contratados.\n- O painel deverá apresentar solicitações abertas disponíveis para envio de propostas.\n- O painel deverá apresentar as propostas enviadas pelo prestador e seus respectivos estados.\n- O painel deverá destacar contratações aguardando a confirmação do pagamento inicial.\n- O painel deverá apresentar serviços em andamento e serviços que aguardam a ação do prestador para informar a conclusão.\n- O painel deverá apresentar serviços concluídos e o estado financeiro das contratações relacionadas, incluindo pagamentos pendentes quando aplicável.\n- O painel deverá apresentar notificações recentes e permitir acessar a central de notificações.\n- As informações exibidas deverão corresponder somente às propostas e contratações do prestador autenticado, além das solicitações abertas disponibilizadas publicamente para propostas.\n- O painel deverá permitir navegar para os detalhes de cada item, respeitando as permissões de acesso.\n\n## 10. Itens fora do MVP
 
 - Favoritos de prestadores pelos clientes ficarão para uma evolução futura e não farão parte do MVP.
 
 - Avaliações e comentários de clientes sobre prestadores serão considerados para uma evolução futura e não farão parte do MVP.
 
-## 11. Próximos tópicos a especificar
+## 12. Próximos tópicos a especificar
 
 - Requisitos detalhados de autenticação e autorização;
 - Critérios, permissões administrativas e decisões do fluxo de ocorrências;
