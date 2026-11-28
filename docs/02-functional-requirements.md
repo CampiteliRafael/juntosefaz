@@ -188,12 +188,14 @@ A plataforma terá dois tipos distintos de conta:
 ### 6.3. Regras da análise administrativa
 
 - A ocorrência deverá ficar vinculada à contratação e identificar quem a abriu, o motivo, a descrição e as datas relevantes.
-- A outra parte deverá ter oportunidade de apresentar sua resposta dentro de um prazo definido pela plataforma.
+- A outra parte deverá ter 48 horas, contadas a partir da notificação, para apresentar sua resposta.
+- Se não houver resposta dentro das 48 horas, o administrador poderá analisar a ocorrência com as informações disponíveis.
+- A ausência de resposta não representa, por si só, reconhecimento de culpa ou confirmação das alegações; a decisão deverá considerar as evidências e o histórico disponíveis.
 - As partes poderão anexar evidências pertinentes, respeitando limites de formato e tamanho que serão definidos na especificação técnica.
 - O administrador deverá consultar o histórico da contratação, os pagamentos e as informações apresentadas por ambas as partes.
 - A decisão deverá registrar o responsável pela análise, a conclusão, a justificativa e as ações determinadas.
 - O sistema deverá manter um histórico auditável das alterações e decisões da ocorrência.
-- Prazos de resposta, permissões administrativas e critérios objetivos de decisão ainda serão definidos.
+- As permissões administrativas e os critérios objetivos de decisão ainda serão definidos.
 
 ### 6.4. Regras financeiras e pontos pendentes
 
@@ -213,7 +215,7 @@ A plataforma terá dois tipos distintos de conta:
 - O cancelamento consensual e seus termos deverão ficar registrados no histórico da contratação.
 - Essa regra de não reembolso não se aplica quando a ocorrência for julgada procedente contra o prestador; nesse caso prevalece o direito ao reembolso integral dos valores pagos.
 - A política de retenção do pagamento inicial deverá ser apresentada ao cliente antes da contratação e submetida à validação jurídica quanto à sua compatibilidade com a legislação aplicável, especialmente as normas de proteção ao consumidor.
-- Cancelamentos consensuais e desistências por outros motivos ainda precisam de regras específicas.
+- Os procedimentos operacionais para executar e acompanhar reembolsos, bem como os critérios de análise de ocorrências, serão detalhados na especificação técnica e após a escolha do gateway.
 
 ## 7. Próximos tópicos a especificar
 
