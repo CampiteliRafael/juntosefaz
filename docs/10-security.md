@@ -15,6 +15,10 @@
 
 ## 2. Identidade e acesso
 
+Estratégia geral aprovada: cadastro e login por e-mail e senha, com sessão identificada por cookie `HttpOnly`, `Secure` e `SameSite`. O Next.js fornece as interfaces; o NestJS autentica, valida sessões e aplica autorização no backend.
+
+Detalhes ainda pendentes de definição: armazenamento e ciclo de vida das sessões, duração e escopo do cookie, proteção CSRF, configuração CORS, algoritmo/parâmetros de hash, verificação e recuperação de conta e limitação de tentativas. Não tratar esses detalhes como implementados até que sejam definidos, codificados e testados.
+
 - Armazenar senhas somente com algoritmo de hash apropriado e parâmetros atualizados, caso a aplicação gerencie senhas.
 - Proteger sessões e tokens contra exposição.
 - Aplicar autorização no backend em toda operação protegida.
