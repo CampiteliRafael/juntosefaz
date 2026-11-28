@@ -1,6 +1,6 @@
 # Estratégia de Testes e Integração Contínua
 
- > Status: Prettier, ESLint e Vitest configurados e validados localmente em 2026-11-28. O lockfile está versionado e a instalação frozen da TASK-001 foi validada. O workflow GitHub Actions foi criado; a primeira execução falhou na configuração do cache por a etapa de instalação do pnpm estar depois do setup-node. A ordem foi corrigida e a nova execução precisa ser validada.
+ > Status: Prettier, ESLint e Vitest configurados e validados localmente em 2026-11-28. O lockfile está versionado e a instalação frozen da TASK-001 foi validada. O workflow GitHub Actions foi criado; a primeira execução falhou na configuração do cache porque o pnpm ainda não estava instalado. A ordem das etapas foi corrigida e a nova execução está aguardando validação.
 
 ## 1. Objetivo
 
@@ -97,7 +97,7 @@ Prettier e ESLint têm responsabilidades separadas. O comando format altera arqu
 
 ## 7. Política de GitHub Actions
 
-O workflow ainda não foi criado. A pré-condição de instalação determinística foi atendida: em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace. O workflow inicial foi criado em `.github/workflows/ci.yml`. A primeira execução no GitHub ainda precisa ser observada e validada.
+A pré-condição de instalação determinística foi atendida: em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace. O workflow inicial foi criado em `.github/workflows/ci.yml`. A primeira execução no GitHub ainda precisa ser observada e validada.
 
 O workflow deverá:
 - Rodar em Pull Requests direcionados à branch principal e em push na branch principal.
