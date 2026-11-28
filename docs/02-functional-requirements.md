@@ -130,6 +130,7 @@ O sinal e o saldo serão calculados automaticamente pelo sistema como 50% do val
 | `ACCEPTED` | Proposta aceita pelo cliente. |
 | `REJECTED` | Proposta recusada pelo cliente ou automaticamente encerrada após outra proposta ser aceita. |
 | `WITHDRAWN` | Proposta retirada pelo prestador antes da decisão do cliente. |
+| `CANCELLED` | Proposta aceita cuja contratação foi cancelada por falta de confirmação do pagamento inicial no prazo definido. |
 
 ### 2.4. Regras de negócio
 
@@ -143,6 +144,7 @@ O sinal e o saldo serão calculados automaticamente pelo sistema como 50% do val
 - A retirada só é permitida enquanto ela estiver no estado `PENDING`.
 - Quando uma proposta for aceita, todas as demais propostas `PENDING` da mesma solicitação passam automaticamente para `REJECTED`.
 - Uma proposta aceita, recusada ou retirada não pode voltar ao estado `PENDING`.
+- Uma proposta aceita poderá passar para `CANCELLED` exclusivamente quando a contratação correspondente for cancelada por falta de confirmação do pagamento inicial dentro do prazo de 24 horas; a transição deverá permanecer registrada no histórico.
 - Uma proposta aceita não pode ser alterada ou retirada.
 - A aceitação da proposta, a mudança da solicitação para `CONTRACTED` e a rejeição das demais propostas devem ser realizadas de forma atômica, evitando estados inconsistentes e contratações duplicadas.
 
@@ -157,11 +159,16 @@ O sinal e o saldo serão calculados automaticamente pelo sistema como 50% do val
 | `COMPLETED` | Prestador informou que concluiu o serviço. |
 | `AWAITING_FINAL_PAYMENT` | Serviço concluído e pagamento do saldo disponibilizado ao cliente. |
 | `PAID` | Pagamentos inicial e final confirmados; contratação financeiramente quitada. |
-| `CANCELLED` | Contratação cancelada conforme regras que ainda serão especificadas. |
+| `CANCELLED` | Contratação cancelada conforme as regras de negócio, incluindo a falta de confirmação do pagamento inicial dentro do prazo. |
 
 ### 3.2. Regras de negócio
 
 - A aceitação de uma proposta cria uma contratação no estado `AWAITING_INITIAL_PAYMENT`.
+- O cliente terá 24 horas, contadas a partir da aceitação da proposta, para que o pagamento inicial seja confirmado pelo gateway.
+- Se o pagamento inicial não for confirmado dentro das 24 horas, a contratação deverá ser cancelada automaticamente e a proposta correspondente passará para `CANCELLED`.
+- Após esse cancelamento, a solicitação voltará para `OPEN` somente se ainda estiver dentro do prazo original de validade de 7 dias; caso contrário, deverá permanecer ou passar para `EXPIRED`.
+- As demais propostas anteriormente recusadas permanecerão `REJECTED` e não serão reabertas.
+- Se a solicitação voltar para `OPEN`, os prestadores poderão enviar novas propostas, respeitando as regras de uma proposta ativa por prestador e o prazo original da solicitação.
 - A contratação só passa para `IN_PROGRESS` depois que o gateway confirmar o pagamento do sinal.
 - O prestador só pode iniciar a execução quando a contratação estiver em `IN_PROGRESS`.
 - O prestador pode informar a conclusão do serviço quando a contratação estiver em `IN_PROGRESS`.
@@ -205,6 +212,9 @@ Cada etapa terá seu próprio registro, identificador interno e referência da t
 ### 4.3. Regras de negócio
 
 - O pagamento inicial deve ser criado após a aceitação da proposta.
+- O prazo de 24 horas para confirmação do pagamento inicial começa no momento da aceitação da proposta.
+- Ao atingir o prazo sem confirmação, o sistema deverá encerrar a tentativa de pagamento conforme o suporte do gateway, cancelar a contratação e atualizar a proposta correspondente para `CANCELLED`.
+- A expiração do prazo interno não poderá ser tratada como confirmação de falha ou cancelamento no gateway sem que o estado da transação seja verificado; a integração deverá reconciliar a situação para evitar pagamentos tardios ou estados financeiros inconsistentes.
 - O pagamento final só pode ser criado ou disponibilizado após a conclusão do serviço.
 - O valor de cada etapa corresponde a 50% do valor total da proposta aceita, respeitando a precisão monetária e a regra de arredondamento que será definida na especificação técnica.
 - Uma falha no pagamento inicial não autoriza o início do serviço.
