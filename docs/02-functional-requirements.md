@@ -892,6 +892,14 @@ A ordenação padrão, os limites de tamanho de página e os demais parâmetros 
 
 ## 12. Itens fora do MVP
 
+Os itens abaixo não fazem parte do MVP e ficam reservados para evoluções futuras:
+
+- **Favoritos de prestadores pelos clientes:** permitir que clientes salvem prestadores para consulta posterior.
+- **Avaliações e comentários sobre prestadores:** permitir avaliações públicas e comentários após a prestação do serviço.
+
+Esses recursos não são necessários para completar o fluxo principal da plataforma — solicitação, proposta, contratação, execução e pagamento — e sua ausência não impede o funcionamento do MVP.
+
+
 - Favoritos de prestadores pelos clientes ficarão para uma evolução futura e não farão parte do MVP.
 - Avaliações e comentários de clientes sobre prestadores serão considerados para uma evolução futura e não farão parte do MVP.
 
