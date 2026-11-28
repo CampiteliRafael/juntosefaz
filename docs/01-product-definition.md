@@ -23,7 +23,22 @@ Entregar uma aplicação web funcional que demonstre:
 - Criação e acompanhamento de pagamentos por meio de um gateway em ambiente Sandbox/Staging;
 - Persistência dos dados e consistência dos estados da contratação e das transações.
 
-## 4. Perfis de usuário
+O objetivo de qualidade é buscar a maior pontuação possível em todos os critérios do desafio: funcionalidade, integração com gateway, organização e qualidade do código, segurança e validação, experiência do usuário e documentação.
+
+## 4. Princípios de execução e qualidade
+
+- Planejar os requisitos e as decisões técnicas antes de implementar funcionalidades relevantes.
+- Relacionar cada critério de avaliação a funcionalidades, testes e evidências verificáveis.
+- Desenvolver e testar incrementalmente, mantendo o sistema executável.
+- Priorizar integração real em Sandbox/Staging, sem simular confirmações de pagamento como se fossem reais.
+- Aplicar autenticação, autorização por perfil, validação de entradas, tratamento consistente de erros e proteção de credenciais.
+- Avaliar diferenciais do desafio pelo impacto na avaliação, risco e custo de implementação.
+- Manter a documentação alinhada ao comportamento efetivamente implementado.
+- Registrar o uso de ferramentas de IA, as etapas em que foram utilizadas e as revisões e validações realizadas pelo candidato.
+
+A meta de buscar pontuação máxima orienta o planejamento, mas não representa garantia de nota. A qualidade será demonstrada por funcionalidades concluídas, testes e evidências de execução.
+
+## 5. Perfis de usuário
 
 ### Cliente
 
@@ -42,7 +57,7 @@ Entregar uma aplicação web funcional que demonstre:
 - Acompanhar propostas enviadas e contratações aceitas;
 - Atualizar o serviço para concluído.
 
-## 5. Jornada principal
+## 6. Jornada principal
 
 1. O cliente cria uma solicitação, descrevendo o serviço desejado e as informações necessárias.
 2. O prestador consulta solicitações disponíveis e seleciona uma para avaliar.
@@ -54,7 +69,7 @@ Entregar uma aplicação web funcional que demonstre:
 8. O sistema disponibiliza a cobrança do saldo ao cliente.
 9. Após a confirmação do pagamento final, a contratação fica financeiramente quitada.
 
-## 6. Regra de pagamento
+## 7. Regra de pagamento
 
 O valor total aceito pelo cliente será dividido em duas cobranças independentes:
 
@@ -67,7 +82,7 @@ Cada etapa deverá possuir seu próprio registro de pagamento e status. A aplica
 
 Nesta versão do produto, as duas cobranças serão tratadas como transações independentes. Não está previsto implementar divisão automática de valores, carteira digital, custódia ou repasse financeiro ao prestador.
 
-## 7. Escopo inicial
+## 8. Escopo inicial
 
 O foco será entregar o fluxo principal de ponta a ponta:
 
@@ -82,7 +97,20 @@ O foco será entregar o fluxo principal de ponta a ponta:
 - Persistência das informações;
 - Validação de dados e tratamento de erros.
 
-## 8. Fora do escopo inicial
+## 9. Diferenciais a planejar
+
+A implementação será avaliada conforme viabilidade e aderência aos critérios do desafio:
+
+- Histórico de transações;
+- Webhooks, caso suportados pelo gateway;
+- Testes automatizados;
+- Docker e Docker Compose;
+- Deploy acessível para avaliação;
+- Documentação da API;
+- Boas práticas de segurança;
+- Interface responsiva e consistente.
+
+## 10. Fora do escopo inicial
 
 Para manter o projeto viável dentro do prazo do desafio, não estão previstos inicialmente:
 
@@ -97,7 +125,7 @@ Para manter o projeto viável dentro do prazo do desafio, não estão previstos 
 
 Esses itens poderão ser reconsiderados apenas se o fluxo obrigatório estiver concluído e testado.
 
-## 9. Premissas e decisões pendentes
+## 11. Premissas e decisões pendentes
 
 - O gateway será utilizado exclusivamente em ambiente Sandbox/Staging, sem movimentação de dinheiro real.
 - O gateway ainda será escolhido após análise da documentação e dos recursos disponíveis.
@@ -105,6 +133,6 @@ Esses itens poderão ser reconsiderados apenas se o fluxo obrigatório estiver c
 - Regras detalhadas para cancelamentos, falhas, expiração de propostas e reembolsos ainda serão especificadas.
 - O nome, identidade visual e tecnologias serão definidos em etapas posteriores.
 
-## 10. Critério de sucesso
+## 12. Critério de sucesso
 
 O produto será considerado funcional quando um cliente conseguir criar uma solicitação, um prestador enviar uma proposta, o cliente aceitá-la, realizar o pagamento do sinal, acompanhar a contratação, e concluir o pagamento do saldo após a conclusão do serviço — com os dados persistidos e os estados refletindo corretamente as confirmações do gateway.
