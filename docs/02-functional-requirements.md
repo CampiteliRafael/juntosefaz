@@ -717,3 +717,13 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - O administrador impedido não poderá decidir sobre a própria solicitação de impedimento nem sobre a ocorrência relacionada.
 - A declaração de impedimento, sua avaliação, a decisão administrativa e eventual reatribuição deverão ser registradas em auditoria, com responsáveis, data/hora e justificativa.
 - Se o SUPER_ADMIN estiver impedido, deverá ser utilizado um procedimento de substituição por outro SUPER_ADMIN não impedido; o fluxo de contingência para ausência de outro SUPER_ADMIN será definido na especificação técnica.
+
+### 7.7. Prazo para início da análise administrativa
+
+- Após a atribuição de uma ocorrência, o administrador responsável deverá iniciar sua análise em até 48 horas.
+- Considera-se início da análise o registro de uma primeira ação administrativa pertinente, como revisar as informações e evidências, solicitar esclarecimentos ou registrar uma manifestação de andamento.
+- Se não for possível iniciar ou concluir a análise no prazo esperado, o administrador deverá registrar uma justificativa.
+- Quando houver necessidade de prorrogação que afete a previsão de conclusão, as partes envolvidas deverão ser informadas por notificação interna, sem exposição de informações administrativas restritas.
+- A prorrogação não poderá eliminar os direitos de manifestação ou contestação das partes, nem alterar automaticamente os estados da contratação ou dos pagamentos.
+- O prazo, a justificativa, as comunicações e as ações realizadas deverão permanecer registrados para auditoria.
+- Regras de escalonamento quando o prazo não for cumprido serão definidas na especificação técnica.
