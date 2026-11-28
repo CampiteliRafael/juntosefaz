@@ -1,6 +1,6 @@
 # Estratégia de Testes e Integração Contínua
 
-> Status: Prettier, ESLint e Vitest configurados com scripts reais na raiz; validação local pendente. Workflow GitHub Actions bloqueado até lockfile versionado e instalação frozen da TASK-001.
+> Status: Prettier, ESLint e Vitest configurados e validados localmente em 2026-11-28. O lockfile está versionado; workflow GitHub Actions permanece bloqueado até a instalação frozen da TASK-001 ser validada.
 
 ## 1. Objetivo
 
@@ -89,7 +89,7 @@ Scripts disponíveis no manifesto raiz:
 | `pnpm build` | Gerar os builds web e API |
 | `pnpm check` | Executar format:check, lint, typecheck, test e build em sequência |
 
-A configuração do Vitest está na raiz e procura testes em apps/*/src com sufixos .spec.ts ou .test.ts. Os testes iniciais são executados em ambiente Node, sem banco de dados, Redis ou rede externa.
+A configuração do Vitest está na raiz e procura testes em apps/*/src com sufixos .spec.ts ou .test.ts. Os testes iniciais são executados em ambiente Node, sem banco de dados, Redis ou rede externa. Em 2026-11-28, `pnpm test` passou: 1 arquivo e 1 teste aprovados.
 
 A aplicação web atual contém somente uma página placeholder estática. Testes unitários de UI permanecem N/A até existir comportamento isolado relevante. A API possui um teste unitário do retorno técnico do AppController.
 
