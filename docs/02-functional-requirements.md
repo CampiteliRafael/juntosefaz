@@ -6,6 +6,23 @@
 
 ## 1. Solicitações de serviço
 
+### 1.0. Classificação de escopo
+
+Todos os requisitos desta seção fazem parte do **MVP**. Solicitações são o ponto de entrada do fluxo de contratação; sem elas, clientes não conseguem descrever a necessidade e prestadores não conseguem enviar propostas.
+
+| Funcionalidade | Escopo | Observação |
+|---|---|---|
+| Criar, listar e consultar solicitações conforme o papel | MVP | Cliente acessa as próprias; prestador consulta as abertas disponíveis. |
+| Categorias predefinidas e filtro por categoria | MVP | Inclui a categoria OTHER. |
+| Modalidade presencial/remota e localização condicional | MVP | Cidade e estado obrigatórios para presencial. |
+| Campos obrigatórios e prazo desejado de execução | MVP | Prazo desejado é distinto da validade da solicitação. |
+| Anexos opcionais de referência | MVP | Devem ter validação de tipo/tamanho e acesso autorizado. |
+| Estados OPEN, CONTRACTED, CANCELLED e EXPIRED | MVP | Inclui transições e bloqueios de operações incompatíveis. |
+| Validade padrão de sete dias e expiração automática | MVP | Expiração impede novas propostas e aceitação. |
+| Cancelamento antes da contratação | MVP | Preserva registro e histórico; não há exclusão definitiva. |
+| Proteção de endereço e dados privados | MVP | Endereço completo não é público; compartilhamento somente quando necessário após contratação. |
+
+
 ### 1.1. Atores
 
 - **Cliente:** cria, consulta e acompanha suas próprias solicitações.
