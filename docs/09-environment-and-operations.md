@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: workspace pnpm configurado na raiz e estrutura inicial da aplicação web Next.js criada. Lockfile, instalação de dependências, validação da aplicação, API e infraestrutura permanecem pendentes.
+> Status: workspace pnpm configurado e aplicação web Next.js criada. Instalação local, typecheck, build de produção e smoke test HTTP da aplicação web foram validados. Lockfile/frozen install do workspace, API e infraestrutura permanecem pendentes.
 
 ## 1. Objetivo
 
@@ -13,7 +13,7 @@ O repositório utiliza pnpm workspaces com a seguinte organização:
 - `apps/api`: API NestJS (ainda não criada).
 - `packages/shared`: opcional, somente para código compartilhado que tenha consumidores reais nos dois lados.
 
-O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. O lockfile ainda precisa ser gerado e validado com a versão fixada; a instalação das dependências e a validação do build permanecem pendentes.
+O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. A aplicação web foi instalada e validada localmente com pnpm 12.18.0: typecheck e build de produção aprovados, além de servidor de desenvolvimento iniciado com resposta `GET / 200`. O lockfile raiz ainda precisa ser versionado e validado com instalação frozen; essa pendência permanece na TASK-001.
 
 ## 3. Ambientes
 
@@ -78,7 +78,7 @@ Na raiz do repositório, após a geração/atualização do lockfile e a instala
 - `pnpm --filter @juntosefaz/web build`: gera o build de produção.
 - `pnpm --filter @juntosefaz/web start`: inicia o servidor de produção após o build.
 
-Os comandos estão declarados nos manifests, mas ainda não foram executados neste ciclo. Não considerar a aplicação validada até executar typecheck, build e smoke test local.
+Os comandos `dev`, `typecheck` e `build` foram executados localmente na aplicação web. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A validação determinística do workspace permanece pendente até versionar o lockfile e executar instalação frozen (TASK-001).
 
 ## 8. Diagnóstico
 
