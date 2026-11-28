@@ -17,14 +17,14 @@
 
 Estratégia geral aprovada: cadastro e login por e-mail e senha, com sessão identificada por cookie `HttpOnly`, `Secure` e `SameSite`. O Next.js fornece as interfaces; o NestJS autentica, valida sessões e aplica autorização no backend.
 
-Os registros de sessão serão persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. A política aprovada é expirar sessões após 30 minutos de inatividade, com duração máxima absoluta de 24 horas desde a criação; atividade válida renova somente o prazo de inatividade.
+Os registros de sessão serão persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. O navegador acessará a API por um BFF/Proxy no Next.js; esse encaminhamento não transfere ao BFF a autoridade de autenticação ou autorização, que permanece no NestJS. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. A política aprovada é expirar sessões após 30 minutos de inatividade, com duração máxima absoluta de 24 horas desde a criação; atividade válida renova somente o prazo de inatividade.
 
 ### Proteção CSRF aprovada
 
 Como a autenticação utiliza cookies enviados automaticamente pelo navegador, a aplicação adotará proteção CSRF baseada em token, complementada por validação da origem:
 
 - O NestJS será responsável por emitir e validar um token CSRF associado à sessão autenticada.
-- O Next.js obterá o token por um mecanismo disponibilizado pela API e o enviará em um cabeçalho HTTP próprio nas requisições que alteram estado.
+- O Next.js obterá o token por um mecanismo disponibilizado pela API e o enviará em um cabeçalho HTTP próprio nas requisições que alteram estado. Como o Next.js atua como BFF/Proxy, o encaminhamento deverá preservar o cabeçalho CSRF e os elementos de sessão necessários de forma explícita e segura.
 - O backend exigirá e validará o token nas operações mutáveis, incluindo métodos como POST, PUT, PATCH e DELETE. Requisições de leitura não deverão provocar alterações de estado.
 - O backend validará o cabeçalho `Origin` contra uma lista explícita de origens autorizadas. A política para requisições sem Origin e eventual uso de Referer como fallback será definida na implementação, sem aceitar origem arbitrária.
 - Os atributos `SameSite`, `HttpOnly` e `Secure` permanecem como camadas complementares; não substituem a validação do token CSRF.
