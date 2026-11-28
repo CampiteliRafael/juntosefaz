@@ -19,7 +19,7 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 
 - O Next.js implementará as interfaces de cadastro, login e estado de autenticação.
 - O NestJS será responsável por autenticar credenciais, validar sessões e aplicar autorização em cada operação protegida.
-- Senhas serão armazenadas somente como hashes produzidos por algoritmo apropriado e configuração segura; algoritmo e parâmetros exatos serão definidos na implementação, após avaliação técnica.
+- Senhas serão armazenadas somente como hashes Argon2id, gerados no backend NestJS. Os parâmetros exatos de memória, iterações e paralelismo serão definidos e revisados durante a implementação, conforme recomendações de segurança vigentes (ADR-0012).
 - A sessão será identificada por cookie com atributos **HttpOnly**, **Secure** e **SameSite**.
 - A sessão expirará após **30 minutos de inatividade**.
 - A duração máxima absoluta será de **24 horas (1 dia)** a partir da criação da sessão, mesmo que haja atividade contínua.
@@ -42,7 +42,7 @@ Esta ADR não define:
 - Nome, domínio e path do cookie, além dos detalhes técnicos da renovação do identificador da sessão.
 - Endpoint e formato de entrega do token CSRF, cabeçalho HTTP, ciclo de renovação e comportamento para requisições sem Origin.
 - Lista final de origens autorizadas e configuração CORS.
-- Algoritmo e parâmetros exatos de hash de senha.
+- Parâmetros operacionais do Argon2id para hash de senha (algoritmo definido no ADR-0012).
 - Verificação de e-mail, recuperação de senha, bloqueio de conta e limitação de tentativas.
 - Estratégia de comunicação Next.js ↔ NestJS (proxy/BFF ou comunicação direta).
 
