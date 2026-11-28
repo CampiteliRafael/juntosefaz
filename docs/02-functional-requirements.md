@@ -727,3 +727,13 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - A prorrogação não poderá eliminar os direitos de manifestação ou contestação das partes, nem alterar automaticamente os estados da contratação ou dos pagamentos.
 - O prazo, a justificativa, as comunicações e as ações realizadas deverão permanecer registrados para auditoria.
 - Regras de escalonamento quando o prazo não for cumprido serão definidas na especificação técnica.
+
+### 7.8. Prazo para conclusão da análise administrativa
+
+- O administrador responsável deverá concluir a análise da ocorrência em até 5 dias corridos, contados a partir do início efetivo da análise.
+- A conclusão deverá incluir o resultado, a justificativa, as alegações consideradas, as evidências avaliadas e as consequências contratuais ou financeiras aplicáveis, quando houver.
+- Quando forem necessários esclarecimentos ou evidências adicionais que impeçam a conclusão no prazo, o administrador poderá solicitar prorrogação mediante justificativa registrada.
+- A prorrogação e a nova previsão de conclusão deverão ser comunicadas às partes por notificação interna, preservando informações administrativas restritas.
+- A prorrogação não poderá eliminar os direitos de manifestação ou contestação das partes, nem alterar automaticamente os estados da contratação ou dos pagamentos.
+- O prazo original, as solicitações de prorrogação, as justificativas, as comunicações e a conclusão deverão permanecer registrados para auditoria.
+- Limites de prorrogação e medidas de escalonamento por atraso serão definidos na especificação técnica.
