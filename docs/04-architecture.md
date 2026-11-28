@@ -1,6 +1,6 @@
 # Arquitetura da Aplicação
 
-> Status: arquitetura lógica inicial. Decisões de stack, infraestrutura e implantação permanecem pendentes até a seleção e validação das tecnologias.
+> Status: arquitetura lógica inicial. TypeScript no frontend e backend e Next.js no frontend foram aprovados. Framework/runtime da API, persistência, infraestrutura e implantação permanecem pendentes.
 
 ## 1. Objetivo e princípios
 
@@ -98,11 +98,20 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 - Auditoria para decisões administrativas e alterações críticas.
 - Testes de autorização e isolamento entre usuários.
 
-## 8. Decisões pendentes
+## 8. Tecnologias aprovadas e decisões pendentes
+
+### 8.1. Aprovadas
+
+- **Linguagem compartilhada:** TypeScript no frontend e no backend.
+- **Frontend web:** Next.js, baseado em React.
+
+Essas escolhas definem apenas a linguagem e o framework da aplicação web. Não implicam, por si só, adoção de monorepo, API Routes/Route Handlers como backend principal, ORM, banco de dados ou infraestrutura específicos.
+
+### 8.2. Pendentes
 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
-- Linguagem, framework e estrutura definitiva do frontend.
 - Framework e runtime da API.
+- Estrutura de integração entre Next.js e a API (a definir conforme a escolha do backend).
 - Banco de dados e ferramenta de migrações.
 - Estratégia de autenticação e sessão.
 - Necessidade de Redis, filas e worker.
