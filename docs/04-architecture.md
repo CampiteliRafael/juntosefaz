@@ -116,7 +116,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
 - Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
-- Gerenciador de pacotes, organização do repositório e estratégia de monorepo.
+- Estratégia de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
 - Estratégia de autenticação e sessão.
 - Necessidade de Redis, filas e worker.
 - Estratégia de hospedagem e deploy.
