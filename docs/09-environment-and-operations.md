@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: especificação inicial. Comandos, portas, serviços e versões serão preenchidos após a definição da stack e a criação dos arquivos de infraestrutura.
+> Status: especificação inicial. TypeScript, Next.js, NestJS e PostgreSQL foram aprovados. Comandos, portas, serviços e versões serão preenchidos após a definição das ferramentas restantes e a criação dos arquivos de infraestrutura.
 
 ## 1. Objetivo
 
@@ -22,11 +22,11 @@ O projeto deverá manter um `.env.example` atualizado com nomes e descrições, 
 Variáveis já identificadas:
 - `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer de Staging, somente no backend.
 
-Outras variáveis serão adicionadas quando banco, autenticação, frontend e infraestrutura forem definidos. Não duplicar segredos em variáveis públicas do frontend.
+PostgreSQL foi escolhido; variáveis de conexão, autenticação, frontend e infraestrutura serão definidas junto ao esqueleto da aplicação. Não duplicar segredos em variáveis públicas do frontend.
 
 ## 4. Docker e Docker Compose
 
-O Compose deverá permitir iniciar os serviços necessários com um comando e manter dados persistentes apenas onde necessário. A composição final dependerá das tecnologias escolhidas.
+O Compose deverá permitir iniciar os serviços necessários com um comando e manter dados persistentes apenas onde necessário. A composição deverá incluir PostgreSQL; os demais serviços dependerão das decisões restantes.
 
 Requisitos:
 - Healthchecks para serviços que suportarem.
