@@ -529,16 +529,23 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O prestador poderá reativar o perfil quando desejar, desde que a conta esteja ativa e em situação regular.
 - A ativação e desativação deverão ser validadas no back-end e registradas no histórico de auditoria.
 
-### 5.9. Segurança de sessão
+### 5.9. Segurança e gerenciamento de sessão
 
 - O acesso autenticado deverá utilizar sessões com prazo de validade.
-- Ao realizar logout, a sessão correspondente deverá ser invalidada, impedindo sua reutilização.
+- Ao realizar logout, somente a sessão correspondente deverá ser invalidada, impedindo sua reutilização.
+- Após alteração autenticada de senha, redefinição de senha pelo fluxo de recuperação ou alteração de e-mail confirmada, todas as sessões existentes deverão ser invalidadas, inclusive a sessão atual; será necessário realizar novo login.
+- O bloqueio administrativo da conta deverá invalidar todas as sessões e impedir novas autenticações enquanto o bloqueio estiver ativo. Após desbloqueio, o usuário deverá autenticar-se novamente.
+- A desativação ou o encerramento da conta deverá invalidar todas as sessões e impedir novos acessos conforme o processo de encerramento e o tratamento de obrigações pendentes.
+- O usuário deverá poder encerrar todas as outras sessões da conta, preservando a sessão utilizada para solicitar a operação. Não será necessário painel completo de dispositivos no MVP.
+- O bloqueio temporário progressivo decorrente exclusivamente de tentativas de autenticação deverá impedir novas autenticações durante o período de bloqueio, sem invalidar automaticamente sessões já autenticadas. Bloqueio administrativo por suspeita de comprometimento seguirá a regra de invalidação de todas as sessões.
+- A desativação do perfil público de prestador não deverá invalidar a sessão da conta; deverá aplicar somente as restrições funcionais previstas para o perfil inativo.
+- A estratégia de renovação deverá gerar identificador de sessão novo após autenticação bem-sucedida, sem reutilizar identificadores anteriores.
 - A estratégia de renovação de sessão deverá utilizar mecanismos seguros compatíveis com a arquitetura de autenticação escolhida.
 - Rotas e operações protegidas deverão validar a autenticação e as permissões no back-end; a proteção apenas na interface não será suficiente.
 - O sistema deverá limitar tentativas de autenticação para reduzir tentativas automatizadas de acesso indevido.
 - Ao atingir os limites definidos, deverá aplicar bloqueio temporário progressivo, sem bloqueio permanente automático da conta por tentativas de autenticação.
 - Os limites de tentativas, janela de contagem, progressão e duração dos bloqueios, escopo de aplicação e mecanismos para mitigar abuso serão definidos na especificação técnica.
-- Duração da sessão, renovação, armazenamento de credenciais de sessão e parâmetros operacionais de limitação de tentativas serão definidos na especificação técnica, considerando os mecanismos seguros disponíveis na stack escolhida.
+- A duração da sessão permanece de 30 minutos de inatividade, com limite absoluto de 24 horas desde a criação. Detalhes de renovação, armazenamento, revogação e limpeza serão definidos na especificação técnica.
 
 ### 5.10. Regras de negócio
 
