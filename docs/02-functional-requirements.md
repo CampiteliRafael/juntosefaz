@@ -305,6 +305,9 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 
 - O perfil deverá estar associado a uma conta PROVIDER com endereço de e-mail confirmado.
 - O prestador poderá atualizar suas informações de perfil; os campos e regras de validação serão definidos na especificação técnica.
+- O prestador poderá desativar temporariamente e reativar seu perfil, desde que a conta esteja em situação regular.
+- Enquanto o perfil estiver inativo, não deverá aparecer nas buscas públicas e o prestador não poderá enviar novas propostas.
+- A desativação não excluirá nem cancelará propostas já enviadas ou contratações existentes; esses registros e seus históricos serão preservados e continuarão sujeitos às regras próprias de cada fluxo.
 - O sistema não deverá expor endereço residencial ou outros dados pessoais desnecessários.
 - A apresentação do perfil deverá respeitar as permissões e regras de privacidade da plataforma.
 
