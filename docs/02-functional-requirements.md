@@ -199,6 +199,26 @@ O sinal e o saldo serão calculados automaticamente pelo sistema como 50% do val
 
 ## 3. Contratação e execução do serviço
 
+### 3.0. Classificação de escopo
+
+Todos os requisitos desta seção fazem parte do **MVP**. A contratação coordena a execução do serviço e as duas etapas de pagamento, mantendo seus estados independentes dos estados das transações.
+
+| Funcionalidade | Escopo | Observação |
+|---|---|---|
+| Criar contratação após aceitar proposta | MVP | Estado inicial AWAITING_INITIAL_PAYMENT. |
+| Aguardar confirmação do sinal | MVP | Prazo de 24 horas desde a aceitação; consultar/reconciliar gateway antes de cancelar por prazo. |
+| Cancelar por ausência de confirmação do sinal | MVP | Cancelar contratação e proposta relacionada; reabrir solicitação somente se ainda estiver dentro dos sete dias originais. |
+| Iniciar execução após sinal confirmado | MVP | Estado passa para IN_PROGRESS; não basta uma confirmação do front-end. |
+| Registrar conclusão pelo prestador | MVP | Somente o prestador participante, enquanto IN_PROGRESS. |
+| Disponibilizar pagamento final após conclusão | MVP | Estado de contratação passa a aguardar pagamento final. |
+| Prazo de 24 horas para pagamento final | MVP | Atraso não cancela automaticamente a contratação; permanece pendente e gera notificação. |
+| Confirmar quitação após as duas etapas pagas | MVP | Estado PAID somente quando sinal e saldo estiverem confirmados. |
+| Estados e transições da contratação | MVP | Inclui AWAITING_INITIAL_PAYMENT, IN_PROGRESS, COMPLETED, AWAITING_FINAL_PAYMENT, PAID e CANCELLED, respeitando a semântica definida. |
+| Permissões e integridade do fluxo | MVP | Somente participantes autorizados executam ações; transições validadas no back-end. |
+| Cancelamentos e ocorrências | MVP | Aplicar políticas definidas na seção 6, sem presumir reembolso antes da confirmação do gateway. |
+| Separação entre contratação e pagamentos | MVP | A contratação não substitui nem agrega os estados individuais das transações. |
+
+
 ### 3.1. Estados da contratação
 
 | Estado | Significado |
