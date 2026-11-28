@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: workspace pnpm configurado e aplicação web Next.js criada. Instalação local, typecheck, build de produção e smoke test HTTP da aplicação web foram validados. Lockfile/frozen install do workspace, validação local da API e infraestrutura permanecem pendentes.
+ > Status: workspace pnpm configurado; aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados individualmente para web e API. Lockfile/frozen install do workspace, qualidade centralizada/CI e infraestrutura permanecem pendentes.
 
 ## 1. Objetivo
 
@@ -10,10 +10,10 @@ Documentar como preparar, configurar, executar, testar e diagnosticar a aplicaç
 
 O repositório utiliza pnpm workspaces com a seguinte organização:
 - `apps/web`: aplicação Next.js.
-- `apps/api`: API NestJS (estrutura inicial criada; validação local pendente).
+- `apps/api`: API NestJS (estrutura inicial criada; instalação local, typecheck, build e smoke test HTTP validados).
 - `packages/shared`: opcional, somente para código compartilhado que tenha consumidores reais nos dois lados.
 
-O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. A API está sendo estruturada com NestJS 12.6.3, CLI 12.0.15 e TypeScript 6.0.3, utilizando ESM/NodeNext e Node.js 26.13.1. A aplicação web foi instalada e validada localmente com pnpm 12.18.0: typecheck e build de produção aprovados, além de servidor de desenvolvimento iniciado com resposta `GET / 200`. O lockfile raiz ainda precisa ser versionado e validado com instalação frozen; essa pendência permanece na TASK-001.
+O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. A API foi estruturada com NestJS 12.6.3, CLI 12.0.15 e TypeScript 6.0.3, utilizando ESM/NodeNext e Node.js 26.13.1. A aplicação web foi instalada e validada localmente com pnpm 12.18.0: typecheck e build de produção aprovados, além de servidor de desenvolvimento iniciado com resposta `GET / 200`. A API também foi instalada no workspace e validada localmente: typecheck e build aprovados, e `GET http://localhost:3001/api/v1` retornou `service=juntosefaz-api` e `status=ok`. O lockfile raiz ainda precisa ser versionado e validado com instalação frozen; essa pendência permanece na TASK-001.
 
 ## 3. Ambientes
 
@@ -78,7 +78,7 @@ Na raiz do repositório, após a geração/atualização do lockfile e a instala
 - `pnpm --filter @juntosefaz/web build`: gera o build de produção.
 - `pnpm --filter @juntosefaz/web start`: inicia o servidor de produção após o build.
 
-Os comandos `dev`, `typecheck` e `build` da aplicação web foram executados localmente. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A API possui os scripts abaixo, ainda aguardando execução local e validação do endpoint técnico:
+Os comandos `dev`, `typecheck` e `build` da aplicação web foram executados localmente. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A API possui os scripts abaixo, já executados localmente sem erros:
 
 ```bash
 pnpm --filter @juntosefaz/api start:dev
@@ -86,7 +86,7 @@ pnpm --filter @juntosefaz/api typecheck
 pnpm --filter @juntosefaz/api build
 ```
 
-Com o servidor iniciado, validar `GET http://localhost:3001/api/v1` (TASK-003). A validação determinística do workspace permanece pendente até versionar o lockfile e executar instalação frozen (TASK-001).
+O endpoint `GET http://localhost:3001/api/v1` foi validado localmente (TASK-003). A validação determinística do workspace permanece pendente até versionar o lockfile e executar instalação frozen (TASK-001).
 
 ## 8. Diagnóstico
 
