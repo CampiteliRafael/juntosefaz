@@ -53,4 +53,5 @@ Fora do escopo desta Feature:
 - A configuração inicial do workspace foi incorporada à `main` pela PR #4.
 - TASK-001 está BLOCKED até que a instalação determinística do workspace seja comprovada com lockfile versionado e instalação frozen.
 - TASK-002 está DONE: instalação local confirmada com pnpm 12.18.0, typecheck e build aprovados, e smoke test local com `GET / 200`. Lint/Prettier ficam para TASK-004.
+- TASK-003 está IN_PROGRESS: estrutura NestJS 12.6.3 criada em `apps/api`; instalação, typecheck, build e smoke test HTTP ainda aguardam validação local.
 - A validação integrada da Feature permanece pendente; não registrar comandos como executados sem evidência.
