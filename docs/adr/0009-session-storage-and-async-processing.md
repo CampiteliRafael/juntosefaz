@@ -38,7 +38,8 @@ As escolhas devem manter a infraestrutura proporcional ao desafio e separar pers
 - A solução permanece em um monólito modular, sem exigir microserviços.
 
 ### Cuidados e decisões para a implementação
-- Definir o modelo físico, revogação e limpeza de sessões, além da estratégia de proteção contra CSRF e configuração de cookies/CORS. A política de expiração (30 minutos de inatividade e máximo absoluto de 24 horas) está aprovada.
+- Definir o modelo físico, revogação e limpeza de sessões. A política de expiração (30 minutos de inatividade e máximo absoluto de 24 horas) está aprovada.
+- A estratégia CSRF foi definida no ADR-0010: token associado à sessão e validação de Origin. Permanecem pendentes os detalhes de transporte do token, política para requisições sem Origin e configuração final de cookies/CORS.
 - Configurar Redis com controles de acesso e política de persistência/recuperação compatível com o ambiente.
 - Projetar jobs para suportar repetição, falhas, concorrência e idempotência; não presumir execução exatamente uma vez.
 - Persistir no PostgreSQL os resultados e estados de negócio relevantes. A existência ou conclusão de um job não equivale à confirmação de uma operação de negócio ou pagamento.
