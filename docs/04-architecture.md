@@ -1,6 +1,6 @@
 # Arquitetura da Aplicação
 
-> Status: arquitetura lógica inicial. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM/Prisma Migrate, persistência de sessões no PostgreSQL e BullMQ com Redis para filas foram aprovados. A implementação e a infraestrutura ainda não existem.
+> Status: arquitetura lógica aprovada como monólito modular. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM/Prisma Migrate, persistência de sessões no PostgreSQL e BullMQ com Redis para filas foram aprovados. A implementação e a infraestrutura ainda não existem.
 
 ## 1. Objetivo e princípios
 
@@ -15,9 +15,9 @@ Princípios:
 - Garantir rastreabilidade, testes automatizados e documentação atualizada.
 - Nunca considerar uma resposta simulada do Staging como recebimento financeiro real.
 
-## 2. Estilo arquitetural proposto
+## 2. Estilo arquitetural adotado
 
-A proposta inicial é um **monólito modular**, com fronteiras internas por domínio. Essa escolha reduz custo operacional e facilita a entrega, sem impedir uma extração futura de módulos caso exista necessidade comprovada.
+O estilo arquitetural aprovado é um **monólito modular**, com fronteiras internas explícitas por domínio. Essa escolha reduz custo operacional e facilita a entrega, sem impedir uma extração futura de módulos caso exista necessidade comprovada. A API será uma aplicação NestJS organizada por módulos de domínio; a aplicação web Next.js permanecerá como aplicação separada no mesmo monorepo, comunicando-se com a API por contratos HTTP.
 
 A aplicação será organizada conceitualmente em:
 - **Apresentação:** interface web e componentes visuais.
@@ -118,6 +118,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 
 ### 8.1. Aprovadas
 
+- **Estilo arquitetural:** monólito modular, conforme ADR-0002.
 - **Linguagem compartilhada:** TypeScript no frontend e no backend.
 - **Frontend web:** Next.js, baseado em React.
 - **Backend/API:** NestJS, sobre Node.js e TypeScript.
