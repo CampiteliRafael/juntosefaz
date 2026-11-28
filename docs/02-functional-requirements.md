@@ -112,7 +112,7 @@ A criação de uma solicitação deverá contemplar os seguintes campos:
 - Não será permitida a exclusão definitiva de solicitações pelo cliente; o encerramento deverá ocorrer por cancelamento, preservando o registro e seu histórico para consulta e auditoria conforme as permissões aplicáveis.
 - Se nenhuma proposta for aceita até o fim dos 7 dias, a solicitação deverá passar automaticamente para `EXPIRED`.
 - O sistema deverá impedir o envio e a aceitação de propostas após a expiração.
-- As permissões e condições de cancelamento serão detalhadas antes da implementação.
+- O cancelamento de uma solicitação pelo cliente só será permitido antes da contratação; após a contratação, aplicam-se os fluxos de cancelamento e ocorrência definidos na seção 6.
 
 ## 2. Propostas
 
@@ -653,7 +653,7 @@ A análise administrativa de uma ocorrência deverá permitir os seguintes resul
 - A moderação não deverá apagar ou alterar silenciosamente mensagens, anexos ou seus metadados.
 - As regras de acesso aos registros preservados deverão observar as obrigações legais e a política de retenção aplicável.
 
-### 6.15. Regras financeiras e pontos pendentes
+### 6.15. Regras financeiras e execução de reembolsos
 
 - Não haverá cobrança de taxa adicional de cancelamento quando a ocorrência for julgada procedente contra a parte responsável pelo descumprimento.
 - Quando uma ocorrência for analisada e considerada procedente contra o prestador, o cliente terá direito ao reembolso integral dos valores que já tiver pago pela contratação, sem taxa de cancelamento.
