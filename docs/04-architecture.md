@@ -1,6 +1,6 @@
 # Arquitetura da Aplicação
 
-> Status: arquitetura lógica inicial. TypeScript no frontend e backend, Next.js no frontend, NestJS para a API, PostgreSQL como banco relacional e Prisma ORM/Prisma Migrate como camada de persistência e migrações foram aprovados. A implementação e a infraestrutura ainda não existem.
+> Status: arquitetura lógica inicial. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM/Prisma Migrate, persistência de sessões no PostgreSQL e BullMQ com Redis para filas foram aprovados. A implementação e a infraestrutura ainda não existem.
 
 ## 1. Objetivo e princípios
 
@@ -24,8 +24,8 @@ A aplicação será organizada conceitualmente em:
 - **API:** autenticação, autorização, validação, casos de uso e composição das respostas.
 - **Domínio:** entidades, regras, políticas e transições de estado.
 - **Aplicação:** orquestração dos casos de uso e transações.
-- **Infraestrutura:** banco de dados, gateway externo, filas, e-mail e serviços técnicos.
-- **Processamento assíncrono:** tarefas demoradas ou agendadas, somente quando justificadas pelos requisitos.
+- **Infraestrutura:** PostgreSQL, Redis, gateway externo, e-mail e serviços técnicos.
+- **Processamento assíncrono:** BullMQ coordena filas e workers usando Redis; os casos de uso assíncronos serão definidos conforme os requisitos.
 
 A separação física em aplicações ou processos dependerá da stack escolhida. Não criar serviços independentes apenas para reproduzir uma arquitetura distribuída.
 
@@ -53,12 +53,15 @@ Módulos devem expor operações explícitas e evitar acesso direto às estrutur
 flowchart TB
   Browser[Interface Web - Next.js] --> API[API - NestJS]
   API --> Auth[Identidade e Permissões]
+  Auth --> DB[(PostgreSQL - sessões e dados)]
   API --> Modules[Módulos de Domínio]
-  Modules --> DB[(PostgreSQL)]
+  Modules --> DB
   Modules --> GatewayAdapter[Adaptador Juntos Se Faz]
   GatewayAdapter --> Staging[Juntos Se Faz Gateway - Staging]
-  Modules --> Jobs[Processamento Assíncrono, se necessário]
-  Jobs --> DB
+  API --> Queue[BullMQ]
+  Queue <--> Redis[(Redis)]
+  Queue --> Worker[Worker NestJS]
+  Worker --> DB
   Modules --> Audit[Auditoria]
 ```
 
@@ -73,6 +76,9 @@ O diagrama representa responsabilidades lógicas, não uma topologia de implanta
 - O adaptador do gateway converte o contrato interno para o formato externo e normaliza respostas.
 - A credencial `JUNTOS_SE_FAZ_API_TOKEN` existe somente no backend.
 - O PostgreSQL da aplicação é a fonte persistente do histórico, inclusive porque o Staging não persiste pagamentos.
+- Os registros de sessão serão persistidos no PostgreSQL; o NestJS valida e gerencia as sessões, com acesso à persistência integrado ao Prisma.
+- BullMQ utilizará Redis para coordenar filas e workers. Redis não armazenará sessões nem substituirá o PostgreSQL como fonte de verdade dos dados e estados de negócio.
+- Jobs deverão tolerar repetição e falhas. Resultados relevantes ao negócio devem ser persistidos no PostgreSQL; publicação e gravação devem ser coordenadas para evitar inconsistências.
 - O Prisma é a ferramenta aprovada para mapear o modelo de dados da aplicação para PostgreSQL e gerar o cliente tipado utilizado pela camada de persistência.
 - O Prisma Migrate será utilizado para versionar alterações do schema e aplicar migrações de forma controlada. Migrações deverão ser revisadas e testadas; não substituirão o planejamento de constraints e transações.
 - A camada de domínio/aplicação não deve depender diretamente de detalhes do Prisma. A integração ficará concentrada na infraestrutura/repositórios ou adaptadores definidos durante a implementação.
@@ -115,6 +121,8 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 - **Backend/API:** NestJS, sobre Node.js e TypeScript.
 - **Banco de dados:** PostgreSQL.
 - **ORM e migrações:** Prisma ORM e Prisma Migrate.
+- **Filas:** BullMQ com Redis.
+- **Sessões:** persistência no PostgreSQL.
 
 ### 8.2. Organização do repositório aprovada
 
@@ -129,7 +137,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
 - Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
 - Detalhes de armazenamento, expiração e renovação das sessões; parâmetros finais do cookie; proteção CSRF/CORS; algoritmo e parâmetros do hash; verificação e recuperação de conta.
-- Necessidade de Redis, filas e worker.
+- Topologia de execução dos workers, políticas de retry/backoff, retenção de jobs, monitoramento e eventual uso de outbox.
 - Estratégia de hospedagem e deploy.
 - Ferramentas de testes unitários, integração e E2E.
 - Versões específicas e configuração do Prisma/PostgreSQL.
