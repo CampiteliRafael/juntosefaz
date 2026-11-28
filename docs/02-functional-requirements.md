@@ -244,7 +244,9 @@ Cada etapa terá seu próprio registro, identificador interno e referência da t
 - O prazo de 24 horas para pagamento final começa quando a cobrança é disponibilizada ao cliente após a conclusão do serviço.
 - Se o prazo terminar sem confirmação, o pagamento permanecerá pendente e a contratação continuará em `AWAITING_FINAL_PAYMENT`; o sistema deverá notificar o cliente, sem cancelar automaticamente a contratação.
 - O término do prazo interno deverá ser tratado separadamente do estado informado pelo gateway, sem marcar o pagamento como `FAILED`, `CANCELLED`, `EXPIRED` ou `PAID` sem evidência confiável.
-- O valor de cada etapa corresponde a 50% do valor total da proposta aceita, respeitando a precisão monetária e a regra de arredondamento que será definida na especificação técnica.
+- Os valores deverão ser armazenados e calculados em centavos, utilizando representação inteira para evitar imprecisão de ponto flutuante.
+- O valor do sinal (`INITIAL`) corresponderá a 50% do valor total, arredondado para baixo ao centavo inteiro mais próximo; o saldo (`FINAL`) corresponderá ao valor total menos o sinal, absorvendo eventual centavo residual.
+- A soma do sinal e do saldo deverá ser sempre exatamente igual ao valor total da proposta aceita.
 - Uma falha no pagamento inicial não autoriza o início do serviço.
 - Em caso de falha ou expiração de uma tentativa, o cliente poderá iniciar uma nova tentativa para a mesma etapa de pagamento, sem precisar aceitar novamente a proposta ou criar outra contratação.
 - Cada tentativa deverá possuir registro e identificador próprios, preservando o histórico das tentativas anteriores.
