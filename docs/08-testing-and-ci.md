@@ -1,6 +1,6 @@
 # Estratégia de Testes e Integração Contínua
 
- > Status: Prettier, ESLint e Vitest configurados e validados localmente em 2026-11-28. O lockfile está versionado e a instalação frozen da TASK-001 foi validada. O workflow GitHub Actions executou com sucesso em 2026-11-28 (run #11, commit `686ce2a`).
+> Status: Prettier, ESLint e Vitest configurados e validados localmente em 2026-11-28. O lockfile está versionado e a instalação frozen da TASK-001 foi validada. O workflow GitHub Actions executou com sucesso em 2026-11-28 (run #15, commit `0d1cc7f`).
 
 ## 1. Objetivo
 
