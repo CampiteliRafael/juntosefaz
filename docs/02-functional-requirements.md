@@ -260,6 +260,28 @@ Todos os requisitos desta seção fazem parte do **MVP**. A contratação coorde
 
 ## 4. Pagamentos e transações
 
+### 4.0. Classificação de escopo
+
+Todos os requisitos desta seção fazem parte do **MVP**. A integração efetiva com um gateway em ambiente de sandbox/staging é parte central do desafio e necessária para validar o ciclo de contratação e pagamento.
+
+| Funcionalidade | Escopo | Observação |
+|---|---|---|
+| Integração com um gateway de pagamento | MVP | Um gateway será escolhido após comparar a documentação oficial; utilizar sandbox/staging, sem dinheiro real. |
+| Pagamentos independentes INITIAL e FINAL | MVP | Cada etapa possui registro e referência próprios. |
+| Cálculo de sinal e saldo de 50% | MVP | Valores em centavos inteiros; sinal arredondado para baixo e saldo como diferença exata. |
+| PIX e cartão de crédito à vista | MVP | Disponibilidade condicionada aos métodos suportados pelo gateway escolhido. |
+| Criação e consulta de transações | MVP | Inclui estados e reconciliação com o gateway. |
+| Tentativas rastreáveis e prevenção de duplicidade | MVP | Uma tentativa ativa por etapa; reconciliar tentativa anterior antes de nova tentativa. |
+| Confirmação confiável e processamento idempotente | MVP | Webhooks quando suportados; caso contrário, consulta à API ou mecanismo compatível documentado. |
+| Prazos e expiração | MVP | Regras internas não substituem a confirmação do estado real no gateway. |
+| Histórico financeiro para cliente e prestador | MVP | Acesso restrito às contratações das quais participam. |
+| Segurança de dados financeiros | MVP | Não armazenar nem expor dados sensíveis de cartão ou credenciais do gateway. |
+| Reembolsos, cancelamentos e disputas | MVP | Conforme políticas aprovadas e capacidades efetivas do gateway; confirmar conclusão somente após retorno confiável. |
+| Parcelamento de cartão | Fora do MVP | Cartão somente à vista. |
+
+A integração deverá manter credenciais fora do código-fonte, utilizar variáveis de ambiente e documentar a configuração do sandbox. Não se deve simular confirmação financeira como se fosse retorno real do gateway.
+
+
 ### 4.1. Etapas de pagamento
 
 Cada contratação terá dois pagamentos independentes, calculados a partir do valor total aceito na proposta:
