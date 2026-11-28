@@ -36,16 +36,16 @@ A porta publicada deverá usar o endereço `127.0.0.1`, evitando exposição do 
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Validação do Compose | Integração | Pendente | Aguardando `docker compose config` |
-| Inicialização e healthcheck | Integração | Pendente | Aguardando execução local |
-| Persistência do volume | Integração | Pendente | Aguardando execução local |
+| Validação do Compose | Integração | Parcialmente aprovado | `docker compose config` validou a composição; saída mostrou publicação em `127.0.0.1:5432` |
+| Inicialização e healthcheck | Integração | Aprovado | `docker compose up -d postgres` iniciou o serviço na porta `127.0.0.1:5433`; `docker compose ps` mostrou `Up 5 seconds (healthy)` |
+| Persistência do volume | Integração | Pendente | Aguardando reinício do serviço para confirmar retenção dos dados |
 
 ## Qualidade e documentação
 
 - [ ] Formatação e lint verificados.
-- [ ] Documentação de ambiente atualizada.
+- [x] Documentação de ambiente atualizada.
 - [ ] Pendências e limitações registradas.
 
 ## Evidências
 
-Arquivos conferidos no GitHub em 2026-11-28: `compose.yaml`, `.env.example`, `README.md` e `docs/09-environment-and-operations.md`. A validação prática continua pendente; nenhum comando Docker foi executado neste ambiente.
+Em 2026-11-28, após ajustar o `.env` local para utilizar a porta `5433`, o responsável executou `docker compose up -d postgres` e `docker compose ps`. O container `testevagajunior-postgres-1` da imagem `postgres:17-alpine` ficou `Up` e `healthy`, publicado em `127.0.0.1:5433->5432/tcp`. A tentativa inicial de comando `docker compose psdocker compose up -d postgres` foi apenas um erro de digitação no terminal; a execução seguinte dos comandos separados foi bem-sucedida. Próximo passo: validar persistência do volume após reiniciar o serviço. A senha local não foi compartilhada e não deve ser registrada.

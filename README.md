@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** FEAT-001 concluída. FEAT-002 (fundação da persistência) iniciada; TASK-005 adiciona a composição local do PostgreSQL, ainda aguardando validação no ambiente de desenvolvimento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado e a instalação frozen foi validada em 2026-11-28 com pnpm 12.18.0; o workflow de CI foi executado com sucesso no GitHub Actions em 2026-11-28 (run #15, commit `0d1cc7f`), incluindo instalação frozen, formatação, lint, typecheck, testes e builds.
+ > **Status:** FEAT-001 concluída. FEAT-002 (fundação da persistência) iniciada; TASK-005 adiciona a composição local do PostgreSQL, com inicialização e healthcheck validados em 2026-11-28; persistência do volume ainda pendente. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado e a instalação frozen foi validada em 2026-11-28 com pnpm 12.18.0; o workflow de CI foi executado com sucesso no GitHub Actions em 2026-11-28 (run #15, commit `0d1cc7f`), incluindo instalação frozen, formatação, lint, typecheck, testes e builds.
 
 ## 1. Visão do produto
 

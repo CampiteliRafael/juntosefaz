@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: FEAT-001 concluída. FEAT-002 em andamento: `compose.yaml` e `.env.example` adicionados para o PostgreSQL local; execução e healthcheck aguardam validação. Web e API, qualidade local e CI da FEAT-001 foram validadas conforme os registros correspondentes.
+ > Status: FEAT-001 concluída. FEAT-002 em andamento: PostgreSQL local iniciado e healthcheck aprovado em 2026-11-28; validação de persistência do volume ainda pendente. Web e API, qualidade local e CI da FEAT-001 foram validadas conforme os registros correspondentes.
 
 ## 1. Objetivo
 
@@ -59,7 +59,7 @@ docker compose down
 
 No PowerShell, use `Copy-Item .env.example .env` para copiar o arquivo. `docker compose down` preserva o volume; `docker compose down -v` remove também os dados locais e deve ser usado somente quando essa limpeza for intencional.
 
-A configuração foi adicionada, mas ainda não foi executada/validada com Docker. O healthcheck, a persistência do volume e os comandos acima permanecem pendentes de confirmação local.
+Em 2026-11-28, `docker compose config` foi validado. A primeira inicialização falhou ao vincular `127.0.0.1:5432` com erro de acesso ao socket no Windows. Após configurar `POSTGRES_PORT=5433` no `.env` e ajustar a porta correspondente na `DATABASE_URL`, `docker compose up -d postgres` iniciou o container e `docker compose ps` confirmou o estado `Up (healthy)` em `127.0.0.1:5433`. A validação de persistência do volume após reinício ainda está pendente.
 
 Requisitos para a evolução do Compose:
 - Healthchecks para cada serviço que suportar.
