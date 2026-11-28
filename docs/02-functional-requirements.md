@@ -425,6 +425,8 @@ As situações abaixo poderão caracterizar descumprimento do prestador e dever�
 ### 6.7. Contestação e revisão da decisão
 
 - A parte afetada por uma decisão administrativa poderá solicitar uma revisão uma única vez por ocorrência.
+- O prazo para solicitar a revisão será de 48 horas após a comunicação da decisão administrativa à parte afetada.
+- Encerrado esse prazo sem solicitação, a decisão será considerada definitiva no âmbito da plataforma, sem prejuízo dos direitos legais das partes.
 - A solicitação deverá apresentar a justificativa e, quando possível, novas informações ou evidências que não tenham sido consideradas na análise inicial.
 - A revisão deverá ser realizada por um administrador diferente daquele que tomou a decisão inicial, sempre que houver disponibilidade operacional.
 - A revisão deverá registrar o administrador responsável, a data/hora, os argumentos e evidências considerados e a decisão final fundamentada.
