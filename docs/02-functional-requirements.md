@@ -340,6 +340,16 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O sistema não deverá considerar o endereço confirmado apenas porque o usuário acessou uma rota ou alterou dados no front-end; a confirmação deverá ser validada no back-end.
 - A validade do token e os limites de reenvio serão definidos na especificação técnica.
 
+### 5.7. Encerramento de conta e dados pessoais
+
+- Clientes e prestadores poderão solicitar o encerramento de suas contas.
+- A solicitação deverá iniciar um processo de desativação da conta, impedindo novos acessos e operações conforme as regras de segurança.
+- A existência de contratações em andamento, pagamentos pendentes, reembolsos, ocorrências ou outras obrigações deverá ser considerada antes da conclusão do encerramento.
+- Registros financeiros, contratuais e de auditoria que precisem ser mantidos por obrigação legal, regulatória ou para exercício regular de direitos deverão ser preservados pelo período aplicável, com acesso restrito.
+- Dados pessoais que não precisem mais ser mantidos deverão ser excluídos ou anonimizados quando permitido e tecnicamente adequado.
+- O processo deverá informar ao usuário quando a conta estiver desativada e se existem dados ou registros que precisam ser mantidos, sem expor informações desnecessárias.
+- Prazos de retenção, critérios de anonimização e tratamento de solicitações de exclusão deverão ser definidos conforme a legislação de proteção de dados aplicável, especialmente a LGPD, e validados juridicamente.
+
 ### 5.7. Regras de negócio
 
 - No cadastro, o usuário deve escolher se deseja criar uma conta de cliente ou de prestador.
