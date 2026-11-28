@@ -19,7 +19,7 @@ Incluído:
 Fora do escopo:
 - Manifests das aplicações Next.js e NestJS.
 - Ferramentas de qualidade e scripts de aplicação, que dependem da configuração efetiva dos projetos.
-- Lockfile, cuja geração e validação exigem execução do pnpm.
+- A geração inicial do lockfile foi realizada e o arquivo está versionado; a validação da instalação frozen permanece nesta Task.
 - Workflow CI, que depende dos scripts e lockfile reais conforme `docs/08-testing-and-ci.md`.
 
 ## Critérios de conclusão
@@ -53,7 +53,7 @@ Arquivos previstos nesta Task:
 
 - [x] Formatação, lint, typecheck e build pertinentes verificados localmente (TASK-004); instalação frozen permanece pendente.
 - [x] Registros da Feature e Task criados.
-- [x] README e guia de ambiente atualizados para refletir o estado real do workspace; comandos de execução permanecem pendentes.
+- [x] README e guia de ambiente atualizados para refletir o estado real do workspace e os comandos já verificados.
 - [x] Pendências e limitações registradas.
 
 ## Evidências
