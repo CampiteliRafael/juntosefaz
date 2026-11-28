@@ -63,7 +63,11 @@ Os documentos identificam explicitamente o que já foi decidido e o que depende 
 
 ## 5. Tecnologias
 
-A stack definitiva ainda será registrada após a decisão técnica. Este README será atualizado com linguagens, frameworks, banco de dados, ferramentas de teste e instruções executáveis antes da implementação.
+A stack está sendo definida por decisões incrementais. Até o momento, foram aprovados:
+- **Linguagem:** TypeScript no frontend e no backend.
+- **Frontend:** Next.js (baseado em React).
+
+Permanecem pendentes a escolha do framework/runtime do backend, banco de dados, ORM/ferramenta de migrações, gerenciador de pacotes, ferramentas de testes e demais componentes. Consulte os [ADRs](docs/adr/README.md) para o histórico das decisões. A aplicação ainda não foi implementada.
 
 ## 6. Execução local
 
