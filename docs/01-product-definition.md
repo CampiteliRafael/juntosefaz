@@ -129,13 +129,17 @@ Os documentos do projeto incluirão definição do produto, requisitos funcionai
 
 A documentação deverá refletir o comportamento realmente implementado. Itens planejados não poderão ser apresentados como funcionalidades disponíveis.
 
-## 11. Premissas e decisões pendentes
+## 11. Premissas e decisões técnicas pendentes
 
-- O gateway será utilizado exclusivamente em ambiente Sandbox/Staging, sem movimentação de dinheiro real.
-- O gateway ainda será escolhido após análise da documentação e dos recursos disponíveis.
-- Os mecanismos de confirmação de pagamento (consulta, webhook ou ambos) serão definidos após a escolha do gateway.
-- Regras detalhadas para cancelamentos, falhas, expiração de propostas e reembolsos ainda serão especificadas.
-- O nome, identidade visual e tecnologias serão definidos em etapas posteriores.
+As principais regras de negócio e o escopo funcional do MVP estão definidos nos Requisitos Funcionais. Permanecem pendentes as decisões de implementação e identidade que dependem de análise técnica ou de produto:
+
+- **Gateway de pagamento:** comparar a documentação oficial e as capacidades de Juntos Se Faz e Pagsmile antes de selecionar a integração.
+- **Mecanismo de confirmação:** definir, conforme o gateway escolhido, o uso de webhooks, consultas à API ou combinação dos mecanismos. Webhooks serão implementados quando disponibilizados e documentados.
+- **Limitações operacionais financeiras:** confirmar os recursos, prazos e condições de criação, consulta, cancelamento e reembolso oferecidos pelo gateway; a aplicação não deverá simular confirmações.
+- **Tecnologias e arquitetura:** definir a stack e as decisões arquiteturais na etapa de especificação técnica.
+- **Nome e identidade visual:** definir em etapa própria, sem bloquear a consolidação dos requisitos funcionais.
+
+O gateway será utilizado em ambiente Sandbox/Staging para os testes do MVP, sem movimentação de dinheiro real. As políticas funcionais de cancelamento, ocorrências, falhas, expiração e reembolsos já estão registradas nos Requisitos Funcionais; o que depende do gateway é sua execução técnica e operacional.
 
 ## 12. Critério de sucesso
 
