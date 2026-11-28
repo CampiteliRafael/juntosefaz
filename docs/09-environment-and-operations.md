@@ -10,10 +10,10 @@ Documentar como preparar, configurar, executar, testar e diagnosticar a aplicaç
 
 O repositório utiliza pnpm workspaces com a seguinte organização:
 - `apps/web`: aplicação Next.js.
-- `apps/api`: API NestJS (ainda não criada).
+- `apps/api`: API NestJS (estrutura inicial criada; validação local pendente).
 - `packages/shared`: opcional, somente para código compartilhado que tenha consumidores reais nos dois lados.
 
-O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. A aplicação web foi instalada e validada localmente com pnpm 12.18.0: typecheck e build de produção aprovados, além de servidor de desenvolvimento iniciado com resposta `GET / 200`. O lockfile raiz ainda precisa ser versionado e validado com instalação frozen; essa pendência permanece na TASK-001.
+O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. A API está sendo estruturada com NestJS 12.6.3, CLI 12.0.15 e TypeScript 6.0.3, utilizando ESM/NodeNext e Node.js 26.13.1. A aplicação web foi instalada e validada localmente com pnpm 12.18.0: typecheck e build de produção aprovados, além de servidor de desenvolvimento iniciado com resposta `GET / 200`. O lockfile raiz ainda precisa ser versionado e validado com instalação frozen; essa pendência permanece na TASK-001.
 
 ## 3. Ambientes
 
@@ -72,13 +72,13 @@ Pré-requisitos aprovados:
 - Node.js 26.13.1.
 - pnpm 12.18.0.
 
-Na raiz do repositório, após a geração/atualização do lockfile e a instalação das dependências, a aplicação web disponibiliza:
+Na raiz do repositório, após a geração/atualização do lockfile e a instalação das dependências, as aplicações disponibilizam:
 - `pnpm --filter @juntosefaz/web dev`: inicia o servidor de desenvolvimento.
 - `pnpm --filter @juntosefaz/web typecheck`: verifica os tipos TypeScript.
 - `pnpm --filter @juntosefaz/web build`: gera o build de produção.
 - `pnpm --filter @juntosefaz/web start`: inicia o servidor de produção após o build.
 
-Os comandos `dev`, `typecheck` e `build` foram executados localmente na aplicação web. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A validação determinística do workspace permanece pendente até versionar o lockfile e executar instalação frozen (TASK-001).
+Os comandos `dev`, `typecheck` e `build` da aplicação web foram executados localmente. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A API possui os scripts `pnpm --filter @juntosefaz/api start:dev`, `pnpm --filter @juntosefaz/api typecheck` e `pnpm --filter @juntosefaz/api build`; eles ainda aguardam execução local e validação do endpoint `GET http://localhost:3001/api/v1` (TASK-003). A validação determinística do workspace permanece pendente até versionar o lockfile e executar instalação frozen (TASK-001).
 
 ## 8. Diagnóstico
 
