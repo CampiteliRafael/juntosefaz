@@ -938,13 +938,19 @@ Os prazos específicos de retenção, a política detalhada de acesso e os mecan
 - Os registros deverão ser protegidos contra alterações ou exclusões não autorizadas.
 - Prazos de retenção, política de acesso e detalhes técnicos de implementação serão definidos na especificação técnica, considerando a legislação aplicável.
 
-## 14. Próximos tópicos a especificar
+## 14. Próximos detalhamentos técnicos
 
-- Requisitos detalhados de autenticação e autorização;
-- Critérios, permissões administrativas e decisões do fluxo de ocorrências;
-- Regras técnicas para reembolsos, falhas, expiração e novas tentativas;
-- Conciliação dos pagamentos com o gateway;
-- Regras de leitura, retenção e apresentação das notificações.
+As principais regras de negócio e decisões funcionais dos tópicos abaixo já foram estabelecidas nas seções anteriores. Portanto, eles não devem ser tratados como requisitos de produto ainda sem decisão. Antes da implementação, será necessário detalhar como essas regras serão atendidas tecnicamente.
+
+- **Autenticação e autorização:** definir arquitetura de autenticação, estratégia de sessão e renovação, proteção de rotas, armazenamento seguro de credenciais e aplicação das permissões no back-end, respeitando os papéis e fluxos já definidos na seção 5.
+- **Ocorrências e administração:** transformar as regras de análise, atribuição, impedimento, prazos, decisões, revisão e gestão de contas da seção 7 em permissões, operações, estados, validações e fluxos técnicos.
+- **Reembolsos, falhas, expiração e novas tentativas:** detalhar os estados técnicos, tratamento de respostas inconclusivas, reconciliação antes de novas tentativas e rastreabilidade das operações, respeitando as políticas funcionais da seção 6 e as regras de pagamento.
+- **Escolha e integração do gateway:** comparar a documentação oficial e as capacidades de Juntos Se Faz e Pagsmile; selecionar o gateway; definir criação e consulta de transações, métodos disponíveis, webhooks quando suportados, validação de autenticidade, idempotência, reconciliação e limitações operacionais de reembolso.
+- **Notificações internas:** definir eventos de domínio, processamento assíncrono quando necessário, atualização de leitura, consultas, retenção e rotina de exclusão automática, respeitando as regras já estabelecidas na seção 8.
+- **Auditoria e retenção:** definir formato dos eventos, armazenamento, controles de acesso, proteção, monitoramento e política de retenção aplicável, conforme a seção 13.
+- **Operação e qualidade:** detalhar testes unitários, de integração e ponta a ponta, observabilidade, tratamento de falhas, configuração por ambiente, Docker/Compose e documentação necessária à execução e manutenção do sistema.
+
+Esses detalhamentos não reduzem o escopo aprovado do MVP. Eles orientam o planejamento técnico e devem ser concluídos antes das respectivas implementações.
 
 ### 7.6. Impedimento e conflito de interesse
 
