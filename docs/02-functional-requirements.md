@@ -863,6 +863,23 @@ Os requisitos gerais de paginação e filtros são definidos na seção 11 e ser
 
 ## 11. Paginação e filtros
 
+### 11.0. Classificação de escopo
+
+**Todos os requisitos desta seção fazem parte do MVP**, incluindo:
+
+- Paginação processada pelo back-end para listagens que possam retornar muitos registros, evitando carregar todos os resultados de uma só vez.
+- Validação dos parâmetros de paginação e dos filtros recebidos.
+- Retorno de metadados suficientes para navegação, como total de registros e páginas, quando aplicável.
+- Filtros das solicitações próprias do cliente por estado e período de criação.
+- Filtros das solicitações abertas disponíveis aos prestadores por categoria, modalidade e localização (cidade e estado), quando aplicável.
+- Filtros das propostas do prestador por estado.
+- Filtros das contratações do prestador por estado.
+- Combinação de filtros quando fizer sentido para a listagem.
+- Aplicação das regras de autorização e isolamento de dados no back-end antes da paginação e da apresentação dos resultados.
+
+A ordenação padrão, os limites de tamanho de página e os demais parâmetros técnicos serão definidos na especificação técnica, sem retirar do MVP a funcionalidade de paginação e filtragem.
+
+
 - As listagens que possam retornar muitos registros deverão utilizar paginação, evitando carregar todos os resultados de uma só vez.
 - A paginação deverá ser processada no back-end, com parâmetros validados e metadados suficientes para a navegação entre páginas.
 - As listagens do cliente deverão permitir filtrar solicitações próprias por estado e período de criação.
