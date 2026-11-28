@@ -26,7 +26,15 @@ Este guia define o ciclo obrigatório para implementar, testar, revisar e regist
 
 Documentos especializados poderão ser separados em arquivos menores, mantendo uma fonte oficial por assunto.
 
-## 3. Ciclo obrigatório de implementação
+## 3. Aprovação de mudanças em regras de negócio
+
+Nenhuma alteração de código que possa modificar ou afetar regras de negócio pode ser implementada sem informar previamente o responsável pelo projeto e obter sua aprovação explícita.
+
+Antes de codificar, descreva a regra atual, o comportamento proposto, os impactos e os cenários afetados. Aguarde aprovação. Se um impacto não previsto aparecer durante a implementação, interrompa a parte afetada e solicite nova aprovação. Quando houver dúvida, considere que a regra pode ser afetada.
+
+A exigência vale também para correções que alterem comportamento observável. Refatorações que preservem o comportamento podem seguir o escopo aprovado, desde que a equivalência seja validada. Consulte também as [Diretrizes de Desenvolvimento](./11-development-guidelines.md).
+
+## 4. Ciclo obrigatório de implementação
 
 1. **Especificar:** identificar requisitos, regras, atores, permissões, estados e critérios de aceite.
 2. **Planejar:** mapear dependências e impactos em API, interface, banco de dados, integrações e documentação.
@@ -39,7 +47,7 @@ Documentos especializados poderão ser separados em arquivos menores, mantendo u
 9. **Documentar:** atualizar requisitos, arquitetura, API, Design System ou guias afetados.
 10. **Fazer check-in:** registrar cenários, testes executados, resultados e evidências. Só então marcar a entrega como concluída.
 
-## 4. Checklist obrigatório por entrega
+## 5. Checklist obrigatório por entrega
 
 ### Identificação e planejamento
 - [ ] ID/nome e objetivo da entrega.
@@ -82,7 +90,7 @@ Documentos especializados poderão ser separados em arquivos menores, mantendo u
 
 Itens não aplicáveis devem ser marcados como **N/A**, com justificativa. Nenhum teste pode ser marcado como aprovado sem ter sido executado.
 
-## 5. Matriz de rastreabilidade dos cenários
+## 6. Matriz de rastreabilidade dos cenários
 
 Cada cenário deverá estar ligado a um requisito e a uma entrega, registrando:
 
@@ -101,7 +109,7 @@ Cada cenário deverá estar ligado a um requisito e a uma entrega, registrando:
 
 A cobertura deve contemplar sucesso, alternativas, erros, permissões e transições relevantes. Percentual de linhas cobertas não substitui validação dos comportamentos e regras do produto.
 
-## 6. Regras de qualidade
+## 7. Regras de qualidade
 
 - Regras críticas de negócio devem possuir testes determinísticos.
 - Operações financeiras devem testar valores, arredondamento, idempotência, duplicidade e reconciliação.
@@ -112,7 +120,7 @@ A cobertura deve contemplar sucesso, alternativas, erros, permissões e transiç
 - Segredos e dados financeiros sensíveis não podem aparecer em logs, fixtures ou documentação.
 - Falhas conhecidas e limitações devem constar no check-in.
 
-### 6.1. Diretrizes específicas para o Juntos Se Faz Gateway Staging
+### 7.1. Diretrizes específicas para o Juntos Se Faz Gateway Staging
 
 A integração utilizará a API v1 do Juntos Se Faz exclusivamente em Staging.
 
@@ -131,7 +139,7 @@ A integração utilizará a API v1 do Juntos Se Faz exclusivamente em Staging.
 
 A evidência de integração deverá incluir requisições e respostas sanitizadas, status HTTP, cenário executado e resultado. Nenhum segredo deverá aparecer nas evidências. O relatório final deverá distinguir claramente integração HTTP autenticada em Staging de processamento financeiro real.
 
-### 6.2. Verificações locais de qualidade
+### 7.2. Verificações locais de qualidade
 
 Os scripts oficiais serão definidos no manifesto do projeto após a escolha da stack e do gerenciador de pacotes. Os nomes esperados são:
 
@@ -155,7 +163,7 @@ Se o projeto utilizar outro gerenciador, usar o comando equivalente (por exemplo
 
 O Prettier deverá ser configurado com arquivo de configuração versionado e, se necessário, `.prettierignore`. O lint deverá ser executado separadamente: Prettier cuida de formatação, enquanto o linter verifica padrões e possíveis problemas de código.
 
-### 6.3. GitHub Actions e proteção contra regressões
+### 7.3. GitHub Actions e proteção contra regressões
 
 O workflow deverá ser criado em `.github/workflows/` quando existirem os manifests, lockfile e scripts reais. Deverá rodar em Pull Requests e em push na branch principal, executar instalação determinística, Prettier check, lint, typecheck e testes. Falhas deverão reprovar o job.
 
@@ -163,13 +171,13 @@ Não criar workflow com comandos presumidos antes da stack ser definida. Após a
 
 Todo bug corrigido deverá incluir um teste de regressão que falhava antes da correção. Nenhuma alteração deverá ser considerada validada apenas porque o workflow foi criado: é necessário observar sua execução concluída.
 
-## 7. Registro de check-in
+## 8. Registro de check-in
 
 Cada funcionalidade ou conjunto coeso de mudanças deverá possuir um registro em `docs/implementation/`. O registro conterá identificação, requisitos relacionados, resumo técnico, cenários cobertos, testes executados, resultados, evidências, limitações e estado.
 
 Estados permitidos: `PLANNED`, `IN_PROGRESS`, `IN_REVIEW`, `BLOCKED` e `DONE`. O estado `DONE` só poderá ser utilizado quando todos os critérios aplicáveis estiverem preenchidos e validados.
 
-## 8. Quando atualizar cada documento
+## 9. Quando atualizar cada documento
 
 - Mudança estrutural ou de integração: Arquitetura e decisões arquiteturais.
 - Mudança de endpoint/contrato: Documentação da API.
@@ -180,6 +188,6 @@ Estados permitidos: `PLANNED`, `IN_PROGRESS`, `IN_REVIEW`, `BLOCKED` e `DONE`. O
 
 As atualizações documentais devem ocorrer no mesmo ciclo da implementação correspondente.
 
-## 9. Guia do Usuário
+## 10. Guia do Usuário
 
 O Guia do Usuário será elaborado ao final, após implementação e validação dos fluxos do MVP. Deve explicar tarefas por perfil, interpretação de estados e mensagens, situações comuns e orientações de suporte em linguagem simples. Não deve descrever funcionalidades indisponíveis na versão entregue.
