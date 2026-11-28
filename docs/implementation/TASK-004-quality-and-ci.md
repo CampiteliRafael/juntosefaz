@@ -16,12 +16,12 @@ Incluído:
 - Vitest como executor comum.
 - Scripts de qualidade na raiz.
 - Teste unitário inicial para o endpoint técnico da API.
+- Workflow GitHub Actions em `.github/workflows/ci.yml`, com execução em push na `main` e Pull Requests direcionados à `main`.
 - Documentação e decisão técnica registradas.
 
 Fora do escopo nesta etapa:
 - Testes de domínio, integração com banco/Redis e E2E, pois ainda não há funcionalidades ou infraestrutura implementadas.
 - Testes de UI com browser/DOM, pois a página web atual é somente um placeholder sem comportamento próprio.
-- Workflow GitHub Actions em `.github/workflows/ci.yml`, acionado em push na `main` e Pull Requests direcionados à `main`.
 - Alterações em regras de negócio.
 
 ## Critérios de conclusão
