@@ -1,0 +1,102 @@
+# Modelo de Dados
+
+> Status: modelo conceitual. Tipos, nomes físicos, índices e cardinalidades finais serão definidos na modelagem e nas migrações da stack escolhida.
+
+## 1. Princípios
+
+- Persistir dados necessários à jornada e à auditoria.
+- Aplicar integridade referencial e restrições no banco.
+- Representar dinheiro em unidades inteiras (centavos) e moeda.
+- Separar contratação, etapas de pagamento e tentativas.
+- Não armazenar dados completos de cartão, códigos de segurança ou credenciais do gateway.
+- Guardar apenas dados externos necessários à rastreabilidade, sanitizados.
+- Definir política de retenção e exclusão conforme requisitos funcionais e obrigações aplicáveis.
+
+## 2. Entidades conceituais
+
+| Entidade | Responsabilidade |
+|---|---|
+| User | Identidade, credenciais protegidas, estado da conta e papel |
+| ClientProfile | Informações específicas do cliente |
+| ProviderProfile | Informações específicas do prestador e disponibilidade |
+| ServiceRequest | Solicitação publicada pelo cliente |
+| Proposal | Oferta enviada por prestador para uma solicitação |
+| Contract | Relação formada após aceite da proposta e execução do serviço |
+| Payment | Etapa financeira INITIAL ou FINAL associada à contratação |
+| PaymentAttempt | Tentativa individual de iniciar/acompanhar uma etapa no gateway |
+| Occurrence | Manifestação ou disputa relacionada à contratação |
+| OccurrenceMessage | Mensagem vinculada à ocorrência |
+| Notification | Notificação interna e seu ciclo de leitura/expiração/exclusão |
+| AuditEvent | Registro de ação relevante e ator responsável |
+
+## 3. Relações conceituais
+
+```mermaid
+erDiagram
+  USER ||--o| CLIENT_PROFILE : has
+  USER ||--o| PROVIDER_PROFILE : has
+  USER ||--o{ SERVICE_REQUEST : creates
+  SERVICE_REQUEST ||--o{ PROPOSAL : receives
+  USER ||--o{ PROPOSAL : submits
+  PROPOSAL ||--o| CONTRACT : accepted_as
+  CONTRACT ||--o{ PAYMENT : has
+  PAYMENT ||--o{ PAYMENT_ATTEMPT : records
+  CONTRACT ||--o{ OCCURRENCE : may_have
+  OCCURRENCE ||--o{ OCCURRENCE_MESSAGE : contains
+  USER ||--o{ NOTIFICATION : receives
+  USER ||--o{ AUDIT_EVENT : performs
+```
+
+O diagrama é conceitual e não substitui as regras de cardinalidade e integridade que serão definidas nas migrações.
+
+## 4. Pagamentos
+
+Uma contratação possui duas etapas independentes:
+- `INITIAL`: metade inicial do valor.
+- `FINAL`: saldo restante.
+
+Cada etapa possui seu próprio registro e uma ou mais tentativas rastreáveis conforme as regras de retry. Uma tentativa não deve sobrescrever a evidência de uma tentativa anterior.
+
+Campos conceituais de Payment:
+- Identificador interno.
+- Identificador da contratação.
+- Etapa (`INITIAL` ou `FINAL`).
+- Valor em centavos.
+- Moeda.
+- Estado interno.
+- Datas de criação e atualização.
+
+Campos conceituais de PaymentAttempt:
+- Identificador interno.
+- Identificador do pagamento.
+- Referência enviada ao gateway.
+- Identificador externo retornado, quando existir.
+- Estado e resposta normalizada.
+- Ambiente e indicador de simulação.
+- Código HTTP e metadados técnicos sanitizados.
+- Datas de início e conclusão.
+
+Não armazenar token Bearer, dados completos de cartão, código de segurança ou segredos em payloads persistidos.
+
+## 5. Integridade e consistência
+
+- Uma contratação não pode ter mais de um pagamento ativo por etapa, conforme política de tentativas definida.
+- A soma das etapas deve corresponder exatamente ao valor contratado.
+- A contratação só avança conforme as confirmações previstas nas regras funcionais.
+- Operações de atualização de estado devem ser atômicas.
+- Eventos ou callbacks repetidos não podem duplicar efeitos.
+- Exclusões devem respeitar dependências, auditoria e políticas de retenção.
+- A API Staging não é fonte de persistência: o histórico pertence ao banco local.
+
+## 6. Índices e restrições a avaliar
+
+Na implementação, avaliar:
+- Índices para chaves estrangeiras e consultas frequentes.
+- Unicidade de referências internas e chaves de idempotência.
+- Restrições para valores positivos e enums válidos.
+- Índices compostos para listagens por proprietário, estado e data.
+- Transações para aceite de proposta, criação de contratação e alterações financeiras.
+
+## 7. Evolução
+
+Atualizar este documento quando houver alteração de entidade, relacionamento, restrição, estado ou política de retenção. Toda alteração estrutural deve possuir migração e testes correspondentes.
