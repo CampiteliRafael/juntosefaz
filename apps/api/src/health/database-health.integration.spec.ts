@@ -19,9 +19,11 @@ const testDatabaseUrl = process.env.DATABASE_URL_TEST;
 describe.skipIf(!testDatabaseUrl)('Database health integration', () => {
   let app: INestApplication | undefined;
   let originalDatabaseUrl: string | undefined;
-  let baseUrl: string;
+  let baseUrl = '';
 
   beforeAll(async () => {
+    originalDatabaseUrl = process.env.DATABASE_URL;
+
     if (!testDatabaseUrl || !developmentDatabaseUrl) {
       throw new Error(
         'DATABASE_URL and DATABASE_URL_TEST are required for the integration test.',
@@ -40,7 +42,6 @@ describe.skipIf(!testDatabaseUrl)('Database health integration', () => {
       );
     }
 
-    originalDatabaseUrl = process.env.DATABASE_URL;
     process.env.DATABASE_URL = testDatabaseUrl;
 
     app = await NestFactory.create(AppModule, { logger: false });
