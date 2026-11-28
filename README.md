@@ -140,3 +140,25 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [ ] GitHub Actions executável.
 - [ ] Implementação e testes do MVP.
 - [ ] Guia do usuário e evidências finais.
+
+## 5.1. Decisões complementares de segurança e API (2026-11-28)
+
+As decisões abaixo complementam e prevalecem sobre menções anteriores a detalhes ainda pendentes nos documentos relacionados:
+
+- Cookie de sessão: `HttpOnly`, `SameSite=Lax`, `Path=/`, sem atributo `Domain`; `Secure` em ambientes HTTPS/produção e desativado somente no desenvolvimento HTTP local. O backend aplica 30 minutos de inatividade e limite absoluto de 24 horas.
+- Tokens locais: verificação de e-mail com validade de 24 horas; recuperação de senha com validade de 30 minutos. Ambos são de uso único, invalidados após uso; emitir novo token invalida o anterior do mesmo fluxo. Persistir somente representação protegida do token.
+- Links de verificação/recuperação: disponibilização restrita ao mecanismo local de desenvolvimento; não incluir em respostas públicas da API nem em logs comuns. Não haverá envio real de e-mail no MVP.
+- CSRF: token associado à sessão, válido durante sua vida; nova sessão recebe token novo; logout/revogação invalida o token. Exigir token e `Origin` autorizado em POST, PUT, PATCH e DELETE. Requisições mutáveis sem `Origin` são rejeitadas, sem fallback para `Referer`.
+- Origens: allowlist explícita por ambiente, sem curingas.
+- BFF: navegador acessa somente Next.js; Next.js encaminha ao NestJS server-to-server. Preservar `Cookie`, `Set-Cookie`, `Origin` original e cabeçalho CSRF conforme necessário; não confiar em cabeçalhos de identidade enviados pelo navegador.
+- API NestJS: privada, acessível somente pela rede interna no MVP. A comunicação Next.js → NestJS usa credencial interna em variáveis de ambiente, nunca exposta ao navegador, logs ou repositório.
+- Comunicação: timeout padrão de 15 segundos; limite geral de corpo de 1 MB. Uploads de anexos terão limites próprios definidos na implementação do módulo, sem ampliar automaticamente o limite geral.
+- Erros: respostas estruturadas e códigos HTTP apropriados; não expor stack traces, SQL ou detalhes internos.
+- API: REST/JSON em `/api/v1`, documentada com Swagger/OpenAPI. NestJS valida definitivamente os dados por DTOs, rejeitando propriedades não permitidas; validações no Next.js são apenas antecipadas.
+- Rate limiting geral: 100 requisições por minuto por IP; excesso retorna HTTP 429. Rotas de autenticação e tokens mantêm controles específicos.
+- Listagens: paginação no backend, padrão de 20 e máximo de 100 registros por página; filtros, ordenação e autorização são processados no backend.
+- Auditoria/alertas: gerar alerta com 5 tentativas negadas em 5 minutos e alerta de prioridade elevada com 10 em 15 minutos; contagem independente por usuário e IP. Alertas são registrados no PostgreSQL e consultados na área administrativa, sem notificações externas no MVP.
+
+O detalhamento numérico completo da progressão de bloqueios de autenticação não é reproduzido aqui porque não está presente de forma verificável na versão documental consultada; a política progressiva aprovada permanece descrita no ADR-0013 e deverá ser consolidada sem inventar parâmetros.
+
+Estas decisões são documentais e ainda não representam funcionalidades implementadas ou testadas.
