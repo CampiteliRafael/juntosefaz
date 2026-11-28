@@ -459,7 +459,9 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - A operação de marcar notificações como lidas deverá afetar somente notificações destinadas ao usuário autenticado e ser validada no back-end.
 - Ao selecionar uma notificação, o sistema deverá direcionar o usuário ao contexto relacionado, desde que ele ainda tenha permissão para acessá-lo.
 - Cada usuário poderá consultar somente as notificações destinadas a ele; a autorização deverá ser validada no back-end.
-- As regras de retenção e eventual exclusão de notificações serão definidas na especificação técnica.
+- As notificações deverão ser mantidas por 90 dias a partir da data e hora de criação, independentemente de estarem lidas ou não.
+- Após o prazo de 90 dias, as notificações deverão ser excluídas automaticamente por um processo executado no back-end.
+- A exclusão de notificações não deverá remover solicitações, propostas, contratações, pagamentos ou registros de auditoria relacionados, que seguirão suas próprias políticas de retenção.
 
 ## 9. Painel do cliente
 
