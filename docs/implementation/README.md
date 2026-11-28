@@ -50,6 +50,7 @@ Links para commits, PRs, relatórios ou capturas sanitizadas.
 
 - [DEC-003 — Escolha do banco de dados](./DEC-003-postgresql-database.md)
 - [DEC-004 — Escolha do ORM e ferramenta de migrações](./DEC-004-prisma-orm.md)
+- [DEC-005 — Organização do repositório e gerenciador de pacotes](./DEC-005-pnpm-workspaces-monorepo.md)
 
 Regras:
 - Não marcar testes como aprovados sem execução.
