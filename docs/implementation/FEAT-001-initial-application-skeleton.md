@@ -3,7 +3,7 @@
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-28
 - **Requisitos/regras:** preparação técnica; sem alteração de regras funcionais do produto
-- **Tasks:** TASK-001, TASK-002, TASK-003
+- **Tasks:** TASK-001 (workspace), TASK-002 (Next.js), TASK-003 (NestJS), TASK-004 (qualidade e CI)
 - **Dependências:** decisões aprovadas de TypeScript, Next.js, NestJS, pnpm workspaces e versões-base da stack
 
 ## Objetivo e escopo
