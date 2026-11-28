@@ -92,6 +92,7 @@ A criação de uma solicitação deverá contemplar os seguintes campos:
 - A aceitação de uma proposta e a atualização da solicitação devem ocorrer de forma consistente, evitando que duas propostas da mesma solicitação sejam aceitas simultaneamente.
 - Uma solicitação terá prazo padrão de validade de 7 dias, contado a partir de sua publicação.
 - O cliente poderá cancelar a solicitação antes do fim desse prazo, desde que ainda não exista contratação.
+- Não será permitida a exclusão definitiva de solicitações pelo cliente; o encerramento deverá ocorrer por cancelamento, preservando o registro e seu histórico para consulta e auditoria conforme as permissões aplicáveis.
 - Se nenhuma proposta for aceita até o fim dos 7 dias, a solicitação deverá passar automaticamente para `EXPIRED`.
 - O sistema deverá impedir o envio e a aceitação de propostas após a expiração.
 - As permissões e condições de cancelamento serão detalhadas antes da implementação.
