@@ -407,7 +407,22 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O sistema deverá manter um histórico auditável das alterações e decisões da ocorrência.
 - As permissões administrativas e os critérios objetivos de decisão ainda serão definidos.
 
-### 6.4. Regras financeiras e pontos pendentes
+### 6.4. Critérios para possíveis descumprimentos do prestador
+
+As situações abaixo poderão caracterizar descumprimento do prestador e deverão ser avaliadas pelo administrador considerando as condições acordadas, as justificativas e as evidências apresentadas:
+
+- **Abandono do serviço:** deixar de executar o serviço contratado sem justificativa ou comunicação adequada.
+- **Atraso injustificado:** não cumprir o prazo acordado sem apresentar justificativa aceita após análise.
+- **Execução incompleta:** deixar de realizar parte relevante do serviço contratado.
+- **Entrega divergente:** executar algo substancialmente diferente do que foi descrito na proposta aceita.
+- **Problemas relevantes de qualidade:** entregar um serviço com falhas que comprometam o resultado acordado.
+- **Descumprimento de condições acordadas:** deixar de respeitar condições expressamente registradas e aceitas pelas partes.
+
+- Esses critérios representam hipóteses para análise, não decisões automáticas de responsabilidade.
+- A ocorrência deverá descrever o problema e, sempre que possível, incluir evidências pertinentes.
+- O administrador deverá considerar o contexto da contratação, as manifestações de ambas as partes e as evidências disponíveis antes de registrar uma decisão fundamentada.
+
+### 6.5. Regras financeiras e pontos pendentes
 
 - Não haverá cobrança de taxa adicional de cancelamento quando a ocorrência for julgada procedente contra a parte responsável pelo descumprimento.
 - Quando uma ocorrência for analisada e considerada procedente contra o prestador, o cliente terá direito ao reembolso integral dos valores que já tiver pago pela contratação, sem taxa de cancelamento.
