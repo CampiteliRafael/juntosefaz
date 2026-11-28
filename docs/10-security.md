@@ -19,6 +19,16 @@ Estratégia geral aprovada: cadastro e login por e-mail e senha, com sessão ide
 
 Os registros de sessão serão persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. O navegador acessará a API por um BFF/Proxy no Next.js; esse encaminhamento não transfere ao BFF a autoridade de autenticação ou autorização, que permanece no NestJS. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. A política aprovada é expirar sessões após 30 minutos de inatividade, com duração máxima absoluta de 24 horas desde a criação; atividade válida renova somente o prazo de inatividade.
 
+### Verificação de e-mail e recuperação de senha no MVP
+
+A verificação de endereço de e-mail e a recuperação de senha fazem parte do MVP, mas não utilizarão um provedor real de envio de mensagens nesta versão:
+
+- Os fluxos deverão gerar links/tokens por mecanismo local/simulado, disponível no ambiente de desenvolvimento para permitir validação e testes.
+- A confirmação de e-mail deverá ser validada pelo backend; não poderá ser inferida por navegação ou alteração feita somente no frontend.
+- Tokens deverão ser seguros, de uso único e com validade limitada; detalhes de validade, limites de solicitação e disponibilização local serão definidos na implementação.
+- A recuperação deverá preservar respostas que não revelem se um endereço possui conta cadastrada.
+- O envio externo de e-mail permanece desativado e fora do MVP. Não configurar nem declarar integração com provedor de e-mail nesta etapa.
+
 ### Proteção CSRF aprovada
 
 Como a autenticação utiliza cookies enviados automaticamente pelo navegador, a aplicação adotará proteção CSRF baseada em token, complementada por validação da origem:
@@ -32,7 +42,7 @@ Como a autenticação utiliza cookies enviados automaticamente pelo navegador, a
 
 O formato exato do token, seu endpoint de obtenção, o cabeçalho escolhido, o ciclo de renovação e a lista de origens permitidas serão detalhados durante a implementação. A estratégia está aprovada documentalmente, mas ainda não está implementada nem testada.
 
-Permanecem pendentes: revogação e limpeza das sessões, nome/domínio/path e detalhes técnicos do cookie, parâmetros finais da integração CSRF/CORS, parâmetros operacionais do Argon2id, verificação e recuperação de conta e limitação de tentativas. O algoritmo Argon2id foi aprovado para hash de senhas (ADR-0012), mas seus parâmetros ainda serão definidos durante a implementação. Não tratar esses detalhes como implementados até que sejam definidos, codificados e testados.
+Permanecem pendentes: revogação e limpeza das sessões, nome/domínio/path e detalhes técnicos do cookie, parâmetros finais da integração CSRF/CORS, parâmetros operacionais do Argon2id, detalhes técnicos dos fluxos locais/simulados de verificação e recuperação de conta e limitação de tentativas. O algoritmo Argon2id foi aprovado para hash de senhas (ADR-0012), mas seus parâmetros ainda serão definidos durante a implementação. Não tratar esses detalhes como implementados até que sejam definidos, codificados e testados.
 
 - Armazenar senhas somente como hashes Argon2id, gerados no backend; definir parâmetros de memória, iterações e paralelismo com base nas recomendações vigentes e nas condições de execução, registrando a configuração adotada. Nunca armazenar senhas em texto puro.
 - Proteger sessões e tokens contra exposição.
