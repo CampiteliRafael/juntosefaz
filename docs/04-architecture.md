@@ -1,0 +1,124 @@
+# Arquitetura da Aplicação
+
+> Status: arquitetura lógica inicial. Decisões de stack, infraestrutura e implantação permanecem pendentes até a seleção e validação das tecnologias.
+
+## 1. Objetivo e princípios
+
+A arquitetura deve sustentar a jornada completa de solicitação, proposta, contratação, execução e pagamento, com separação clara de responsabilidades e complexidade proporcional ao desafio.
+
+Princípios:
+- Preferir uma aplicação coesa e simples, evitando microserviços prematuros.
+- Manter regras de negócio independentes de frameworks, banco de dados e gateway.
+- Centralizar autenticação, autorização e validação no backend.
+- Manter persistência própria para todos os dados de negócio e histórico financeiro.
+- Tratar integrações externas como dependências instáveis, isoladas por adaptadores.
+- Garantir rastreabilidade, testes automatizados e documentação atualizada.
+- Nunca considerar uma resposta simulada do Staging como recebimento financeiro real.
+
+## 2. Estilo arquitetural proposto
+
+A proposta inicial é um **monólito modular**, com fronteiras internas por domínio. Essa escolha reduz custo operacional e facilita a entrega, sem impedir uma extração futura de módulos caso exista necessidade comprovada.
+
+A aplicação será organizada conceitualmente em:
+- **Apresentação:** interface web e componentes visuais.
+- **API:** autenticação, autorização, validação, casos de uso e composição das respostas.
+- **Domínio:** entidades, regras, políticas e transições de estado.
+- **Aplicação:** orquestração dos casos de uso e transações.
+- **Infraestrutura:** banco de dados, gateway externo, filas, e-mail e serviços técnicos.
+- **Processamento assíncrono:** tarefas demoradas ou agendadas, somente quando justificadas pelos requisitos.
+
+A separação física em aplicações ou processos dependerá da stack escolhida. Não criar serviços independentes apenas para reproduzir uma arquitetura distribuída.
+
+## 3. Módulos de domínio
+
+| Módulo | Responsabilidade |
+|---|---|
+| Identidade e acesso | Cadastro, autenticação, sessão, papéis e permissões |
+| Perfis | Dados e configurações de clientes e prestadores |
+| Solicitações | Publicação, edição, consulta e ciclo de vida das solicitações |
+| Propostas | Envio, análise, aceite e cancelamento de propostas |
+| Contratações | Formação do vínculo, execução, prazos e estados |
+| Pagamentos | Etapas INITIAL/FINAL, tentativas, histórico e reconciliação interna |
+| Gateway | Comunicação HTTP com o Juntos Se Faz Staging e tradução de respostas |
+| Ocorrências | Manifestações, mensagens, análise e decisões administrativas |
+| Notificações | Notificações internas, leitura, retenção e exclusão |
+| Administração | Gestão de usuários, moderação, análise e auditoria |
+| Auditoria | Registro de ações relevantes sem dados secretos |
+
+Módulos devem expor operações explícitas e evitar acesso direto às estruturas internas de outros módulos.
+
+## 4. Diagrama lógico
+
+```mermaid
+flowchart TB
+  Browser[Interface Web] --> API[API / Camada de Aplicação]
+  API --> Auth[Identidade e Permissões]
+  API --> Modules[Módulos de Domínio]
+  Modules --> DB[(Banco de Dados da Aplicação)]
+  Modules --> GatewayAdapter[Adaptador Juntos Se Faz]
+  GatewayAdapter --> Staging[Juntos Se Faz Gateway - Staging]
+  Modules --> Jobs[Processamento Assíncrono, se necessário]
+  Jobs --> DB
+  Modules --> Audit[Auditoria]
+```
+
+O diagrama representa responsabilidades lógicas, não uma topologia de implantação já implementada.
+
+## 5. Fronteiras e dependências
+
+- A interface web acessa somente a API da aplicação.
+- A API valida identidade, permissões e dados antes de executar casos de uso.
+- Casos de uso dependem de contratos/interfaces, não de SDKs ou detalhes do gateway.
+- O adaptador do gateway converte o contrato interno para o formato externo e normaliza respostas.
+- A credencial `JUNTOS_SE_FAZ_API_TOKEN` existe somente no backend.
+- O banco da aplicação é a fonte persistente do histórico, inclusive porque o Staging não persiste pagamentos.
+- Nenhum módulo deve alterar diretamente tabelas ou estado interno de outro módulo sem uma operação de domínio definida.
+
+## 6. Fluxo de pagamento
+
+1. O caso de uso valida a contratação e calcula a etapa de pagamento.
+2. A aplicação registra uma tentativa local antes da chamada externa.
+3. O adaptador envia a requisição autenticada ao Staging.
+4. A resposta é validada, sanitizada e armazenada como evidência técnica.
+5. O resultado permanece marcado como simulado quando a resposta indicar `environment: "staging"` e `simulated: true`.
+6. As regras de transição do domínio são aplicadas e testadas pela própria aplicação.
+7. A interface apresenta claramente o estado demonstrativo.
+
+O Staging não é fonte de reconciliação financeira real. Não implementar um fluxo que apresente pagamento real concluído com base em aprovação simulada.
+
+## 7. Segurança arquitetural
+
+- Autenticação e autorização obrigatórias no servidor.
+- Princípio do menor privilégio para cada papel.
+- Validação de entrada nas fronteiras da API.
+- Segredos exclusivamente em variáveis de ambiente ou mecanismo seguro equivalente.
+- Proteção contra acesso indevido a recursos de outros usuários.
+- Sanitização de logs e mensagens de erro.
+- Operações críticas e financeiras idempotentes.
+- Auditoria para decisões administrativas e alterações críticas.
+- Testes de autorização e isolamento entre usuários.
+
+## 8. Decisões pendentes
+
+As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
+- Linguagem, framework e estrutura definitiva do frontend.
+- Framework e runtime da API.
+- Banco de dados e ferramenta de migrações.
+- Estratégia de autenticação e sessão.
+- Necessidade de Redis, filas e worker.
+- Estratégia de hospedagem e deploy.
+- Ferramentas de testes unitários, integração e E2E.
+- Contratos e rotas definitivas da API.
+
+Cada decisão relevante será registrada em `docs/adr/` com contexto, alternativas, decisão, consequências e estado.
+
+## 9. Critérios para revisar a arquitetura
+
+Revisar este documento quando uma mudança:
+- Introduzir novo módulo ou integração externa.
+- Alterar limites de responsabilidade entre módulos.
+- Modificar persistência, autenticação ou autorização.
+- Introduzir processamento assíncrono ou comunicação entre processos.
+- Afetar consistência de pagamentos, idempotência ou auditoria.
+
+A arquitetura deve refletir o código existente. Propostas futuras devem estar identificadas como propostas.
