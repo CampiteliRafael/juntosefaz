@@ -425,13 +425,25 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - Cada usuário poderá consultar somente as notificações destinadas a ele; a autorização deverá ser validada no back-end.
 - As regras de retenção e eventual exclusão de notificações serão definidas na especificação técnica.
 
-## 9. Itens fora do MVP
+## 9. Painel do cliente
+
+- O cliente deverá ter um painel inicial com uma visão consolidada de sua jornada na plataforma.
+- O painel deverá apresentar suas solicitações abertas.
+- O painel deverá destacar propostas recebidas que estejam pendentes de decisão.
+- O painel deverá apresentar contratações aguardando pagamento.
+- O painel deverá apresentar serviços em andamento e serviços concluídos.
+- O painel deverá destacar pagamentos pendentes, incluindo o sinal ou o saldo quando aplicável.
+- O painel deverá apresentar notificações recentes e permitir acessar a central de notificações.
+- As informações exibidas deverão corresponder somente às solicitações, propostas, contratações e pagamentos do cliente autenticado.
+- O painel deverá permitir navegar para os detalhes de cada item, respeitando as permissões de acesso.
+
+## 10. Itens fora do MVP
 
 - Favoritos de prestadores pelos clientes ficarão para uma evolução futura e não farão parte do MVP.
 
 - Avaliações e comentários de clientes sobre prestadores serão considerados para uma evolução futura e não farão parte do MVP.
 
-## 10. Próximos tópicos a especificar
+## 11. Próximos tópicos a especificar
 
 - Requisitos detalhados de autenticação e autorização;
 - Critérios, permissões administrativas e decisões do fluxo de ocorrências;
