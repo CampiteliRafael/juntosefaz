@@ -551,6 +551,30 @@ As situações abaixo poderão caracterizar descumprimento do cliente e deverão
 
 ## 7. Painel administrativo
 
+O administrador terá um painel próprio, separado das interfaces de cliente e prestador, com acesso restrito a contas administrativas autorizadas.
+
+### 7.1. Gestão de ocorrências
+
+- Consultar ocorrências e seus estados, com filtros por período, estado e partes envolvidas.
+- Acessar o histórico da ocorrência, mensagens, anexos e evidências, respeitando as permissões administrativas.
+- Solicitar esclarecimentos às partes e acompanhar os respectivos prazos e respostas.
+- Registrar decisões administrativas fundamentadas, incluindo resultado, justificativa e consequências aplicáveis.
+- Consultar e conduzir solicitações de revisão, preferencialmente atribuindo a revisão a administrador diferente daquele que proferiu a decisão original.
+
+### 7.2. Moderação de conteúdo
+
+- Restringir a visualização de mensagens ou anexos inadequados, quando necessário e mediante justificativa.
+- Preservar o conteúdo original e os metadados para auditoria, sem exclusão ou alteração silenciosa.
+- Registrar o administrador responsável, data/hora, justificativa e conteúdo afetado por cada ação de moderação.
+
+### 7.3. Auditoria das ações administrativas
+
+- Consultar o histórico de ações administrativas, incluindo análises, decisões, revisões e moderação.
+- Cada ação deverá identificar o administrador responsável, a ação realizada, o recurso afetado, data/hora e justificativa ou contexto aplicável.
+- O painel não permitirá alterar ou excluir registros de auditoria por meio das operações administrativas comuns.
+- As permissões administrativas deverão ser verificadas no back-end em todas as operações.
+
+
 - A plataforma deverá disponibilizar uma área administrativa protegida por permissões específicas, separadas dos papéis de cliente e prestador.
 - O administrador autorizado poderá consultar usuários, solicitações e contratações para fins de suporte e análise.
 - O administrador poderá consultar ocorrências abertas, visualizar as informações e evidências apresentadas pelas partes e registrar decisões com justificativas.
