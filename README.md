@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). A validação determinística do workspace/lockfile e a CI ainda estão pendentes. Prettier, ESLint, Vitest e scripts centralizados foram configurados; a validação local dessas ferramentas está pendente.
+> **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado; a instalação frozen e a CI ainda estão pendentes.
 
 ## 1. Visão do produto
 
@@ -142,7 +142,7 @@ Scripts disponíveis na raiz:
 - pnpm build
 - pnpm check
 
-A configuração foi adicionada, mas os comandos ainda aguardam instalação das dependências e execução local. Existe um teste unitário inicial para o retorno técnico da API. A página web ainda é um placeholder sem comportamento isolado que justifique teste de UI nesta etapa.
+Os comandos comuns foram executados localmente em 2026-11-28: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` concluíram sem erros. O Vitest executou um teste unitário da API com sucesso. A página web ainda é um placeholder sem comportamento isolado que justifique teste de UI nesta etapa.
 
 O workflow GitHub Actions permanece pendente porque a TASK-001 ainda precisa de lockfile versionado e instalação frozen validada. A CI só será criada após essa pré-condição, para que a instalação determinística seja real e executável. Consulte a TASK-004 e a Estratégia de Testes e CI.
 
