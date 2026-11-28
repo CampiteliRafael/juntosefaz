@@ -28,7 +28,8 @@ Fora do escopo:
 - [x] Workspace declara `apps/*` e `packages/*`, sem criar pacote compartilhado prematuramente.
 - [x] Arquivo `.node-version` criado.
 - [x] `.gitignore` cobre dependências, builds, ambientes locais e artefatos de teste.
-- [ ] Lockfile gerado pelo pnpm 12.18.0 e instalação frozen validada.
+- [x] Lockfile `pnpm-lock.yaml` versionado na `main` (commit `796dec7`).
+- [ ] Instalação frozen validada com `pnpm install --frozen-lockfile`.
 - [x] Arquivos relidos no GitHub após gravação.
 - [ ] Verificações executáveis registradas com evidência.
 
@@ -45,8 +46,8 @@ Arquivos previstos nesta Task:
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
 | Conferência de conteúdo dos manifests | Revisão | Aprovado | Arquivos relidos na main após gravação |
-| Geração de lockfile com pnpm 12.18.0 | Integração | Bloqueado | Não há runtime pnpm disponível neste ambiente |
-| Instalação com lockfile frozen | Integração | Bloqueado | Depende da geração e execução local/CI |
+| Lockfile versionado | Revisão | Aprovado | `pnpm-lock.yaml` presente na `main`, commit `796dec7`; o lockfile declara pnpm 12.18.0 |
+| Instalação com lockfile frozen | Integração | Pendente | Ainda não há evidência de execução de `pnpm install --frozen-lockfile` |
 
 ## Qualidade e documentação
 
@@ -58,5 +59,5 @@ Arquivos previstos nesta Task:
 ## Evidências
 
 - Base atual: `main`; alterações iniciais incorporadas pela PR #4.
-- Bloqueio: o ambiente de execução disponibiliza Node.js 22.16.0, não o Node.js 26.13.1 aprovado, e não consegue acessar o registry npm para obter pnpm 12.18.0.
-- A geração do lockfile e a instalação frozen exigem execução com a versão aprovada; nenhum teste é declarado aprovado.
+- O lockfile foi incluído na `main` pelo commit `796dec7` e registra a dependência de pnpm 12.18.0.
+- A instalação frozen ainda não foi comprovada. TASK-001 permanece `BLOCKED` até executar `pnpm install --frozen-lockfile` com o runtime aprovado e registrar o resultado.
