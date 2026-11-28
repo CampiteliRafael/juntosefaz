@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** esqueleto técnico em andamento. A aplicação web Next.js foi instalada e validada localmente (typecheck, build e smoke test HTTP). A validação determinística do workspace/lockfile, a validação local da API NestJS, as ferramentas centralizadas de qualidade e a CI ainda estão pendentes.
+ > **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). A validação determinística do workspace/lockfile, as ferramentas centralizadas de qualidade e a CI ainda estão pendentes.
 
 ## 1. Visão do produto
 
@@ -104,7 +104,7 @@ Pré-requisitos aprovados:
 
 A configuração raiz do workspace está presente em `package.json`, `pnpm-workspace.yaml` e `.node-version`. O lockfile ainda precisa ser gerado/validado com pnpm 12.18.0; portanto, a instalação determinística permanece pendente.
 
-A estrutura inicial da aplicação Next.js está em `apps/web`. A API NestJS está sendo estruturada em `apps/api`, com prefixo técnico `/api/v1` e endpoint provisório de status. A execução local da API ainda aguarda instalação e validação. Após instalar as dependências no workspace, os scripts web disponíveis são:
+A estrutura inicial da aplicação Next.js está em `apps/web`. A API NestJS está estruturada em `apps/api`, com prefixo técnico `/api/v1` e endpoint provisório de status. A execução local da API foi validada. Após instalar as dependências no workspace, os scripts web disponíveis são:
 
 ```bash
 pnpm --filter @juntosefaz/web dev
@@ -113,7 +113,7 @@ pnpm --filter @juntosefaz/web build
 pnpm --filter @juntosefaz/web start
 ```
 
-Os comandos web foram executados localmente: typecheck e build aprovados, e smoke test HTTP com `GET / 200`. Os scripts da API estão declarados e aguardam validação local. A infraestrutura local ainda não foi criada.
+Os comandos web foram executados localmente: typecheck e build aprovados, e smoke test HTTP com `GET / 200`. Os scripts da API foram executados localmente: typecheck e build aprovados; smoke test HTTP com `GET /api/v1` retornou `service=juntosefaz-api` e `status=ok`. A infraestrutura local ainda não foi criada.
 
 Para a API, após instalar as dependências:
 
@@ -177,7 +177,7 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Configuração inicial do workspace pnpm (manifesto raiz, workspace yaml, versão Node.js e `.gitignore`).
 - [x] Estrutura inicial da aplicação web Next.js criada e validada localmente (typecheck, build e smoke test HTTP).
 - [ ] Lockfile e instalação determinística do workspace.
-- [ ] Validação local da API NestJS.
+- [x] Validação local da API NestJS (typecheck, build e smoke test HTTP).
 - [ ] Scripts comuns de qualidade e validação integrada.
 - [ ] Docker Compose e ambiente local.
 - [ ] GitHub Actions executável.
