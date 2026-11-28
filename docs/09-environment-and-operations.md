@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: FEAT-001 concluída. FEAT-002 em andamento: TASK-005 concluída com PostgreSQL local, healthcheck e persistência do volume validados em 2026-11-28. Na TASK-006, dependências Prisma 7.10.1 instaladas e CLI confirmada; validação do schema, geração do Client e integração NestJS aguardam execução local.
+ > Status: FEAT-001 concluída. FEAT-002 em andamento: TASK-005 concluída com PostgreSQL local, healthcheck e persistência do volume validados em 2026-11-28. Na TASK-006, integração Prisma 7.10.1 concluída: schema validado, Client gerado, lifecycle NestJS coberto por testes unitários e verificações de qualidade aprovadas. Conectividade real e testes de integração permanecem para a TASK-007.
 
 ## 1. Objetivo
 
@@ -85,7 +85,7 @@ Redis está aprovado como infraestrutura do BullMQ. A topologia e a quantidade d
 - Constraints, índices, transações e tipos monetários deverão refletir as invariantes documentadas do domínio.
 - O ambiente de testes de integração deverá utilizar banco isolado, sem dados reais.
 
-O Docker Compose e o exemplo de variáveis foram adicionados e validados na TASK-005. Na TASK-006, as dependências Prisma 7.10.1 estão instaladas e a CLI foi confirmada. A validação do schema e a geração do cliente ainda aguardam execução local; conexão real e migrações permanecem para as Tasks posteriores, sem criar modelos ou migrações artificiais nesta etapa.
+O Docker Compose e o exemplo de variáveis foram adicionados e validados na TASK-005. Na TASK-006, a validação do schema e a geração do Prisma Client foram executadas com sucesso em 2026-11-28; o lifecycle do serviço foi coberto por testes unitários e as verificações de qualidade passaram. A conexão real com PostgreSQL será validada na TASK-007. Não foram criados modelos ou migrações artificiais.
 
 ## 7. Comandos operacionais
 
