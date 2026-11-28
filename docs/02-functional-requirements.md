@@ -351,6 +351,7 @@ A Pagsmile foi selecionada como gateway do MVP. Esta decisão define o fornecedo
 
 Antes de implementar a integração, deverão ser confirmados:
 
+- Compatibilidade formal do modelo de negócio: confirmar por escrito que a Pagsmile permite que a plataforma cobre clientes por serviços executados por prestadores independentes, esclarecendo quem será considerado comerciante/beneficiário da transação, quais responsabilidades cabem à plataforma e quais fluxos de liquidação são permitidos. A documentação pública contém restrição a atuar como intermediário ou agregador de pagamentos em nome de terceiros; a aplicabilidade dessa restrição ao produto deverá ser esclarecida diretamente com a Pagsmile. Essa confirmação é um bloqueador de implementação.
 - Acesso ao ambiente Sandbox e às credenciais de teste, sem utilização de credenciais de produção.
 - Versão da API aplicável à conta e aos pagamentos no Brasil, bem como URLs, autenticação e formatos oficiais de requisição/resposta.
 - Disponibilidade efetiva de PIX e cartão de crédito à vista para o ambiente e a conta.
