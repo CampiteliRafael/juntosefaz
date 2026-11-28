@@ -21,6 +21,9 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 - O NestJS será responsável por autenticar credenciais, validar sessões e aplicar autorização em cada operação protegida.
 - Senhas serão armazenadas somente como hashes produzidos por algoritmo apropriado e configuração segura; algoritmo e parâmetros exatos serão definidos na implementação, após avaliação técnica.
 - A sessão será identificada por cookie com atributos **HttpOnly**, **Secure** e **SameSite**.
+- A sessão expirará após **30 minutos de inatividade**.
+- A duração máxima absoluta será de **24 horas (1 dia)** a partir da criação da sessão, mesmo que haja atividade contínua.
+- A expiração por inatividade poderá ser renovada enquanto houver atividade válida, sem ultrapassar o limite absoluto de 24 horas.
 - A interface não será fonte de autoridade para permissões. Toda autorização será aplicada no backend.
 
 ## Consequências
@@ -32,8 +35,7 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 
 ### Decisões ainda pendentes
 Esta ADR não define:
-- Armazenamento e ciclo de vida das sessões no servidor.
-- Nome, domínio, path, duração e política de renovação do cookie.
+- Nome, domínio e path do cookie, além dos detalhes técnicos da renovação do identificador da sessão.
 - Estratégia de proteção CSRF e configuração final de CORS.
 - Algoritmo e parâmetros exatos de hash de senha.
 - Verificação de e-mail, recuperação de senha, bloqueio de conta e limitação de tentativas.
