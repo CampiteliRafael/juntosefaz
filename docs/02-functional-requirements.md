@@ -834,6 +834,23 @@ Os requisitos gerais de paginação e filtros são definidos na seção 11 e tam
 
 ## 10. Painel do prestador
 
+### 10.0. Classificação de escopo
+
+**Todos os requisitos desta seção fazem parte do MVP**, incluindo:
+
+- Visão consolidada das oportunidades e dos serviços contratados pelo prestador.
+- Exibição de solicitações abertas disponíveis para envio de propostas.
+- Exibição das propostas enviadas e de seus respectivos estados.
+- Destaque das contratações aguardando confirmação do pagamento inicial.
+- Exibição dos serviços em andamento e daqueles que aguardam a ação do prestador para informar a conclusão.
+- Exibição dos serviços concluídos e do estado financeiro das contratações relacionadas, incluindo pagamentos pendentes.
+- Exibição de notificações recentes e acesso à central de notificações.
+- Isolamento dos dados para mostrar somente propostas e contratações do prestador autenticado, além das solicitações abertas disponibilizadas publicamente para propostas.
+- Navegação para os detalhes de cada item, respeitando as permissões de acesso.
+
+Os requisitos gerais de paginação e filtros são definidos na seção 11 e serão classificados separadamente.
+
+
 - O prestador deverá ter um painel inicial com uma visão consolidada de suas oportunidades e serviços contratados.
 - O painel deverá apresentar solicitações abertas disponíveis para envio de propostas.
 - O painel deverá apresentar as propostas enviadas pelo prestador e seus respectivos estados.
