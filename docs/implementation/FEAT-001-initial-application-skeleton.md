@@ -27,7 +27,7 @@ Fora do escopo desta Feature:
 - [ ] Workspace pnpm instalado de forma determinística a partir de lockfile versionado.
 - [ ] Node.js e pnpm alinhados às versões aprovadas.
 - [x] Aplicação Next.js inicializável e compilável (typecheck, build e smoke test local registrados na TASK-002).
-- [ ] API NestJS inicializável e compilável.
+- [x] API NestJS inicializável e compilável (typecheck, build e smoke test local registrados na TASK-003).
 - [ ] Scripts reais de formatação, lint, typecheck e testes disponíveis.
 - [ ] GitHub Actions executando as verificações aplicáveis em PR.
 - [ ] README e guias de ambiente/testes atualizados com comandos verificados (comandos web verificados; atualização integrada final da Feature ainda pendente).
@@ -37,7 +37,7 @@ Fora do escopo desta Feature:
 | Cenário | Requisito | Tipo | Resultado | Evidência |
 |---|---|---|---|---|
 | Instalação determinística do workspace | Preparação técnica | Integração | Pendente | Aguardando lockfile |
-| Build das aplicações web e API | Preparação técnica | Integração | Pendente | Aplicações ainda não criadas |
+| Build das aplicações web e API | Preparação técnica | Integração | Parcial | Build web e API aprovados individualmente; validação integrada permanece pendente |
 | Verificações automatizadas no PR | Qualidade | CI | Pendente | Workflow ainda não criado |
 
 ## Verificações da Feature
@@ -53,5 +53,5 @@ Fora do escopo desta Feature:
 - A configuração inicial do workspace foi incorporada à `main` pela PR #4.
 - TASK-001 está BLOCKED até que a instalação determinística do workspace seja comprovada com lockfile versionado e instalação frozen.
 - TASK-002 está DONE: instalação local confirmada com pnpm 12.18.0, typecheck e build aprovados, e smoke test local com `GET / 200`. Lint/Prettier ficam para TASK-004.
-- TASK-003 está IN_PROGRESS: estrutura NestJS 12.6.3 criada em `apps/api`; instalação, typecheck, build e smoke test HTTP ainda aguardam validação local.
+- TASK-003 está DONE: estrutura NestJS 12.6.3 criada em `apps/api`; instalação local com pnpm 12.18.0, typecheck, build e smoke test HTTP foram confirmados pelo responsável em 2026-11-28.
 - A validação integrada da Feature permanece pendente; não registrar comandos como executados sem evidência.
