@@ -24,6 +24,9 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 - A sessão expirará após **30 minutos de inatividade**.
 - A duração máxima absoluta será de **24 horas (1 dia)** a partir da criação da sessão, mesmo que haja atividade contínua.
 - A expiração por inatividade poderá ser renovada enquanto houver atividade válida, sem ultrapassar o limite absoluto de 24 horas.
+- O backend aplicará proteção CSRF baseada em token associado à sessão, exigido nas requisições que alteram estado.
+- O backend também validará o cabeçalho `Origin` contra uma lista explícita de origens autorizadas.
+- Os atributos `SameSite`, `HttpOnly` e `Secure` serão camadas complementares, não substitutos do token CSRF.
 - A interface não será fonte de autoridade para permissões. Toda autorização será aplicada no backend.
 
 ## Consequências
@@ -32,11 +35,13 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 - Credenciais de sessão não ficam diretamente acessíveis ao JavaScript da aplicação web.
 - A API mantém a responsabilidade central por identidade e autorização.
 - A solução é compatível com a separação aprovada entre Next.js e NestJS.
+- A proteção contra requisições forjadas não depende somente dos atributos do cookie.
 
 ### Decisões ainda pendentes
 Esta ADR não define:
 - Nome, domínio e path do cookie, além dos detalhes técnicos da renovação do identificador da sessão.
-- Estratégia de proteção CSRF e configuração final de CORS.
+- Endpoint e formato de entrega do token CSRF, cabeçalho HTTP, ciclo de renovação e comportamento para requisições sem Origin.
+- Lista final de origens autorizadas e configuração CORS.
 - Algoritmo e parâmetros exatos de hash de senha.
 - Verificação de e-mail, recuperação de senha, bloqueio de conta e limitação de tentativas.
 - Estratégia de comunicação Next.js ↔ NestJS (proxy/BFF ou comunicação direta).
