@@ -43,3 +43,5 @@ Decisões devem ser pequenas, explícitas e atualizadas quando substituídas. Um
 - [ADR-0003 — Linguagem compartilhada e framework do frontend](./0003-typescript-nextjs-frontend.md) — Accepted.
 
 - [ADR-0004 — Framework do backend: NestJS](./0004-nestjs-backend.md) — Accepted.
+
+- [ADR-0005 — Banco de dados relacional: PostgreSQL](./0005-postgresql-database.md) — Accepted.
