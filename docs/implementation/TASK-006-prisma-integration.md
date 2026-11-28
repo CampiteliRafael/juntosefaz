@@ -37,27 +37,35 @@ Prisma 8 foi avaliado, mas permanece em release candidate na data desta decisão
 
 ## Critérios de conclusão
 
-- [ ] Dependências Prisma e driver PostgreSQL instaladas com versões fixadas e lockfile atualizado.
+- [x] Dependências Prisma e driver PostgreSQL instaladas com versões fixadas e lockfile atualizado.
 - [ ] Schema Prisma inicial validado pelo CLI.
 - [ ] Prisma Client gerado com sucesso.
 - [ ] Serviço Prisma integrado ao ciclo de vida NestJS, com uma instância compartilhada.
 - [ ] Configuração carrega `DATABASE_URL` da raiz sem registrar ou expor a URL.
-- [ ] Não foram criados modelos, tabelas ou migrações artificiais.
-- [ ] Scripts de geração e verificações necessárias documentados.
+- [x] Schema sem modelos; nenhuma tabela ou migração artificial foi criada.
+- [x] Scripts de geração e validação documentados.
 - [ ] Formatação, lint, typecheck e build pertinentes aprovados.
-- [ ] Documentação de arquitetura, ambiente e implementação atualizada.
+- [x] Documentação de arquitetura, ambiente e implementação revisada para refletir o estado parcial.
 
 ## Implementação
 
-A implementar em `apps/api`, preservando a separação entre domínio/aplicação e infraestrutura. O cliente gerado não deve ser tratado como código-fonte manual nem editado diretamente.
+- Dependências `prisma`, `@prisma/client` e `@prisma/adapter-pg` fixadas em 7.10.1; `pg` em 8.23.1 e `dotenv` em 18.0.10.
+- CLI Prisma 7.10.1 confirmada localmente em 2026-11-28, incluindo os engines Windows.
+- Schema inicial criado em `apps/api/prisma/schema.prisma`, sem modelos.
+- Configuração `apps/api/prisma7.config.ts` carrega `DATABASE_URL` do `.env` raiz sem registrar seu conteúdo.
+- `PrismaService` integra conexão/desconexão ao lifecycle NestJS; o bootstrap carrega as variáveis e habilita shutdown hooks.
+- O cliente gerado deve permanecer em `apps/api/src/generated/prisma`, ignorado pelo Git e por verificações de formatação/lint. Não editar código gerado manualmente.
+- A geração e a validação local do schema ainda aguardam execução.
 
 ## Testes da Task
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
+| Instalação e versão da CLI Prisma | Ferramenta/Configuração | Aprovado | `pnpm --filter @juntosefaz/api exec prisma --version` retornou Prisma e Client 7.10.1 e engines disponíveis em Windows x64 |
+| Dependências diretas da API | Ferramenta/Configuração | Aprovado | `pnpm --filter @juntosefaz/api list prisma @prisma/client @prisma/adapter-pg pg dotenv --depth 0` confirmou as cinco dependências e versões |
 | Validação do schema Prisma | Ferramenta/Configuração | Pendente | Aguardando execução local |
 | Geração do Prisma Client | Build/Configuração | Pendente | Aguardando execução local |
-| Inicialização e encerramento do serviço Prisma | Integração | Pendente | Aguardando execução local |
+| Inicialização e encerramento do serviço Prisma | Unitário/Integração | Pendente | Teste de lifecycle criado; aguardando execução local |
 | Typecheck e build da API | Qualidade | Pendente | Aguardando execução local |
 
 ## Qualidade e documentação

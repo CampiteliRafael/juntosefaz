@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: FEAT-001 concluída. FEAT-002 em andamento: PostgreSQL local iniciado, healthcheck e persistência do volume após reinício/recriação do container aprovados em 2026-11-28; formatação/lint documental da TASK-005 ainda pendentes. Web e API, qualidade local e CI da FEAT-001 foram validadas conforme os registros correspondentes.
+ > Status: FEAT-001 concluída. FEAT-002 em andamento: TASK-005 concluída com PostgreSQL local, healthcheck e persistência do volume validados em 2026-11-28. Na TASK-006, dependências Prisma 7.10.1 instaladas e CLI confirmada; validação do schema, geração do Client e integração NestJS aguardam execução local.
 
 ## 1. Objetivo
 
@@ -33,7 +33,7 @@ Variáveis:
 - `POSTGRES_USER`: usuário local do PostgreSQL.
 - `POSTGRES_PASSWORD`: senha local obrigatória para inicialização.
 - `POSTGRES_PORT`: porta publicada no loopback; padrão 5432.
-- `DATABASE_URL`: conexão do Prisma com PostgreSQL; a integração na API será feita na TASK-006.
+- `DATABASE_URL`: conexão do Prisma com PostgreSQL, carregada pela API a partir do arquivo `.env` na raiz do monorepo.
 - `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer do Staging, somente no backend.
 - `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.
 
@@ -75,15 +75,17 @@ Redis está aprovado como infraestrutura do BullMQ. A topologia e a quantidade d
 ## 6. Persistência e migrações
 
 - PostgreSQL será o banco relacional da aplicação.
-- Prisma ORM será utilizado como camada de acesso tipada aos dados.
+- Prisma ORM 7.10.1 será utilizado como camada de acesso tipada aos dados, com `@prisma/adapter-pg` e driver `pg`.
 - Prisma Migrate será utilizado para criar e versionar migrações.
+- O schema inicial fica em `apps/api/prisma/schema.prisma`; o cliente gerado fica em `apps/api/src/generated/prisma` e não deve ser editado manualmente.
+- A configuração `apps/api/prisma7.config.ts` carrega `DATABASE_URL` do `.env` na raiz do monorepo sem imprimir a URL.
 - O schema Prisma deverá permanecer versionado no repositório.
 - Migrações geradas deverão ser revisadas antes de serem aplicadas e commitadas.
 - Alterações destrutivas deverão considerar dados existentes e estratégia segura de evolução.
 - Constraints, índices, transações e tipos monetários deverão refletir as invariantes documentadas do domínio.
 - O ambiente de testes de integração deverá utilizar banco isolado, sem dados reais.
 
-O Docker Compose e o exemplo de variáveis foram adicionados na TASK-005. A execução local, conexão do Prisma, geração do cliente e migrações ainda não foram validadas.
+O Docker Compose e o exemplo de variáveis foram adicionados e validados na TASK-005. Na TASK-006, as dependências Prisma 7.10.1 estão instaladas e a CLI foi confirmada. A validação do schema e a geração do cliente ainda aguardam execução local; conexão real e migrações permanecem para as Tasks posteriores, sem criar modelos ou migrações artificiais nesta etapa.
 
 ## 7. Comandos operacionais
 
@@ -96,6 +98,14 @@ Na raiz do repositório, após a geração/atualização do lockfile e a instala
 - `pnpm --filter @juntosefaz/web typecheck`: verifica os tipos TypeScript.
 - `pnpm --filter @juntosefaz/web build`: gera o build de produção.
 - `pnpm --filter @juntosefaz/web start`: inicia o servidor de produção após o build.
+
+A API também disponibiliza os comandos Prisma abaixo, executados a partir da raiz do monorepo:
+```bash
+pnpm --filter @juntosefaz/api prisma:validate
+pnpm --filter @juntosefaz/api prisma:generate
+```
+
+A validação do schema e a geração do cliente devem ser executadas após alterações no schema. A geração não exige conexão com o PostgreSQL. A conectividade real será validada na TASK-007.
 
 Os comandos `dev`, `typecheck` e `build` da aplicação web foram executados localmente. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A API possui os scripts abaixo, já executados localmente sem erros:
 
