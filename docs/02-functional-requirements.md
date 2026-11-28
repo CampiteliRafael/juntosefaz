@@ -567,6 +567,18 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - Preservar o conteúdo original e os metadados para auditoria, sem exclusão ou alteração silenciosa.
 - Registrar o administrador responsável, data/hora, justificativa e conteúdo afetado por cada ação de moderação.
 
+### 7.4. Níveis e permissões administrativas
+
+- A plataforma terá dois níveis administrativos: ADMIN e SUPER_ADMIN.
+- O ADMIN poderá consultar e analisar ocorrências, solicitar esclarecimentos, registrar decisões e revisões conforme sua atribuição, e moderar mensagens e anexos.
+- O SUPER_ADMIN terá as permissões do ADMIN e poderá criar, consultar, atualizar, ativar e desativar contas administrativas.
+- O SUPER_ADMIN não poderá remover ou alterar registros de auditoria por meio das operações comuns de gestão de contas.
+- A criação do primeiro SUPER_ADMIN deverá ocorrer por mecanismo seguro de provisionamento no ambiente de implantação, sem cadastro público.
+- A criação de novos administradores deverá ser restrita ao SUPER_ADMIN e registrada em auditoria.
+- As permissões deverão ser verificadas no back-end em todas as operações administrativas.
+- O sistema deverá impedir que uma conta administrativa conceda a si própria permissões superiores às que já possui.
+- Os procedimentos para recuperação de acesso e eventual substituição do SUPER_ADMIN deverão ser definidos na especificação técnica, com controles que evitem perda de governança.
+
 ### 7.3. Auditoria das ações administrativas
 
 - Consultar o histórico de ações administrativas, incluindo análises, decisões, revisões e moderação.
