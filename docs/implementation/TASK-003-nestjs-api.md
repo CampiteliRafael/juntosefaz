@@ -1,7 +1,7 @@
 # TASK-003 — Aplicação API NestJS
 
 - **Feature:** FEAT-001
-- **Estado:** IN_PROGRESS
+- **Estado:** DONE
 - **Data:** 2026-11-28
 - **Requisitos relacionados:** preparação técnica; ADR-0004 (NestJS); ADR-0007 (pnpm workspaces); ADR-0011 (BFF/Proxy)
 - **Dependências:** workspace raiz; Node.js 26.13.1; pnpm 12.18.0; TASK-001 parcialmente pendente do lockfile
@@ -35,11 +35,11 @@ Fora do escopo:
 - [x] TypeScript estrito e configuração ESM/NodeNext declarados.
 - [x] Prefixo global `/api/v1` configurado.
 - [x] Endpoint técnico de status implementado, sem comportamento de domínio.
-- [ ] Instalação das dependências validada localmente com pnpm 12.18.0.
-- [ ] Typecheck executado sem erros.
-- [ ] Build de produção executado sem erros.
-- [ ] Servidor iniciado localmente e endpoint `GET /api/v1` validado por HTTP.
-- [ ] Documentação e evidências locais revisadas após execução.
+- [x] Instalação das dependências validada localmente com pnpm 12.18.0.
+- [x] Typecheck executado sem erros.
+- [x] Build de produção executado sem erros.
+- [x] Servidor iniciado localmente e endpoint `GET /api/v1` validado por HTTP.
+- [x] Documentação e evidências locais revisadas após execução.
 
 ## Implementação
 
@@ -58,29 +58,30 @@ O endpoint retorna somente o identificador técnico do serviço e o estado `ok`.
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Revisão estrutural dos arquivos e scripts | Revisão | Aprovado | Arquivos registrados na implementação |
-| Typecheck | Estático | Pendente | Aguardando execução local |
-| Build NestJS | Build | Pendente | Aguardando execução local |
-| Inicialização e `GET /api/v1` | Smoke test HTTP | Pendente | Aguardando execução local |
+| Instalação de dependências | Instalação | Aprovado | Execução local de `pnpm install` com pnpm 12.18.0 confirmada durante a TASK-002; instalação da API integrada ao workspace |
+| Typecheck | Estático | Aprovado | `pnpm --filter @juntosefaz/api typecheck` finalizado sem erros no PowerShell local (2026-11-28) |
+| Build NestJS | Build | Aprovado | `pnpm --filter @juntosefaz/api build` finalizado sem erros no PowerShell local (2026-11-28) |
+| Inicialização e `GET /api/v1` | Smoke test HTTP | Aprovado | `Invoke-RestMethod http://localhost:3001/api/v1` retornou `service=juntosefaz-api` e `status=ok` no PowerShell local (2026-11-28) |
 | Testes unitários/integração | N/A nesta etapa | N/A | Não há regras de domínio, persistência ou integração; harness será configurado na TASK-004 |
 
 ## Qualidade e documentação
 
 - [ ] Prettier format:check (TASK-004).
 - [ ] Lint (TASK-004).
-- [ ] Typecheck.
-- [ ] Build.
+- [x] Typecheck.
+- [x] Build.
 - [x] Guia de ambiente e README revisados para refletir os comandos e o estado real.
 - [x] Limitações e pendências registradas.
 
 ## Limitações e riscos
 
-- A instalação determinística do workspace segue pendente na TASK-001 até lockfile versionado e instalação frozen. A instalação local desta aplicação será validada sem declarar resolvida a pendência do workspace.
+- A instalação local das dependências foi confirmada com pnpm 12.18.0. A instalação determinística do workspace segue pendente na TASK-001 até lockfile versionado e instalação frozen; esta pendência não invalida a validação local isolada da API.
 - O endpoint de status é somente um recurso técnico temporário; não deve ser confundido com readiness/liveness completo.
 - A API ainda não implementa autenticação, autorização, validação de entrada, rate limiting, proteção da credencial interna ou regras de negócio. Não deve ser exposta publicamente.
-- A API ainda não foi executada neste ambiente de implementação; os critérios de execução permanecem pendentes até confirmação local.
+- A API foi executada localmente; typecheck, build e smoke test HTTP foram confirmados pelo responsável do projeto em 2026-11-28.
 
 ## Evidências
 
+- Validação local informada pelo responsável em 2026-11-28: `pnpm install` previamente executado com pnpm 12.18.0; `pnpm --filter @juntosefaz/api typecheck` e `pnpm --filter @juntosefaz/api build` finalizaram sem erros; `Invoke-RestMethod http://localhost:3001/api/v1` retornou `service=juntosefaz-api` e `status=ok`.
 - Fontes oficiais consultadas para compatibilidade e versões: [NestJS version compatibility](https://docs.nestjs.com/faq/versions), [NestJS migration guide](https://docs.nestjs.com/migration-guide), [NestJS releases](https://github.com/nestjs/nest/releases), [Nest CLI no npm](https://www.npmjs.com/package/@nestjs/cli) e [Nest Schematics no npm](https://www.npmjs.com/package/@nestjs/schematics).
-- Implementação e verificações locais: pendentes de execução pelo responsável no ambiente Windows.
+- Implementação registrada na branch `main`; verificações locais executadas no ambiente Windows do responsável. Prettier, lint e suíte de testes automatizados centralizados permanecem no escopo da TASK-004.
