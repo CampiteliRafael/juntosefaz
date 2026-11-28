@@ -1,7 +1,7 @@
 # TASK-004 — Qualidade e CI
 
 - **Feature:** FEAT-001
-- **Estado:** IN_PROGRESS
+- **Estado:** DONE
 - **Data:** 2026-11-28
 - **Requisitos relacionados:** preparação técnica; docs/08-testing-and-ci.md; ADR-0015
 - **Dependências:** manifests das aplicações (TASK-002 e TASK-003); TASK-001 concluída, com lockfile versionado e instalação frozen validada.
@@ -38,8 +38,8 @@ Fora do escopo nesta etapa:
 - [x] Typecheck e builds das duas aplicações revalidados após a configuração.
 - [x] Instalação frozen validada (TASK-001) em 2026-11-28.
 - [x] Workflow GitHub Actions criado com instalação frozen e verificações de qualidade.
-- [ ] Workflow GitHub Actions executado com sucesso no GitHub.
-- [x] Documentação e evidências locais revisadas; CI permanece pendente.
+- [x] Workflow GitHub Actions executado com sucesso no GitHub (run #11, commit `686ce2a`, 2026-11-28).
+- [x] Documentação e evidências locais e de CI revisadas.
 
 ## Implementação
 
@@ -80,13 +80,13 @@ Validação local realizada em 2026-11-28 pelo responsável pelo projeto: `pnpm 
 - [x] pnpm test
 - [x] pnpm build
 - [x] Configuração e decisão técnica documentadas.
-- [ ] Workflow CI executado no GitHub.
+- [x] Workflow CI executado no GitHub.
 
 ## Limitações e riscos
 
 - As dependências foram instaladas no ambiente local e as verificações descritas acima passaram.
 - O lockfile foi versionado no commit `796dec7`; em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0 e reconheceu os 3 projetos do workspace.
-- A pré-condição da CI foi atendida. O workflow GitHub Actions ainda precisa ser implementado e executado; não há resultado de CI a declarar.
+- A pré-condição da CI foi atendida. O workflow foi implementado e executado com sucesso no GitHub Actions (run #11, commit `686ce2a`, em 2026-11-28).
 - A configuração inicial do ESLint foca TypeScript e regras recomendadas; regras específicas de Next.js/React poderão ser adicionadas quando houver comportamento de interface que justifique.
 - Nenhum comando de qualidade ou teste é declarado aprovado antes de sua execução.
 
