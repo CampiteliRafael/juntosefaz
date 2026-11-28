@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** esqueleto técnico em andamento. A configuração do workspace pnpm e a estrutura inicial da aplicação Next.js foram criadas. A validação do lockfile, a execução da aplicação web, a API, as ferramentas de qualidade e a CI ainda estão pendentes.
+> **Status:** esqueleto técnico em andamento. A aplicação web Next.js foi instalada e validada localmente (typecheck, build e smoke test HTTP). A validação determinística do workspace/lockfile, a API, as ferramentas centralizadas de qualidade e a CI ainda estão pendentes.
 
 ## 1. Visão do produto
 
