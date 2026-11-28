@@ -395,6 +395,15 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 5. O administrador registra a decisão e sua justificativa, incluindo o resultado para a contratação e os pagamentos.
 6. A decisão administrativa não será automatizada no MVP; o sistema deverá oferecer meios para registrar a análise e seu resultado.
 
+### 6.8. Integridade e moderação de mensagens e anexos
+
+- Cliente e prestador não poderão excluir mensagens ou anexos já enviados para uma ocorrência.
+- Caso uma informação tenha sido enviada incorretamente, o autor poderá enviar uma mensagem complementar esclarecendo ou corrigindo o conteúdo, sem substituir o registro original.
+- Administradores autorizados poderão restringir a visualização de conteúdo inadequado ou que viole as regras da plataforma, quando necessário.
+- Qualquer restrição administrativa deverá preservar o registro original para fins de auditoria, registrar responsável, data/hora e justificativa, e impedir acesso por usuários não autorizados.
+- A moderação não deverá apagar ou alterar silenciosamente mensagens, anexos ou seus metadados.
+- As regras de acesso aos registros preservados deverão observar as obrigações legais e a política de retenção aplicável.
+
 ### 6.7. Notificações relacionadas às ocorrências
 
 - A plataforma deverá gerar notificações internas para os usuários envolvidos quando uma ocorrência for aberta.
