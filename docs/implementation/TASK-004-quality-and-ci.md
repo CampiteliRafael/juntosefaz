@@ -1,7 +1,7 @@
 # TASK-004 — Qualidade e CI
 
 - **Feature:** FEAT-001
-- **Estado:** IN_REVIEW
+- **Estado:** IN_PROGRESS
 - **Data:** 2026-11-28
 - **Requisitos relacionados:** preparação técnica; docs/08-testing-and-ci.md; ADR-0015
 - **Dependências:** manifests das aplicações (TASK-002 e TASK-003); TASK-001 concluída, com lockfile versionado e instalação frozen validada.
@@ -21,7 +21,7 @@ Incluído:
 Fora do escopo nesta etapa:
 - Testes de domínio, integração com banco/Redis e E2E, pois ainda não há funcionalidades ou infraestrutura implementadas.
 - Testes de UI com browser/DOM, pois a página web atual é somente um placeholder sem comportamento próprio.
-- Workflow GitHub Actions, agora desbloqueado pela validação frozen da TASK-001, mas ainda não implementado.
+- Workflow GitHub Actions em `.github/workflows/ci.yml`, acionado em push na `main` e Pull Requests direcionados à `main`.
 - Alterações em regras de negócio.
 
 ## Critérios de conclusão
@@ -37,7 +37,8 @@ Fora do escopo nesta etapa:
 - [x] Lint executado localmente sem erros.
 - [x] Typecheck e builds das duas aplicações revalidados após a configuração.
 - [x] Instalação frozen validada (TASK-001) em 2026-11-28.
-- [ ] GitHub Actions criado e executado com sucesso após resolver TASK-001.
+- [x] Workflow GitHub Actions criado com instalação frozen e verificações de qualidade.
+- [ ] Workflow GitHub Actions executado com sucesso no GitHub.
 - [x] Documentação e evidências locais revisadas; CI permanece pendente.
 
 ## Implementação
