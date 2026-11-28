@@ -1,7 +1,7 @@
 # TASK-001 — Fundação do workspace pnpm
 
 - **Feature:** FEAT-001
-- **Estado:** IN_PROGRESS
+- **Estado:** BLOCKED
 - **Data:** 2026-11-28
 - **Requisitos relacionados:** preparação técnica; DEC-005 / ADR-0007
 - **Dependências:** pnpm workspaces e versões-base aprovadas
@@ -57,5 +57,6 @@ Arquivos previstos nesta Task:
 
 ## Evidências
 
-- Branch: `feat/001-initial-app-skeleton`.
-- A execução local não está disponível no ambiente atual; nenhum teste é declarado aprovado.
+- Base atual: `main`; alterações iniciais incorporadas pela PR #4.
+- Bloqueio: o ambiente de execução disponibiliza Node.js 22.16.0, não o Node.js 26.13.1 aprovado, e não consegue acessar o registry npm para obter pnpm 12.18.0.
+- A geração do lockfile e a instalação frozen exigem execução com a versão aprovada; nenhum teste é declarado aprovado.
