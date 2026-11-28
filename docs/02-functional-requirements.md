@@ -395,6 +395,15 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 5. O administrador registra a decisão e sua justificativa, incluindo o resultado para a contratação e os pagamentos.
 6. A decisão administrativa não será automatizada no MVP; o sistema deverá oferecer meios para registrar a análise e seu resultado.
 
+### 6.7. Notificações relacionadas às ocorrências
+
+- A plataforma deverá gerar notificações internas para os usuários envolvidos quando uma ocorrência for aberta.
+- Deverão ser geradas notificações quando uma nova mensagem ou anexo for enviado, quando o administrador solicitar esclarecimentos, quando uma resposta for registrada e quando uma decisão ou revisão for publicada.
+- A plataforma deverá notificar os responsáveis quando houver prazos de resposta ou contestação próximos do vencimento, conforme regras de antecedência a serem definidas na especificação técnica.
+- As notificações deverão direcionar o usuário ao contexto da ocorrência, respeitando as permissões de acesso.
+- As notificações seguirão as regras gerais de notificações internas do produto, incluindo identificação de leitura, histórico e retenção.
+- No MVP, as notificações serão exclusivamente internas, sem envio real por e-mail, SMS ou push.
+
 ### 6.6. Anexos nas mensagens da ocorrência
 
 - Cliente e prestador poderão anexar imagens e documentos às mensagens da ocorrência para complementar explicações e informações apresentadas.
