@@ -24,7 +24,7 @@ Fora do escopo desta Feature:
 
 ## Critérios de aceite
 
-- [ ] Workspace pnpm instalado de forma determinística a partir de lockfile versionado.
+- [x] Workspace pnpm instalado de forma determinística a partir de lockfile versionado; `pnpm install --frozen-lockfile` passou em 2026-11-28.
 - [ ] Node.js e pnpm alinhados às versões aprovadas.
 - [x] Aplicação Next.js inicializável e compilável (typecheck, build e smoke test local registrados na TASK-002).
 - [x] API NestJS inicializável e compilável (typecheck, build e smoke test local registrados na TASK-003).
@@ -36,10 +36,10 @@ Fora do escopo desta Feature:
 
 | Cenário | Requisito | Tipo | Resultado | Evidência |
 |---|---|---|---|---|
-| Lockfile versionado | Preparação técnica | Revisão | Aprovado | `pnpm-lock.yaml` versionado na `main`, commit `796dec7`; instalação frozen ainda pendente |
-| Instalação determinística do workspace | Preparação técnica | Integração | Pendente | Aguardando execução de `pnpm install --frozen-lockfile` |
+| Lockfile versionado | Preparação técnica | Revisão | Aprovado | `pnpm-lock.yaml` versionado na `main`, commit `796dec7` |
+| Instalação determinística do workspace | Preparação técnica | Integração | Aprovado | `pnpm install --frozen-lockfile` passou em 2026-11-28 com pnpm 12.18.0 e reconheceu os 3 projetos |
 | Build das aplicações web e API | Preparação técnica | Integração | Aprovado | `pnpm build` executou os builds Next.js e NestJS em sequência, sem erros, em 2026-11-28 |
-| Verificações automatizadas no PR | Qualidade | CI | Bloqueado | Lockfile versionado; aguardando validação frozen da TASK-001 antes de criar workflow |
+| Verificações automatizadas no PR | Qualidade | CI | Pendente | Pré-condição frozen atendida; workflow ainda não implementado |
 
 ## Verificações da Feature
 
@@ -52,7 +52,7 @@ Fora do escopo desta Feature:
 ## Evidências e pendências
 
 - A configuração inicial do workspace foi incorporada à `main` pela PR #4.
-- TASK-001 está BLOCKED até que a instalação determinística do workspace seja comprovada com instalação frozen. O lockfile foi versionado no commit `796dec7`.
+- TASK-001 está DONE: lockfile versionado no commit `796dec7` e instalação `pnpm install --frozen-lockfile` aprovada em 2026-11-28.
 - TASK-002 está DONE: instalação local confirmada com pnpm 12.18.0, typecheck e build aprovados, e smoke test local com `GET / 200`. Lint/Prettier ficam para TASK-004.
 - TASK-003 está DONE: estrutura NestJS 12.6.3 criada em `apps/api`; instalação local com pnpm 12.18.0, typecheck, build e smoke test HTTP foram confirmados pelo responsável em 2026-11-28.
-- As verificações locais de qualidade e os builds web/API foram executados em 2026-11-28, conforme TASK-004. A validação integrada completa da Feature permanece pendente por causa da instalação frozen, CI e critérios restantes.
+- As verificações locais de qualidade e os builds web/API foram executados em 2026-11-28, conforme TASK-004. A validação integrada completa da Feature permanece pendente pela implementação e execução da CI e pelos demais critérios de aceite.
