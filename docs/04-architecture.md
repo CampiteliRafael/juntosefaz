@@ -1,6 +1,6 @@
 # Arquitetura da Aplicação
 
-> Status: arquitetura lógica inicial. TypeScript no frontend e backend, Next.js no frontend e NestJS para a API foram aprovados. Framework/runtime da API, persistência, infraestrutura e implantação permanecem pendentes.
+> Status: arquitetura lógica inicial. TypeScript no frontend e backend, Next.js no frontend, NestJS para a API e PostgreSQL como banco relacional foram aprovados. Framework/runtime da API, persistência, infraestrutura e implantação permanecem pendentes.
 
 ## 1. Objetivo e princípios
 
@@ -54,7 +54,7 @@ flowchart TB
   Browser[Interface Web - Next.js] --> API[API - NestJS]
   API --> Auth[Identidade e Permissões]
   API --> Modules[Módulos de Domínio]
-  Modules --> DB[(Banco de Dados da Aplicação)]
+  Modules --> DB[(PostgreSQL)]
   Modules --> GatewayAdapter[Adaptador Juntos Se Faz]
   GatewayAdapter --> Staging[Juntos Se Faz Gateway - Staging]
   Modules --> Jobs[Processamento Assíncrono, se necessário]
@@ -72,7 +72,7 @@ O diagrama representa responsabilidades lógicas, não uma topologia de implanta
 - Casos de uso dependem de contratos/interfaces, não de SDKs ou detalhes do gateway.
 - O adaptador do gateway converte o contrato interno para o formato externo e normaliza respostas.
 - A credencial `JUNTOS_SE_FAZ_API_TOKEN` existe somente no backend.
-- O banco da aplicação é a fonte persistente do histórico, inclusive porque o Staging não persiste pagamentos.
+- O PostgreSQL da aplicação é a fonte persistente do histórico, inclusive porque o Staging não persiste pagamentos.
 - Nenhum módulo deve alterar diretamente tabelas ou estado interno de outro módulo sem uma operação de domínio definida.
 
 ## 6. Fluxo de pagamento
@@ -106,6 +106,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 - **Linguagem compartilhada:** TypeScript no frontend e no backend.
 - **Frontend web:** Next.js, baseado em React.
 - **Backend/API:** NestJS, sobre Node.js e TypeScript.
+- **Banco de dados:** PostgreSQL.
 
 O Next.js e o NestJS terão responsabilidades distintas. A adoção de ambos não implica, por si só, monorepo, ORM, banco de dados, BFF, proxy ou infraestrutura específicos.
 
@@ -113,7 +114,7 @@ O Next.js e o NestJS terão responsabilidades distintas. A adoção de ambos nã
 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
 - Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
-- Banco de dados e ferramenta de migrações.
+- ORM/camada de acesso a dados e ferramenta de migrações.
 - Estratégia de autenticação e sessão.
 - Necessidade de Redis, filas e worker.
 - Estratégia de hospedagem e deploy.
