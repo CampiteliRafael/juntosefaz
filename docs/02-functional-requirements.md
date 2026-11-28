@@ -395,6 +395,17 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 5. O administrador registra a decisão e sua justificativa, incluindo o resultado para a contratação e os pagamentos.
 6. A decisão administrativa não será automatizada no MVP; o sistema deverá oferecer meios para registrar a análise e seu resultado.
 
+### 6.5. Mensagens e esclarecimentos durante a ocorrência
+
+- Cliente e prestador poderão trocar mensagens relacionadas à ocorrência durante seu andamento, respeitando as permissões de acesso e os prazos aplicáveis.
+- As mensagens deverão permanecer vinculadas à ocorrência e integrar seu histórico auditável, com identificação do autor e data/hora.
+- As partes poderão utilizar as mensagens para apresentar explicações e complementar as informações já registradas, sem substituir o registro formal das evidências.
+- O administrador poderá solicitar esclarecimentos adicionais a uma ou ambas as partes, registrando a solicitação e o prazo concedido para resposta.
+- A solicitação de esclarecimentos e as respectivas respostas deverão ficar registradas no histórico da ocorrência.
+- Os prazos específicos para resposta a solicitações adicionais do administrador serão definidos posteriormente na especificação do fluxo.
+- Após o encerramento definitivo da ocorrência, não será possível adicionar novas mensagens, salvo reabertura administrativa devidamente justificada e registrada.
+- As mensagens não poderão alterar diretamente decisões administrativas nem estados de contratação ou pagamento.
+
 ### 6.4. Quantidade e duplicidade de ocorrências
 
 - Uma contratação poderá ter mais de uma ocorrência, desde que cada registro trate de um fato ou problema distinto.
