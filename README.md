@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** fase de documentação e preparação técnica. A implementação da aplicação ainda não foi iniciada.
+> **Status:** implementação do esqueleto técnico em andamento. A configuração inicial do workspace pnpm foi criada; lockfile, aplicações e validações ainda estão pendentes.
 
 ## 1. Visão do produto
 
@@ -99,7 +99,9 @@ Estas decisões são documentais e ainda não representam funcionalidades implem
 
 ## 6. Execução local
 
-A execução local ainda não está disponível, pois a aplicação e seus arquivos de dependências/infraestrutura não foram criados.
+A configuração inicial do workspace pnpm foi criada na raiz (`package.json`, `pnpm-workspace.yaml` e `.node-version`). A instalação ainda não foi validada: o lockfile precisa ser gerado com pnpm 12.18.0. As aplicações e a infraestrutura local ainda não foram criadas.
+
+A execução completa da aplicação permanece indisponível até a criação dos manifests de `apps/web` e `apps/api` e das respectivas configurações.
 
 Quando a implementação começar, esta seção será preenchida com:
 - Pré-requisitos e versões.
@@ -113,7 +115,7 @@ Quando a implementação começar, esta seção será preenchida com:
 
 O projeto adotará verificações automatizadas de formatação (Prettier), lint, tipos quando aplicável e testes. O GitHub Actions deverá executar as verificações em Pull Requests e alterações na branch principal.
 
-O workflow será adicionado após a definição da stack, dos lockfiles e dos scripts reais do projeto. Não serão usados comandos fictícios nem verificações que não possam ser executadas.
+O workflow será adicionado após a geração e versionamento do lockfile e a criação dos scripts reais do projeto. Não serão usados comandos fictícios nem verificações que não possam ser executadas.
 
 Consulte [Estratégia de Testes e CI](docs/08-testing-and-ci.md).
 
@@ -158,7 +160,9 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Definição documental da proteção CSRF, validação de Origin e política para ausência de Origin.
 - [x] Definição documental da política de invalidação e gerenciamento de sessões (ADR-0014).
 - [x] Aprovação do estilo arquitetural de monólito modular (ADR-0002).
-- [ ] Esqueleto da aplicação e scripts de qualidade.
+- [x] Configuração inicial do workspace pnpm (manifesto raiz, workspace yaml, versão Node.js e `.gitignore`).
+- [ ] Lockfile e instalação determinística do workspace.
+- [ ] Aplicações Next.js e NestJS, scripts de qualidade e validação.
 - [ ] Docker Compose e ambiente local.
 - [ ] GitHub Actions executável.
 - [ ] Implementação e testes do MVP.
