@@ -29,7 +29,7 @@ Fora do escopo:
 - [x] Arquivo `.node-version` criado.
 - [x] `.gitignore` cobre dependências, builds, ambientes locais e artefatos de teste.
 - [ ] Lockfile gerado pelo pnpm 12.18.0 e instalação frozen validada.
-- [ ] Arquivos relidos no GitHub após gravação.
+- [x] Arquivos relidos no GitHub após gravação.
 - [ ] Verificações executáveis registradas com evidência.
 
 ## Implementação
@@ -44,7 +44,7 @@ Arquivos previstos nesta Task:
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Conferência de conteúdo dos manifests | Revisão | Pendente | Aguardando releitura |
+| Conferência de conteúdo dos manifests | Revisão | Aprovado | Arquivos relidos na branch após gravação |
 | Geração de lockfile com pnpm 12.18.0 | Integração | Bloqueado | Não há runtime pnpm disponível neste ambiente |
 | Instalação com lockfile frozen | Integração | Bloqueado | Depende da geração e execução local/CI |
 
@@ -52,7 +52,7 @@ Arquivos previstos nesta Task:
 
 - [ ] Formatação, lint, typecheck e build pertinentes verificados.
 - [x] Registros da Feature e Task criados.
-- [ ] README e guia de ambiente atualizados após comandos reais serem definidos e executados.
+- [x] README e guia de ambiente atualizados para refletir o estado real do workspace; comandos de execução permanecem pendentes.
 - [x] Pendências e limitações registradas.
 
 ## Evidências
