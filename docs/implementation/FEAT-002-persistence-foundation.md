@@ -64,6 +64,6 @@ A versão do Prisma será fixada em uma versão estável suportada, evitando rel
 ## Evidências e pendências
 
 - FEAT-001 concluída e CI inicial aprovada no run #15, conforme README.
-- TASK-005 iniciada: composição local do PostgreSQL e configuração de ambiente.
+- TASK-005 iniciada: `docker compose config` validado pelo responsável; inicialização bloqueada ao publicar `127.0.0.1:5432` (restrição de socket do Windows). O placeholder de senha também precisa ser substituído no `.env`.
 - As versões específicas do PostgreSQL e Prisma serão fixadas e registradas durante as Tasks correspondentes.
 - A execução local de Docker, instalação de dependências, geração do Prisma Client e testes reais dependem de execução no ambiente de desenvolvimento do responsável; não serão declaradas aprovadas sem evidência.
