@@ -3,7 +3,7 @@
 - **Feature:** FEAT-001
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-28
-- **Requisitos relacionados:** preparação técnica; DEC-003 (TypeScript/Next.js); DEC-005 (monorepo pnpm); ADR-0011 (BFF/Proxy)
+- **Requisitos relacionados:** preparação técnica; ADR-0003 (TypeScript/Next.js); DEC-005 (monorepo pnpm); ADR-0011 (BFF/Proxy)
 - **Dependências:** estrutura raiz do workspace; Node.js 26.13.1; pnpm 12.18.0
 
 ## Objetivo e escopo
@@ -75,5 +75,5 @@ Testes unitários e de integração: N/A nesta Task, pois ainda não existem com
 
 ## Evidências
 
-- Commit de implementação: será registrado após a gravação dos arquivos no GitHub.
+- Commit de implementação: `83cf55551cf4e26d2d811eb4a1b00bcd7667dcb7`.
 - Validação local: pendente de execução no ambiente com Node.js 26.13.1 e pnpm 12.18.0.
