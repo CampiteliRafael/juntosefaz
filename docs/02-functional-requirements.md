@@ -805,6 +805,23 @@ A exclusão automática de notificações não deverá remover solicitações, p
 
 ## 9. Painel do cliente
 
+### 9.0. Classificação de escopo
+
+**Todos os requisitos desta seção fazem parte do MVP**, incluindo:
+
+- Visão consolidada da jornada do cliente.
+- Exibição das solicitações abertas.
+- Destaque das propostas recebidas que aguardam decisão.
+- Exibição das contratações aguardando pagamento.
+- Exibição dos serviços em andamento e concluídos.
+- Destaque dos pagamentos pendentes, discriminando sinal ou saldo.
+- Exibição de notificações recentes e acesso à central de notificações.
+- Isolamento dos dados para mostrar somente informações pertencentes ao cliente autenticado.
+- Navegação para os detalhes de cada item, respeitando as permissões de acesso.
+
+Os requisitos gerais de paginação e filtros são definidos na seção 11 e também serão classificados separadamente.
+
+
 - O cliente deverá ter um painel inicial com uma visão consolidada de sua jornada na plataforma.
 - O painel deverá apresentar suas solicitações abertas.
 - O painel deverá destacar propostas recebidas que estejam pendentes de decisão.
