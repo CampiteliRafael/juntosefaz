@@ -81,3 +81,52 @@ Correções de bugs também exigem aprovação quando a correção modificar o c
 ## Limitações
 
 Este registro documenta decisões. Não representa autenticação ou proteção CSRF implementadas, testes executados ou aplicação configurada.
+
+## Complemento de decisões aprovado — 2026-11-28
+
+### Tokens de verificação e recuperação
+- Verificação de e-mail: validade de 24 horas.
+- Recuperação de senha: validade de 30 minutos.
+- Tokens de uso único; invalidação após uso; novo token invalida o anterior do mesmo fluxo.
+- Persistir somente hash/representação protegida do token.
+- Links disponibilizados por mecanismo restrito ao ambiente de desenvolvimento, sem respostas públicas da API ou logs comuns.
+- Não haverá envio real de e-mail no MVP.
+
+### Cookie e sessões
+- Cookie: `HttpOnly`, `SameSite=Lax`, `Path=/`, sem `Domain`; `Secure` em produção/HTTPS e desabilitado somente em HTTP local.
+- Permanecem os limites de 30 minutos de inatividade e 24 horas absolutas.
+
+### CSRF e origem
+- Token associado à sessão e válido durante a sessão; novo token por nova sessão; invalidação no logout/revogação.
+- Operações POST, PUT, PATCH e DELETE exigem token e `Origin` autorizado.
+- Allowlist explícita por ambiente, sem curingas. Ausência de `Origin` em requisição mutável implica rejeição; sem fallback para `Referer`.
+
+### Comunicação e API
+- Navegador → Next.js BFF → NestJS server-to-server.
+- API privada na rede interna no MVP; credencial interna em variável de ambiente, não exposta ao navegador nem a logs/repositório.
+- Preservar cookie, `Set-Cookie`, `Origin` original e cabeçalho CSRF; não confiar em cabeçalhos de identidade do cliente.
+- Timeout de 15 segundos; limite geral de corpo de 1 MB; uploads terão limites próprios.
+- API REST/JSON em `/api/v1`, documentada com Swagger/OpenAPI.
+- NestJS realiza validação definitiva via DTOs e rejeita propriedades não permitidas.
+- Rate limiting geral: 100 requisições/minuto/IP, HTTP 429 ao exceder; rotas sensíveis mantêm limites específicos.
+- Paginação no backend: padrão 20, máximo 100 por página.
+
+### Auditoria e alertas
+- 5 tentativas negadas em 5 minutos: alerta.
+- 10 tentativas negadas em 15 minutos: alerta de prioridade elevada.
+- Contagem independente por usuário e IP.
+- Registro no PostgreSQL e consulta na área administrativa; sem notificação externa no MVP.
+
+A progressão de bloqueio temporário foi aprovada, mas seus valores exatos de sequência/duração não puderam ser confirmados no material recuperado nesta atualização. Não serão inventados; registrar a sequência numérica antes de implementar esse controle.
+
+## Situação após a consolidação documental
+
+- [x] Decisões de cookie, CSRF, origem, BFF, API, timeout, tamanho geral, rate limiting geral e paginação registradas.
+- [x] Validade e ciclo de vida dos tokens locais registrados.
+- [x] Política de disponibilização local dos links registrada.
+- [x] Auditoria e limiares de alertas registrados.
+- [ ] Registrar a sequência numérica exata dos bloqueios progressivos antes da implementação do rate limiter de autenticação.
+- [ ] Implementar autenticação, sessões, CSRF e controles de segurança.
+- [ ] Executar testes automatizados após implementação.
+
+Este complemento é documental; não declara funcionalidades implementadas ou testadas.
