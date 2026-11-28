@@ -45,9 +45,9 @@ A meta de buscar pontuação máxima orienta o planejamento, mas não representa
 - Cadastrar e acompanhar suas solicitações;
 - Consultar propostas recebidas;
 - Aceitar ou recusar propostas;
-- Realizar o pagamento do sinal;
+- Iniciar o pagamento do sinal e acompanhar sua confirmação;
 - Acompanhar a execução do serviço;
-- Realizar o pagamento do saldo após a conclusão.
+- Iniciar o pagamento do saldo após a conclusão e acompanhar sua confirmação.
 
 ### Prestador
 
@@ -57,14 +57,23 @@ A meta de buscar pontuação máxima orienta o planejamento, mas não representa
 - Acompanhar propostas enviadas e contratações aceitas;
 - Atualizar o serviço para concluído.
 
+### Administrador
+
+- Consultar e analisar ocorrências e manifestações;
+- Solicitar esclarecimentos e avaliar evidências apresentadas pelas partes;
+- Registrar decisões justificadas e analisar pedidos de revisão;
+- Executar ações de moderação e acompanhamento administrativo conforme suas permissões.
+
+O perfil SUPER_ADMIN também poderá gerenciar contas administrativas e atribuições, respeitando as regras de autorização, impedimento e auditoria definidas nos requisitos funcionais.
+
 ## 6. Jornada principal
 
 1. O cliente cria uma solicitação, descrevendo o serviço desejado e as informações necessárias.
 2. O prestador consulta solicitações disponíveis e seleciona uma para avaliar.
 3. O prestador envia uma proposta contendo, no mínimo, valor total, descrição e prazo estimado.
 4. O cliente analisa a proposta e pode aceitá-la ou recusá-la.
-5. Ao aceitar, o sistema registra a contratação e inicia a cobrança do sinal.
-6. Após a confirmação do sinal pelo gateway, a contratação fica confirmada e o serviço pode ser executado.
+5. Ao aceitar, o sistema cria a contratação no estado `AWAITING_INITIAL_PAYMENT` e disponibiliza a cobrança do sinal.
+6. O cliente inicia o pagamento do sinal. A contratação só passa para `IN_PROGRESS` após a confirmação válida do gateway; então o serviço pode ser executado.
 7. Ao terminar o serviço, o prestador atualiza a contratação para concluída.
 8. O sistema disponibiliza a cobrança do saldo ao cliente.
 9. Após a confirmação do pagamento final, a contratação fica financeiramente quitada.
@@ -78,7 +87,7 @@ O valor total aceito pelo cliente será dividido em duas cobranças independente
 
 Exemplo: para uma proposta de R$ 1.000,00, serão cobrados R$ 500,00 na contratação e R$ 500,00 após a conclusão.
 
-Cada etapa deverá possuir seu próprio registro de pagamento e status. A aplicação só deverá considerar uma etapa paga após receber e validar a confirmação correspondente do gateway, conforme o mecanismo de integração adotado.
+Cada etapa deverá possuir seu próprio registro de pagamento e status. O cliente inicia a tentativa de pagamento, mas a aplicação só deverá considerar a etapa paga após receber e validar a confirmação correspondente do gateway, por webhook, consulta à API ou combinação dos mecanismos, conforme os recursos documentados e a integração adotada. A interface nunca poderá declarar um pagamento como confirmado apenas com base no retorno do navegador ou em uma ação do usuário.
 
 Nesta versão do produto, as duas cobranças serão tratadas como transações independentes. Não está previsto implementar divisão automática de valores, carteira digital, custódia ou repasse financeiro ao prestador.
 
@@ -143,4 +152,4 @@ O gateway será utilizado em ambiente Sandbox/Staging para os testes do MVP, sem
 
 ## 12. Critério de sucesso
 
-O produto será considerado funcional quando um cliente conseguir criar uma solicitação, um prestador enviar uma proposta, o cliente aceitá-la, realizar o pagamento do sinal, acompanhar a contratação, e concluir o pagamento do saldo após a conclusão do serviço — com os dados persistidos e os estados refletindo corretamente as confirmações do gateway.
+O produto será considerado funcional quando clientes e prestadores conseguirem percorrer a jornada de solicitação, proposta, contratação, execução e pagamento, com os dados persistidos e os estados refletindo corretamente as confirmações do gateway. Isso inclui tratar de forma consistente os caminhos alternativos previstos no MVP, como falhas e novas tentativas de pagamento, expiração de prazos, cancelamentos, ocorrências, decisões administrativas, reembolsos e reconciliação de transações. Nenhum estado financeiro poderá ser considerado concluído sem a confirmação correspondente do gateway.
