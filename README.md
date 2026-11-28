@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado e a instalação frozen foi validada em 2026-11-28 com pnpm 12.18.0; o workflow de CI foi criado; sua primeira execução ainda precisa ser validada.
+> **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado e a instalação frozen foi validada em 2026-11-28 com pnpm 12.18.0; o workflow de CI foi criado; a primeira execução falhou por ordem incorreta entre a instalação do pnpm e a configuração do cache, e a correção foi aplicada. A nova execução ainda precisa ser validada.
 
 ## 1. Visão do produto
 
