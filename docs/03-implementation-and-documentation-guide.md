@@ -108,6 +108,25 @@ A cobertura deve contemplar sucesso, alternativas, erros, permissões e transiç
 - Segredos e dados financeiros sensíveis não podem aparecer em logs, fixtures ou documentação.
 - Falhas conhecidas e limitações devem constar no check-in.
 
+### 6.1. Diretrizes específicas para o Juntos Se Faz Gateway Staging
+
+A integração utilizará a API v1 do Juntos Se Faz exclusivamente em Staging.
+
+- Base URL: `https://www.juntosefaz.com.br/gateway/api/v1`.
+- Autenticação: `Authorization: Bearer <token>`.
+- Variável de ambiente do backend: `JUNTOS_SE_FAZ_API_TOKEN`.
+- Recurso inicial: `POST /payments`; consultas e ações deverão ser usadas considerando seu comportamento demonstrativo documentado.
+- Limite publicado: 120 requisições por minuto por IP.
+- Todas as chamadas deverão usar dados fictícios e tratar erros HTTP, timeout e respostas inválidas.
+- O token nunca poderá ser incluído em código, frontend, commits, logs, fixtures ou documentação.
+- A API Staging não persiste os recursos. O banco da aplicação deverá manter seu próprio histórico de pagamentos e tentativas.
+- Respostas com `environment: "staging"` e `simulated: true` deverão permanecer identificadas como simulações.
+- Estados e ações simulados não comprovam pagamento real nem validam as regras de transição do domínio; essas regras deverão ser testadas na aplicação.
+- A existência de um recurso `webhooks` não comprova entrega automática de eventos, assinatura ou retry. Não registrar webhook do gateway como funcional sem evidência de entrega externa.
+- Recursos de reembolso no Staging são simulados e não comprovam estorno financeiro.
+
+A evidência de integração deverá incluir requisições e respostas sanitizadas, status HTTP, cenário executado e resultado. Nenhum segredo deverá aparecer nas evidências. O relatório final deverá distinguir claramente integração HTTP autenticada em Staging de processamento financeiro real.
+
 ## 7. Registro de check-in
 
 Cada funcionalidade ou conjunto coeso de mudanças deverá possuir um registro em `docs/implementation/`. O registro conterá identificação, requisitos relacionados, resumo técnico, cenários cobertos, testes executados, resultados, evidências, limitações e estado.
