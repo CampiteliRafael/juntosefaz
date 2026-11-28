@@ -23,6 +23,9 @@ Registrar a estratégia de autenticação aprovada e a exigência de aprovação
 - Validação do cabeçalho Origin pelo backend, usando lista explícita de origens autorizadas.
 - Next.js responsável pelas interfaces de autenticação.
 - NestJS responsável por autenticar, validar sessões, validar CSRF e aplicar autorização no backend.
+- Verificação de e-mail incluída no MVP, com token/link seguro gerado e validado no backend antes do acesso às funcionalidades principais.
+- Recuperação de senha incluída no MVP, com token/link seguro de uso único e validade limitada.
+- Disponibilização dos links de verificação e recuperação por mecanismo local/simulado no ambiente de desenvolvimento; integração com provedor real de envio de e-mails desativada e fora do MVP.
 
 ### Governança das regras de negócio
 
@@ -52,7 +55,7 @@ Correções de bugs também exigem aprovação quando a correção modificar o c
 - Detalhes de transporte do token CSRF, endpoint de obtenção, cabeçalho HTTP, ciclo de renovação e política para requisições sem Origin.
 - Lista final de origens permitidas e configuração CORS.
 - Parâmetros operacionais do Argon2id para hash de senha.
-- Verificação e recuperação de conta.
+- Detalhes técnicos dos fluxos locais/simulados de verificação de e-mail e recuperação de senha (disponibilização dos links, validade dos tokens e limites de solicitação).
 - Limitação de tentativas e políticas de bloqueio.
 - Comunicação Next.js ↔ NestJS.
 
