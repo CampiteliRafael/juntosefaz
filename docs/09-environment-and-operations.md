@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: workspace pnpm configurado; aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados individualmente para web e API. Ferramentas centralizadas de qualidade e scripts foram configurados, aguardando validação local. Lockfile/frozen install, GitHub Actions e infraestrutura permanecem pendentes.
+> Status: workspace pnpm configurado; aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados individualmente para web e API. Ferramentas centralizadas de qualidade e scripts foram configurados, aguardando validação local. Lockfile/frozen install, GitHub Actions e infraestrutura permanecem pendentes.
 
 ## 1. Objetivo
 
