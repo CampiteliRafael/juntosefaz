@@ -136,7 +136,7 @@ Variáveis já identificadas:
 
 O ChatGPT foi utilizado como ferramenta de apoio nas etapas de pesquisa técnica, análise da documentação do gateway, organização dos requisitos e elaboração/revisão inicial da documentação do projeto.
 
-Até esta fase, o auxílio de IA concentrou-se em pesquisa e documentação; a implementação do código da aplicação ainda não começou.
+A IA também foi utilizada como apoio na criação do esqueleto técnico inicial do Next.js. O código permanece sujeito à revisão, compreensão, execução e validação pelo responsável pelo projeto; nenhuma verificação de execução é considerada aprovada sem evidência.
 
 As decisões e os documentos devem ser revisados pelo responsável pelo projeto. Na implementação, qualquer código produzido com auxílio de IA deverá ser compreendido, revisado, executado e testado. Este registro será atualizado conforme o desenvolvimento avançar.
 
