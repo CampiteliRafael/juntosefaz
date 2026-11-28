@@ -37,7 +37,7 @@ A adoção não elimina a necessidade de projetar corretamente constraints, índ
 
 - [x] Diretrizes atuais, README e documentos pertinentes consultados antes da alteração.
 - [x] Decisão aprovada explicitamente.
-- [ ] Arquivos relidos após a gravação (pendente nesta etapa).
+- [x] Arquivos relidos após a gravação e conteúdo principal conferido no GitHub.
 - [ ] Dependências instaladas e Prisma Client gerado (não realizado).
 - [ ] Conexão PostgreSQL e migração inicial testadas (não realizado).
 
