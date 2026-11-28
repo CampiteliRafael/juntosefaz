@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: workspace pnpm configurado; aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados para ambas. Ferramentas centralizadas de qualidade foram validadas localmente em 2026-11-28 (format:check, lint, typecheck, test e build). Lockfile versionado e instalação frozen validada em 2026-11-28; GitHub Actions e infraestrutura permanecem pendentes.
+> Status: workspace pnpm configurado; aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados para ambas. Ferramentas centralizadas de qualidade foram validadas localmente em 2026-11-28 (format:check, lint, typecheck, test e build). Lockfile versionado e instalação frozen validados em 2026-11-28; GitHub Actions executado com sucesso (run #15, commit `0d1cc7f`); PostgreSQL, Redis e Docker Compose permanecem pendentes.
 
 ## 1. Objetivo
 
@@ -100,7 +100,7 @@ Na raiz do workspace, foram declarados os seguintes scripts:
 - pnpm build: gera os builds web e API.
 - pnpm check: executa format:check, lint, typecheck, test e build em sequência.
 
-Em 2026-11-28, os comandos `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` foram executados localmente sem erros. O teste Vitest inicial passou (1 arquivo, 1 teste). A instalação frozen também passou; a CI continua pendente.
+Em 2026-11-28, os comandos `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` foram executados localmente sem erros. O teste Vitest inicial passou (1 arquivo, 1 teste). A instalação frozen também passou; a CI executou com sucesso no GitHub Actions (run #15, commit `0d1cc7f`).
 
 ## 8. Diagnóstico
 
