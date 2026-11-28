@@ -281,7 +281,22 @@ O cadastro público deverá solicitar os seguintes dados conforme o papel escolh
 - Dados de perfil poderão ser apresentados aos demais usuários somente quando necessários ao funcionamento da plataforma, respeitando as regras de privacidade.
 - Regras detalhadas de formato, tamanho, unicidade e validação dos campos serão definidas na especificação técnica.
 
-### 5.3. Recuperação de senha
+### 5.3. Perfil público do prestador
+
+O perfil público do prestador deverá apresentar informações que ajudem o cliente a conhecer sua atuação antes de aceitar uma proposta:
+
+- Nome profissional ou comercial.
+- Descrição dos serviços oferecidos.
+- Categorias de serviços atendidas, selecionadas entre as categorias predefinidas da plataforma.
+- Cidade e estado de atuação, opcionais.
+- Modalidades de atendimento aceitas: presencial, remoto ou ambas.
+
+- O perfil deverá estar associado a uma conta PROVIDER com endereço de e-mail confirmado.
+- O prestador poderá atualizar suas informações de perfil; os campos e regras de validação serão definidos na especificação técnica.
+- O sistema não deverá expor endereço residencial ou outros dados pessoais desnecessários.
+- A apresentação do perfil deverá respeitar as permissões e regras de privacidade da plataforma.
+
+### 5.4. Recuperação de senha
 
 - Clientes, prestadores e administradores deverão poder solicitar a redefinição de senha por e-mail.
 - O usuário deverá informar o endereço de e-mail associado à sua conta para iniciar o processo.
@@ -291,7 +306,7 @@ O cadastro público deverá solicitar os seguintes dados conforme o papel escolh
 - O envio de e-mails deverá ser realizado por um serviço configurado no ambiente, sem credenciais armazenadas no código-fonte.
 - O prazo de validade do link, os limites de solicitação e os detalhes de implementação segura serão definidos na especificação técnica.
 
-### 5.4. Verificação de endereço de e-mail
+### 5.5. Verificação de endereço de e-mail
 
 - Após o cadastro, o sistema deverá enviar um link para confirmação do endereço de e-mail informado.
 - O usuário deverá confirmar o endereço antes de acessar as funcionalidades principais da plataforma.
@@ -300,7 +315,7 @@ O cadastro público deverá solicitar os seguintes dados conforme o papel escolh
 - O sistema não deverá considerar o endereço confirmado apenas porque o usuário acessou uma rota ou alterou dados no front-end; a confirmação deverá ser validada no back-end.
 - A validade do token e os limites de reenvio serão definidos na especificação técnica.
 
-### 5.5. Regras de negócio
+### 5.6. Regras de negócio
 
 - No cadastro, o usuário deve escolher se deseja criar uma conta de cliente ou de prestador.
 - Cada conta terá apenas um papel: `CLIENT` ou `PROVIDER`.
