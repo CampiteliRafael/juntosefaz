@@ -1,8 +1,14 @@
 # Modelo de Dados
 
-> Status: modelo conceitual. Tipos, nomes físicos, índices e cardinalidades finais serão definidos na modelagem e nas migrações da stack escolhida.
+> Status: modelo conceitual. PostgreSQL foi aprovado como banco relacional. Tipos físicos, nomes de tabelas/colunas, índices e cardinalidades finais serão definidos na modelagem e nas migrações.
 
-## 1. Princípios
+## 1. Tecnologia de persistência aprovada
+
+- **Banco de dados:** PostgreSQL.
+- O uso do PostgreSQL está decidido; ainda não foram escolhidos ORM, query builder, driver, ferramenta de migrações ou versão do servidor.
+- O esquema físico deverá utilizar recursos relacionais e restrições do PostgreSQL quando adequados, com migrações versionadas.
+
+## 2. Princípios
 
 - Persistir dados necessários à jornada e à auditoria.
 - Aplicar integridade referencial e restrições no banco.
@@ -12,7 +18,7 @@
 - Guardar apenas dados externos necessários à rastreabilidade, sanitizados.
 - Definir política de retenção e exclusão conforme requisitos funcionais e obrigações aplicáveis.
 
-## 2. Entidades conceituais
+## 3. Entidades conceituais
 
 | Entidade | Responsabilidade |
 |---|---|
@@ -29,7 +35,7 @@
 | Notification | Notificação interna e seu ciclo de leitura/expiração/exclusão |
 | AuditEvent | Registro de ação relevante e ator responsável |
 
-## 3. Relações conceituais
+## 4. Relações conceituais
 
 ```mermaid
 erDiagram
@@ -49,7 +55,7 @@ erDiagram
 
 O diagrama é conceitual e não substitui as regras de cardinalidade e integridade que serão definidas nas migrações.
 
-## 4. Pagamentos
+## 5. Pagamentos
 
 Uma contratação possui duas etapas independentes:
 - `INITIAL`: metade inicial do valor.
@@ -78,7 +84,7 @@ Campos conceituais de PaymentAttempt:
 
 Não armazenar token Bearer, dados completos de cartão, código de segurança ou segredos em payloads persistidos.
 
-## 5. Integridade e consistência
+## 6. Integridade e consistência
 
 - Uma contratação não pode ter mais de um pagamento ativo por etapa, conforme política de tentativas definida.
 - A soma das etapas deve corresponder exatamente ao valor contratado.
@@ -88,7 +94,7 @@ Não armazenar token Bearer, dados completos de cartão, código de segurança o
 - Exclusões devem respeitar dependências, auditoria e políticas de retenção.
 - A API Staging não é fonte de persistência: o histórico pertence ao banco local.
 
-## 6. Índices e restrições a avaliar
+## 7. Índices e restrições a avaliar
 
 Na implementação, avaliar:
 - Índices para chaves estrangeiras e consultas frequentes.
@@ -97,6 +103,6 @@ Na implementação, avaliar:
 - Índices compostos para listagens por proprietário, estado e data.
 - Transações para aceite de proposta, criação de contratação e alterações financeiras.
 
-## 7. Evolução
+## 8. Evolução
 
 Atualizar este documento quando houver alteração de entidade, relacionamento, restrição, estado ou política de retenção. Toda alteração estrutural deve possuir migração e testes correspondentes.
