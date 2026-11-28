@@ -48,7 +48,7 @@ A versão do Prisma será fixada em uma versão estável suportada, evitando rel
 | Cenário | Requisito | Tipo | Resultado | Evidência |
 |---|---|---|---|---|
 | Subida do PostgreSQL local | Infraestrutura | Integração | Aprovado | `docker compose ps` mostrou o container `postgres:17-alpine` como `Up` e `healthy`, publicado em `127.0.0.1:5433->5432/tcp` |
-| Persistência do volume | Infraestrutura | Integração | Pendente | Aguardando reinício do serviço |
+| Persistência após reinício e recriação | Infraestrutura | Integração | Aprovado | Registro temporário preservado após `docker compose restart postgres` e após `docker compose down` + `docker compose up -d postgres`; consulta retornou `persisted-after-down` (1 linha). Tabela temporária removida ao final. |
 | Conexão Prisma → PostgreSQL | Persistência | Integração | Pendente | Aguardando implementação e execução |
 | Consulta técnica pela API | Persistência | Integração | Pendente | Aguardando implementação e execução |
 | Testes de integração no CI | Qualidade | CI | Pendente | Aguardando workflow atualizado |
@@ -64,6 +64,6 @@ A versão do Prisma será fixada em uma versão estável suportada, evitando rel
 ## Evidências e pendências
 
 - FEAT-001 concluída e CI inicial aprovada no run #15, conforme README.
-- TASK-005: `docker compose config` validado; após ajustar a porta local para `5433`, o responsável confirmou o container PostgreSQL `Up` e `healthy`. A validação de persistência do volume ainda está pendente.
+- TASK-005: `docker compose config` validado; PostgreSQL `17-alpine` iniciou saudável em `127.0.0.1:5433`. A persistência do volume foi comprovada após reinício do serviço e após remoção/recriação do container com `docker compose down` e `docker compose up -d postgres`. A consulta retornou o marcador `persisted-after-down`; a tabela temporária foi removida (`DROP TABLE`).
 - As versões específicas do PostgreSQL e Prisma serão fixadas e registradas durante as Tasks correspondentes.
 - A execução local de Docker, instalação de dependências, geração do Prisma Client e testes reais dependem de execução no ambiente de desenvolvimento do responsável; não serão declaradas aprovadas sem evidência.
