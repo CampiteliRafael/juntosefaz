@@ -536,7 +536,9 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - A estratégia de renovação de sessão deverá utilizar mecanismos seguros compatíveis com a arquitetura de autenticação escolhida.
 - Rotas e operações protegidas deverão validar a autenticação e as permissões no back-end; a proteção apenas na interface não será suficiente.
 - O sistema deverá limitar tentativas de autenticação para reduzir tentativas automatizadas de acesso indevido.
-- Duração da sessão, renovação, armazenamento de credenciais de sessão e limites de tentativas serão definidos na especificação técnica, considerando os mecanismos seguros disponíveis na stack escolhida.
+- Ao atingir os limites definidos, deverá aplicar bloqueio temporário progressivo, sem bloqueio permanente automático da conta por tentativas de autenticação.
+- Os limites de tentativas, janela de contagem, progressão e duração dos bloqueios, escopo de aplicação e mecanismos para mitigar abuso serão definidos na especificação técnica.
+- Duração da sessão, renovação, armazenamento de credenciais de sessão e parâmetros operacionais de limitação de tentativas serão definidos na especificação técnica, considerando os mecanismos seguros disponíveis na stack escolhida.
 
 ### 5.10. Regras de negócio
 
