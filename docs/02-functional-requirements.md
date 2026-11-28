@@ -23,6 +23,9 @@
 | RF-006 | O cliente deve conseguir cancelar uma solicitação, respeitando as regras de estado que serão especificadas. | A definir |
 | RF-013 | O cliente deve selecionar uma categoria ao criar uma solicitação de serviço. | Essencial |
 | RF-014 | O prestador deve conseguir filtrar solicitações abertas por categoria. | Essencial |
+| RF-015 | O cliente deve informar a modalidade de atendimento da solicitação: presencial ou remoto. | Essencial |
+| RF-016 | Para solicitações presenciais, o cliente deve informar cidade e estado onde o serviço será realizado. | Essencial |
+| RF-017 | O prestador deve conseguir consultar a modalidade e a localização informadas na solicitação antes de enviar uma proposta. | Essencial |
 
 ### 1.3. Categorias iniciais de serviço
 
@@ -41,6 +44,19 @@ A plataforma começará com as seguintes categorias:
 - As categorias serão opções predefinidas pela plataforma no MVP.
 - A categoria `OTHER` permitirá registrar solicitações que não se encaixem nas demais opções.
 - O prestador poderá filtrar solicitações abertas por categoria.
+
+### 1.4. Modalidade e localização do serviço
+
+| Campo | Regra |
+|---|---|
+| Modalidade | Obrigatória; valores `IN_PERSON` (presencial) ou `REMOTE` (remoto). |
+| Cidade | Obrigatória para atendimento presencial. |
+| Estado | Obrigatório para atendimento presencial. |
+
+- Para serviços presenciais, a cidade e o estado identificam o local de realização do serviço.
+- Para serviços remotos, cidade e estado não serão obrigatórios.
+- O prestador deverá visualizar a modalidade e, quando aplicável, a cidade e o estado antes de enviar uma proposta.
+- O endereço completo do cliente não será exibido publicamente na solicitação; eventuais detalhes de endereço deverão ser compartilhados somente quando necessários e após a contratação, conforme regras de privacidade a definir.
 
 ### 1.4. Estados da solicitação
 
