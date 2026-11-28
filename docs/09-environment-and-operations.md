@@ -34,6 +34,7 @@ Variáveis:
 - `POSTGRES_PASSWORD`: senha local obrigatória para inicialização.
 - `POSTGRES_PORT`: porta publicada no loopback; padrão 5432.
 - `DATABASE_URL`: conexão do Prisma com PostgreSQL, carregada pela API a partir do arquivo `.env` na raiz do monorepo.
+- `DATABASE_URL_TEST`: conexão opcional para os testes de integração PostgreSQL, obrigatoriamente apontando para um banco dedicado diferente de `DATABASE_URL`.
 - `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer do Staging, somente no backend.
 - `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.
 
@@ -85,7 +86,29 @@ Redis está aprovado como infraestrutura do BullMQ. A topologia e a quantidade d
 - Constraints, índices, transações e tipos monetários deverão refletir as invariantes documentadas do domínio.
 - O ambiente de testes de integração deverá utilizar banco isolado, sem dados reais.
 
-O Docker Compose e o exemplo de variáveis foram adicionados e validados na TASK-005. Na TASK-006, a validação do schema e a geração do Prisma Client foram executadas com sucesso em 2026-11-28; o lifecycle do serviço foi coberto por testes unitários e as verificações de qualidade passaram. A conexão real com PostgreSQL será validada na TASK-007. Não foram criados modelos ou migrações artificiais.
+O Docker Compose e o exemplo de variáveis foram adicionados e validados na TASK-005. Na TASK-006, a validação do schema e a geração do Prisma Client foram executadas com sucesso em 2026-11-28; o lifecycle do serviço foi coberto por testes unitários e as verificações de qualidade passaram. A TASK-007 adiciona a verificação técnica HTTP e os testes reais usando `DATABASE_URL_TEST`; a execução local será registrada após validação. Não foram criados modelos ou migrações artificiais.
+
+### Banco dedicado para testes de integração
+
+A TASK-007 utiliza `DATABASE_URL_TEST` para iniciar a API contra um banco PostgreSQL de testes separado do banco de desenvolvimento. Crie a base uma única vez no container local (ajuste o usuário se tiver alterado `POSTGRES_USER`):
+
+```powershell
+docker compose exec postgres createdb -U juntosefaz juntosefaz_test
+```
+
+Adicione ao `.env` local uma variável `DATABASE_URL_TEST` com o mesmo host, porta e credenciais locais de `DATABASE_URL`, mas apontando para o banco `juntosefaz_test`. Exemplo de formato:
+
+```text
+DATABASE_URL_TEST=postgresql://<usuario>:<senha>@localhost:<porta>/juntosefaz_test?schema=public
+```
+
+Execute o teste HTTP de integração:
+
+```powershell
+pnpm exec vitest run apps/api/src/health/database-health.integration.spec.ts
+```
+
+O teste valida que o banco indicado por `DATABASE_URL_TEST` é diferente do banco indicado por `DATABASE_URL`. Se a variável de teste não estiver configurada, o teste será ignorado; isso não comprova conectividade real. Nunca compartilhe o conteúdo do arquivo `.env`.
 
 ## 7. Comandos operacionais
 
