@@ -1,6 +1,6 @@
 # Estratégia de Testes e Integração Contínua
 
-> Status: política definida; comandos executáveis e workflow serão ligados aos scripts reais após a escolha e configuração da stack.
+> Status: Prettier, ESLint e Vitest configurados com scripts reais na raiz; validação local pendente. Workflow GitHub Actions bloqueado até lockfile versionado e instalação frozen da TASK-001.
 
 ## 1. Objetivo
 
