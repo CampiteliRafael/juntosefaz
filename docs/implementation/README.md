@@ -129,6 +129,18 @@ Links de PR, relatório ou referência da execução.
 - Feature `DONE` exige todas as Tasks vinculadas em `DONE`, critérios de aceite atendidos no conjunto integrado e validações/documentação aplicáveis concluídas.
 - Marque itens não aplicáveis como N/A e explique o motivo. Se uma verificação necessária estiver indisponível, mantenha a entrega parcial ou bloqueada.
 
+## Features em andamento
+
+- [FEAT-001 — Esqueleto inicial da aplicação](./FEAT-001-initial-application-skeleton.md) — DONE.
+- [FEAT-002 — Fundação da persistência](./FEAT-002-persistence-foundation.md) — IN_PROGRESS.
+
+## Tasks da FEAT-002
+
+- [TASK-005 — PostgreSQL local com Docker Compose](./TASK-005-local-postgresql.md) — IN_PROGRESS.
+- TASK-006 — Integração do Prisma — PLANNED.
+- TASK-007 — Integração da API e testes PostgreSQL — PLANNED.
+- TASK-008 — CI e operação de migrações — PLANNED.
+
 ## Registros existentes
 
 - [DEC-003 — Escolha do banco de dados](./DEC-003-postgresql-database.md)
