@@ -12,8 +12,8 @@ Criar a aplicação NestJS mínima em `apps/api`, integrada ao monorepo, com Typ
 
 Incluído:
 - Manifesto privado `@juntosefaz/api` com dependências NestJS.
-- NestJS 12.6.3 e CLI 12.0.15, versões estáveis atuais consultadas em 2026-11-28.
-- TypeScript 6 e módulos ESM/NodeNext, compatíveis com o Node.js 26.13.1 aprovado.
+- NestJS 12.6.3, CLI 12.0.15 e Schematics 12.0.17, versões estáveis atuais consultadas em 2026-11-28.
+- TypeScript 6.0.3 e módulos ESM/NodeNext, compatíveis com o Node.js 26.13.1 aprovado.
 - Módulo raiz e controller de status mínimos.
 - Prefixo global REST `/api/v1`, conforme a arquitetura aprovada.
 - Porta local padrão 3001, sobrescrita por `PORT`.
@@ -31,7 +31,7 @@ Fora do escopo:
 
 - [x] Aplicação localizada em `apps/api` e reconhecida pelo padrão `apps/*` do workspace.
 - [x] Manifesto e scripts da aplicação declarados.
-- [x] NestJS e CLI em versões estáveis compatíveis com Node.js 26.
+- [x] NestJS, CLI e Schematics em versões estáveis compatíveis com Node.js 26.
 - [x] TypeScript estrito e configuração ESM/NodeNext declarados.
 - [x] Prefixo global `/api/v1` configurado.
 - [x] Endpoint técnico de status implementado, sem comportamento de domínio.
@@ -82,5 +82,5 @@ O endpoint retorna somente o identificador técnico do serviço e o estado `ok`.
 
 ## Evidências
 
-- Fontes oficiais consultadas para compatibilidade e versões: [NestJS version compatibility](https://docs.nestjs.com/faq/versions), [NestJS migration guide](https://docs.nestjs.com/migration-guide), [NestJS releases](https://github.com/nestjs/nest/releases) e [Nest CLI no npm](https://www.npmjs.com/package/@nestjs/cli).
+- Fontes oficiais consultadas para compatibilidade e versões: [NestJS version compatibility](https://docs.nestjs.com/faq/versions), [NestJS migration guide](https://docs.nestjs.com/migration-guide), [NestJS releases](https://github.com/nestjs/nest/releases), [Nest CLI no npm](https://www.npmjs.com/package/@nestjs/cli) e [Nest Schematics no npm](https://www.npmjs.com/package/@nestjs/schematics).
 - Implementação e verificações locais: pendentes de execução pelo responsável no ambiente Windows.
