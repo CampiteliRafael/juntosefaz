@@ -395,6 +395,15 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 5. O administrador registra a decisão e sua justificativa, incluindo o resultado para a contratação e os pagamentos.
 6. A decisão administrativa não será automatizada no MVP; o sistema deverá oferecer meios para registrar a análise e seu resultado.
 
+### 6.4. Quantidade e duplicidade de ocorrências
+
+- Uma contratação poderá ter mais de uma ocorrência, desde que cada registro trate de um fato ou problema distinto.
+- A abertura de uma nova ocorrência deverá identificar claramente o fato relatado, evitando reunir problemas sem relação entre si em um único registro.
+- Ocorrências que relatem o mesmo fato ou problema poderão ser recusadas como duplicadas ou vinculadas à ocorrência já existente, mediante justificativa administrativa.
+- A identificação de duplicidade deverá considerar o contexto, as partes envolvidas, o fato relatado e as evidências, não apenas a semelhança textual das descrições.
+- A decisão de recusar ou vincular uma ocorrência por duplicidade deverá ser registrada no histórico, com responsável, data/hora e justificativa.
+- A existência de uma ocorrência anterior não deverá impedir o registro de um fato novo e distinto relacionado à mesma contratação.
+
 ### 6.3. Prazo para abertura de ocorrências
 
 - Cliente ou prestador poderá abrir uma ocorrência durante a contratação, enquanto houver obrigações ou etapas do serviço em andamento.
