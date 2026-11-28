@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: FEAT-001 concluída. FEAT-002 em andamento: PostgreSQL local iniciado e healthcheck aprovado em 2026-11-28; validação de persistência do volume ainda pendente. Web e API, qualidade local e CI da FEAT-001 foram validadas conforme os registros correspondentes.
+ > Status: FEAT-001 concluída. FEAT-002 em andamento: PostgreSQL local iniciado, healthcheck e persistência do volume após reinício/recriação do container aprovados em 2026-11-28; formatação/lint documental da TASK-005 ainda pendentes. Web e API, qualidade local e CI da FEAT-001 foram validadas conforme os registros correspondentes.
 
 ## 1. Objetivo
 
@@ -59,7 +59,7 @@ docker compose down
 
 No PowerShell, use `Copy-Item .env.example .env` para copiar o arquivo. `docker compose down` preserva o volume; `docker compose down -v` remove também os dados locais e deve ser usado somente quando essa limpeza for intencional.
 
-Em 2026-11-28, `docker compose config` foi validado. A primeira inicialização falhou ao vincular `127.0.0.1:5432` com erro de acesso ao socket no Windows. Após configurar `POSTGRES_PORT=5433` no `.env` e ajustar a porta correspondente na `DATABASE_URL`, `docker compose up -d postgres` iniciou o container e `docker compose ps` confirmou o estado `Up (healthy)` em `127.0.0.1:5433`. A validação de persistência do volume após reinício ainda está pendente.
+Em 2026-11-28, `docker compose config` foi validado. A primeira inicialização falhou ao vincular `127.0.0.1:5432` com erro de acesso ao socket no Windows. Após configurar `POSTGRES_PORT=5433` no `.env` e ajustar a porta correspondente na `DATABASE_URL`, `docker compose up -d postgres` iniciou o container e `docker compose ps` confirmou o estado `Up (healthy)` em `127.0.0.1:5433`. A persistência foi validada em 2026-11-28: um registro temporário sobreviveu a `docker compose restart postgres` e também a `docker compose down` seguido de `docker compose up -d postgres`. Após a consulta confirmar o marcador `persisted-after-down`, a tabela temporária foi removida. O comando `docker compose down -v` não foi executado por ser destrutivo; ele remove também o volume nomeado e deve ser usado somente quando a exclusão dos dados locais for intencional.
 
 Requisitos para a evolução do Compose:
 - Healthchecks para cada serviço que suportar.
