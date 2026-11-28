@@ -186,6 +186,22 @@ Para cada fluxo significativo, registre:
 
 Mantenha os registros atualizados ao concluir etapas relevantes. Não marque uma etapa como concluída sem validação.
 
+
+### 8.1. Organização e conclusão por Feature e Task
+
+Organize entregas funcionais como **Features** e o trabalho executável necessário como **Tasks**, conforme o [Guia de Implementação e Check-in](./03-implementation-and-documentation-guide.md).
+
+- Antes de criar uma Task ou implementar, inspecione o estado atual do repositório e identifique o que já existe, incluindo código, contratos, testes e documentação. Não recrie algo sem verificar se já está disponível.
+- Registre para cada Feature seu objetivo, requisitos/regras relacionados, escopo, critérios de aceite e dependências.
+- Divida em Tasks somente quando isso ajudar a organizar e validar o trabalho. Cada Task deve ter escopo, dependências e critérios de conclusão claros.
+- Trabalhe em Tasks pequenas e verificáveis. Ao concluir cada uma, execute os testes pertinentes, registre evidências e atualize seu estado.
+- Uma Task `DONE` não torna a Feature `DONE`. A Feature exige todas as Tasks concluídas, validação integrada dos critérios de aceite, testes de jornada/regressão aplicáveis e documentação atualizada.
+- Testes unitários/integração são definidos por Task conforme o comportamento alterado. E2E é aplicado à Feature/jornada completa quando pertinente; não se exige um E2E exclusivo para cada Task técnica.
+- Use os estados `PLANNED`, `IN_PROGRESS`, `IN_REVIEW`, `BLOCKED` e `DONE` para ambos os níveis. Registre impedimentos, itens N/A e justificativas.
+- Não marque como `DONE` algo parcialmente implementado, não integrado ou sem validação aplicável executada.
+
+Os modelos oficiais de registro de Feature e Task estão em [docs/implementation/README.md](./implementation/README.md).
+
 ## 9. Critérios para concluir um fluxo
 
 Considere um fluxo concluído somente quando os itens aplicáveis forem atendidos:

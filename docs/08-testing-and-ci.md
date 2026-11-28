@@ -16,6 +16,18 @@ Prevenir regressões e tornar verificável que cada alteração preserva os comp
 | E2E | Validar jornada real da aplicação | Solicitação até contratação e etapas de pagamento |
 | Regressão | Reexecutar cenários já corrigidos/entregues | Bugs corrigidos e fluxos críticos existentes |
 
+
+## 2.1. Testes por Task e validação por Feature
+
+A estratégia de testes acompanha os dois níveis de entrega:
+
+- **Por Task:** criar ou atualizar e executar testes unitários e/ou de integração que cubram o comportamento efetivamente alterado, considerando risco, fronteiras e dependências. Testes de contrato e regressão também entram quando a alteração afetar contratos ou corrigir comportamento existente.
+- **Por Feature:** validar os critérios de aceite no conjunto integrado. Executar testes de integração entre as partes relacionadas e E2E para jornadas completas relevantes, quando a aplicação e o ambiente estiverem disponíveis. Incluir regressão dos fluxos que possam ter sido afetados.
+
+Não é necessário criar um teste E2E exclusivo para cada Task técnica. Um cenário pode cobrir várias Tasks e deve ser rastreável aos requisitos e comportamentos correspondentes. Da mesma forma, a conclusão de uma Task não comprova que a Feature esteja entregue.
+
+Para cada camada não aplicável, registrar N/A e a justificativa no check-in. Testes bloqueados por infraestrutura ou dependências devem permanecer identificados como bloqueados, nunca como aprovados. Somente resultados de execuções efetivamente realizadas podem ser registrados como aprovados.
+
 ## 3. Cenários prioritários
 
 - Cadastro, autenticação, persistência, expiração e revogação de sessão e autorização por papel.

@@ -46,6 +46,89 @@ Registrar itens não concluídos ou não aplicáveis, com justificativa.
 Links para commits, PRs, relatórios ou capturas sanitizadas.
 ```
 
+
+## Organização dos registros: Feature e Task
+
+Use um registro de **Feature** para cada entrega funcional. Quando a Feature exigir etapas de implementação separáveis, mantenha registros de **Task** vinculados a ela. Não crie Tasks artificiais para mudanças triviais; o objetivo é dar rastreabilidade, não aumentar burocracia.
+
+Feature e Task usam os estados `PLANNED`, `IN_PROGRESS`, `IN_REVIEW`, `BLOCKED` e `DONE`. Os critérios completos estão no [Guia de Implementação e Check-in](../03-implementation-and-documentation-guide.md).
+
+### Modelo de Feature
+
+```markdown
+# [FEAT-ID] — [Nome da Feature]
+
+- **Estado:** PLANNED | IN_PROGRESS | IN_REVIEW | BLOCKED | DONE
+- **Data:** AAAA-MM-DD
+- **Requisitos/regras:** RF-... / regra relacionada
+- **Tasks:** [TASK-ID], [TASK-ID] (ou "não dividida")
+- **Dependências:** ...
+
+## Objetivo e escopo
+Descrever o resultado funcional e o que está/ não está incluído.
+
+## Critérios de aceite
+- [ ] ...
+
+## Cenários de validação integrada
+| Cenário | Requisito | Tipo | Resultado | Evidência |
+|---|---|---|---|---|
+| ... | ... | Integração/E2E/Regressão | Pendente/Aprovado/Reprovado/Bloqueado/N/A | ... |
+
+## Verificações da Feature
+- [ ] Todas as Tasks vinculadas estão DONE, quando houver.
+- [ ] Critérios de aceite validados no conjunto integrado.
+- [ ] Testes de integração/E2E/regressão aplicáveis executados.
+- [ ] Documentação revisada e atualizada.
+- [ ] Limitações, riscos e itens N/A registrados.
+
+## Evidências e pendências
+Links de PRs, relatórios, commits e impedimentos.
+```
+
+### Modelo de Task
+
+```markdown
+# [TASK-ID] — [Nome da Task]
+
+- **Feature:** [FEAT-ID]
+- **Estado:** PLANNED | IN_PROGRESS | IN_REVIEW | BLOCKED | DONE
+- **Data:** AAAA-MM-DD
+- **Requisitos relacionados:** RF-...
+- **Dependências:** ...
+
+## Objetivo e escopo
+Descrever a unidade de trabalho e seus limites.
+
+## Critérios de conclusão
+- [ ] ...
+
+## Implementação
+Arquivos/módulos afetados e resumo do que foi feito.
+
+## Testes da Task
+| Cenário | Tipo | Resultado | Evidência |
+|---|---|---|---|
+| ... | Unitário/Integração/Contrato/Regressão | Pendente/Aprovado/Reprovado/Bloqueado/N/A | ... |
+
+## Qualidade e documentação
+- [ ] Formatação, lint, typecheck e build pertinentes verificados.
+- [ ] Documentação pertinente atualizada ou N/A justificado.
+- [ ] Pendências e limitações registradas.
+
+## Evidências
+Links de PR, relatório ou referência da execução.
+```
+
+### Regras de atualização e conclusão
+
+- Atualize o registro da Task ao iniciar, revisar, bloquear ou concluir seu trabalho.
+- Ao concluir uma Task, registre os testes realmente executados e suas evidências. Não marque verificações não executadas como aprovadas.
+- Atualize o registro da Feature conforme as Tasks avançam e após a validação integrada.
+- Task `DONE` significa que apenas aquela unidade de trabalho foi concluída; não representa a entrega da Feature.
+- Feature `DONE` exige todas as Tasks vinculadas em `DONE`, critérios de aceite atendidos no conjunto integrado e validações/documentação aplicáveis concluídas.
+- Marque itens não aplicáveis como N/A e explique o motivo. Se uma verificação necessária estiver indisponível, mantenha a entrega parcial ou bloqueada.
+
 ## Registros existentes
 
 - [DEC-003 — Escolha do banco de dados](./DEC-003-postgresql-database.md)
