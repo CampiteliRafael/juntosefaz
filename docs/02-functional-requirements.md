@@ -374,6 +374,13 @@ A plataforma terá dois tipos distintos de conta:
   - Solicitação de manifestação em ocorrência, informando o prazo de 48 horas.
   - Falha em uma solicitação de reembolso ou necessidade de acompanhamento; o administrador deverá ser notificado.
 - Cada notificação deverá identificar o evento relacionado e permitir que o usuário acesse o contexto correspondente, respeitando suas permissões.
+- As notificações deverão ser apresentadas em uma lista ordenada da mais recente para a mais antiga.
+- Cada notificação deverá conter, no mínimo, título, mensagem, data e horário de criação e indicação de leitura.
+- A interface deverá apresentar um indicador com a quantidade de notificações não lidas.
+- O usuário poderá marcar uma notificação como lida.
+- Ao selecionar uma notificação, o sistema deverá direcionar o usuário ao contexto relacionado, desde que ele ainda tenha permissão para acessá-lo.
+- Cada usuário poderá consultar somente as notificações destinadas a ele; a autorização deverá ser validada no back-end.
+- As regras de retenção e eventual exclusão de notificações serão definidas na especificação técnica.
 
 ## 9. Próximos tópicos a especificar
 
