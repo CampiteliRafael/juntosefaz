@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: workspace pnpm configurado; aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados para ambas. Ferramentas centralizadas de qualidade foram validadas localmente em 2026-11-28 (format:check, lint, typecheck, test e build). Lockfile versionado e instalação frozen validados em 2026-11-28; GitHub Actions executado com sucesso (run #15, commit `0d1cc7f`); PostgreSQL, Redis e Docker Compose permanecem pendentes.
+> Status: FEAT-001 concluída. FEAT-002 em andamento: composição local do PostgreSQL adicionada em `compose.yaml` e variáveis de exemplo em `.env.example`; execução e healthcheck ainda aguardam validação. aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados para ambas. Ferramentas centralizadas de qualidade foram validadas localmente em 2026-11-28 (format:check, lint, typecheck, test e build). Lockfile versionado e instalação frozen validados em 2026-11-28; GitHub Actions executado com sucesso (run #15, commit `0d1cc7f`); PostgreSQL, Redis e Docker Compose permanecem pendentes.
 
 ## 1. Objetivo
 
@@ -64,7 +64,7 @@ Redis está aprovado como infraestrutura do BullMQ. A topologia e a quantidade d
 - Constraints, índices, transações e tipos monetários deverão refletir as invariantes documentadas do domínio.
 - O ambiente de testes de integração deverá utilizar banco isolado, sem dados reais.
 
-Nenhuma dessas ferramentas foi instalada ou configurada nesta fase documental.
+O Docker Compose e o exemplo de variáveis foram adicionados na TASK-005. A execução local, conexão do Prisma, geração do cliente e migrações ainda não foram validadas.
 
 ## 7. Comandos operacionais
 
