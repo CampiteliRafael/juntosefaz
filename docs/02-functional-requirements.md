@@ -304,7 +304,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - Os resultados deverão apresentar um resumo do perfil do prestador e permitir acessar seu perfil público completo.
 - A busca e a consulta de perfis não deverão expor dados pessoais ou informações privadas da conta.
 - O back-end deverá validar os parâmetros de busca e retornar somente informações públicas autorizadas.
-- Regras de combinação dos filtros, ordenação, paginação e desempenho serão definidas na especificação técnica.
+- Regras de combinação dos filtros, ordenação, limites de página e desempenho serão definidas na especificação técnica, respeitando os requisitos da seção 11.
 
 ### 5.5. Recuperação de senha
 
@@ -437,13 +437,36 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - As informações exibidas deverão corresponder somente às solicitações, propostas, contratações e pagamentos do cliente autenticado.
 - O painel deverá permitir navegar para os detalhes de cada item, respeitando as permissões de acesso.
 
-## 10. Painel do prestador\n\n- O prestador deverá ter um painel inicial com uma visão consolidada de suas oportunidades e serviços contratados.\n- O painel deverá apresentar solicitações abertas disponíveis para envio de propostas.\n- O painel deverá apresentar as propostas enviadas pelo prestador e seus respectivos estados.\n- O painel deverá destacar contratações aguardando a confirmação do pagamento inicial.\n- O painel deverá apresentar serviços em andamento e serviços que aguardam a ação do prestador para informar a conclusão.\n- O painel deverá apresentar serviços concluídos e o estado financeiro das contratações relacionadas, incluindo pagamentos pendentes quando aplicável.\n- O painel deverá apresentar notificações recentes e permitir acessar a central de notificações.\n- As informações exibidas deverão corresponder somente às propostas e contratações do prestador autenticado, além das solicitações abertas disponibilizadas publicamente para propostas.\n- O painel deverá permitir navegar para os detalhes de cada item, respeitando as permissões de acesso.\n\n## 10. Itens fora do MVP
+## 10. Painel do prestador
+
+- O prestador deverá ter um painel inicial com uma visão consolidada de suas oportunidades e serviços contratados.
+- O painel deverá apresentar solicitações abertas disponíveis para envio de propostas.
+- O painel deverá apresentar as propostas enviadas pelo prestador e seus respectivos estados.
+- O painel deverá destacar contratações aguardando a confirmação do pagamento inicial.
+- O painel deverá apresentar serviços em andamento e serviços que aguardam a ação do prestador para informar a conclusão.
+- O painel deverá apresentar serviços concluídos e o estado financeiro das contratações relacionadas, incluindo pagamentos pendentes quando aplicável.
+- O painel deverá apresentar notificações recentes e permitir acessar a central de notificações.
+- As informações exibidas deverão corresponder somente às propostas e contratações do prestador autenticado, além das solicitações abertas disponibilizadas publicamente para propostas.
+- O painel deverá permitir navegar para os detalhes de cada item, respeitando as permissões de acesso.
+
+## 11. Paginação e filtros
+
+- As listagens que possam retornar muitos registros deverão utilizar paginação, evitando carregar todos os resultados de uma só vez.
+- A paginação deverá ser processada no back-end, com parâmetros validados e metadados suficientes para a navegação entre páginas.
+- As listagens do cliente deverão permitir filtrar solicitações próprias por estado e período de criação.
+- As listagens de solicitações abertas disponíveis aos prestadores deverão permitir filtrar por categoria, modalidade e localização (cidade e estado), quando aplicável.
+- As listagens de propostas do prestador deverão permitir filtrar pelo estado da proposta.
+- As listagens de contratações do prestador deverão permitir filtrar pelo estado da contratação.
+- Os filtros deverão poder ser combinados quando fizer sentido para a listagem, sem permitir acesso a registros de outros usuários.
+- A autorização deverá ser aplicada no back-end antes da paginação e da apresentação dos resultados.
+- A ordenação padrão, os limites de tamanho de página e os demais parâmetros técnicos serão definidos na especificação técnica.
+
+## 12. Itens fora do MVP
 
 - Favoritos de prestadores pelos clientes ficarão para uma evolução futura e não farão parte do MVP.
-
 - Avaliações e comentários de clientes sobre prestadores serão considerados para uma evolução futura e não farão parte do MVP.
 
-## 12. Próximos tópicos a especificar
+## 13. Próximos tópicos a especificar
 
 - Requisitos detalhados de autenticação e autorização;
 - Critérios, permissões administrativas e decisões do fluxo de ocorrências;
