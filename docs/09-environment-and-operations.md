@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: workspace pnpm configurado e aplicação web Next.js criada. Instalação local, typecheck, build de produção e smoke test HTTP da aplicação web foram validados. Lockfile/frozen install do workspace, API e infraestrutura permanecem pendentes.
+> Status: workspace pnpm configurado e aplicação web Next.js criada. Instalação local, typecheck, build de produção e smoke test HTTP da aplicação web foram validados. Lockfile/frozen install do workspace, validação local da API e infraestrutura permanecem pendentes.
 
 ## 1. Objetivo
 
@@ -78,7 +78,15 @@ Na raiz do repositório, após a geração/atualização do lockfile e a instala
 - `pnpm --filter @juntosefaz/web build`: gera o build de produção.
 - `pnpm --filter @juntosefaz/web start`: inicia o servidor de produção após o build.
 
-Os comandos `dev`, `typecheck` e `build` da aplicação web foram executados localmente. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A API possui os scripts `pnpm --filter @juntosefaz/api start:dev`, `pnpm --filter @juntosefaz/api typecheck` e `pnpm --filter @juntosefaz/api build`; eles ainda aguardam execução local e validação do endpoint `GET http://localhost:3001/api/v1` (TASK-003). A validação determinística do workspace permanece pendente até versionar o lockfile e executar instalação frozen (TASK-001).
+Os comandos `dev`, `typecheck` e `build` da aplicação web foram executados localmente. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A API possui os scripts abaixo, ainda aguardando execução local e validação do endpoint técnico:
+
+```bash
+pnpm --filter @juntosefaz/api start:dev
+pnpm --filter @juntosefaz/api typecheck
+pnpm --filter @juntosefaz/api build
+```
+
+Com o servidor iniciado, validar `GET http://localhost:3001/api/v1` (TASK-003). A validação determinística do workspace permanece pendente até versionar o lockfile e executar instalação frozen (TASK-001).
 
 ## 8. Diagnóstico
 
