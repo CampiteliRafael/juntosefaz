@@ -130,7 +130,8 @@ O sinal e o saldo serão calculados automaticamente pelo sistema como 50% do val
 | `ACCEPTED` | Proposta aceita pelo cliente. |
 | `REJECTED` | Proposta recusada pelo cliente ou automaticamente encerrada após outra proposta ser aceita. |
 | `WITHDRAWN` | Proposta retirada pelo prestador antes da decisão do cliente. |
-| `CANCELLED` | Proposta aceita cuja contratação foi cancelada por falta de confirmação do pagamento inicial no prazo definido. |
+| `CANCELLED` | Proposta encerrada em razão do cancelamento da solicitação ou da contratação correspondente, conforme o caso. |
+| `EXPIRED` | Proposta pendente encerrada porque a solicitação atingiu o prazo de validade sem contratação. |
 
 ### 2.4. Regras de negócio
 
@@ -144,7 +145,12 @@ O sinal e o saldo serão calculados automaticamente pelo sistema como 50% do val
 - A retirada só é permitida enquanto ela estiver no estado `PENDING`.
 - Quando uma proposta for aceita, todas as demais propostas `PENDING` da mesma solicitação passam automaticamente para `REJECTED`.
 - Uma proposta aceita, recusada ou retirada não pode voltar ao estado `PENDING`.
-- Uma proposta aceita poderá passar para `CANCELLED` exclusivamente quando a contratação correspondente for cancelada por falta de confirmação do pagamento inicial dentro do prazo de 24 horas; a transição deverá permanecer registrada no histórico.
+- Uma proposta aceita poderá passar para `CANCELLED` quando a contratação correspondente for cancelada conforme as regras de negócio; a transição deverá permanecer registrada no histórico.
+- Uma proposta `PENDING` permanecerá válida enquanto a solicitação correspondente estiver `OPEN`, respeitando o prazo original de validade de 7 dias da solicitação; não haverá um prazo de validade independente para cada proposta.
+- Quando a solicitação passar para `EXPIRED` por término do prazo de validade, todas as propostas `PENDING` associadas deverão passar para `EXPIRED`.
+- Quando o cliente cancelar uma solicitação ainda sem contratação, todas as propostas `PENDING` associadas deverão passar para `CANCELLED`.
+- Quando uma proposta for aceita, as demais propostas `PENDING` da mesma solicitação passarão para `REJECTED`, conforme regra já definida.
+- O prestador poderá retirar sua proposta enquanto ela estiver `PENDING` e a solicitação continuar `OPEN`; a proposta retirada permanecerá no histórico como `WITHDRAWN`.
 - Uma proposta aceita não pode ser alterada ou retirada.
 - A aceitação da proposta, a mudança da solicitação para `CONTRACTED` e a rejeição das demais propostas devem ser realizadas de forma atômica, evitando estados inconsistentes e contratações duplicadas.
 
