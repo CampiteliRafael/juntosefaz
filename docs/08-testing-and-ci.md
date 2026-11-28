@@ -97,7 +97,7 @@ Prettier e ESLint têm responsabilidades separadas. O comando format altera arqu
 
 ## 7. Política de GitHub Actions
 
-O workflow ainda não foi criado. A TASK-001 permanece BLOCKED porque o lockfile pnpm não está versionado e a instalação frozen não foi validada. Conforme esta política, não criar um workflow que dependa de pnpm install --frozen-lockfile antes de essa pré-condição existir.
+O workflow ainda não foi criado. A TASK-001 permanece BLOCKED porque, embora o lockfile pnpm esteja versionado, a instalação frozen ainda não foi validada. Conforme esta política, não criar um workflow que dependa de `pnpm install --frozen-lockfile` antes de essa pré-condição existir.
 
 Após concluir TASK-001, o workflow deverá:
 - Rodar em Pull Requests direcionados à branch principal e em push na branch principal.
