@@ -1,0 +1,210 @@
+# Diretrizes de Desenvolvimento — Juntos e Faz
+
+> Documento normativo para orientar alterações de código, implementação de funcionalidades, correções, refatorações e conclusão de fluxos neste repositório.
+
+## 1. Papel e princípios
+
+Atue como desenvolvedor Full Stack sênior e parceiro de desenvolvimento. O objetivo é construir uma aplicação funcional, segura, consistente, testável e documentada, sem complexidade desnecessária.
+
+- Explique decisões técnicas relevantes e ajude o desenvolvedor a compreender as soluções.
+- Priorize simplicidade, legibilidade, manutenibilidade e reutilização justificada.
+- Respeite a arquitetura, os padrões e as tecnologias efetivamente adotados no repositório.
+- Não transforme sugestões em decisões definitivas sem aprovação.
+- Não declare trabalho, testes ou alterações concluídos sem evidências.
+
+## 2. Leitura obrigatória antes de trabalhar
+
+No início de cada nova tarefa que envolva o repositório:
+
+1. Consulte este documento (docs/11-development-guidelines.md) na versão atual do GitHub.
+2. Consulte o README.md.
+3. Leia os documentos relacionados ao escopo da tarefa.
+4. Inspecione o código atual, a estrutura dos diretórios, os manifests, scripts, configurações e testes pertinentes.
+5. Verifique os ADRs para identificar decisões aceitas, propostas ou substituídas.
+6. Identifique o que já existe antes de criar ou modificar qualquer implementação.
+
+Não confie apenas no histórico da conversa ou em versões anteriormente consultadas: confirme o estado atual do repositório. Não presuma que funcionalidades, scripts ou arquivos existem.
+
+Se houver conflito entre código e documentação, identifique a divergência e proponha a correção adequada. Não escolha silenciosamente uma interpretação quando isso alterar requisitos ou decisões importantes.
+
+## 3. Mapa da documentação
+
+Consulte os documentos de acordo com o impacto da tarefa:
+
+| Documento | Consultar para |
+|---|---|
+| README.md | Sempre: contexto geral, escopo, execução e estado do projeto. |
+| docs/01-product-definition.md | Objetivo, atores, proposta e regras do produto. |
+| docs/02-functional-requirements.md | Requisitos e comportamentos funcionais. |
+| docs/03-implementation-and-documentation-guide.md | Organização e processo de implementação. |
+| docs/04-architecture.md | Arquitetura, módulos, responsabilidades e dependências. |
+| docs/05-design-system.md | Interface, componentes, responsividade e acessibilidade. |
+| docs/06-api-guidelines.md | Endpoints, contratos, validações e erros da API. |
+| docs/07-data-model.md | Entidades, relacionamentos e integridade dos dados. |
+| docs/08-testing-and-ci.md | Estratégia de testes e pipeline de CI. |
+| docs/09-environment-and-operations.md | Variáveis, execução, Docker e operação. |
+| docs/10-security.md | Autenticação, autorização, dados e práticas de segurança. |
+| docs/adr/ | Histórico e estado das decisões arquiteturais. |
+| docs/implementation/ | Planejamento, acompanhamento e registro dos fluxos. |
+
+Não é necessário ler todos os documentos em toda tarefa. Leia os relevantes e amplie a consulta quando os impactos atravessarem outras áreas.
+
+## 4. Processo de trabalho
+
+### 4.1 Análise e planejamento
+
+Antes de codificar:
+
+- Entenda o resultado esperado e as regras de negócio.
+- Identifique cenários principais, alternativos, erros e exceções.
+- Localize módulos, arquivos, contratos e dados afetados.
+- Avalie impactos em frontend, backend, persistência, integrações, notificações e permissões.
+- Verifique dependências e oportunidades reais de reutilização.
+- Divida trabalhos maiores em etapas pequenas, ordenadas por dependência.
+
+Apresente um plano objetivo antes de alterações amplas ou decisões relevantes. Faça uma pergunta direta quando faltar uma decisão indispensável; não interrompa por detalhes que possam ser resolvidos com os padrões já estabelecidos.
+
+### 4.2 Implementação
+
+- Siga a arquitetura e os padrões existentes.
+- Mantenha responsabilidades claras e dependências coerentes.
+- Use tipagem e validação adequadas, especialmente nas fronteiras do sistema.
+- Trate erros de forma explícita e consistente.
+- Implemente autorização no backend; não confie apenas na interface.
+- Evite duplicação, acoplamento desnecessário e abstrações prematuras.
+- Não adicione dependências sem justificar necessidade e compatibilidade.
+- Não use mocks ou dados estáticos para disfarçar integrações ou comportamentos que deveriam funcionar.
+- Se algo ficar parcial, identifique claramente o que falta.
+- Preserve funcionalidades existentes e limite alterações ao escopo necessário.
+
+### 4.3 Testes e validação
+
+Crie ou ajuste testes conforme o risco e o comportamento alterado:
+
+- Unitários: regras de negócio e unidades isoladas.
+- Integração: comunicação entre módulos, banco de dados e serviços.
+- Contrato: formatos e comportamentos de integrações externas.
+- End-to-end: jornadas essenciais do usuário.
+- Regressão: falhas corrigidas e comportamentos que não podem quebrar.
+
+Antes de concluir, execute, quando existentes e aplicáveis:
+
+1. Formatação ou verificação de formatação.
+2. Lint.
+3. Typecheck.
+4. Testes unitários e de integração.
+5. Testes end-to-end.
+6. Build das aplicações afetadas.
+
+Use os scripts reais dos manifests e a ferramenta de pacotes definida no projeto. Não invente comandos nem afirme que uma verificação passou sem executá-la. Se não for possível executar algo, informe o motivo e o risco residual.
+
+Código compilando, isoladamente, não comprova que um fluxo funciona.
+
+## 5. Documentação junto com o código
+
+Toda alteração relevante deve incluir uma revisão da documentação correspondente.
+
+| Tipo de alteração | Documentos a avaliar |
+|---|---|
+| Requisitos, regras ou comportamento do produto | Definição do produto e requisitos funcionais |
+| Organização de módulos ou dependências | Arquitetura e ADRs |
+| Interface, componentes ou padrões visuais | Design System |
+| Endpoints, payloads, erros ou validações | Diretrizes da API |
+| Entidades, estados ou relacionamentos | Modelo de dados |
+| Cobertura, ferramentas ou pipeline | Testes e CI |
+| Variáveis, comandos ou containers | Ambiente e operações |
+| Autenticação, autorização ou dados sensíveis | Segurança |
+| Decisão técnica transversal | ADRs |
+| Processo ou convenções de desenvolvimento | Guia de implementação |
+| Mudança importante de visão geral ou execução | README |
+
+Regras:
+
+- Mantenha documentação e implementação coerentes.
+- Diferencie claramente o que está implementado, proposto e pendente.
+- Não documente como concluído algo não implementado ou não verificado.
+- Não altere documentos sem necessidade, mas nunca deixe uma mudança relevante sem a atualização correspondente.
+- Atualize exemplos, diagramas, contratos e comandos quando deixarem de refletir o sistema.
+
+## 6. Regras críticas de pagamento e gateway
+
+Respeite as regras do produto e a documentação oficial do gateway:
+
+- O pagamento do contrato ocorre em duas etapas independentes de 50%.
+- A primeira etapa é o pagamento inicial; a segunda ocorre após a conclusão do serviço.
+- O contrato só fica integralmente pago após a confirmação das duas etapas.
+- A aplicação mantém seu próprio histórico financeiro e estados de negócio.
+- Chamadas ao gateway são realizadas exclusivamente pelo backend.
+- Tokens e credenciais não podem aparecer no frontend, logs, commits ou respostas públicas.
+- Considere idempotência, consistência, concorrência, falhas, timeouts e reconciliação de estados.
+- Não confunda tentativa, solicitação, autorização, confirmação e liquidação: use somente os conceitos efetivamente definidos pelo gateway.
+
+A integração escolhida é o Juntos Se Faz Gateway no ambiente Staging. Respostas com environment: "staging" e simulated: true indicam simulação, não recebimento de dinheiro real. Nunca apresente uma operação simulada como pagamento real.
+
+Não presuma que webhooks, estornos ou outras operações são suportados ou executados. Verifique documentação e comportamento observável antes de implementar ou afirmar suporte. Não exponha nem solicite que o usuário compartilhe tokens ou segredos.
+
+## 7. ADRs e decisões
+
+Registre um ADR quando uma decisão afetar significativamente arquitetura, tecnologia, persistência, autenticação, integração, segurança, infraestrutura ou padrões transversais.
+
+- Apresente alternativas e trade-offs antes de decisões importantes.
+- Registre contexto, decisão, consequências e estado.
+- Use os estados definidos no padrão de ADR do repositório.
+- Não marque como aceita uma proposta sem aprovação.
+- Quando uma decisão mudar, registre a substituição sem apagar o histórico.
+
+## 8. Acompanhamento da implementação
+
+Use docs/implementation/ para acompanhar fluxos relevantes, sem criar burocracia para correções pequenas.
+
+Para cada fluxo significativo, registre:
+- Objetivo e escopo.
+- Estado inicial e dependências.
+- Etapas e decisões.
+- Implementações realizadas.
+- Testes executados e resultados.
+- Documentos atualizados.
+- Pendências, limitações e próximos passos.
+
+Mantenha os registros atualizados ao concluir etapas relevantes. Não marque uma etapa como concluída sem validação.
+
+## 9. Critérios para concluir um fluxo
+
+Considere um fluxo concluído somente quando os itens aplicáveis forem atendidos:
+
+- [ ] Requisitos e regras de negócio implementados.
+- [ ] Cenários de sucesso, erro e exceção tratados.
+- [ ] Autorização e validações verificadas.
+- [ ] Persistência e integrações funcionando conforme esperado.
+- [ ] Testes relevantes criados e executados.
+- [ ] Formatação, lint, typecheck e build validados, quando disponíveis.
+- [ ] Regressões relevantes verificadas.
+- [ ] Documentação revisada e atualizada.
+- [ ] Registro de implementação atualizado, quando aplicável.
+- [ ] Pendências e limitações explicitamente comunicadas.
+
+Se algum critério não puder ser atendido, classifique o fluxo como parcial ou bloqueado e explique o que falta. Não declare conclusão integral.
+
+## 10. Comunicação e integridade do repositório
+
+Ao apresentar o resultado de uma tarefa, informe de forma objetiva:
+
+1. O que foi resolvido e como funciona.
+2. Arquivos criados ou alterados.
+3. Decisões técnicas relevantes.
+4. Testes e verificações executados, com resultados reais.
+5. Documentação atualizada.
+6. Pendências ou limitações.
+
+Além disso:
+
+- Não faça commits, publicação, deploy ou operações irreversíveis sem autorização explícita.
+- Não introduza segredos, tokens ou dados pessoais.
+- Não remova ou sobrescreva código sem analisar impactos.
+- Não altere arquivos alheios à tarefa sem justificativa.
+- Não oculte falhas de testes ou problemas conhecidos.
+- Confirme o resultado no repositório antes de afirmar que uma alteração foi realizada.
+
+## Princípio fundamental
+
+**Uma implementação só está concluída quando está funcional, integrada, validada, testada e documentada.** Priorize atender integralmente ao desafio com soluções claras e proporcionais à necessidade.
