@@ -757,6 +757,25 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 
 ## 8. Notificações internas
 
+### 8.0. Classificação de escopo
+
+Todos os recursos de notificações internas desta seção fazem parte do **MVP**. Eles mantêm clientes, prestadores e administradores informados sobre eventos e pendências relevantes dos fluxos da plataforma.
+
+| Funcionalidade | Escopo | Observação |
+|---|---|---|
+| Geração de notificações por eventos do produto | MVP | Propostas, pagamentos, execução, ocorrências, decisões, revisões, reembolsos e prazos. |
+| Central de notificações por usuário | MVP | Cada usuário acessa somente suas próprias notificações. |
+| Exibição de título, mensagem e data/hora | MVP | Ordenação das mais recentes para as mais antigas. |
+| Estado lida/não lida | MVP | Marcação individual e em massa. |
+| Contador de notificações não lidas | MVP | Atualizado conforme leitura. |
+| Navegação para o contexto relacionado | MVP | Verificar autorização antes de abrir o recurso de destino. |
+| Retenção e exclusão automática | MVP | Retenção de 90 dias desde a criação, independentemente de leitura. |
+| Isolamento e autorização | MVP | Consultas e operações sempre limitadas ao usuário autenticado. |
+| E-mail, SMS e notificações push externas | Fora do MVP | Não implementar envio externo nesta versão. |
+
+A exclusão automática de notificações não deverá remover solicitações, propostas, contratações, pagamentos, ocorrências ou registros de auditoria relacionados.
+
+
 - A plataforma deverá disponibilizar notificações internas para comunicar eventos relevantes aos usuários.
 - No MVP, as notificações serão exibidas dentro da própria plataforma; envio por e-mail, SMS ou push não faz parte do escopo inicial.
 - Eventos que devem gerar notificações:
