@@ -16,6 +16,15 @@ Definir padrões consistentes para contratos HTTP, validação, autenticação, 
 - Valores monetários devem ser representados em centavos inteiros e moeda explícita; evitar ponto flutuante para cálculos financeiros.
 - Não expor entidades internas ou dados sensíveis diretamente.
 
+## 2.1. Verificação técnica de persistência
+
+A API disponibiliza `GET /api/v1/health/database` para verificar a conectividade real com PostgreSQL por meio do Prisma. O endpoint executa somente a consulta estática `SELECT 1`, sem ler ou alterar dados de negócio.
+
+- Sucesso: HTTP 200 com `{ "service": "juntosefaz-api", "status": "ok", "database": "ok" }`.
+- Falha na consulta: HTTP 503 com mensagem genérica `Database unavailable`.
+- A resposta nunca inclui URL de conexão, credenciais, SQL, stack trace ou mensagem original do driver.
+- Trata-se de uma verificação operacional da API interna; não substitui autenticação/autorização dos recursos de negócio nem deve ser exposta publicamente fora da topologia aprovada.
+
 ## 3. Validação
 
 - Validar todos os dados recebidos no backend, mesmo que o frontend já valide.
