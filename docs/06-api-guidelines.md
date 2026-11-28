@@ -26,6 +26,8 @@ Definir padrões consistentes para contratos HTTP, validação, autenticação, 
 
 ## 4. Autenticação e autorização
 
+Estratégia aprovada: cadastro/login por e-mail e senha e sessão identificada por cookie com atributos `HttpOnly`, `Secure` e `SameSite`. O NestJS autentica credenciais, valida sessões e executa autorização; o Next.js apresenta as interfaces de autenticação. Os detalhes do ciclo de vida da sessão, proteção CSRF, CORS e contrato final dos endpoints permanecem pendentes.
+
 - Endpoints privados exigem sessão/token válido conforme estratégia de autenticação adotada.
 - A autorização é aplicada no backend em cada operação e recurso.
 - Verificar o papel do usuário e a relação de propriedade/participação com o recurso.
