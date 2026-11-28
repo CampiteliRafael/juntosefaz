@@ -86,7 +86,7 @@ pnpm --filter @juntosefaz/api typecheck
 pnpm --filter @juntosefaz/api build
 ```
 
-O endpoint `GET http://localhost:3001/api/v1` foi validado localmente (TASK-003). A validação determinística do workspace permanece pendente até versionar o lockfile e executar instalação frozen (TASK-001).
+O endpoint `GET http://localhost:3001/api/v1` foi validado localmente (TASK-003). O lockfile está versionado; a validação determinística do workspace permanece pendente até executar instalação frozen (TASK-001).
 
 ### Scripts comuns de qualidade
 
