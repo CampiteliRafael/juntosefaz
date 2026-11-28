@@ -100,6 +100,24 @@ Use os scripts reais dos manifests e a ferramenta de pacotes definida no projeto
 
 Código compilando, isoladamente, não comprova que um fluxo funciona.
 
+### 4.4. Aprovação obrigatória para alterações em regras de negócio
+
+Nenhuma alteração de código que possa modificar, afetar, enfraquecer, ampliar, restringir ou reinterpretar regras de negócio poderá ser implementada sem comunicação prévia e aprovação explícita do responsável pelo projeto.
+
+Antes de alterar o código afetado:
+
+1. Identifique a regra e o comportamento atual.
+2. Explique a mudança proposta, sua motivação, impactos, cenários afetados e riscos.
+3. Apresente alternativas quando houver mais de uma abordagem razoável.
+4. Aguarde aprovação explícita. Silêncio, continuidade da conversa ou aprovação de outra tarefa não significam autorização.
+5. Implemente somente o escopo aprovado e valide-o com testes de regressão.
+
+Se um impacto não previsto surgir durante a execução, interrompa a parte afetada e solicite aprovação antes de prosseguir. Trabalho técnico independente, sem impacto no comportamento de negócio e dentro do escopo já autorizado, pode continuar.
+
+Na dúvida, trate a alteração como potencialmente impactante e pergunte antes. Isso também se aplica a correções de bugs que mudem comportamento observável ou interpretação de regras. Refatorações que preservem o comportamento podem seguir o escopo técnico aprovado, desde que a equivalência seja verificada.
+
+Incluem-se, entre outros, estados e transições, permissões, elegibilidade, cálculos, valores, pagamentos, aceite, cancelamento, prazos, notificações que alterem fluxos e critérios de conclusão.
+
 ## 5. Documentação junto com o código
 
 Toda alteração relevante deve incluir uma revisão da documentação correspondente.
