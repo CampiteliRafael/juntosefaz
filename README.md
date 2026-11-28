@@ -99,7 +99,7 @@ Estas decisões são documentais e ainda não representam funcionalidades implem
 
 ## 6. Execução local
 
-A configuração inicial do workspace pnpm foi criada na raiz (`package.json`, `pnpm-workspace.yaml` e `.node-version`). A instalação ainda não foi validada: o lockfile precisa ser gerado com pnpm 12.18.0. As aplicações e a infraestrutura local ainda não foram criadas.
+A configuração inicial do workspace pnpm foi criada na raiz (`package.json`, `pnpm-workspace.yaml` e `.node-version`) e incorporada à `main` pela PR #4. A instalação ainda não foi validada: o lockfile precisa ser gerado com pnpm 12.18.0. O ambiente de execução disponível não possui Node.js 26.13.1 nem acesso ao registry npm para instalar o pnpm fixado; por isso, a geração e a instalação do lockfile estão bloqueadas. As aplicações e a infraestrutura local ainda não foram criadas.
 
 A execução completa da aplicação permanece indisponível até a criação dos manifests de `apps/web` e `apps/api` e das respectivas configurações.
 
