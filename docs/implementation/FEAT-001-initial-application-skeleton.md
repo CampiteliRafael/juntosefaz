@@ -51,5 +51,6 @@ Fora do escopo desta Feature:
 ## Evidências e pendências
 
 - A configuração inicial do workspace foi incorporada à `main` pela PR #4.
-- TASK-001 está BLOCKED até que pnpm 12.18.0 e Node.js 26.13.1 possam ser executados para gerar e validar o lockfile.
-- A validação local não está disponível neste ambiente; não registrar comandos como executados sem evidência.
+- TASK-001 está BLOCKED até que a instalação determinística do workspace seja comprovada com lockfile versionado e instalação frozen.
+- TASK-002 está IN_PROGRESS: estrutura inicial Next.js criada; dependências, typecheck, build e execução local aguardam validação.
+- A validação integrada da Feature permanece pendente; não registrar comandos como executados sem evidência.

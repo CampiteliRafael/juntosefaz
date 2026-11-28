@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** implementação do esqueleto técnico em andamento. A configuração inicial do workspace pnpm foi criada; lockfile, aplicações e validações ainda estão pendentes.
+> **Status:** esqueleto técnico em andamento. A configuração do workspace pnpm e a estrutura inicial da aplicação Next.js foram criadas. A validação do lockfile, a execução da aplicação web, a API, as ferramentas de qualidade e a CI ainda estão pendentes.
 
 ## 1. Visão do produto
 
@@ -56,7 +56,7 @@ Avaliações, chat em tempo real, aplicativos móveis nativos, carteira, custód
 | [Testes e CI](docs/08-testing-and-ci.md) | Estratégia de testes, regressão e GitHub Actions |
 | [Ambiente e Operação](docs/09-environment-and-operations.md) | Variáveis, Docker, execução e troubleshooting |
 | [Segurança](docs/10-security.md) | Controles de segurança e privacidade |
-| [ADRs](docs/adr/README.md) | Registro das decisões arquiteturais |
+| [ADRs](docs/adr/README.md) | Histórico das decisões arquiteturais |
 | [Check-ins](docs/implementation/README.md) | Modelo de registro de implementação |
 
 Os documentos identificam explicitamente o que já foi decidido e o que depende da implementação. Alterações de código que possam afetar regras de negócio exigem comunicação prévia e aprovação explícita; consulte as [Diretrizes de Desenvolvimento](docs/11-development-guidelines.md).
@@ -72,8 +72,7 @@ Foram aprovados:
 - **Filas:** BullMQ com Redis.
 - **Sessões:** persistidas no PostgreSQL.
 
-Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O navegador se comunicará com a API por um BFF/Proxy no Next.js, que encaminhará as requisições ao NestJS sem duplicar regras de negócio; o NestJS continuará sendo a autoridade para autenticação, autorização e execução dos casos de uso. Os detalhes de encaminhamento de cookies, CSRF, cabeçalhos e topologia serão definidos na implementação (ADR-0011). O diretório `packages/shared` será criado somente se houver código compartilhado justificado. A estratégia geral de autenticação foi aprovada: cadastro/login por e-mail e senha, senhas armazenadas com hash Argon2id no backend, sessão por cookie HttpOnly/Secure/SameSite, interfaces no Next.js e validação de sessão/autorização no NestJS. A verificação de e-mail e a recuperação de senha fazem parte do MVP por mecanismos locais/simulados; a integração com serviço real de envio de e-mails fica desativada e fora do MVP, como evolução futura. A autenticação também contará com limitação de tentativas e bloqueio temporário progressivo, sem bloqueio permanente automático por tentativas; limites e durações serão definidos na especificação técnica. A política de sessões também define logout somente da sessão atual, revogação de todas as sessões após mudanças relevantes de credenciais ou estado da conta, e opção para encerrar as outras sessões manualmente; os detalhes estão no ADR-0014. Os parâmetros operacionais do Argon2id serão definidos e revisados durante a implementação. Os registros de sessão serão persistidos no PostgreSQL, com expiração após 30 minutos de inatividade e duração máxima absoluta de 24 horas desde a criação. A proteção CSRF aprovada utiliza token associado à sessão, enviado pelo frontend em cabeçalho próprio nas requisições mutáveis, e validação de Origin no backend. Os detalhes de transporte do token, política para requisições sem Origin e lista final de origens ainda serão definidos na implementação. Para processamento assíncrono, foram aprovados BullMQ e Redis; Redis será utilizado pelas filas, não como armazenamento de sessões. Consulte os [ADRs](docs/adr/README.md). A aplicação ainda não foi implementada.
-
+Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O navegador se comunicará com a API por um BFF/Proxy no Next.js, que encaminhará as requisições ao NestJS sem duplicar regras de negócio; o NestJS continuará sendo a autoridade para autenticação, autorização e execução dos casos de uso. Os detalhes de encaminhamento de cookies, CSRF, cabeçalhos e topologia serão definidos na implementação (ADR-0011). O diretório `packages/shared` será criado somente se houver código compartilhado justificado. A estratégia geral de autenticação foi aprovada: cadastro/login por e-mail e senha, senhas armazenadas com hash Argon2id no backend, sessão por cookie HttpOnly/Secure/SameSite, interfaces no Next.js e validação de sessão/autorização no NestJS. A verificação de e-mail e a recuperação de senha fazem parte do MVP por mecanismos locais/simulados; a integração com serviço real de envio de e-mails fica desativada e fora do MVP, como evolução futura. A autenticação também contará com limitação de tentativas e bloqueio temporário progressivo, sem bloqueio permanente automático por tentativas; limites e durações serão definidos na especificação técnica. A política de sessões também define logout somente da sessão atual, revogação de todas as sessões após mudanças relevantes de credenciais ou estado da conta, e opção para encerrar as outras sessões manualmente; os detalhes estão no ADR-0014. Os parâmetros operacionais do Argon2id serão definidos e revisados durante a implementação. Os registros de sessão serão persistidos no PostgreSQL, com expiração após 30 minutos de inatividade e duração máxima absoluta de 24 horas desde a criação. A proteção CSRF aprovada utiliza token associado à sessão, enviado pelo frontend em cabeçalho próprio nas requisições mutáveis, e validação de Origin no backend. Os detalhes de transporte do token, política para requisições sem Origin e lista final de origens ainda serão definidos na implementação. Para processamento assíncrono, foram aprovados BullMQ e Redis; Redis será utilizado pelas filas, não como armazenamento de sessões. Consulte os [ADRs](docs/adr/README.md). A aplicação ainda não possui funcionalidades de produto implementadas.
 
 ## 5.1. Decisões complementares de segurança e API (2026-11-28)
 
@@ -99,29 +98,34 @@ Estas decisões são documentais e ainda não representam funcionalidades implem
 
 ## 6. Execução local
 
-A configuração inicial do workspace pnpm foi criada na raiz (`package.json`, `pnpm-workspace.yaml` e `.node-version`) e incorporada à `main` pela PR #4. A instalação ainda não foi validada: o lockfile precisa ser gerado com pnpm 12.18.0. O ambiente de execução disponível não possui Node.js 26.13.1 nem acesso ao registry npm para instalar o pnpm fixado; por isso, a geração e a instalação do lockfile estão bloqueadas. As aplicações e a infraestrutura local ainda não foram criadas.
+Pré-requisitos aprovados:
+- Node.js 26.13.1.
+- pnpm 12.18.0.
 
-A execução completa da aplicação permanece indisponível até a criação dos manifests de `apps/web` e `apps/api` e das respectivas configurações.
+A configuração raiz do workspace está presente em `package.json`, `pnpm-workspace.yaml` e `.node-version`. O lockfile ainda precisa ser gerado/validado com pnpm 12.18.0; portanto, a instalação determinística permanece pendente.
 
-Quando a implementação começar, esta seção será preenchida com:
-- Pré-requisitos e versões.
-- Instalação de dependências.
-- Configuração do `.env`.
-- Inicialização via Docker Compose.
-- Aplicação das migrações Prisma e dados de desenvolvimento.
-- Comandos para frontend, backend e testes.
+A estrutura inicial da aplicação Next.js está em `apps/web`. Após instalar as dependências no workspace, os scripts disponíveis são:
+
+```bash
+pnpm --filter @juntosefaz/web dev
+pnpm --filter @juntosefaz/web typecheck
+pnpm --filter @juntosefaz/web build
+pnpm --filter @juntosefaz/web start
+```
+
+Esses comandos estão declarados nos manifests, mas ainda aguardam execução local para validação. A API NestJS e a infraestrutura local ainda não foram criadas.
 
 ## 7. Qualidade e integração contínua
 
-O projeto adotará verificações automatizadas de formatação (Prettier), lint, tipos quando aplicável e testes. O GitHub Actions deverá executar as verificações em Pull Requests e alterações na branch principal.
+O projeto adotará verificações automatizadas de formatação (Prettier), lint, tipos quando aplicável e testes. Os scripts comuns e a configuração de qualidade serão consolidados na TASK-004.
 
-O workflow será adicionado após a geração e versionamento do lockfile e a criação dos scripts reais do projeto. Não serão usados comandos fictícios nem verificações que não possam ser executadas.
+O GitHub Actions deverá executar as verificações em Pull Requests e alterações na branch principal. O workflow será adicionado após a geração e versionamento do lockfile e a criação dos scripts reais do projeto. Não serão usados comandos fictícios nem verificações que não possam ser executadas.
 
 Consulte [Estratégia de Testes e CI](docs/08-testing-and-ci.md).
 
 ## 8. Variáveis de ambiente
 
-O arquivo `.env.example` será criado junto ao esqueleto da aplicação. Ele conterá apenas nomes e placeholders, nunca credenciais reais.
+O arquivo `.env.example` será criado junto à configuração das aplicações. Ele conterá apenas nomes e placeholders, nunca credenciais reais.
 
 Variáveis já identificadas:
 - `JUNTOS_SE_FAZ_API_TOKEN`: token de Staging utilizado somente pelo backend.
@@ -161,10 +165,10 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Definição documental da política de invalidação e gerenciamento de sessões (ADR-0014).
 - [x] Aprovação do estilo arquitetural de monólito modular (ADR-0002).
 - [x] Configuração inicial do workspace pnpm (manifesto raiz, workspace yaml, versão Node.js e `.gitignore`).
+- [x] Estrutura inicial da aplicação web Next.js criada (execução e build ainda pendentes).
 - [ ] Lockfile e instalação determinística do workspace.
-- [ ] Aplicações Next.js e NestJS, scripts de qualidade e validação.
+- [ ] API NestJS, scripts comuns de qualidade e validação integrada.
 - [ ] Docker Compose e ambiente local.
 - [ ] GitHub Actions executável.
 - [ ] Implementação e testes do MVP.
 - [ ] Guia do usuário e evidências finais.
-

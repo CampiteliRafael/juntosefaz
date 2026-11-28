@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: configuração inicial do workspace pnpm criada na raiz. Lockfile, manifests das aplicações, comandos executáveis, portas, serviços e infraestrutura permanecem pendentes.
+> Status: workspace pnpm configurado na raiz e estrutura inicial da aplicação web Next.js criada. Lockfile, instalação de dependências, validação da aplicação, API e infraestrutura permanecem pendentes.
 
 ## 1. Objetivo
 
@@ -8,12 +8,12 @@ Documentar como preparar, configurar, executar, testar e diagnosticar a aplicaç
 
 ## 2. Organização do repositório e workspace
 
-O repositório adotará pnpm workspaces com a seguinte organização:
+O repositório utiliza pnpm workspaces com a seguinte organização:
 - `apps/web`: aplicação Next.js.
-- `apps/api`: API NestJS.
+- `apps/api`: API NestJS (ainda não criada).
 - `packages/shared`: opcional, somente para código compartilhado que tenha consumidores reais nos dois lados.
 
-O workspace centralizará a instalação e a coordenação de scripts, mas cada aplicação manterá suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. O lockfile ainda precisa ser gerado e validado com a versão fixada. Os manifests de `apps/web` e `apps/api` e os scripts serão criados nas próximas etapas. A existência da configuração raiz não significa que as aplicações estejam prontas.
+O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. O lockfile ainda precisa ser gerado e validado com a versão fixada; a instalação das dependências e a validação do build permanecem pendentes.
 
 ## 3. Ambientes
 
@@ -68,20 +68,17 @@ Nenhuma dessas ferramentas foi instalada ou configurada nesta fase documental.
 
 ## 7. Comandos operacionais
 
-Os comandos definitivos serão documentados após a criação e execução dos scripts do projeto. No estado atual, ainda não há scripts de aplicação disponíveis:
-- Instalar dependências.
-- Iniciar infraestrutura.
-- Gerar o Prisma Client.
-- Criar e revisar migrações no ambiente de desenvolvimento.
-- Aplicar migrações versionadas.
-- Executar aplicação.
-- Executar testes.
-- Executar lint e Prettier.
-- Parar serviços.
-- Consultar logs.
-- Resetar dados locais.
+Pré-requisitos aprovados:
+- Node.js 26.13.1.
+- pnpm 12.18.0.
 
-Cada comando deverá informar pré-requisitos e efeitos, especialmente quando apagar volumes ou dados.
+Na raiz do repositório, após a geração/atualização do lockfile e a instalação das dependências, a aplicação web disponibiliza:
+- `pnpm --filter @juntosefaz/web dev`: inicia o servidor de desenvolvimento.
+- `pnpm --filter @juntosefaz/web typecheck`: verifica os tipos TypeScript.
+- `pnpm --filter @juntosefaz/web build`: gera o build de produção.
+- `pnpm --filter @juntosefaz/web start`: inicia o servidor de produção após o build.
+
+Os comandos estão declarados nos manifests, mas ainda não foram executados neste ciclo. Não considerar a aplicação validada até executar typecheck, build e smoke test local.
 
 ## 8. Diagnóstico
 
@@ -126,7 +123,7 @@ As seguintes configurações foram aprovadas para orientar a implementação:
 - Cookie: `HttpOnly`, `SameSite=Lax`, `Path=/`, sem `Domain`; `Secure` em produção/HTTPS e desativado somente para desenvolvimento HTTP local.
 - Allowlist de `Origin` explícita por ambiente; não usar curingas.
 - O BFF deverá preservar os cabeçalhos/cookies necessários ao contrato de sessão e CSRF e remover cabeçalhos hop-by-hop ou não confiáveis.
-- Rate limiting geral: 100 requisições/minuto/IP; controles específicos de autenticação e tokens são independentes.
+- Rate limiting geral: 100 requisições por minuto por IP; controles específicos de autenticação e tokens são independentes.
 - Os links locais de verificação de e-mail e recuperação de senha deverão ser disponibilizados somente por mecanismo restrito ao ambiente de desenvolvimento, sem respostas públicas da API ou logs comuns.
 
 Os nomes finais das variáveis, portas, topologia de rede, configuração de proxy confiável e comandos serão definidos quando a infraestrutura for criada. Nenhum serviço ou variável é considerado implementado nesta fase.
