@@ -55,8 +55,11 @@ Arquivos atualizados:
 - docs/08-testing-and-ci.md.
 - docs/adr/README.md.
 
-Arquivos ainda a atualizar após validação local:
-- README.md e docs/09-environment-and-operations.md com resultados observados.
+Arquivos atualizados:
+- README.md com comandos comuns e estado de validação pendente.
+- docs/09-environment-and-operations.md com comandos operacionais.
+
+Os resultados de execução serão registrados após validação local.
 
 ## Testes da Task
 
