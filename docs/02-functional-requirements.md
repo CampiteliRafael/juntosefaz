@@ -217,9 +217,25 @@ A plataforma terá dois tipos distintos de conta:
 - A política de retenção do pagamento inicial deverá ser apresentada ao cliente antes da contratação e submetida à validação jurídica quanto à sua compatibilidade com a legislação aplicável, especialmente as normas de proteção ao consumidor.
 - Os procedimentos operacionais para executar e acompanhar reembolsos, bem como os critérios de análise de ocorrências, serão detalhados na especificação técnica e após a escolha do gateway.
 
-## 7. Próximos tópicos a especificar
+## 7. Notificações internas
+
+- A plataforma deverá disponibilizar notificações internas para comunicar eventos relevantes aos usuários.
+- No MVP, as notificações serão exibidas dentro da própria plataforma; envio por e-mail, SMS ou push não faz parte do escopo inicial.
+- Eventos que devem gerar notificações:
+  - Nova proposta recebida pelo cliente.
+  - Proposta aceita ou recusada.
+  - Pagamento confirmado ou com falha.
+  - Serviço marcado como concluído.
+  - Nova ocorrência aberta.
+  - Resposta adicionada a uma ocorrência.
+  - Decisão administrativa registrada para uma ocorrência.
+  - Solicitação de manifestação em ocorrência, informando o prazo de 48 horas.
+- Cada notificação deverá identificar o evento relacionado e permitir que o usuário acesse o contexto correspondente, respeitando suas permissões.
+
+## 8. Próximos tópicos a especificar
 
 - Requisitos detalhados de autenticação e autorização;
-- Critérios, prazos e decisões do fluxo de ocorrências;
-- Regras para reembolsos, falhas, expiração e novas tentativas;
-- Conciliação dos pagamentos com o gateway.
+- Critérios, permissões administrativas e decisões do fluxo de ocorrências;
+- Regras técnicas para reembolsos, falhas, expiração e novas tentativas;
+- Conciliação dos pagamentos com o gateway;
+- Regras de leitura, retenção e apresentação das notificações.
