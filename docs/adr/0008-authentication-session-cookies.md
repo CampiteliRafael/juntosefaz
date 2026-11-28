@@ -28,6 +28,9 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 - O backend também validará o cabeçalho `Origin` contra uma lista explícita de origens autorizadas.
 - Os atributos `SameSite`, `HttpOnly` e `Secure` serão camadas complementares, não substitutos do token CSRF.
 - A interface não será fonte de autoridade para permissões. Toda autorização será aplicada no backend.
+- A verificação de endereço de e-mail fará parte do MVP. Após o cadastro, o backend gerará token/link de confirmação seguro, de uso único e com validade limitada; a confirmação será validada no backend antes do acesso às funcionalidades principais.
+- A recuperação de senha também fará parte do MVP, com geração local/simulada de link/token seguro, de uso único e com validade limitada.
+- Os links dos dois fluxos serão disponibilizados por mecanismo local/simulado no ambiente de desenvolvimento. O envio real de e-mails por provedor externo ficará desativado e fora do MVP, como evolução futura.
 
 ## Consequências
 
@@ -43,7 +46,8 @@ Esta ADR não define:
 - Endpoint e formato de entrega do token CSRF, cabeçalho HTTP, ciclo de renovação e comportamento para requisições sem Origin.
 - Lista final de origens autorizadas e configuração CORS.
 - Parâmetros operacionais do Argon2id para hash de senha (algoritmo definido no ADR-0012).
-- Verificação de e-mail, recuperação de senha, bloqueio de conta e limitação de tentativas.
+- Detalhes técnicos dos mecanismos locais/simulados de verificação e recuperação (disponibilização dos links no ambiente de desenvolvimento, validade dos tokens, limites de solicitação e proteção contra abuso).
+- Bloqueio de conta e limitação de tentativas.
 - Estratégia de comunicação Next.js ↔ NestJS (proxy/BFF ou comunicação direta).
 
 Esses detalhes deverão ser definidos antes ou durante o planejamento técnico da implementação, sem alterar regras de negócio sem aprovação.
