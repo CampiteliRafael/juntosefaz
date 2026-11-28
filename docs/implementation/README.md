@@ -46,6 +46,11 @@ Registrar itens não concluídos ou não aplicáveis, com justificativa.
 Links para commits, PRs, relatórios ou capturas sanitizadas.
 ```
 
+## Registros existentes
+
+- [DEC-003 — Escolha do banco de dados](./DEC-003-postgresql-database.md)
+- [DEC-004 — Escolha do ORM e ferramenta de migrações](./DEC-004-prisma-orm.md)
+
 Regras:
 - Não marcar testes como aprovados sem execução.
 - Não incluir segredos ou dados pessoais reais.
