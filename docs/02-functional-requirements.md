@@ -676,6 +676,25 @@ As situações abaixo poderão caracterizar descumprimento do cliente e deverão
 
 ## 7. Painel administrativo
 
+### 7.0. Classificação de escopo
+
+Todos os recursos administrativos desta seção fazem parte do **MVP**. A operação da plataforma exige gestão de ocorrências, governança de acessos, tratamento de contas e rastreabilidade das decisões.
+
+| Funcionalidade | Escopo | Observação |
+|---|---|---|
+| Painel de gestão de ocorrências | MVP | Consulta, filtros, histórico, mensagens, anexos, prazos e decisões. |
+| Atribuição e reatribuição de ocorrências | MVP | Responsável principal definido e alterações registradas. |
+| Papéis e permissões ADMIN/SUPER_ADMIN | MVP | Menor privilégio; criação de admins somente por SUPER_ADMIN. |
+| Auditoria de ações administrativas | MVP | Registrar responsável, ação, data/hora, recurso e justificativa/contexto. |
+| Impedimento e conflito de interesse | MVP | Redistribuição para administrador sem conflito; contingência segura se necessário. |
+| Prazos de análise e prorrogação | MVP | Início em até 48h; conclusão em até cinco dias, com uma prorrogação justificada de até cinco dias. |
+| Escalonamento de atrasos e indisponibilidade | MVP | Notificar SUPER_ADMIN e bloquear operações administrativas críticas quando não houver governança segura. |
+| Consulta e pesquisa de usuários | MVP | CLIENT e PROVIDER, com acesso conforme permissões. |
+| Bloqueio e reativação de contas | MVP | Motivo, responsável, invalidação de sessões e auditoria; sem exclusão de histórico. |
+| Solicitação e revisão de bloqueios | MVP | Pedido do usuário não suspende o bloqueio; revisão fundamentada e auditável. |
+| Moderação de conteúdo | MVP | Restringir conteúdo inadequado sem apagar o registro original. |
+
+
 O administrador terá um painel próprio, separado das interfaces de cliente e prestador, com acesso restrito a contas administrativas autorizadas.
 
 ### 7.1. Gestão de ocorrências
