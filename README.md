@@ -67,8 +67,9 @@ A stack está sendo definida por decisões incrementais. Até o momento, foram a
 - **Linguagem:** TypeScript no frontend e no backend.
 - **Frontend:** Next.js (baseado em React).
 - **Backend/API:** NestJS.
+- **Banco de dados:** PostgreSQL.
 
-Permanecem pendentes a escolha do banco de dados, ORM/ferramenta de migrações, gerenciador de pacotes, estratégia de monorepo, autenticação detalhada, ferramentas de testes e demais componentes. Consulte os [ADRs](docs/adr/README.md) para o histórico das decisões. A aplicação ainda não foi implementada.
+Permanecem pendentes a escolha do ORM/ferramenta de migrações, gerenciador de pacotes, estratégia de monorepo, autenticação detalhada, ferramentas de testes e demais componentes. Consulte os [ADRs](docs/adr/README.md) para o histórico das decisões. A aplicação ainda não foi implementada.
 
 ## 6. Execução local
 
@@ -120,7 +121,8 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Seleção do Juntos Se Faz Staging.
 - [x] Documentação inicial de arquitetura e qualidade.
 - [x] Definição da linguagem e dos frameworks principais (TypeScript, Next.js e NestJS).
-- [ ] Definição do banco de dados, ORM e estratégia de migrações.
+- [x] Escolha do banco de dados: PostgreSQL.
+- [ ] Definição do ORM e estratégia de migrações.
 - [ ] Definição do gerenciador de pacotes e estrutura do repositório.
 - [ ] Definição da autenticação e autorização.
 - [ ] Esqueleto da aplicação e scripts de qualidade.
