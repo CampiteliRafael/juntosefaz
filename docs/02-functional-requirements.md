@@ -784,3 +784,13 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - O desbloqueio deverá depender de autorização administrativa específica e registrar responsável, data/hora e justificativa.
 - O usuário deverá ser informado sobre o bloqueio e, quando apropriado, sobre os meios para solicitar revisão, sem revelar informações cuja divulgação possa comprometer uma investigação ou a segurança da plataforma.
 - As diferenças entre bloqueio temporário e permanente, critérios, níveis de autorização, prazos de revisão e efeitos operacionais serão detalhados na especificação técnica e nos termos da plataforma.
+
+### 7.14. Revisão de bloqueios administrativos
+
+- O usuário cuja conta foi bloqueada poderá solicitar uma revisão administrativa, apresentando justificativa e informações relevantes.
+- A solicitação de revisão não suspenderá nem removerá automaticamente o bloqueio.
+- Sempre que possível, a revisão deverá ser conduzida por administrador diferente daquele que aplicou o bloqueio, sem impedimento ou conflito de interesse.
+- O administrador responsável pela revisão deverá avaliar os argumentos e informações apresentados e registrar uma decisão fundamentada.
+- A decisão poderá manter, modificar ou revogar o bloqueio, conforme os elementos analisados e as regras da plataforma.
+- A solicitação, os responsáveis, a decisão, a justificativa e as respectivas datas/horários deverão permanecer registrados em auditoria.
+- Prazos, limites de solicitações de revisão, critérios de decisão e forma de comunicação ao usuário serão definidos na especificação técnica e nos termos da plataforma.
