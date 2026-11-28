@@ -35,7 +35,7 @@ Um único repositório facilita mudanças coordenadas entre frontend e backend, 
 - [x] Diretrizes atuais, README e documentos relacionados consultados antes da alteração.
 - [x] Estado atual do repositório inspecionado; não foram encontrados manifests ou código de aplicação na raiz consultada.
 - [x] Estrutura e gerenciador aprovados explicitamente.
-- [ ] Arquivos relidos após a gravação (pendente).
+- [x] Arquivos relidos após a gravação e conteúdo principal conferido no GitHub.
 - [ ] pnpm workspace configurado e dependências instaladas (não realizado).
 - [ ] Aplicações web e API inicializadas/buildadas (não realizado).
 
