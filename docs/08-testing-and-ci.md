@@ -97,7 +97,7 @@ Prettier e ESLint têm responsabilidades separadas. O comando format altera arqu
 
 ## 7. Política de GitHub Actions
 
-A pré-condição de instalação determinística foi atendida: em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace. O workflow inicial foi criado em `.github/workflows/ci.yml`. A primeira execução no GitHub ainda precisa ser observada e validada.
+A pré-condição de instalação determinística foi atendida: em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace. O workflow está implementado em `.github/workflows/ci.yml` e sua execução foi validada no GitHub Actions.
 
 O workflow deverá:
 - Rodar em Pull Requests direcionados à branch principal e em push na branch principal.
@@ -107,7 +107,7 @@ O workflow deverá:
 - Utilizar permissões mínimas (`contents: read`), cache pnpm baseado no lockfile e versões de actions fixadas (`actions/checkout@v4.2.2` e `actions/setup-node@v4.4.0`).
 - Falhar quando qualquer verificação obrigatória falhar.
 
-A primeira execução (run 1) falhou no passo `Set up Node.js`: o `setup-node` não encontrou o executável `pnpm`, pois o pnpm ainda não havia sido instalado. O workflow foi corrigido para instalar pnpm antes de configurar o cache. A execução #11, no commit `686ce2a`, concluiu com sucesso (`conclusion: success`) em 2026-11-28. O workflow atual não utiliza segredos nem acessa serviços externos. Não disponibilizar segredos em eventos de Pull Request de forks. Não executar testes contra Staging em cada PR por padrão. Não declarar CI concluída antes de observar uma execução verde no GitHub.
+A primeira execução (run 1) falhou no passo `Set up Node.js`: o `setup-node` não encontrou o executável `pnpm`, pois o pnpm ainda não havia sido instalado. O workflow foi corrigido para instalar pnpm antes de configurar o cache. A execução #15, no commit `0d1cc7f`, concluiu com sucesso (`conclusion: success`) em 2026-11-28. Todos os passos do job `Quality checks` foram aprovados: instalação do pnpm, configuração do Node, instalação frozen, formatação, lint, typecheck, testes e build. O workflow atual não utiliza segredos nem acessa serviços externos. Não disponibilizar segredos em eventos de Pull Request de forks. Não executar testes contra Staging em cada PR por padrão. Não declarar CI concluída antes de observar uma execução verde no GitHub.
 
 ## 8. Proteção contra regressões
 
