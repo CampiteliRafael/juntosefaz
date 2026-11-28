@@ -395,6 +395,16 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 5. O administrador registra a decisão e sua justificativa, incluindo o resultado para a contratação e os pagamentos.
 6. A decisão administrativa não será automatizada no MVP; o sistema deverá oferecer meios para registrar a análise e seu resultado.
 
+### 6.6. Anexos nas mensagens da ocorrência
+
+- Cliente e prestador poderão anexar imagens e documentos às mensagens da ocorrência para complementar explicações e informações apresentadas.
+- Os anexos deverão permanecer vinculados à mensagem e à ocorrência correspondente, com registro de autor e data/hora.
+- Os formatos permitidos, o tamanho máximo por arquivo e a quantidade máxima de anexos deverão seguir a política definida para evidências da ocorrência e ser detalhados na especificação técnica.
+- O back-end deverá validar os arquivos recebidos, incluindo tipo e tamanho, e impedir formatos não permitidos.
+- Os arquivos deverão ser armazenados e disponibilizados de forma segura, com acesso restrito às partes autorizadas e aos administradores responsáveis pela análise.
+- Anexos não poderão ser substituídos ou removidos de forma a comprometer o histórico da ocorrência; eventuais correções deverão preservar o registro original e sua rastreabilidade.
+- Após o encerramento definitivo da ocorrência, não será possível adicionar novos anexos, salvo reabertura administrativa devidamente justificada e registrada.
+
 ### 6.5. Mensagens e esclarecimentos durante a ocorrência
 
 - Cliente e prestador poderão trocar mensagens relacionadas à ocorrência durante seu andamento, respeitando as permissões de acesso e os prazos aplicáveis.
