@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** esqueleto técnico inicial concluído (FEAT-001). As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado e a instalação frozen foi validada em 2026-11-28 com pnpm 12.18.0; o workflow de CI foi executado com sucesso no GitHub Actions em 2026-11-28 (run #15, commit `0d1cc7f`), incluindo instalação frozen, formatação, lint, typecheck, testes e builds.
+> **Status:** FEAT-001 concluída. FEAT-002 (fundação da persistência) iniciada; TASK-005 adiciona a composição local do PostgreSQL, ainda aguardando validação no ambiente de desenvolvimento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado e a instalação frozen foi validada em 2026-11-28 com pnpm 12.18.0; o workflow de CI foi executado com sucesso no GitHub Actions em 2026-11-28 (run #15, commit `0d1cc7f`), incluindo instalação frozen, formatação, lint, typecheck, testes e builds.
 
 ## 1. Visão do produto
 
@@ -42,7 +42,7 @@ O MVP contempla a jornada central completa:
 
 Avaliações, chat em tempo real, aplicativos móveis nativos, carteira, custódia e repasses automáticos ficam fora do MVP.
 
-## 4. Documentação do projeto
+## 4. Desenvolvimento local\n\nO PostgreSQL local é definido em `compose.yaml`. Copie `.env.example` para `.env`, substitua `POSTGRES_PASSWORD` por uma senha local própria e execute `docker compose up -d postgres`. Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) para os comandos de status, logs e parada. O serviço publica a porta somente em `127.0.0.1` e utiliza volume nomeado. A configuração foi adicionada, mas ainda aguarda validação prática com Docker.\n\n## 5. Documentação do projeto
 
 | Documento | Conteúdo |
 |---|---|
@@ -61,7 +61,7 @@ Avaliações, chat em tempo real, aplicativos móveis nativos, carteira, custód
 
 Os documentos identificam explicitamente o que já foi decidido e o que depende da implementação. Alterações de código que possam afetar regras de negócio exigem comunicação prévia e aprovação explícita; consulte as [Diretrizes de Desenvolvimento](docs/11-development-guidelines.md).
 
-## 5. Tecnologias
+## 6. Tecnologias
 
 Foram aprovados:
 - **Linguagem:** TypeScript no frontend e no backend.
