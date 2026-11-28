@@ -350,6 +350,14 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O processo deverá informar ao usuário quando a conta estiver desativada e se existem dados ou registros que precisam ser mantidos, sem expor informações desnecessárias.
 - Prazos de retenção, critérios de anonimização e tratamento de solicitações de exclusão deverão ser definidos conforme a legislação de proteção de dados aplicável, especialmente a LGPD, e validados juridicamente.
 
+### 5.8. Ativação e desativação do perfil do prestador
+
+- O prestador poderá desativar temporariamente seu perfil público sem encerrar sua conta.
+- Enquanto estiver desativado, o perfil não deverá aparecer nas buscas e o prestador não poderá enviar novas propostas.
+- A desativação não deverá cancelar nem apagar propostas já enviadas ou contratações existentes; esses registros e suas obrigações deverão ser preservados.
+- O prestador poderá reativar o perfil quando desejar, desde que a conta esteja ativa e em situação regular.
+- A ativação e desativação deverão ser validadas no back-end e registradas no histórico de auditoria.
+
 ### 5.7. Segurança de sessão
 
 - O acesso autenticado deverá utilizar sessões com prazo de validade.
