@@ -1,0 +1,84 @@
+# Padrões e Documentação da API
+
+> Status: contrato de documentação e convenções. Rotas e schemas definitivos serão registrados após a implementação da API.
+
+## 1. Objetivo
+
+Definir padrões consistentes para contratos HTTP, validação, autenticação, autorização, erros e documentação. A especificação executável (preferencialmente OpenAPI) deverá acompanhar a implementação e ser a fonte oficial dos contratos públicos.
+
+## 2. Convenções HTTP
+
+- Utilizar JSON como formato padrão de entrada e saída.
+- Utilizar métodos HTTP de acordo com a semântica da operação.
+- Utilizar códigos HTTP apropriados para sucesso, criação, validação, autenticação, autorização, conflito e falha interna.
+- Rotas devem representar recursos e utilizar nomes consistentes.
+- Datas devem usar ISO 8601 com fuso explícito.
+- Valores monetários devem ser representados em centavos inteiros e moeda explícita; evitar ponto flutuante para cálculos financeiros.
+- Não expor entidades internas ou dados sensíveis diretamente.
+
+## 3. Validação
+
+- Validar todos os dados recebidos no backend, mesmo que o frontend já valide.
+- Rejeitar campos e combinações inválidas conforme o contrato definido.
+- Validar formato, tamanho, limites, enumerações e relações entre campos.
+- Não confiar em identificadores enviados pelo cliente para determinar propriedade ou permissão.
+- Retornar erros de validação previsíveis e associados aos campos quando aplicável.
+
+## 4. Autenticação e autorização
+
+- Endpoints privados exigem sessão/token válido conforme estratégia de autenticação adotada.
+- A autorização é aplicada no backend em cada operação e recurso.
+- Verificar o papel do usuário e a relação de propriedade/participação com o recurso.
+- A interface pode ocultar ações, mas isso nunca substitui autorização no servidor.
+- Credenciais e tokens nunca devem aparecer em respostas, logs ou mensagens de erro.
+
+## 5. Formato de erro
+
+O formato final será consolidado na especificação OpenAPI. Como padrão conceitual, erros devem conter:
+- Código estável para tratamento pelo cliente.
+- Mensagem segura e compreensível.
+- Detalhes de validação, quando aplicável.
+- Identificador de correlação para suporte, quando disponível.
+
+Não incluir stack traces, SQL, tokens, dados pessoais desnecessários ou detalhes internos de infraestrutura.
+
+## 6. Idempotência e concorrência
+
+Operações críticas, especialmente criação de tentativa de pagamento e processamento de eventos, devem impedir duplicidade. A estratégia (chave de idempotência, restrição única, transação ou combinação) será especificada no contrato e no modelo de dados.
+
+Conflitos de atualização devem ser detectados e respondidos de forma consistente; não sobrescrever silenciosamente alterações concorrentes.
+
+## 7. Paginação e filtros
+
+Listagens devem possuir paginação limitada, ordenação previsível e filtros permitidos explicitamente. O backend deve impor limites máximos e validar os parâmetros. Não aceitar campos arbitrários de ordenação.
+
+## 8. Grupos de recursos previstos
+
+A documentação OpenAPI deverá organizar os endpoints por domínio:
+- Autenticação e sessão.
+- Usuários e perfis.
+- Solicitações.
+- Propostas.
+- Contratações e execução.
+- Pagamentos e tentativas.
+- Ocorrências e mensagens.
+- Notificações.
+- Administração.
+- Auditoria (somente operações autorizadas).
+
+Os caminhos, métodos, schemas e códigos de resposta serão preenchidos a partir das rotas realmente implementadas, não de suposições.
+
+## 9. Integração Juntos Se Faz
+
+A API interna não deve expor diretamente o contrato do provedor. O backend traduz o contrato interno para a API externa e normaliza as respostas.
+
+- Base URL Staging: `https://www.juntosefaz.com.br/gateway/api/v1`.
+- Autenticação externa: Bearer Token mantido exclusivamente no backend.
+- Toda resposta deve preservar a identificação `environment: "staging"` e `simulated: true`, quando presentes.
+- O histórico local é persistido pela aplicação, pois o Staging não persiste os pagamentos.
+- A documentação não pode afirmar que aprovação simulada é pagamento real.
+- Recursos de webhook e reembolso não serão descritos como funcionais sem evidência de comportamento externo real.
+
+## 10. Atualização da especificação
+
+Toda alteração de endpoint deve atualizar a especificação OpenAPI, exemplos e testes de contrato no mesmo ciclo. A documentação deve refletir a versão implementada. Endpoints planejados devem ser identificados como planejados, nunca apresentados como disponíveis.
