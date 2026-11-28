@@ -115,6 +115,16 @@ pnpm --filter @juntosefaz/web start
 
 Os comandos web foram executados localmente: typecheck e build aprovados, e smoke test HTTP com `GET / 200`. Os scripts da API estão declarados e aguardam validação local. A infraestrutura local ainda não foi criada.
 
+Para a API, após instalar as dependências:
+
+```bash
+pnpm --filter @juntosefaz/api start:dev
+pnpm --filter @juntosefaz/api typecheck
+pnpm --filter @juntosefaz/api build
+```
+
+Com o servidor iniciado, o endpoint técnico provisório deverá responder em `http://localhost:3001/api/v1`.
+
 ## 7. Qualidade e integração contínua
 
 O projeto adotará verificações automatizadas de formatação (Prettier), lint, tipos quando aplicável e testes. Os scripts comuns e a configuração de qualidade serão consolidados na TASK-004.
