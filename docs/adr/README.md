@@ -51,3 +51,4 @@ Decisões devem ser pequenas, explícitas e atualizadas quando substituídas. Um
 - [ADR-0012 — Hash de senhas com Argon2id](./0012-password-hashing-argon2id.md) — Accepted.
 - [ADR-0013 — Limitação progressiva de tentativas de autenticação](./0013-progressive-auth-rate-limiting.md) — Accepted.
 - [ADR-0014 — Invalidação e gerenciamento de sessões](./0014-session-revocation-and-management.md) — Accepted.
+- [ADR-0015 — Ferramentas de qualidade e testes automatizados](./0015-quality-tooling.md) — Accepted.
