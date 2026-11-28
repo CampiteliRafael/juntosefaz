@@ -422,6 +422,15 @@ As situações abaixo poderão caracterizar descumprimento do prestador e dever�
 - A ocorrência deverá descrever o problema e, sempre que possível, incluir evidências pertinentes.
 - O administrador deverá considerar o contexto da contratação, as manifestações de ambas as partes e as evidências disponíveis antes de registrar uma decisão fundamentada.
 
+### 6.8. Encerramento da ocorrência
+
+- A ocorrência somente poderá ser considerada encerrada após a conclusão da análise administrativa e o cumprimento do fluxo de contestação e revisão.
+- Quando nenhuma contestação for solicitada, a ocorrência poderá ser encerrada após o término do prazo de 48 horas contado da comunicação da decisão administrativa à parte afetada.
+- Se uma contestação for solicitada dentro do prazo, a ocorrência permanecerá aberta durante a revisão e somente poderá ser encerrada após o registro da decisão final da revisão.
+- Enquanto houver uma revisão pendente, a ocorrência não deverá ser marcada como encerrada.
+- O encerramento deverá registrar a data/hora e manter acessíveis o resultado da análise inicial, eventual revisão, justificativas e responsáveis.
+- O encerramento da ocorrência não deverá, por si só, alterar automaticamente os estados da contratação ou dos pagamentos; eventuais efeitos deverão decorrer das decisões registradas e das regras financeiras aplicáveis.
+
 ### 6.7. Contestação e revisão da decisão
 
 - A parte afetada por uma decisão administrativa poderá solicitar uma revisão uma única vez por ocorrência.
