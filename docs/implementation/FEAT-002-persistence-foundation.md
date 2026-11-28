@@ -47,7 +47,7 @@ A versão do Prisma será fixada em uma versão estável suportada, evitando rel
 
 | Cenário | Requisito | Tipo | Resultado | Evidência |
 |---|---|---|---|---|
-| Subida do PostgreSQL local | Infraestrutura | Integração | Pendente | Aguardando execução de Docker Compose |
+| Subida do PostgreSQL local | Infraestrutura | Integração | Aprovado | `docker compose ps` mostrou o container `postgres:17-alpine` como `Up` e `healthy`, publicado em `127.0.0.1:5433->5432/tcp` |
 | Persistência do volume | Infraestrutura | Integração | Pendente | Aguardando reinício do serviço |
 | Conexão Prisma → PostgreSQL | Persistência | Integração | Pendente | Aguardando implementação e execução |
 | Consulta técnica pela API | Persistência | Integração | Pendente | Aguardando implementação e execução |
@@ -64,6 +64,6 @@ A versão do Prisma será fixada em uma versão estável suportada, evitando rel
 ## Evidências e pendências
 
 - FEAT-001 concluída e CI inicial aprovada no run #15, conforme README.
-- TASK-005 iniciada: `docker compose config` validado pelo responsável; inicialização bloqueada ao publicar `127.0.0.1:5432` (restrição de socket do Windows). O placeholder de senha também precisa ser substituído no `.env`.
+- TASK-005: `docker compose config` validado; após ajustar a porta local para `5433`, o responsável confirmou o container PostgreSQL `Up` e `healthy`. A validação de persistência do volume ainda está pendente.
 - As versões específicas do PostgreSQL e Prisma serão fixadas e registradas durante as Tasks correspondentes.
 - A execução local de Docker, instalação de dependências, geração do Prisma Client e testes reais dependem de execução no ambiente de desenvolvimento do responsável; não serão declaradas aprovadas sem evidência.
