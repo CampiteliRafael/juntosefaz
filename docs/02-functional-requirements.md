@@ -225,8 +225,11 @@ Cada etapa terá seu próprio registro, identificador interno e referência da t
 - O término do prazo interno deverá ser tratado separadamente do estado informado pelo gateway, sem marcar o pagamento como `FAILED`, `CANCELLED`, `EXPIRED` ou `PAID` sem evidência confiável.
 - O valor de cada etapa corresponde a 50% do valor total da proposta aceita, respeitando a precisão monetária e a regra de arredondamento que será definida na especificação técnica.
 - Uma falha no pagamento inicial não autoriza o início do serviço.
-- Uma falha ou expiração não deve criar uma contratação duplicada; o cliente poderá realizar uma nova tentativa conforme as regras de integração.
-- Uma nova tentativa deve ser rastreável e não pode fazer com que a mesma etapa seja contabilizada mais de uma vez.
+- Em caso de falha ou expiração de uma tentativa, o cliente poderá iniciar uma nova tentativa para a mesma etapa de pagamento, sem precisar aceitar novamente a proposta ou criar outra contratação.
+- Cada tentativa deverá possuir registro e identificador próprios, preservando o histórico das tentativas anteriores.
+- Para cada etapa (`INITIAL` ou `FINAL`), somente uma tentativa poderá permanecer ativa por vez.
+- Uma nova tentativa não deve criar uma contratação duplicada nem permitir que a mesma etapa seja contabilizada mais de uma vez.
+- Antes de permitir uma nova tentativa, o sistema deverá verificar ou reconciliar o estado da tentativa anterior com o gateway, quando necessário. Se uma tentativa anterior for confirmada posteriormente, o sistema deverá reconhecer o pagamento e impedir uma cobrança duplicada.
 - O estado `PAID` só pode ser atribuído após confirmação confiável do gateway, nunca por uma ação direta do cliente no front-end.
 - A confirmação deve ser processada de forma idempotente: notificações repetidas do gateway não podem duplicar efeitos ou registros financeiros.
 - A contratação só passa para `IN_PROGRESS` quando o pagamento `INITIAL` estiver confirmado.
