@@ -28,24 +28,25 @@ Fora do escopo desta Feature:
 - [ ] Node.js e pnpm alinhados às versões aprovadas.
 - [x] Aplicação Next.js inicializável e compilável (typecheck, build e smoke test local registrados na TASK-002).
 - [x] API NestJS inicializável e compilável (typecheck, build e smoke test local registrados na TASK-003).
-- [x] Scripts reais de formatação, lint, typecheck e testes declarados na raiz; execução local ainda pendente.
+- [x] Scripts reais de formatação, lint, typecheck e testes declarados na raiz e validados localmente (TASK-004).
 - [ ] GitHub Actions executando as verificações aplicáveis em PR.
-- [ ] README e guias de ambiente/testes atualizados com comandos verificados (comandos web verificados; atualização integrada final da Feature ainda pendente).
+- [x] README e guias de ambiente/testes atualizados com os comandos e resultados verificados.
 
 ## Cenários de validação integrada
 
 | Cenário | Requisito | Tipo | Resultado | Evidência |
 |---|---|---|---|---|
-| Instalação determinística do workspace | Preparação técnica | Integração | Pendente | Aguardando lockfile |
+| Lockfile versionado | Preparação técnica | Revisão | Aprovado | `pnpm-lock.yaml` versionado na `main`, commit `796dec7`; instalação frozen ainda pendente |
+| Instalação determinística do workspace | Preparação técnica | Integração | Pendente | Aguardando execução de `pnpm install --frozen-lockfile` |
 | Build das aplicações web e API | Preparação técnica | Integração | Aprovado | `pnpm build` executou os builds Next.js e NestJS em sequência, sem erros, em 2026-11-28 |
-| Verificações automatizadas no PR | Qualidade | CI | Bloqueado | Aguardando lockfile versionado e instalação frozen da TASK-001 antes de criar workflow |
+| Verificações automatizadas no PR | Qualidade | CI | Bloqueado | Lockfile versionado; aguardando validação frozen da TASK-001 antes de criar workflow |
 
 ## Verificações da Feature
 
 - [ ] Todas as Tasks vinculadas estão DONE.
 - [ ] Critérios de aceite validados no conjunto integrado.
 - [ ] Testes de integração/E2E/regressão aplicáveis executados.
-- [ ] Documentação revisada e atualizada.
+- [x] Documentação revisada e atualizada.
 - [x] Limitações e itens pendentes registrados.
 
 ## Evidências e pendências
