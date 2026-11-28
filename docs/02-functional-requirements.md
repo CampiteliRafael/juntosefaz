@@ -296,7 +296,17 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O sistema não deverá expor endereço residencial ou outros dados pessoais desnecessários.
 - A apresentação do perfil deverá respeitar as permissões e regras de privacidade da plataforma.
 
-### 5.4. Recuperação de senha
+### 5.4. Busca de prestadores
+
+- O cliente deverá poder buscar prestadores com perfil público ativo.
+- A busca deverá permitir filtros por categoria de serviço, cidade e estado, modalidade de atendimento e nome profissional ou comercial.
+- Os filtros de localização deverão considerar cidade e estado informados no perfil do prestador; não será exigido endereço residencial.
+- Os resultados deverão apresentar um resumo do perfil do prestador e permitir acessar seu perfil público completo.
+- A busca e a consulta de perfis não deverão expor dados pessoais ou informações privadas da conta.
+- O back-end deverá validar os parâmetros de busca e retornar somente informações públicas autorizadas.
+- Regras de combinação dos filtros, ordenação, paginação e desempenho serão definidas na especificação técnica.
+
+### 5.5. Recuperação de senha
 
 - Clientes, prestadores e administradores deverão poder solicitar a redefinição de senha por e-mail.
 - O usuário deverá informar o endereço de e-mail associado à sua conta para iniciar o processo.
@@ -306,7 +316,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O envio de e-mails deverá ser realizado por um serviço configurado no ambiente, sem credenciais armazenadas no código-fonte.
 - O prazo de validade do link, os limites de solicitação e os detalhes de implementação segura serão definidos na especificação técnica.
 
-### 5.5. Verificação de endereço de e-mail
+### 5.6. Verificação de endereço de e-mail
 
 - Após o cadastro, o sistema deverá enviar um link para confirmação do endereço de e-mail informado.
 - O usuário deverá confirmar o endereço antes de acessar as funcionalidades principais da plataforma.
@@ -315,7 +325,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O sistema não deverá considerar o endereço confirmado apenas porque o usuário acessou uma rota ou alterou dados no front-end; a confirmação deverá ser validada no back-end.
 - A validade do token e os limites de reenvio serão definidos na especificação técnica.
 
-### 5.6. Regras de negócio
+### 5.7. Regras de negócio
 
 - No cadastro, o usuário deve escolher se deseja criar uma conta de cliente ou de prestador.
 - Cada conta terá apenas um papel: `CLIENT` ou `PROVIDER`.
