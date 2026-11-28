@@ -26,6 +26,7 @@
 | RF-015 | O cliente deve informar a modalidade de atendimento da solicitação: presencial ou remoto. | Essencial |
 | RF-016 | Para solicitações presenciais, o cliente deve informar cidade e estado onde o serviço será realizado. | Essencial |
 | RF-017 | O prestador deve conseguir consultar a modalidade e a localização informadas na solicitação antes de enviar uma proposta. | Essencial |
+| RF-018 | O sistema deve encerrar automaticamente solicitações abertas que atinjam seu prazo de validade sem contratação. | Essencial |
 
 ### 1.3. Categorias iniciais de serviço
 
@@ -74,7 +75,10 @@ A plataforma começará com as seguintes categorias:
 - Ao aceitar uma proposta, a solicitação passa para `CONTRACTED`.
 - Uma solicitação `CONTRACTED`, `CANCELLED` ou `EXPIRED` não pode receber novas propostas nem ter outra proposta aceita.
 - A aceitação de uma proposta e a atualização da solicitação devem ocorrer de forma consistente, evitando que duas propostas da mesma solicitação sejam aceitas simultaneamente.
-- O prazo e as condições de expiração ainda serão definidos.
+- Uma solicitação terá prazo padrão de validade de 7 dias, contado a partir de sua publicação.
+- O cliente poderá cancelar a solicitação antes do fim desse prazo, desde que ainda não exista contratação.
+- Se nenhuma proposta for aceita até o fim dos 7 dias, a solicitação deverá passar automaticamente para `EXPIRED`.
+- O sistema deverá impedir o envio e a aceitação de propostas após a expiração.
 - As permissões e condições de cancelamento serão detalhadas antes da implementação.
 
 ## 2. Propostas
