@@ -69,7 +69,7 @@
 - Uma proposta começa no estado `PENDING`.
 - Somente o cliente proprietário da solicitação pode aceitar ou recusar suas propostas.
 - Somente o prestador autor da proposta pode retirá-la.
-- A retirada só é permitida enquanto a proposta estiver no estado `PENDING`.
+- A retirada só é permitida enquanto ela estiver no estado `PENDING`.
 - Quando uma proposta for aceita, todas as demais propostas `PENDING` da mesma solicitação passam automaticamente para `REJECTED`.
 - Uma proposta aceita, recusada ou retirada não pode voltar ao estado `PENDING`.
 - Uma proposta aceita não pode ser alterada ou retirada.
@@ -107,8 +107,67 @@
 - A contratação não será considerada quitada apenas porque o pagamento inicial foi confirmado.
 - Não haverá divisão automática de valores, carteira ou custódia de recursos no escopo definido até aqui.
 
-## 4. Próximos tópicos a especificar
+## 4. Pagamentos e transações
 
-- Estados das transações e confirmação pelo gateway;
-- Autenticação, autorização e permissões;
-- Regras para cancelamentos, falhas e expiração.
+### 4.1. Etapas de pagamento
+
+Cada contratação terá dois pagamentos independentes, calculados a partir do valor total aceito na proposta:
+
+| Etapa | Identificador | Valor |
+|---|---|---|
+| Sinal | `INITIAL` | 50% do valor total |
+| Saldo | `FINAL` | 50% do valor total |
+
+Cada etapa terá seu próprio registro, identificador interno e referência da transação no gateway, quando disponível.
+
+### 4.2. Estados do pagamento
+
+| Estado | Significado |
+|---|---|
+| `PENDING` | Pagamento criado e aguardando processamento ou ação do pagador. |
+| `PROCESSING` | Gateway informou que a transação está em processamento. |
+| `PAID` | Pagamento confirmado por fonte confiável do gateway. |
+| `FAILED` | Tentativa de pagamento não foi aprovada ou falhou. |
+| `CANCELLED` | Pagamento cancelado conforme suporte e regras do gateway. |
+| `EXPIRED` | Prazo de pagamento expirou, conforme informação do gateway ou regra definida pelo sistema. |
+
+### 4.3. Regras de negócio
+
+- O pagamento inicial deve ser criado após a aceitação da proposta.
+- O pagamento final só pode ser criado ou disponibilizado após a conclusão do serviço.
+- O valor de cada etapa corresponde a 50% do valor total da proposta aceita, respeitando a precisão monetária e a regra de arredondamento que será definida na especificação técnica.
+- Uma falha no pagamento inicial não autoriza o início do serviço.
+- Uma falha ou expiração não deve criar uma contratação duplicada; o cliente poderá realizar uma nova tentativa conforme as regras de integração.
+- Uma nova tentativa deve ser rastreável e não pode fazer com que a mesma etapa seja contabilizada mais de uma vez.
+- O estado `PAID` só pode ser atribuído após confirmação confiável do gateway, nunca por uma ação direta do cliente no front-end.
+- A confirmação deve ser processada de forma idempotente: notificações repetidas do gateway não podem duplicar efeitos ou registros financeiros.
+- A contratação só passa para `IN_PROGRESS` quando o pagamento `INITIAL` estiver confirmado.
+- A contratação só passa para `PAID` quando os pagamentos `INITIAL` e `FINAL` estiverem confirmados.
+- O mecanismo de confirmação (webhook, consulta à API ou combinação) será definido após a análise da documentação do gateway escolhido.
+- O tratamento de reembolsos, disputas e cancelamentos após pagamento será especificado separadamente, considerando os recursos do gateway.
+
+## 5. Autenticação e papéis de usuário
+
+### 5.1. Tipos de conta
+
+A plataforma terá dois tipos distintos de conta:
+
+| Papel | Finalidade |
+|---|---|
+| `CLIENT` | Conta criada para contratar serviços. |
+| `PROVIDER` | Conta criada para oferecer e executar serviços. |
+
+### 5.2. Regras de negócio
+
+- No cadastro, o usuário deve escolher se deseja criar uma conta de cliente ou de prestador.
+- Cada conta terá apenas um papel: `CLIENT` ou `PROVIDER`.
+- O papel será definido no cadastro e não poderá ser alternado livremente pelo usuário após a criação da conta.
+- Uma conta `CLIENT` não poderá executar operações exclusivas de prestador, e uma conta `PROVIDER` não poderá executar operações exclusivas de cliente.
+- As permissões devem ser validadas no back-end em todas as operações protegidas; ocultar ações na interface não é controle de autorização suficiente.
+- Os detalhes de autenticação, recuperação de acesso e eventual processo administrativo para alteração de papel serão definidos na especificação técnica.
+
+## 6. Próximos tópicos a especificar
+
+- Requisitos detalhados de autenticação e autorização;
+- Regras para cancelamentos, falhas, reembolsos e expiração;
+- Regras detalhadas de novas tentativas e conciliação com o gateway.
