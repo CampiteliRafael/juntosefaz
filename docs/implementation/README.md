@@ -136,7 +136,7 @@ Links de PR, relatório ou referência da execução.
 
 ## Tasks da FEAT-002
 
-- [TASK-005 — PostgreSQL local com Docker Compose](./TASK-005-local-postgresql.md) — IN_PROGRESS.
+- [TASK-005 — PostgreSQL local com Docker Compose](./TASK-005-local-postgresql.md) — DONE.
 - TASK-006 — Integração do Prisma — PLANNED.
 - TASK-007 — Integração da API e testes PostgreSQL — PLANNED.
 - TASK-008 — CI e operação de migrações — PLANNED.
