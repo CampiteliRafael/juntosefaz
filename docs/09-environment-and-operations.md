@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: especificação inicial. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM, Prisma Migrate e pnpm workspaces foram aprovados. Comandos, portas, serviços e versões serão preenchidos após a criação dos arquivos de infraestrutura e configuração.
+> Status: especificação inicial. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM, Prisma Migrate, pnpm workspaces e BullMQ com Redis foram aprovados. Comandos, portas, serviços e versões serão preenchidos após a criação dos arquivos de infraestrutura e configuração.
 
 ## 1. Objetivo
 
@@ -31,15 +31,17 @@ O projeto deverá manter um `.env.example` atualizado com nomes e descrições, 
 Variáveis já identificadas:
 - `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer de Staging, somente no backend.
 - `DATABASE_URL`: URL de conexão utilizada pelo Prisma para acessar PostgreSQL. O formato exato, os escopos por aplicação e os valores locais serão definidos na configuração do projeto.
+- `REDIS_URL`: URL de conexão do BullMQ com o Redis. Formato, autenticação e valores locais serão definidos na configuração da aplicação.
 
 Não expor a URL de conexão nem o token em variáveis públicas do frontend, logs, commits ou evidências.
 
 ## 5. Docker e Docker Compose
 
-O Compose deverá permitir iniciar os serviços necessários com um comando e manter dados persistentes apenas onde necessário. A composição deverá incluir PostgreSQL; os demais serviços dependerão das decisões restantes.
+O Compose deverá permitir iniciar os serviços necessários com um comando e manter dados persistentes apenas onde necessário. A composição deverá incluir PostgreSQL e Redis, utilizado pelo BullMQ; os demais serviços dependerão das decisões restantes.
 
 Requisitos:
-- Healthchecks para serviços que suportarem.
+- Healthchecks para serviços que suportarem, incluindo PostgreSQL e Redis.
+- Redis acessível somente pelos serviços internos que precisarem publicar ou consumir jobs; não expor a porta publicamente por padrão.
 - Volumes nomeados para persistência local.
 - Rede interna para comunicação entre serviços.
 - Configuração por variáveis de ambiente.
@@ -49,7 +51,7 @@ Requisitos:
 - Migrações executadas de forma previsível por meio do Prisma Migrate, com comandos definidos nos scripts do projeto.
 - Separar o fluxo de criação de migrações durante desenvolvimento do fluxo de aplicação de migrações já versionadas em ambientes controlados.
 
-Não adicionar Redis, worker ou outros serviços sem requisito concreto que justifique sua presença.
+Redis está aprovado como infraestrutura do BullMQ. A topologia e a quantidade de workers serão definidas conforme os casos de uso; não adicionar outros serviços sem requisito concreto.
 
 ## 6. Persistência e migrações
 
@@ -89,6 +91,8 @@ Documentar sintomas, causas prováveis e procedimentos seguros para:
 - Banco sem migrações.
 - Prisma Client desatualizado em relação ao schema.
 - Falha ao conectar com PostgreSQL ou URL de conexão inválida.
+- Falha ao conectar com Redis ou URL de conexão inválida.
+- Jobs acumulados, falhas de worker ou tentativas repetidas.
 - Variável obrigatória ausente.
 - Falha de autenticação com o Staging.
 - Timeout ou limite de requisições do gateway.
