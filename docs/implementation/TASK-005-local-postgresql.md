@@ -37,15 +37,15 @@ A porta publicada deverá usar o endereço `127.0.0.1`, evitando exposição do 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
 | Validação do Compose | Integração | Parcialmente aprovado | `docker compose config` validou a composição; saída mostrou publicação em `127.0.0.1:5432` |
-| Inicialização e healthcheck | Integração | Bloqueado | Container criado, mas daemon não conseguiu vincular `127.0.0.1:5432` por restrição de acesso do Windows; healthcheck não executado |
-| Persistência do volume | Integração | Pendente | Aguardando execução local |
+| Inicialização e healthcheck | Integração | Aprovado | `docker compose up -d postgres` iniciou o serviço na porta `127.0.0.1:5433`; `docker compose ps` mostrou `Up 5 seconds (healthy)` |
+| Persistência do volume | Integração | Pendente | Aguardando reinício do serviço para confirmar retenção dos dados |
 
 ## Qualidade e documentação
 
 - [ ] Formatação e lint verificados.
-- [ ] Documentação de ambiente atualizada.
+- [x] Documentação de ambiente atualizada.
 - [ ] Pendências e limitações registradas.
 
 ## Evidências
 
-Em 2026-11-28, o responsável executou `docker compose config` com sucesso. `docker compose up -d postgres` criou a rede, o volume e o container, mas falhou ao vincular `127.0.0.1:5432` (erro do Windows: acesso ao socket proibido). `docker compose ps` não mostrou serviço em execução. A variável `POSTGRES_PASSWORD` ainda estava no placeholder do exemplo. Próximo passo: definir senha local própria e trocar `POSTGRES_PORT` para `5433` no `.env`; então repetir inicialização e healthcheck.
+Em 2026-11-28, após ajustar o `.env` local para utilizar a porta `5433`, o responsável executou `docker compose up -d postgres` e `docker compose ps`. O container `testevagajunior-postgres-1` da imagem `postgres:17-alpine` ficou `Up` e `healthy`, publicado em `127.0.0.1:5433->5432/tcp`. A tentativa inicial de comando `docker compose psdocker compose up -d postgres` foi apenas um erro de digitação no terminal; a execução seguinte dos comandos separados foi bem-sucedida. Próximo passo: validar persistência do volume após reiniciar o serviço. A senha local não foi compartilhada e não deve ser registrada.
