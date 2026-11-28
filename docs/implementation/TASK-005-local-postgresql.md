@@ -14,13 +14,13 @@ Não inclui Redis, dados de domínio, migrações ou banco remoto.
 
 ## Critérios de conclusão
 
-- [ ] `docker compose config` valida a composição.
-- [ ] `docker compose up -d postgres` inicia o serviço.
-- [ ] O healthcheck do PostgreSQL fica saudável.
-- [ ] `docker compose down` mantém os dados no volume nomeado.
-- [ ] `docker compose down -v` remove os dados somente quando solicitado.
-- [ ] `.env.example` documenta as variáveis necessárias sem segredos reais.
-- [ ] README e guia de operação descrevem os comandos e o comportamento do serviço.
+- [x] `docker compose config` valida a composição.
+- [x] `docker compose up -d postgres` inicia o serviço.
+- [x] O healthcheck do PostgreSQL fica saudável.
+- [x] `docker compose down` mantém os dados no volume nomeado.
+- [x] `docker compose down -v` remove os dados somente quando solicitado (comportamento documentado; comando destrutivo não executado).
+- [x] `.env.example` documenta as variáveis necessárias sem segredos reais.
+- [x] README e guia de operação descrevem os comandos e o comportamento do serviço.
 
 ## Implementação
 
@@ -36,16 +36,16 @@ A porta publicada deverá usar o endereço `127.0.0.1`, evitando exposição do 
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Validação do Compose | Integração | Parcialmente aprovado | `docker compose config` validou a composição; saída mostrou publicação em `127.0.0.1:5432` |
+| Validação do Compose | Integração | Aprovado | `docker compose config` validou a composição; execução local utilizou `POSTGRES_PORT=5433` e publicou somente em `127.0.0.1` |
 | Inicialização e healthcheck | Integração | Aprovado | `docker compose up -d postgres` iniciou o serviço na porta `127.0.0.1:5433`; `docker compose ps` mostrou `Up 5 seconds (healthy)` |
-| Persistência do volume | Integração | Pendente | Aguardando reinício do serviço para confirmar retenção dos dados |
+| Persistência após reinício | Integração | Aprovado | Registro temporário consultado após `docker compose restart postgres`; resultado preservado (1 linha) |
 
 ## Qualidade e documentação
 
-- [ ] Formatação e lint verificados.
+- [ ] Formatação e lint verificados (pendente de execução após atualização documental).
 - [x] Documentação de ambiente atualizada.
-- [ ] Pendências e limitações registradas.
+- [x] Pendências e limitações registradas.
 
 ## Evidências
 
-Em 2026-11-28, após ajustar o `.env` local para utilizar a porta `5433`, o responsável executou `docker compose up -d postgres` e `docker compose ps`. O container `testevagajunior-postgres-1` da imagem `postgres:17-alpine` ficou `Up` e `healthy`, publicado em `127.0.0.1:5433->5432/tcp`. A tentativa inicial de comando `docker compose psdocker compose up -d postgres` foi apenas um erro de digitação no terminal; a execução seguinte dos comandos separados foi bem-sucedida. Próximo passo: validar persistência do volume após reiniciar o serviço. A senha local não foi compartilhada e não deve ser registrada.
+Em 2026-11-28, após ajustar o `.env` local para utilizar a porta `5433`, o responsável executou `docker compose config`, `docker compose up -d postgres` e `docker compose ps`. O container `testevagajunior-postgres-1`, da imagem `postgres:17-alpine`, ficou `Up` e `healthy`, publicado em `127.0.0.1:5433->5432/tcp`. A persistência foi validada em duas etapas: primeiro, um registro temporário sobreviveu a `docker compose restart postgres`; depois, outro registro (`persisted-after-down`) permaneceu disponível após `docker compose down` seguido de `docker compose up -d postgres`, comprovando a reutilização do volume nomeado `postgres_data`. A tabela temporária `volume_persistence_check` foi removida com sucesso (`DROP TABLE`). O comando destrutivo `docker compose down -v` não foi executado; sua finalidade e o efeito de remover o volume estão documentados, evitando apagar dados apenas para testar essa opção. A senha local não foi compartilhada nem registrada. A verificação de formatação e lint permanece pendente.
