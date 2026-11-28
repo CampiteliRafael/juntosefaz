@@ -55,6 +55,8 @@ Links para commits, PRs, relatórios ou capturas sanitizadas.
 - [DEC-007 — Armazenamento de sessões e filas assíncronas](./DEC-007-session-storage-and-async-queues.md)
 - [DEC-008 — Estratégia de proteção CSRF](./DEC-008-csrf-protection-strategy.md)
 
+A decisão de algoritmo de hash de senha está registrada no [ADR-0012 — Hash de senhas com Argon2id](../adr/0012-password-hashing-argon2id.md).
+
 Regras:
 - Não marcar testes como aprovados sem execução.
 - Não incluir segredos ou dados pessoais reais.
