@@ -1,7 +1,7 @@
 # TASK-005 — PostgreSQL local com Docker Compose
 
 - **Feature:** FEAT-002
-- **Estado:** IN_PROGRESS
+- **Estado:** DONE
 - **Data:** 2026-11-28
 - **Requisitos relacionados:** infraestrutura técnica de persistência
 - **Dependências:** FEAT-001 concluída; ADR-0005 aceita
@@ -43,10 +43,10 @@ A porta publicada deverá usar o endereço `127.0.0.1`, evitando exposição do 
 
 ## Qualidade e documentação
 
-- [ ] Formatação e lint verificados (pendente de execução após atualização documental).
+- [x] Formatação e lint verificados; `pnpm check` também executado com sucesso.
 - [x] Documentação de ambiente atualizada.
 - [x] Pendências e limitações registradas.
 
 ## Evidências
 
-Em 2026-11-28, após ajustar o `.env` local para utilizar a porta `5433`, o responsável executou `docker compose config`, `docker compose up -d postgres` e `docker compose ps`. O container `testevagajunior-postgres-1`, da imagem `postgres:17-alpine`, ficou `Up` e `healthy`, publicado em `127.0.0.1:5433->5432/tcp`. A persistência foi validada em duas etapas: primeiro, um registro temporário sobreviveu a `docker compose restart postgres`; depois, outro registro (`persisted-after-down`) permaneceu disponível após `docker compose down` seguido de `docker compose up -d postgres`, comprovando a reutilização do volume nomeado `postgres_data`. A tabela temporária `volume_persistence_check` foi removida com sucesso (`DROP TABLE`). O comando destrutivo `docker compose down -v` não foi executado; sua finalidade e o efeito de remover o volume estão documentados, evitando apagar dados apenas para testar essa opção. A senha local não foi compartilhada nem registrada. A verificação de formatação e lint permanece pendente.
+Em 2026-11-28, após ajustar o `.env` local para utilizar a porta `5433`, o responsável executou `docker compose config`, `docker compose up -d postgres` e `docker compose ps`. O container `testevagajunior-postgres-1`, da imagem `postgres:17-alpine`, ficou `Up` e `healthy`, publicado em `127.0.0.1:5433->5432/tcp`. A persistência foi validada em duas etapas: primeiro, um registro temporário sobreviveu a `docker compose restart postgres`; depois, outro registro (`persisted-after-down`) permaneceu disponível após `docker compose down` seguido de `docker compose up -d postgres`, comprovando a reutilização do volume nomeado `postgres_data`. A tabela temporária `volume_persistence_check` foi removida com sucesso (`DROP TABLE`). O comando destrutivo `docker compose down -v` não foi executado; sua finalidade e o efeito de remover o volume estão documentados, evitando apagar dados apenas para testar essa opção. A senha local não foi compartilhada nem registrada. As verificações locais foram concluídas em 2026-11-28: `pnpm lint` terminou sem erros e `pnpm check` executou com sucesso `format:check`, lint, typecheck da Web e API, Vitest (1 teste aprovado) e builds de produção do Next.js e NestJS. O critério `docker compose down -v` foi tratado documentalmente como operação destrutiva e não foi executado; nenhum volume foi removido.
