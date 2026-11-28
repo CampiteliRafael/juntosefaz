@@ -192,7 +192,10 @@ A plataforma terá dois tipos distintos de conta:
 - A obrigação de reembolsar integralmente representa a regra de negócio da plataforma, mas sua execução técnica dependerá dos recursos, prazos e condições do gateway escolhido. A plataforma não mantém custódia dos valores.
 - Se o gateway não oferecer suporte ao estorno necessário, essa limitação deverá ser comunicada e tratada operacionalmente; não se deve marcar o reembolso como concluído sem confirmação.
 - Critérios objetivos para caracterizar descumprimento, prazos de resposta, processo de análise e consequências para cada parte ainda precisam ser definidos.
-- Cancelamentos consensuais e desistências sem descumprimento serão tratados por regras específicas ainda pendentes.
+- Quando o cliente solicitar o cancelamento por desistência própria, sem descumprimento atribuível ao prestador, poderá fazê-lo, mas não terá direito ao reembolso do pagamento inicial de 50%, independentemente de o serviço já ter sido iniciado.
+- Essa regra de não reembolso não se aplica quando a ocorrência for julgada procedente contra o prestador; nesse caso prevalece o direito ao reembolso integral dos valores pagos.
+- A política de retenção do pagamento inicial deverá ser apresentada ao cliente antes da contratação e submetida à validação jurídica quanto à sua compatibilidade com a legislação aplicável, especialmente as normas de proteção ao consumidor.
+- Cancelamentos consensuais e desistências por outros motivos ainda precisam de regras específicas.
 
 ## 7. Próximos tópicos a especificar
 
