@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado; a instalação frozen e a CI ainda estão pendentes.
+> **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado e a instalação frozen foi validada em 2026-11-28 com pnpm 12.18.0; a CI ainda está pendente.
 
 ## 1. Visão do produto
 
@@ -102,7 +102,7 @@ Pré-requisitos aprovados:
 - Node.js 26.13.1.
 - pnpm 12.18.0.
 
-A configuração raiz do workspace está presente em `package.json`, `pnpm-workspace.yaml` e `.node-version`. O lockfile `pnpm-lock.yaml` está versionado e declara pnpm 12.18.0; a instalação determinística permanece pendente até a validação de `pnpm install --frozen-lockfile`.
+A configuração raiz do workspace está presente em `package.json`, `pnpm-workspace.yaml` e `.node-version`. O lockfile `pnpm-lock.yaml` está versionado e declara pnpm 12.18.0. Em 2026-11-28, `pnpm install --frozen-lockfile` concluiu sem erros e reconheceu os 3 projetos do workspace.
 
 A estrutura inicial da aplicação Next.js está em `apps/web`. A API NestJS está estruturada em `apps/api`, com prefixo técnico `/api/v1` e endpoint provisório de status. A execução local da API foi validada. Após instalar as dependências no workspace, os scripts web disponíveis são:
 
@@ -144,7 +144,7 @@ Scripts disponíveis na raiz:
 
 Os comandos comuns foram executados localmente em 2026-11-28: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` concluíram sem erros. O Vitest executou um teste unitário da API com sucesso. A página web ainda é um placeholder sem comportamento isolado que justifique teste de UI nesta etapa.
 
-O workflow GitHub Actions permanece pendente porque a TASK-001 ainda precisa da validação de `pnpm install --frozen-lockfile`. A CI só será criada após essa pré-condição, para que a instalação determinística seja real e executável. Consulte a TASK-004 e a Estratégia de Testes e CI.
+A pré-condição da CI foi atendida com a validação de `pnpm install --frozen-lockfile`. O workflow GitHub Actions ainda precisa ser implementado e executado. Consulte a TASK-004 e a Estratégia de Testes e CI.
 
 ## 8. Variáveis de ambiente
 
@@ -190,10 +190,11 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Configuração inicial do workspace pnpm (manifesto raiz, workspace yaml, versão Node.js e `.gitignore`).
 - [x] Estrutura inicial da aplicação web Next.js criada e validada localmente (typecheck, build e smoke test HTTP).
 - [x] Lockfile `pnpm-lock.yaml` versionado.
-- [ ] Instalação determinística do workspace validada com instalação frozen.
+- [x] Instalação determinística do workspace validada com instalação frozen.
 - [x] Validação local da API NestJS (typecheck, build e smoke test HTTP).
 - [x] Scripts comuns de qualidade local (formatação, lint, typecheck, teste unitário e builds).
-- [ ] Validação integrada completa e CI.
+- [ ] Validação integrada completa.
+- [ ] GitHub Actions executável.
 - [ ] Docker Compose e ambiente local.
 - [ ] GitHub Actions executável.
 - [ ] Implementação e testes do MVP.
