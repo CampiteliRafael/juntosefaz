@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: especificação inicial. TypeScript, Next.js, NestJS e PostgreSQL foram aprovados. Comandos, portas, serviços e versões serão preenchidos após a definição das ferramentas restantes e a criação dos arquivos de infraestrutura.
+> Status: especificação inicial. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. Comandos, portas, serviços e versões serão preenchidos após a criação dos arquivos de infraestrutura e configuração.
 
 ## 1. Objetivo
 
@@ -21,8 +21,9 @@ O projeto deverá manter um `.env.example` atualizado com nomes e descrições, 
 
 Variáveis já identificadas:
 - `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer de Staging, somente no backend.
+- `DATABASE_URL`: URL de conexão utilizada pelo Prisma para acessar PostgreSQL. O formato exato, os escopos por aplicação e os valores locais serão definidos na configuração do projeto.
 
-PostgreSQL foi escolhido; variáveis de conexão, autenticação, frontend e infraestrutura serão definidas junto ao esqueleto da aplicação. Não duplicar segredos em variáveis públicas do frontend.
+Não expor a URL de conexão nem o token em variáveis públicas do frontend, logs, commits ou evidências.
 
 ## 4. Docker e Docker Compose
 
@@ -36,16 +37,32 @@ Requisitos:
 - Nenhum segredo embutido na imagem ou no arquivo Compose.
 - Serviços com versões controladas.
 - Instruções para inicialização, parada, logs e limpeza de dados.
-- Migrações executadas de forma previsível.
+- Migrações executadas de forma previsível por meio do Prisma Migrate, com comandos definidos nos scripts do projeto.
+- Separar o fluxo de criação de migrações durante desenvolvimento do fluxo de aplicação de migrações já versionadas em ambientes controlados.
 
 Não adicionar Redis, worker ou outros serviços sem requisito concreto que justifique sua presença.
 
-## 5. Comandos operacionais
+## 5. Persistência e migrações
+
+- PostgreSQL será o banco relacional da aplicação.
+- Prisma ORM será utilizado como camada de acesso tipada aos dados.
+- Prisma Migrate será utilizado para criar e versionar migrações.
+- O schema Prisma deverá permanecer versionado no repositório.
+- Migrações geradas deverão ser revisadas antes de serem aplicadas e commitadas.
+- Alterações destrutivas deverão considerar dados existentes e estratégia segura de evolução.
+- Constraints, índices, transações e tipos monetários deverão refletir as invariantes documentadas do domínio.
+- O ambiente de testes de integração deverá utilizar banco isolado, sem dados reais.
+
+Nenhuma dessas ferramentas foi instalada ou configurada nesta fase documental.
+
+## 6. Comandos operacionais
 
 Os comandos definitivos serão documentados após a criação dos scripts do projeto:
 - Instalar dependências.
 - Iniciar infraestrutura.
-- Aplicar migrações.
+- Gerar o Prisma Client.
+- Criar e revisar migrações no ambiente de desenvolvimento.
+- Aplicar migrações versionadas.
 - Executar aplicação.
 - Executar testes.
 - Executar lint e Prettier.
@@ -55,12 +72,14 @@ Os comandos definitivos serão documentados após a criação dos scripts do pro
 
 Cada comando deverá informar pré-requisitos e efeitos, especialmente quando apagar volumes ou dados.
 
-## 6. Diagnóstico
+## 7. Diagnóstico
 
 Documentar sintomas, causas prováveis e procedimentos seguros para:
 - Porta em uso.
 - Serviço indisponível ou healthcheck falhando.
 - Banco sem migrações.
+- Prisma Client desatualizado em relação ao schema.
+- Falha ao conectar com PostgreSQL ou URL de conexão inválida.
 - Variável obrigatória ausente.
 - Falha de autenticação com o Staging.
 - Timeout ou limite de requisições do gateway.
@@ -69,15 +88,15 @@ Documentar sintomas, causas prováveis e procedimentos seguros para:
 
 Nunca resolver falhas removendo validações ou desativando testes sem registrar a razão e o impacto.
 
-## 7. Segredos e dados
+## 8. Segredos e dados
 
 - Não versionar arquivos `.env` reais.
 - Manter `.env.example` sem segredos.
-- Não registrar tokens em logs ou relatórios.
+- Não registrar tokens ou URLs com credenciais em logs e relatórios.
 - Utilizar dados fictícios.
 - Rotacionar credenciais se houver exposição.
 - Não usar credenciais de produção.
 
-## 8. Atualização
+## 9. Atualização
 
 Toda mudança de runtime, dependência, serviço, variável, porta, migração ou comando deve atualizar este guia e o README no mesmo ciclo.
