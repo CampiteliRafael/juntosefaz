@@ -181,10 +181,21 @@ A plataforma terá dois tipos distintos de conta:
 1. Cliente ou prestador registra uma ocorrência vinculada à contratação e informa o motivo.
 2. A outra parte é notificada e pode apresentar sua resposta.
 3. O sistema mantém o histórico da ocorrência e permite anexar informações ou evidências pertinentes.
-4. A ocorrência é analisada conforme a política da plataforma.
-5. A decisão e sua justificativa ficam registradas, incluindo o resultado para a contratação e os pagamentos.
+4. Um administrador da plataforma analisa as informações e evidências apresentadas pelas partes, aplicando a política de cancelamento.
+5. O administrador registra a decisão e sua justificativa, incluindo o resultado para a contratação e os pagamentos.
+6. A decisão administrativa não será automatizada no MVP; o sistema deverá oferecer meios para registrar a análise e seu resultado.
 
-### 6.3. Regras financeiras e pontos pendentes
+### 6.3. Regras da análise administrativa
+
+- A ocorrência deverá ficar vinculada à contratação e identificar quem a abriu, o motivo, a descrição e as datas relevantes.
+- A outra parte deverá ter oportunidade de apresentar sua resposta dentro de um prazo definido pela plataforma.
+- As partes poderão anexar evidências pertinentes, respeitando limites de formato e tamanho que serão definidos na especificação técnica.
+- O administrador deverá consultar o histórico da contratação, os pagamentos e as informações apresentadas por ambas as partes.
+- A decisão deverá registrar o responsável pela análise, a conclusão, a justificativa e as ações determinadas.
+- O sistema deverá manter um histórico auditável das alterações e decisões da ocorrência.
+- Prazos de resposta, permissões administrativas e critérios objetivos de decisão ainda serão definidos.
+
+### 6.4. Regras financeiras e pontos pendentes
 
 - Não haverá cobrança de taxa adicional de cancelamento quando a ocorrência for julgada procedente contra a parte responsável pelo descumprimento.
 - Quando uma ocorrência for analisada e considerada procedente contra o prestador, o cliente terá direito ao reembolso integral dos valores que já tiver pago pela contratação, sem taxa de cancelamento.
