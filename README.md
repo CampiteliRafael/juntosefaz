@@ -72,7 +72,7 @@ Foram aprovados:
 - **Filas:** BullMQ com Redis.
 - **Sessões:** persistidas no PostgreSQL.
 
-Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O diretório `packages/shared` será criado somente se houver código compartilhado justificado. A estratégia geral de autenticação foi aprovada: cadastro/login por e-mail e senha, sessão por cookie HttpOnly/Secure/SameSite, interfaces no Next.js e validação de sessão/autorização no NestJS. Os registros de sessão serão persistidos no PostgreSQL, com expiração após 30 minutos de inatividade e duração máxima absoluta de 24 horas desde a criação. Para processamento assíncrono, foram aprovados BullMQ e Redis; Redis será utilizado pelas filas, não como armazenamento de sessões. Permanecem pendentes detalhes técnicos de revogação/limpeza das sessões, CSRF/CORS, parâmetros de hash, recuperação de conta, políticas de jobs e comunicação entre Next.js e NestJS. Consulte os [ADRs](docs/adr/README.md). A aplicação ainda não foi implementada.
+Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O diretório `packages/shared` será criado somente se houver código compartilhado justificado. A estratégia geral de autenticação foi aprovada: cadastro/login por e-mail e senha, sessão por cookie HttpOnly/Secure/SameSite, interfaces no Next.js e validação de sessão/autorização no NestJS. Os registros de sessão serão persistidos no PostgreSQL, com expiração após 30 minutos de inatividade e duração máxima absoluta de 24 horas desde a criação. A proteção CSRF aprovada utiliza token associado à sessão, enviado pelo frontend em cabeçalho próprio nas requisições mutáveis, e validação de Origin no backend. Os detalhes de transporte do token, política para requisições sem Origin e lista final de origens ainda serão definidos na implementação. Para processamento assíncrono, foram aprovados BullMQ e Redis; Redis será utilizado pelas filas, não como armazenamento de sessões. Consulte os [ADRs](docs/adr/README.md). A aplicação ainda não foi implementada.
 
 ## 6. Execução local
 
@@ -132,6 +132,7 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Definição da estratégia geral de autenticação e autorização (detalhes operacionais pendentes).
 - [x] Definição do PostgreSQL para persistência de sessões.
 - [x] Definição de BullMQ + Redis para filas assíncronas.
+- [x] Definição documental da estratégia CSRF por token e validação de Origin.
 - [ ] Esqueleto da aplicação e scripts de qualidade.
 - [ ] Docker Compose e ambiente local.
 - [ ] GitHub Actions executável.
