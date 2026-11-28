@@ -345,34 +345,80 @@ Cada etapa terá seu próprio registro, identificador interno e referência da t
 - O mecanismo de confirmação (webhook, consulta à API ou combinação) será definido após a análise da documentação do gateway escolhido.
 - O tratamento de reembolsos, disputas e cancelamentos após pagamento será especificado separadamente, considerando os recursos do gateway.
 
-### 4.6. Premissas de integração com a Pagsmile
+### 4.6. Integração com a Pagsmile — estado atual da documentação
 
-A Pagsmile foi selecionada como gateway do MVP. Esta decisão define o fornecedor, mas não antecipa detalhes que dependem da versão da API, do onboarding ou das permissões efetivamente habilitadas para a conta.
+A Pagsmile foi escolhida como gateway para a demonstração técnica do MVP. O escopo atual é executar a integração exclusivamente em Sandbox, sem movimentação de dinheiro real e sem implantação em produção.
 
-Antes de implementar a integração, deverão ser confirmados:
+A pesquisa da documentação pública identificou uma referência Payin com as seguintes informações:
 
-- Compatibilidade formal do modelo de negócio: confirmar por escrito que a Pagsmile permite que a plataforma cobre clientes por serviços executados por prestadores independentes, esclarecendo quem será considerado comerciante/beneficiário da transação, quais responsabilidades cabem à plataforma e quais fluxos de liquidação são permitidos. A documentação pública contém restrição a atuar como intermediário ou agregador de pagamentos em nome de terceiros; a aplicabilidade dessa restrição ao produto deverá ser esclarecida diretamente com a Pagsmile. Essa confirmação é um bloqueador de implementação.
-- Acesso ao ambiente Sandbox e às credenciais de teste, sem utilização de credenciais de produção.
-- Versão da API aplicável à conta e aos pagamentos no Brasil, bem como URLs, autenticação e formatos oficiais de requisição/resposta.
-- Disponibilidade efetiva de PIX e cartão de crédito à vista para o ambiente e a conta.
-- Dados obrigatórios do pagador e requisitos adicionais de antifraude, privacidade e segurança; coletar somente os dados necessários e justificar qualquer ampliação dos dados de cadastro.
-- Criação e consulta de transações, estados possíveis, prazos de expiração e comportamento de tentativas.
-- Webhooks: eventos disponíveis, mecanismo oficial de autenticação/assinatura, política de retentativas e resposta esperada do endpoint.
-- Estratégia de reconciliação por consulta à API para notificações perdidas, duplicadas, atrasadas ou estados inconclusivos.
-- Idempotência: confirmar os mecanismos documentados pelo gateway e complementar com identificadores internos únicos, restrições de unicidade e processamento idempotente na plataforma.
-- Cancelamentos e reembolsos: operações suportadas, integral/parcial quando aplicável, estados intermediários, prazos e confirmação final.
-- Limites, taxas e condições comerciais somente se forem disponibilizados oficialmente e forem relevantes à decisão operacional.
+| Item | Informação documentada | Situação no projeto |
+|---|---|---|
+| Base URL Sandbox | `https://gateway-test.pagsmile.com` | Documentada; validar acesso |
+| Autenticação | HTTP Basic com `app_id` e `security_key` | Documentada; credenciais ainda não obtidas |
+| Checkout hospedado | `POST /trade/create` | Abordagem inicial proposta |
+| Retorno do checkout | Inclui `prepay_id` e `web_url` | Documentado; validar resposta real |
+| Integração direta | `POST /trade/pay` | Documentada; não será a abordagem inicial |
+| Notificações | IPN por `notify_url` | Documentadas |
+| Assinatura | Cabeçalho `Pagsmile-Signature`, timestamp e HMAC-SHA256 | Documentada; validar detalhes da versão |
+| Reembolso | `POST /trade/refund` | Documentado; validar no Sandbox |
+| Métodos no Brasil | PIX e cartão aparecem na documentação | Habilitação no Sandbox pendente |
+| Consulta de transação | Referência de consulta identificada, mas conteúdo não acessível integralmente | Pendente de confirmação |
 
-Regras de integração:
+Referências oficiais consultadas:
 
-- Cada etapa de pagamento (INITIAL e FINAL) deverá possuir referência própria na plataforma e no gateway, sem criar contratação duplicada.
-- A referência enviada ao gateway deverá permitir relacionar inequivocamente a transação à etapa e à tentativa internas, sem incluir dados pessoais desnecessários.
-- A confirmação do pagamento deverá ser baseada em resposta autenticada/confiável do gateway; retorno do navegador ou redirecionamento não confirma pagamento.
-- Webhooks, quando disponíveis para a versão contratada, deverão ter autenticidade validada conforme a documentação oficial, proteção contra repetição e processamento idempotente.
-- A consulta à API deverá ser usada para reconciliação e recuperação, não para presumir sucesso em caso de timeout ou resposta inconclusiva.
-- Uma nova tentativa só poderá ser iniciada após reconciliar a tentativa anterior quando houver possibilidade de ela ter sido aprovada, prevenindo cobranças duplicadas.
-- O sistema deverá registrar os identificadores, estados, horários e resultados técnicos necessários à auditoria, sem armazenar credenciais, dados completos de cartão ou códigos de segurança.
-- Recursos não disponíveis no Sandbox ou não habilitados para a conta deverão ser registrados como limitação e escalados para confirmação com o provedor; não poderão ser simulados como integração real.
+- [Checkout hospedado — Payin](https://docs.pagsmile.com/reference/payin/checkout-page)
+- [Integração direta — Payin](https://docs.pagsmile.com/reference/payin/submit-a-payin)
+- [Dados de teste Sandbox](https://docs.pagsmile.com/reference/payin/data/data-for-test-sandbox)
+- [Documentação geral](https://docs.pagsmile.com/)
+
+#### 4.6.1. Fluxo de cobrança previsto
+
+A integração inicial utilizará Checkout hospedado: o backend solicita a criação da cobrança à Pagsmile e disponibiliza ao frontend a URL de checkout retornada. O frontend não terá acesso às credenciais do gateway.
+
+Cada contratação deverá gerar duas cobranças independentes:
+
+- `INITIAL`: 50% do valor total, após a aceitação da proposta.
+- `FINAL`: valor restante, equivalente a 50%, após a conclusão do serviço.
+
+Cada etapa e cada tentativa terão identificadores internos próprios e referência externa para correlação. Valores monetários serão tratados em centavos inteiros. A etapa final será calculada como total menos etapa inicial, garantindo que a soma corresponda exatamente ao valor contratado.
+
+#### 4.6.2. Webhooks e confirmação
+
+A documentação consultada descreve IPN/webhook enviado à `notify_url`, com eventos/estados como `SUCCESS`, `PROCESSING`, `AUTHORIZED`, `CANCEL`, `EXPIRED`, `REFUSED`, `REFUNDED`, `DISPUTE` e `CHARGEBACK`.
+
+O cabeçalho `Pagsmile-Signature` é descrito com timestamp e assinatura HMAC-SHA256. A implementação deverá validar a assinatura exatamente conforme a documentação da versão escolhida, utilizando o corpo original da requisição. O mapeamento dos eventos para os estados internos também deverá ser validado. `AUTHORIZED` não será considerado automaticamente como pagamento concluído.
+
+Regras obrigatórias:
+
+- O retorno do navegador ou do checkout nunca confirma pagamento.
+- Webhooks devem ser autenticados, idempotentes e resistentes a reenvios.
+- A resposta HTTP do endpoint deverá seguir o protocolo oficial de confirmação de recebimento.
+- Eventos duplicados não poderão duplicar efeitos ou transições.
+- A consulta à API deverá reconciliar notificações ausentes, atrasadas ou inconclusivas.
+- Timeout ou resposta inconclusiva não significa falha nem sucesso.
+- Antes de nova tentativa, reconciliar a tentativa anterior quando ela puder ter sido aprovada.
+- Não armazenar credenciais, dados completos de cartão ou CVV em logs, auditoria ou fixtures.
+
+#### 4.6.3. Reembolsos
+
+A referência Payin apresenta a operação `POST /trade/refund`. A aplicação deverá manter o pedido de reembolso separado da confirmação de sua conclusão. A solicitação aceita não significa que o valor já foi reembolsado; o estado final dependerá da confirmação posterior do gateway. Reembolso integral/parcial, estados intermediários e disponibilidade por método deverão ser validados no Sandbox.
+
+#### 4.6.4. Pendências e limites conhecidos
+
+Até a atualização deste documento, o projeto ainda não possui credenciais nem acesso confirmado ao Sandbox. Permanecem pendentes:
+
+- Obter acesso autorizado ao ambiente de testes e credenciais específicas de Sandbox.
+- Confirmar a versão da API que será utilizada, sem misturar endpoints de referências distintas.
+- Confirmar PIX e cartão de crédito à vista habilitados na conta de testes.
+- Confirmar endpoint, parâmetros e resposta de consulta de transação.
+- Validar o fluxo de duas cobranças independentes para a mesma contratação.
+- Validar assinatura, eventos, política de retentativas e resposta esperada dos webhooks.
+- Validar cancelamentos, expiração, falhas e reembolsos no Sandbox.
+- Confirmar os dados obrigatórios do pagador e os dados de teste disponibilizados oficialmente.
+
+Enquanto o acesso não estiver disponível, testes locais poderão utilizar um adaptador simulado separado da implementação Pagsmile. O adaptador local servirá para validar regras internas, estados, idempotência e jornadas automatizadas, mas não poderá ser apresentado como confirmação real do gateway. Recursos não verificados ou não habilitados deverão permanecer identificados como pendentes, sem simulação de integração real.
+
+A integração real só será considerada validada após execução bem-sucedida no Sandbox autorizado. O projeto é demonstrativo e não deverá processar pagamentos reais nem utilizar credenciais de produção.
 
 ## 5. Autenticação e papéis de usuário
 
