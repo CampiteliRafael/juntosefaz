@@ -116,6 +116,28 @@ A criação de uma solicitação deverá contemplar os seguintes campos:
 
 ## 2. Propostas
 
+### 2.0. Classificação de escopo
+
+Todos os requisitos desta seção fazem parte do **MVP**. O fluxo de propostas conecta a solicitação do cliente à contratação e ao pagamento.
+
+| Funcionalidade | Escopo | Observação |
+|---|---|---|
+| Enviar proposta para solicitação aberta | MVP | Somente para solicitação no estado OPEN e prestador elegível. |
+| Informações da proposta | MVP | Valor total, descrição do serviço e prazo estimado obrigatórios; observações opcionais. |
+| Consultar propostas | MVP | Cliente consulta propostas de suas solicitações; prestador consulta as próprias. |
+| Aceitar ou recusar proposta | MVP | Somente o cliente responsável pela solicitação. |
+| Retirar proposta pendente | MVP | Somente o prestador autor, enquanto PENDING. |
+| Editar proposta pendente | MVP | Enquanto a solicitação permanecer OPEN, preservando versões anteriores. |
+| Estados e transições da proposta | MVP | Inclui PENDING, ACCEPTED, REJECTED, WITHDRAWN, CANCELLED e EXPIRED. |
+| Limite de proposta ativa por prestador e solicitação | MVP | Um prestador não mantém mais de uma proposta PENDING ou ACCEPTED na mesma solicitação. |
+| Reenvio após retirada | MVP | Permitido se a solicitação continuar OPEN. |
+| Aceitação exclusiva e rejeição das demais propostas pendentes | MVP | Operação atômica para impedir contratações concorrentes. |
+| Criação da contratação após aceitação | MVP | Cria contratação em AWAITING_INITIAL_PAYMENT. |
+| Prazo de 24 horas para pagamento do sinal | MVP | Se não confirmado, aplicar regras de cancelamento e eventual reabertura da solicitação dentro da validade original. |
+| Expiração/cancelamento das propostas relacionadas | MVP | Sincronizada com expiração ou cancelamento da solicitação e com as regras da contratação. |
+| Histórico de versões | MVP | Registrar alterações com valores anteriores/novos e data/hora. |
+
+
 ### 2.1. Requisitos
 
 | ID | Requisito | Prioridade |
