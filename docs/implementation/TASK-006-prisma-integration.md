@@ -1,7 +1,7 @@
 # TASK-006 — Integração do Prisma
 
 - **Feature:** FEAT-002
-- **Estado:** IN_PROGRESS
+- **Estado:** DONE
 - **Data:** 2026-11-28
 - **Requisitos relacionados:** infraestrutura de persistência PostgreSQL; acesso tipado ao banco
 - **Dependências:** TASK-005 concluída; ADR-0005 e ADR-0006 aceitas
@@ -38,14 +38,14 @@ Prisma 8 foi avaliado, mas permanece em release candidate na data desta decisão
 ## Critérios de conclusão
 
 - [x] Dependências Prisma e driver PostgreSQL instaladas com versões fixadas e lockfile atualizado.
-- [ ] Schema Prisma inicial validado pelo CLI.
-- [ ] Prisma Client gerado com sucesso.
-- [ ] Serviço Prisma integrado ao ciclo de vida NestJS, com uma instância compartilhada.
-- [ ] Configuração carrega `DATABASE_URL` da raiz sem registrar ou expor a URL.
+- [x] Schema Prisma inicial validado pelo CLI.
+- [x] Prisma Client gerado com sucesso.
+- [x] Serviço Prisma integrado ao ciclo de vida NestJS, com uma instância compartilhada.
+- [x] Configuração carrega `DATABASE_URL` da raiz sem registrar ou expor a URL.
 - [x] Schema sem modelos; nenhuma tabela ou migração artificial foi criada.
 - [x] Scripts de geração e validação documentados.
-- [ ] Formatação, lint, typecheck e build pertinentes aprovados.
-- [x] Documentação de arquitetura, ambiente e implementação revisada para refletir o estado parcial.
+- [x] Formatação, lint, typecheck e build pertinentes aprovados.
+- [x] Documentação de arquitetura, ambiente e implementação revisada para refletir o estado.
 
 ## Implementação
 
@@ -55,7 +55,7 @@ Prisma 8 foi avaliado, mas permanece em release candidate na data desta decisão
 - Configuração `apps/api/prisma7.config.ts` carrega `DATABASE_URL` do `.env` raiz sem registrar seu conteúdo.
 - `PrismaService` integra conexão/desconexão ao lifecycle NestJS; o bootstrap carrega as variáveis e habilita shutdown hooks.
 - O cliente gerado deve permanecer em `apps/api/src/generated/prisma`, ignorado pelo Git e por verificações de formatação/lint. Não editar código gerado manualmente.
-- A geração e a validação local do schema ainda aguardam execução.
+- A validação do schema e a geração do Prisma Client foram executadas com sucesso em 2026-11-28. O código gerado permanece ignorado pelo Git.
 
 ## Testes da Task
 
@@ -63,18 +63,18 @@ Prisma 8 foi avaliado, mas permanece em release candidate na data desta decisão
 |---|---|---|---|
 | Instalação e versão da CLI Prisma | Ferramenta/Configuração | Aprovado | `pnpm --filter @juntosefaz/api exec prisma --version` retornou Prisma e Client 7.10.1 e engines disponíveis em Windows x64 |
 | Dependências diretas da API | Ferramenta/Configuração | Aprovado | `pnpm --filter @juntosefaz/api list prisma @prisma/client @prisma/adapter-pg pg dotenv --depth 0` confirmou as cinco dependências e versões |
-| Validação do schema Prisma | Ferramenta/Configuração | Pendente | Aguardando execução local |
-| Geração do Prisma Client | Build/Configuração | Pendente | Aguardando execução local |
-| Inicialização e encerramento do serviço Prisma | Unitário/Integração | Pendente | Teste de lifecycle criado; aguardando execução local |
-| Typecheck e build da API | Qualidade | Pendente | Aguardando execução local |
+| Validação do schema Prisma | Ferramenta/Configuração | Aprovado | `pnpm --filter @juntosefaz/api prisma:validate` confirmou schema válido em 2026-11-28 |
+| Geração do Prisma Client | Build/Configuração | Aprovado | `pnpm --filter @juntosefaz/api prisma:generate` gerou o Client 7.10.1 em 2026-11-28 |
+| Inicialização e encerramento do serviço Prisma | Unitário | Aprovado | `prisma.service.spec.ts`: 2 testes aprovados pelo Vitest |
+| Typecheck e build da API | Qualidade | Aprovado | Typecheck aprovado no `pnpm check`; build NestJS terminou com exit code 0 |
 
 ## Qualidade e documentação
 
-- [ ] Prettier e ESLint.
-- [ ] Typecheck e build da API.
-- [ ] Testes aplicáveis executados.
-- [ ] README, arquitetura e guia de ambiente revisados.
-- [ ] Limitações e pendências registradas.
+- [x] Prettier e ESLint.
+- [x] Typecheck e build da API.
+- [x] Testes aplicáveis executados.
+- [x] README, arquitetura e guia de ambiente revisados.
+- [x] Limitações e pendências registradas.
 
 ## Limitações e riscos
 
