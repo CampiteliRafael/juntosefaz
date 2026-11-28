@@ -763,3 +763,13 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - A recuperação deverá ocorrer por procedimento seguro e controlado no ambiente de implantação, com verificação de autorização e registro auditável, sem credenciais padrão, acesso público ou mecanismo de elevação de privilégio disponível a usuários comuns.
 - A indisponibilidade do SUPER_ADMIN não deverá interromper automaticamente as operações regulares de clientes e prestadores que não dependam de intervenção administrativa.
 - Os procedimentos técnicos de recuperação, validação de identidade e continuidade operacional serão definidos na especificação técnica.
+
+### 7.12. Consulta e gestão de usuários
+
+- O painel administrativo deverá permitir consultar contas de clientes e prestadores e visualizar seus respectivos perfis e estados.
+- A consulta deverá permitir pesquisa por nome, e-mail ou papel (`CLIENT` ou `PROVIDER`), respeitando as permissões administrativas.
+- O acesso aos dados deverá observar o princípio do menor privilégio; informações pessoais e dados sensíveis não necessários à atividade administrativa não deverão ser exibidos.
+- Ações administrativas sobre contas, como bloqueio, reativação ou outras restrições de acesso, deverão exigir permissão específica, justificativa e registro de auditoria com responsável e data/hora.
+- A gestão administrativa não deverá permitir exclusão de registros financeiros, contratuais ou de auditoria.
+- As diferenças entre bloqueio administrativo, desativação voluntária de perfil e encerramento de conta deverão ser respeitadas, sem tratar essas operações como equivalentes.
+- Os níveis de autorização, motivos permitidos, efeitos sobre sessões e operações em andamento e procedimentos de contestação serão detalhados na especificação técnica.
