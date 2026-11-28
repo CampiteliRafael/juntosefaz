@@ -1,7 +1,7 @@
 # TASK-004 — Qualidade e CI
 
 - **Feature:** FEAT-001
-- **Estado:** IN_PROGRESS
+- **Estado:** IN_REVIEW
 - **Data:** 2026-11-28
 - **Requisitos relacionados:** preparação técnica; docs/08-testing-and-ci.md; ADR-0015
 - **Dependências:** manifests das aplicações (TASK-002 e TASK-003); lockfile versionado e instalação frozen (TASK-001) para habilitar CI
@@ -31,12 +31,12 @@ Fora do escopo nesta etapa:
 - [x] ESLint configurado com flat config para TypeScript.
 - [x] Vitest configurado na raiz.
 - [x] Script de teste inicial da API criado.
-- [ ] Scripts comuns executados localmente sem erros.
-- [ ] Teste unitário executado localmente com sucesso.
-- [ ] Formatação verificada localmente.
-- [ ] Lint executado localmente sem erros.
-- [ ] Typecheck e builds das duas aplicações revalidados após a configuração.
-- [ ] Lockfile versionado e instalação frozen validada (TASK-001).
+- [x] Scripts comuns executados localmente sem erros.
+- [x] Teste unitário executado localmente com sucesso.
+- [x] Formatação verificada localmente.
+- [x] Lint executado localmente sem erros.
+- [x] Typecheck e builds das duas aplicações revalidados após a configuração.
+- [ ] Instalação frozen validada (TASK-001).
 - [ ] GitHub Actions criado e executado com sucesso após resolver TASK-001.
 - [ ] Documentação e evidências finais revisadas.
 
@@ -59,32 +59,32 @@ Arquivos atualizados:
 - README.md com comandos comuns e estado de validação pendente.
 - docs/09-environment-and-operations.md com comandos operacionais.
 
-Os resultados de execução serão registrados após validação local.
+Validação local realizada em 2026-11-28 pelo responsável pelo projeto: `pnpm format:check` e `pnpm lint` concluíram sem erros; `pnpm typecheck` concluiu para web e API; `pnpm test` aprovou 1 arquivo e 1 teste; `pnpm build` compilou Next.js e NestJS sem erros. `pnpm format` foi executado para aplicar o padrão de formatação.
 
 ## Testes da Task
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Teste unitário do retorno técnico da API | Unitário | Pendente | Aguardando execução local de pnpm test |
+| Teste unitário do retorno técnico da API | Unitário | Aprovado | `pnpm test`: 1 arquivo e 1 teste aprovados em 2026-11-28 |
 | Testes web | N/A nesta etapa | N/A | A página web é placeholder estático, sem lógica isolada ou interação; criar teste agora não validaria comportamento relevante |
 | Integração/E2E | N/A nesta etapa | N/A | Não existem banco, Redis, módulos de domínio ou jornadas funcionais nesta Feature |
 
 ## Qualidade e documentação
 
-- [ ] pnpm format
-- [ ] pnpm format:check
-- [ ] pnpm lint
-- [ ] pnpm typecheck
-- [ ] pnpm test
-- [ ] pnpm build
+- [x] pnpm format
+- [x] pnpm format:check
+- [x] pnpm lint
+- [x] pnpm typecheck
+- [x] pnpm test
+- [x] pnpm build
 - [x] Configuração e decisão técnica documentadas.
 - [ ] Workflow CI executado no GitHub.
 
 ## Limitações e riscos
 
-- As dependências foram declaradas, mas ainda precisam ser instaladas no ambiente local.
-- O lockfile não foi alterado nem criado nesta Task, respeitando a pendência já registrada na TASK-001.
-- A GitHub Actions permanece bloqueada até o lockfile ser versionado; criar workflow que use instalação frozen sem lockfile produziria uma pipeline que falha desde o início.
+- As dependências foram instaladas no ambiente local e as verificações descritas acima passaram.
+- O lockfile foi versionado no commit `796dec7`, mas a instalação frozen ainda não foi executada/comprovada; a TASK-001 permanece bloqueada por essa validação.
+- A GitHub Actions permanece bloqueada até a instalação frozen ser validada.
 - A configuração inicial do ESLint foca TypeScript e regras recomendadas; regras específicas de Next.js/React poderão ser adicionadas quando houver comportamento de interface que justifique.
 - Nenhum comando de qualidade ou teste é declarado aprovado antes de sua execução.
 
@@ -96,4 +96,5 @@ Os resultados de execução serão registrados após validação local.
   - ESLint 10.16.0.
   - typescript-eslint 8.74.0, compatível com ESLint 10 e TypeScript 6.0.x.
   - Prettier 3.10.1.
-- Base consultada: branch main, commit 2b025b926179f86264d9a5c433684b193d6b4662.
+- Base consultada: branch `main`, commit `796dec7a4619ea32409fd60284349766527a99be`.
+- Evidência local informada pelo responsável em 2026-11-28: format:check, lint, typecheck, test e build passaram; 1 teste unitário aprovado.
