@@ -422,6 +422,23 @@ As situações abaixo poderão caracterizar descumprimento do prestador e dever�
 - A ocorrência deverá descrever o problema e, sempre que possível, incluir evidências pertinentes.
 - O administrador deverá considerar o contexto da contratação, as manifestações de ambas as partes e as evidências disponíveis antes de registrar uma decisão fundamentada.
 
+### 6.6. Resultados da análise de ocorrências
+
+A análise administrativa de uma ocorrência deverá permitir os seguintes resultados:
+
+| Resultado | Significado |
+|---|---|
+| `PROCEDENT` | A análise confirmou o descumprimento alegado, com base nas informações e evidências disponíveis. |
+| `PARTIALLY_PROCEDENT` | A análise confirmou apenas parte das alegações apresentadas. |
+| `UNFOUNDED` | A análise não identificou elementos suficientes para confirmar o descumprimento alegado. |
+| `INCONCLUSIVE` | As informações e evidências disponíveis não permitem chegar a uma conclusão segura. |
+
+- Toda decisão deverá registrar o resultado, a justificativa, o administrador responsável e a data/hora.
+- Nos resultados procedente e parcialmente procedente, a justificativa deverá identificar quais alegações foram confirmadas.
+- O resultado inconclusivo não deverá ser tratado automaticamente como culpa de qualquer das partes.
+- A decisão deverá indicar as consequências aplicáveis à contratação e aos pagamentos, quando houver, respeitando a política de cancelamento, os recursos do gateway e as regras legais aplicáveis.
+- A decisão e seus efeitos deverão permanecer disponíveis no histórico auditável da ocorrência e da contratação.
+
 ### 6.5. Critérios para possíveis descumprimentos do cliente
 
 As situações abaixo poderão caracterizar descumprimento do cliente e deverão ser avaliadas pelo administrador considerando as condições acordadas, as justificativas e as evidências apresentadas:
