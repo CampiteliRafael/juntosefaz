@@ -38,7 +38,7 @@ Decisões devem ser pequenas, explícitas e atualizadas quando substituídas. Um
 ## Decisões registradas
 
 - [ADR-0001 — Gateway Juntos Se Faz Staging](./0001-gateway-juntos-se-faz-staging.md)
-- [ADR-0002 — Estilo arquitetural inicial](./0002-modular-monolith.md) — Proposed.
+- [ADR-0002 — Estilo arquitetural inicial](./0002-modular-monolith.md) — Accepted.
 - [ADR-0003 — Linguagem compartilhada e framework do frontend](./0003-typescript-nextjs-frontend.md) — Accepted.
 - [ADR-0004 — Framework do backend: NestJS](./0004-nestjs-backend.md) — Accepted.
 - [ADR-0005 — Banco de dados relacional: PostgreSQL](./0005-postgresql-database.md) — Accepted.
