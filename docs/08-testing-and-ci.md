@@ -97,17 +97,17 @@ Prettier e ESLint têm responsabilidades separadas. O comando format altera arqu
 
 ## 7. Política de GitHub Actions
 
-O workflow ainda não foi criado. A pré-condição de instalação determinística foi atendida: em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace. A implementação do GitHub Actions está agora liberada e permanece pendente.
+O workflow ainda não foi criado. A pré-condição de instalação determinística foi atendida: em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace. O workflow inicial foi criado em `.github/workflows/ci.yml`. A primeira execução no GitHub ainda precisa ser observada e validada.
 
 O workflow deverá:
 - Rodar em Pull Requests direcionados à branch principal e em push na branch principal.
 - Configurar Node.js 26.13.1 e pnpm 12.18.0.
 - Executar instalação determinística usando o lockfile versionado.
 - Executar pnpm format:check, pnpm lint, pnpm typecheck, pnpm test e pnpm build.
-- Utilizar permissões mínimas, cache baseado no lockfile e versões de actions fixadas.
+- Utilizar permissões mínimas (`contents: read`), cache pnpm baseado no lockfile e versões de actions fixadas (`actions/checkout@v4.2.2` e `actions/setup-node@v4.4.0`).
 - Falhar quando qualquer verificação obrigatória falhar.
 
-Não disponibilizar segredos em eventos de Pull Request de forks. Não executar testes contra Staging em cada PR por padrão. Não declarar CI concluída antes de executar o workflow no GitHub e observar resultado verde.
+O workflow atual não utiliza segredos nem acessa serviços externos. Não disponibilizar segredos em eventos de Pull Request de forks. Não executar testes contra Staging em cada PR por padrão. Não declarar CI concluída antes de observar uma execução verde no GitHub.
 
 ## 8. Proteção contra regressões
 
