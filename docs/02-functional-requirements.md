@@ -266,6 +266,27 @@ Cada etapa terá seu próprio registro, identificador interno e referência da t
 
 ## 5. Autenticação e papéis de usuário
 
+### 5.0. Classificação de escopo
+
+Os requisitos desta seção fazem parte do **MVP**, pois cadastro, identidade, autorização e gestão de perfil são necessários para executar os fluxos da plataforma com segurança.
+
+| Funcionalidade | Escopo | Observação |
+|---|---|---|
+| Cadastro de clientes e prestadores | MVP | Cadastro público com escolha de um único papel. |
+| Autenticação e segurança de sessão | MVP | Inclui logout, expiração, renovação segura e limitação de tentativas. |
+| Verificação de e-mail | MVP | Fluxo funcional com mecanismo local/simulado; sem envio real. |
+| Recuperação de senha | MVP | Fluxo funcional com mecanismo local/simulado; sem envio real. |
+| Perfil do prestador e edição | MVP | Inclui ativação e desativação do perfil público. |
+| Busca e consulta de prestadores | MVP | Necessária para o cliente localizar prestadores. |
+| Encerramento de conta e tratamento de dados | MVP | Respeita obrigações em andamento, retenção necessária e privacidade. |
+| Provisionamento e gestão de contas administrativas | MVP | Acesso restrito e auditado; sem cadastro público de administradores. |
+| Integração real com provedor de e-mail | Evolução futura | Não será implementada nesta versão. |
+
+**Regra de cadastro administrativo:** não haverá cadastro público de contas ADMIN ou SUPER_ADMIN. A primeira conta SUPER_ADMIN deverá ser provisionada por procedimento seguro no ambiente de implantação; novas contas administrativas serão criadas somente por um SUPER_ADMIN autorizado, conforme as regras de administração já aprovadas.
+
+Os fluxos locais/simulados de verificação de e-mail e recuperação de senha deverão ser testáveis e não poderão ser confundidos com envio real de mensagens.
+
+
 ### 5.1. Tipos de conta
 
 A plataforma terá dois tipos distintos de conta:
