@@ -1,6 +1,6 @@
 # Arquitetura da Aplicação
 
-> Status: arquitetura lógica inicial. TypeScript no frontend e backend, Next.js no frontend, NestJS para a API e PostgreSQL como banco relacional foram aprovados. Framework/runtime da API, persistência, infraestrutura e implantação permanecem pendentes.
+> Status: arquitetura lógica inicial. TypeScript no frontend e backend, Next.js no frontend, NestJS para a API, PostgreSQL como banco relacional e Prisma ORM/Prisma Migrate como camada de persistência e migrações foram aprovados. A implementação e a infraestrutura ainda não existem.
 
 ## 1. Objetivo e princípios
 
@@ -73,6 +73,9 @@ O diagrama representa responsabilidades lógicas, não uma topologia de implanta
 - O adaptador do gateway converte o contrato interno para o formato externo e normaliza respostas.
 - A credencial `JUNTOS_SE_FAZ_API_TOKEN` existe somente no backend.
 - O PostgreSQL da aplicação é a fonte persistente do histórico, inclusive porque o Staging não persiste pagamentos.
+- O Prisma é a ferramenta aprovada para mapear o modelo de dados da aplicação para PostgreSQL e gerar o cliente tipado utilizado pela camada de persistência.
+- O Prisma Migrate será utilizado para versionar alterações do schema e aplicar migrações de forma controlada. Migrações deverão ser revisadas e testadas; não substituirão o planejamento de constraints e transações.
+- A camada de domínio/aplicação não deve depender diretamente de detalhes do Prisma. A integração ficará concentrada na infraestrutura/repositórios ou adaptadores definidos durante a implementação.
 - Nenhum módulo deve alterar diretamente tabelas ou estado interno de outro módulo sem uma operação de domínio definida.
 
 ## 6. Fluxo de pagamento
@@ -107,18 +110,18 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 - **Frontend web:** Next.js, baseado em React.
 - **Backend/API:** NestJS, sobre Node.js e TypeScript.
 - **Banco de dados:** PostgreSQL.
-
-O Next.js e o NestJS terão responsabilidades distintas. A adoção de ambos não implica, por si só, monorepo, ORM, banco de dados, BFF, proxy ou infraestrutura específicos.
+- **ORM e migrações:** Prisma ORM e Prisma Migrate.
 
 ### 8.2. Pendentes
 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
 - Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
-- ORM/camada de acesso a dados e ferramenta de migrações.
+- Gerenciador de pacotes, organização do repositório e estratégia de monorepo.
 - Estratégia de autenticação e sessão.
 - Necessidade de Redis, filas e worker.
 - Estratégia de hospedagem e deploy.
 - Ferramentas de testes unitários, integração e E2E.
+- Versões específicas e configuração do Prisma/PostgreSQL.
 - Contratos e rotas definitivas da API.
 
 Cada decisão relevante será registrada em `docs/adr/` com contexto, alternativas, decisão, consequências e estado.
