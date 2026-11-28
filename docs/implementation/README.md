@@ -53,6 +53,7 @@ Links para commits, PRs, relatórios ou capturas sanitizadas.
 - [DEC-005 — Organização do repositório e gerenciador de pacotes](./DEC-005-pnpm-workspaces-monorepo.md)
 - [DEC-006 — Estratégia inicial de autenticação e governança de regras de negócio](./DEC-006-authentication-and-business-rule-governance.md)
 - [DEC-007 — Armazenamento de sessões e filas assíncronas](./DEC-007-session-storage-and-async-queues.md)
+- [DEC-008 — Estratégia de proteção CSRF](./DEC-008-csrf-protection-strategy.md)
 
 Regras:
 - Não marcar testes como aprovados sem execução.
