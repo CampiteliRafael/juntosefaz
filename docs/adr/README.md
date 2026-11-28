@@ -48,3 +48,4 @@ Decisões devem ser pequenas, explícitas e atualizadas quando substituídas. Um
 - [ADR-0009 — Persistência de sessões e processamento assíncrono](./0009-session-storage-and-async-processing.md) — Accepted.
 - [ADR-0010 — Proteção CSRF por token e validação de origem](./0010-csrf-token-and-origin-validation.md) — Accepted.
 - [ADR-0011 — Comunicação do navegador com a API por BFF no Next.js](./0011-nextjs-bff-to-nestjs.md) — Accepted.
+- [ADR-0012 — Hash de senhas com Argon2id](./0012-password-hashing-argon2id.md) — Accepted.
