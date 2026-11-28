@@ -93,6 +93,10 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 ## 7. Segurança arquitetural
 
 - Autenticação e autorização obrigatórias no servidor.
+- Cadastro e login utilizam e-mail e senha; senhas serão armazenadas somente por hash seguro.
+- A sessão será identificada por cookie com atributos HttpOnly, Secure e SameSite.
+- O Next.js implementará as interfaces de autenticação; o NestJS autentica credenciais, valida sessões e aplica autorização em cada operação protegida.
+- A interface não é fonte de autoridade para papéis ou permissões.
 - Princípio do menor privilégio para cada papel.
 - Validação de entrada nas fronteiras da API.
 - Segredos exclusivamente em variáveis de ambiente ou mecanismo seguro equivalente.
@@ -124,7 +128,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
 - Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
-- Estratégia de autenticação e sessão.
+- Detalhes de armazenamento, expiração e renovação das sessões; parâmetros finais do cookie; proteção CSRF/CORS; algoritmo e parâmetros do hash; verificação e recuperação de conta.
 - Necessidade de Redis, filas e worker.
 - Estratégia de hospedagem e deploy.
 - Ferramentas de testes unitários, integração e E2E.
