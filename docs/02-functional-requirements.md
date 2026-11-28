@@ -480,6 +480,29 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 
 ## 6. Cancelamentos e ocorrências
 
+### 6.0. Classificação de escopo
+
+Todos os fluxos descritos nesta seção fazem parte do **MVP**. São necessários para tratar exceções reais do ciclo de contratação, registrar responsabilidades e acompanhar consequências financeiras sem automatizar decisões que exigem análise humana.
+
+| Funcionalidade | Escopo | Observação |
+|---|---|---|
+| Cancelamento por cliente ou prestador | MVP | Conforme motivo, etapa da contratação e regras acordadas. |
+| Cancelamento consensual | MVP | Exige confirmação explícita de ambas as partes e registro dos termos. |
+| Políticas de reembolso | MVP | Inclui solicitação, acompanhamento e confirmação pelo gateway; não presumir estorno concluído. |
+| Abertura e acompanhamento de ocorrências | MVP | Vinculadas à contratação e disponíveis às partes autorizadas. |
+| Prazo de resposta e apresentação de evidências | MVP | Inclui prazo padrão de 48 horas para resposta da outra parte. |
+| Mensagens, esclarecimentos e anexos | MVP | Histórico preservado, arquivos validados e acesso restrito. |
+| Análise e decisão administrativa humana | MVP | Sem decisões automáticas de culpa. |
+| Resultados, justificativas e consequências | MVP | Decisões fundamentadas e auditáveis. |
+| Contestação e revisão | MVP | Uma revisão por ocorrência, solicitada em até 48 horas. |
+| Prazos para abertura e encerramento | MVP | Inclui janela de sete dias após conclusão e fluxo de revisão. |
+| Prevenção de duplicidade e integridade dos registros | MVP | Ocorrências distintas permitidas; registros originais preservados. |
+| Notificações internas relacionadas às ocorrências | MVP | Sem envio externo de e-mail, SMS ou push. |
+| Critérios e políticas financeiras | MVP | Aplicar as regras aprovadas, respeitando a legislação e os recursos efetivos do gateway. |
+
+**Observação jurídica e operacional:** as regras financeiras e de retenção de valores deverão passar por validação jurídica antes da disponibilização do produto. A implementação não poderá prometer ou registrar reembolso como concluído sem confirmação do gateway.
+
+
 ### 6.1. Princípios
 
 - A política de cancelamento deve proteger tanto o cliente quanto o prestador.
