@@ -1,12 +1,21 @@
 # Guia de Ambiente e Operação
 
-> Status: especificação inicial. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. Comandos, portas, serviços e versões serão preenchidos após a criação dos arquivos de infraestrutura e configuração.
+> Status: especificação inicial. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM, Prisma Migrate e pnpm workspaces foram aprovados. Comandos, portas, serviços e versões serão preenchidos após a criação dos arquivos de infraestrutura e configuração.
 
 ## 1. Objetivo
 
 Documentar como preparar, configurar, executar, testar e diagnosticar a aplicação localmente e em ambientes de validação.
 
-## 2. Ambientes
+## 2. Organização do repositório e workspace
+
+O repositório adotará pnpm workspaces com a seguinte organização:
+- `apps/web`: aplicação Next.js.
+- `apps/api`: API NestJS.
+- `packages/shared`: opcional, somente para código compartilhado que tenha consumidores reais nos dois lados.
+
+O workspace centralizará a instalação e a coordenação de scripts, mas cada aplicação manterá suas responsabilidades e configurações. O `pnpm-workspace.yaml`, os manifests, o lockfile e os scripts serão criados quando o esqueleto for implementado. A aprovação da estrutura não significa que esses arquivos já existam.
+
+## 3. Ambientes
 
 | Ambiente | Finalidade | Dados |
 |---|---|---|
@@ -15,7 +24,7 @@ Documentar como preparar, configurar, executar, testar e diagnosticar a aplicaç
 | Staging do gateway | Validar chamadas externas simuladas | Dados fictícios; sem dinheiro real |
 | Produção | Fora do escopo desta entrega | Não utilizar credenciais nem processar pagamentos reais |
 
-## 3. Variáveis de ambiente
+## 4. Variáveis de ambiente
 
 O projeto deverá manter um `.env.example` atualizado com nomes e descrições, sem valores secretos.
 
@@ -25,7 +34,7 @@ Variáveis já identificadas:
 
 Não expor a URL de conexão nem o token em variáveis públicas do frontend, logs, commits ou evidências.
 
-## 4. Docker e Docker Compose
+## 5. Docker e Docker Compose
 
 O Compose deverá permitir iniciar os serviços necessários com um comando e manter dados persistentes apenas onde necessário. A composição deverá incluir PostgreSQL; os demais serviços dependerão das decisões restantes.
 
@@ -42,7 +51,7 @@ Requisitos:
 
 Não adicionar Redis, worker ou outros serviços sem requisito concreto que justifique sua presença.
 
-## 5. Persistência e migrações
+## 6. Persistência e migrações
 
 - PostgreSQL será o banco relacional da aplicação.
 - Prisma ORM será utilizado como camada de acesso tipada aos dados.
@@ -55,7 +64,7 @@ Não adicionar Redis, worker ou outros serviços sem requisito concreto que just
 
 Nenhuma dessas ferramentas foi instalada ou configurada nesta fase documental.
 
-## 6. Comandos operacionais
+## 7. Comandos operacionais
 
 Os comandos definitivos serão documentados após a criação dos scripts do projeto:
 - Instalar dependências.
@@ -72,7 +81,7 @@ Os comandos definitivos serão documentados após a criação dos scripts do pro
 
 Cada comando deverá informar pré-requisitos e efeitos, especialmente quando apagar volumes ou dados.
 
-## 7. Diagnóstico
+## 8. Diagnóstico
 
 Documentar sintomas, causas prováveis e procedimentos seguros para:
 - Porta em uso.
@@ -88,7 +97,7 @@ Documentar sintomas, causas prováveis e procedimentos seguros para:
 
 Nunca resolver falhas removendo validações ou desativando testes sem registrar a razão e o impacto.
 
-## 8. Segredos e dados
+## 9. Segredos e dados
 
 - Não versionar arquivos `.env` reais.
 - Manter `.env.example` sem segredos.
@@ -97,6 +106,6 @@ Nunca resolver falhas removendo validações ou desativando testes sem registrar
 - Rotacionar credenciais se houver exposição.
 - Não usar credenciais de produção.
 
-## 9. Atualização
+## 10. Atualização
 
 Toda mudança de runtime, dependência, serviço, variável, porta, migração ou comando deve atualizar este guia e o README no mesmo ciclo.
