@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). A validação determinística do workspace/lockfile, as ferramentas centralizadas de qualidade e a CI ainda estão pendentes.
+> **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). A validação determinística do workspace/lockfile e a CI ainda estão pendentes. Prettier, ESLint, Vitest e scripts centralizados foram configurados; a validação local dessas ferramentas está pendente.
 
 ## 1. Visão do produto
 
@@ -127,11 +127,24 @@ Com o servidor iniciado, o endpoint técnico provisório deverá responder em `h
 
 ## 7. Qualidade e integração contínua
 
-O projeto adotará verificações automatizadas de formatação (Prettier), lint, tipos quando aplicável e testes. Os scripts comuns e a configuração de qualidade serão consolidados na TASK-004.
+As ferramentas comuns foram configuradas na raiz do monorepo:
+- Prettier 3.10.1 para formatação.
+- ESLint 10.16.0 com typescript-eslint 8.74.0 para análise estática TypeScript.
+- Vitest 5.1.2 para testes automatizados, com Vite 6.4.6 como peer dependency.
 
-O GitHub Actions deverá executar as verificações em Pull Requests e alterações na branch principal. O workflow será adicionado após a geração e versionamento do lockfile e a criação dos scripts reais do projeto. Não serão usados comandos fictícios nem verificações que não possam ser executadas.
+Scripts disponíveis na raiz:
+- pnpm format
+- pnpm format:check
+- pnpm lint
+- pnpm typecheck
+- pnpm test
+- pnpm test:unit
+- pnpm build
+- pnpm check
 
-Consulte [Estratégia de Testes e CI](docs/08-testing-and-ci.md).
+A configuração foi adicionada, mas os comandos ainda aguardam instalação das dependências e execução local. Existe um teste unitário inicial para o retorno técnico da API. A página web ainda é um placeholder sem comportamento isolado que justifique teste de UI nesta etapa.
+
+O workflow GitHub Actions permanece pendente porque a TASK-001 ainda precisa de lockfile versionado e instalação frozen validada. A CI só será criada após essa pré-condição, para que a instalação determinística seja real e executável. Consulte a TASK-004 e a Estratégia de Testes e CI.
 
 ## 8. Variáveis de ambiente
 
