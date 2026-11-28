@@ -50,6 +50,6 @@ Fora do escopo desta Feature:
 
 ## Evidências e pendências
 
-- Implementação em andamento na branch `feat/001-initial-app-skeleton`.
-- PR será aberta após uma primeira unidade revisável de alterações.
+- A configuração inicial do workspace foi incorporada à `main` pela PR #4.
+- TASK-001 está BLOCKED até que pnpm 12.18.0 e Node.js 26.13.1 possam ser executados para gerar e validar o lockfile.
 - A validação local não está disponível neste ambiente; não registrar comandos como executados sem evidência.
