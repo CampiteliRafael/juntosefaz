@@ -422,6 +422,20 @@ As situações abaixo poderão caracterizar descumprimento do prestador e dever�
 - A ocorrência deverá descrever o problema e, sempre que possível, incluir evidências pertinentes.
 - O administrador deverá considerar o contexto da contratação, as manifestações de ambas as partes e as evidências disponíveis antes de registrar uma decisão fundamentada.
 
+### 6.5. Critérios para possíveis descumprimentos do cliente
+
+As situações abaixo poderão caracterizar descumprimento do cliente e deverão ser avaliadas pelo administrador considerando as condições acordadas, as justificativas e as evidências apresentadas:
+
+- **Falta de pagamento:** não realizar um pagamento devido conforme as condições e os prazos da contratação, sem justificativa aceita após análise.
+- **Falta de informações ou materiais necessários:** deixar de fornecer informações, materiais ou orientações que sejam de sua responsabilidade e indispensáveis à execução do serviço.
+- **Impedimento injustificado de acesso:** impedir o acesso ao local do serviço previamente combinado, quando esse acesso for necessário à execução.
+- **Solicitação fora do escopo:** exigir atividades relevantes que não estejam contempladas na proposta aceita, sem negociação ou acordo entre as partes.
+- **Conduta abusiva ou desrespeitosa:** adotar comportamento que viole condições acordadas ou inviabilize a execução adequada do serviço.
+
+- Esses critérios representam hipóteses para análise, não decisões automáticas de responsabilidade.
+- A ocorrência deverá descrever o problema e, sempre que possível, incluir evidências pertinentes.
+- O administrador deverá considerar o contexto da contratação, as manifestações de ambas as partes e as evidências disponíveis antes de registrar uma decisão fundamentada.
+
 ### 6.5. Regras financeiras e pontos pendentes
 
 - Não haverá cobrança de taxa adicional de cancelamento quando a ocorrência for julgada procedente contra a parte responsável pelo descumprimento.
