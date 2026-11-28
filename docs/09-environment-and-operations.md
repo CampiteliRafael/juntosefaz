@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: workspace pnpm configurado; aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados para ambas. Ferramentas centralizadas de qualidade foram validadas localmente em 2026-11-28 (format:check, lint, typecheck, test e build). Lockfile versionado; instalação frozen, GitHub Actions e infraestrutura permanecem pendentes.
+> Status: workspace pnpm configurado; aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados para ambas. Ferramentas centralizadas de qualidade foram validadas localmente em 2026-11-28 (format:check, lint, typecheck, test e build). Lockfile versionado e instalação frozen validada em 2026-11-28; GitHub Actions e infraestrutura permanecem pendentes.
 
 ## 1. Objetivo
 
@@ -13,7 +13,7 @@ O repositório utiliza pnpm workspaces com a seguinte organização:
 - `apps/api`: API NestJS (estrutura inicial criada; instalação local, typecheck, build e smoke test HTTP validados).
 - `packages/shared`: opcional, somente para código compartilhado que tenha consumidores reais nos dois lados.
 
-O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. A API foi estruturada com NestJS 12.6.3, CLI 12.0.15 e TypeScript 6.0.3, utilizando ESM/NodeNext e Node.js 26.13.1. A aplicação web foi instalada e validada localmente com pnpm 12.18.0: typecheck e build de produção aprovados, além de servidor de desenvolvimento iniciado com resposta `GET / 200`. A API também foi instalada no workspace e validada localmente: typecheck e build aprovados, e `GET http://localhost:3001/api/v1` retornou `service=juntosefaz-api` e `status=ok`. O lockfile raiz `pnpm-lock.yaml` está versionado; a instalação frozen ainda precisa ser validada na TASK-001.
+O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. A API foi estruturada com NestJS 12.6.3, CLI 12.0.15 e TypeScript 6.0.3, utilizando ESM/NodeNext e Node.js 26.13.1. A aplicação web foi instalada e validada localmente com pnpm 12.18.0: typecheck e build de produção aprovados, além de servidor de desenvolvimento iniciado com resposta `GET / 200`. A API também foi instalada no workspace e validada localmente: typecheck e build aprovados, e `GET http://localhost:3001/api/v1` retornou `service=juntosefaz-api` e `status=ok`. O lockfile raiz `pnpm-lock.yaml` está versionado. Em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace.
 
 ## 3. Ambientes
 
@@ -86,7 +86,7 @@ pnpm --filter @juntosefaz/api typecheck
 pnpm --filter @juntosefaz/api build
 ```
 
-O endpoint `GET http://localhost:3001/api/v1` foi validado localmente (TASK-003). O lockfile está versionado; a validação determinística do workspace permanece pendente até executar instalação frozen (TASK-001).
+O endpoint `GET http://localhost:3001/api/v1` foi validado localmente (TASK-003). A instalação determinística do workspace foi validada em 2026-11-28 com `pnpm install --frozen-lockfile` (TASK-001).
 
 ### Scripts comuns de qualidade
 
@@ -100,7 +100,7 @@ Na raiz do workspace, foram declarados os seguintes scripts:
 - pnpm build: gera os builds web e API.
 - pnpm check: executa format:check, lint, typecheck, test e build em sequência.
 
-Em 2026-11-28, os comandos `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` foram executados localmente sem erros. O teste Vitest inicial passou (1 arquivo, 1 teste). A instalação frozen e a CI continuam pendentes.
+Em 2026-11-28, os comandos `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` foram executados localmente sem erros. O teste Vitest inicial passou (1 arquivo, 1 teste). A instalação frozen também passou; a CI continua pendente.
 
 ## 8. Diagnóstico
 
