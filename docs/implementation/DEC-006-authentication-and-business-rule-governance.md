@@ -16,6 +16,9 @@ Registrar a estratégia de autenticação aprovada e a exigência de aprovação
 - Cadastro e login por e-mail e senha.
 - Senhas armazenadas somente por hash seguro; algoritmo e parâmetros serão escolhidos na implementação.
 - Sessão identificada por cookie com atributos HttpOnly, Secure e SameSite.
+- Expiração após 30 minutos de inatividade.
+- Duração máxima absoluta de 24 horas (1 dia) desde a criação da sessão.
+- A atividade válida renova o prazo de inatividade, sem ultrapassar o limite absoluto de 24 horas.
 - Next.js responsável pelas interfaces de autenticação.
 - NestJS responsável por autenticar, validar sessões e aplicar autorização no backend.
 
@@ -42,7 +45,7 @@ Correções de bugs também exigem aprovação quando a correção modificar o c
 
 ## Itens ainda pendentes
 
-- Expiração, renovação, revogação e limpeza das sessões (armazenamento definido no ADR-0009).
+- Detalhes técnicos de renovação do identificador, revogação e limpeza das sessões (armazenamento e política de expiração definidos no ADR-0009).
 - Parâmetros finais do cookie.
 - Estratégia CSRF e configuração CORS.
 - Algoritmo e parâmetros do hash de senha.
