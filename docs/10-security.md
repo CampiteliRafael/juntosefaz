@@ -32,9 +32,9 @@ Como a autenticação utiliza cookies enviados automaticamente pelo navegador, a
 
 O formato exato do token, seu endpoint de obtenção, o cabeçalho escolhido, o ciclo de renovação e a lista de origens permitidas serão detalhados durante a implementação. A estratégia está aprovada documentalmente, mas ainda não está implementada nem testada.
 
-Permanecem pendentes: revogação e limpeza das sessões, nome/domínio/path e detalhes técnicos do cookie, parâmetros finais da integração CSRF/CORS, algoritmo/parâmetros de hash, verificação e recuperação de conta e limitação de tentativas. Não tratar esses detalhes como implementados até que sejam definidos, codificados e testados.
+Permanecem pendentes: revogação e limpeza das sessões, nome/domínio/path e detalhes técnicos do cookie, parâmetros finais da integração CSRF/CORS, parâmetros operacionais do Argon2id, verificação e recuperação de conta e limitação de tentativas. O algoritmo Argon2id foi aprovado para hash de senhas (ADR-0012), mas seus parâmetros ainda serão definidos durante a implementação. Não tratar esses detalhes como implementados até que sejam definidos, codificados e testados.
 
-- Armazenar senhas somente com algoritmo de hash apropriado e parâmetros atualizados, caso a aplicação gerencie senhas.
+- Armazenar senhas somente como hashes Argon2id, gerados no backend; definir parâmetros de memória, iterações e paralelismo com base nas recomendações vigentes e nas condições de execução, registrando a configuração adotada. Nunca armazenar senhas em texto puro.
 - Proteger sessões e tokens contra exposição.
 - Persistir somente os dados necessários à sessão; não armazenar o identificador bruto do cookie em claro.
 - Configurar Redis para acesso restrito e não incluir segredos ou dados pessoais desnecessários nos payloads de jobs.
