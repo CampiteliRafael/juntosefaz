@@ -32,6 +32,8 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 - A verificação de endereço de e-mail fará parte do MVP. Após o cadastro, o backend gerará token/link de confirmação seguro, de uso único e com validade limitada; a confirmação será validada no backend antes do acesso às funcionalidades principais.
 - A recuperação de senha também fará parte do MVP, com geração local/simulada de link/token seguro, de uso único e com validade limitada.
 - Os links dos dois fluxos serão disponibilizados por mecanismo local/simulado no ambiente de desenvolvimento. O envio real de e-mails por provedor externo ficará desativado e fora do MVP, como evolução futura.
+- A política de invalidação e gerenciamento de sessões será a definida no ADR-0014: logout invalida somente a sessão atual; eventos relevantes de segurança e estado da conta invalidam todas as sessões; o usuário pode encerrar as demais sessões manualmente.
+- O identificador de sessão será novo após autenticação bem-sucedida, sem reutilização de identificadores anteriores.
 
 ## Consequências
 
@@ -49,6 +51,7 @@ Esta ADR não define:
 - Parâmetros operacionais do Argon2id para hash de senha (algoritmo definido no ADR-0012).
 - Detalhes técnicos dos mecanismos locais/simulados de verificação e recuperação (disponibilização dos links no ambiente de desenvolvimento, validade dos tokens, limites de solicitação e proteção contra abuso).
 - Parâmetros operacionais da limitação progressiva de tentativas: limites, janela de contagem, progressão, duração, escopo e controles contra abuso (política geral definida no ADR-0013).
+- Política geral de invalidação e gerenciamento de sessões definida no ADR-0014; detalhes técnicos de revogação, encerramento de outras sessões, rotação do identificador e limpeza permanecem pendentes.
 - Estratégia de comunicação Next.js ↔ NestJS (proxy/BFF ou comunicação direta).
 
 Esses detalhes deverão ser definidos antes ou durante o planejamento técnico da implementação, sem alterar regras de negócio sem aprovação.
