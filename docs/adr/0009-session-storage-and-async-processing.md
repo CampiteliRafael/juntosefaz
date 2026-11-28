@@ -23,7 +23,7 @@ As escolhas devem manter a infraestrutura proporcional ao desafio e separar pers
 
 ## Decisão
 
-1. **Sessões:** armazenar os registros de sessão no PostgreSQL, sob responsabilidade do NestJS e com acesso à persistência integrado ao Prisma. Redis não será utilizado como armazenamento de sessão.
+1. **Sessões:** armazenar os registros de sessão no PostgreSQL, sob responsabilidade do NestJS e com acesso à persistência integrado ao Prisma. Redis não será utilizado como armazenamento de sessão. As sessões expiram após 30 minutos de inatividade e têm duração máxima absoluta de 24 horas desde a criação. A atividade válida pode renovar o prazo de inatividade, mas nunca estende o limite absoluto.
 2. **Processamento assíncrono:** adotar BullMQ com Redis para filas e execução de tarefas em workers.
 3. **Responsabilidades:** PostgreSQL permanece como fonte persistente e autoritativa dos dados de negócio e das sessões. Redis/BullMQ coordena a entrega e execução de trabalhos assíncronos; não substitui o banco nem define estados de negócio.
 4. **Infraestrutura local:** incluir Redis no Docker Compose quando o esqueleto da aplicação e a infraestrutura forem criados.
@@ -38,7 +38,7 @@ As escolhas devem manter a infraestrutura proporcional ao desafio e separar pers
 - A solução permanece em um monólito modular, sem exigir microserviços.
 
 ### Cuidados e decisões para a implementação
-- Definir o modelo, expiração, revogação e limpeza de sessões, além da estratégia de proteção contra CSRF e configuração de cookies/CORS.
+- Definir o modelo físico, revogação e limpeza de sessões, além da estratégia de proteção contra CSRF e configuração de cookies/CORS. A política de expiração (30 minutos de inatividade e máximo absoluto de 24 horas) está aprovada.
 - Configurar Redis com controles de acesso e política de persistência/recuperação compatível com o ambiente.
 - Projetar jobs para suportar repetição, falhas, concorrência e idempotência; não presumir execução exatamente uma vez.
 - Persistir no PostgreSQL os resultados e estados de negócio relevantes. A existência ou conclusão de um job não equivale à confirmação de uma operação de negócio ou pagamento.
