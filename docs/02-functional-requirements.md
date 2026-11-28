@@ -109,6 +109,7 @@ A criação de uma solicitação deverá contemplar os seguintes campos:
 | RF-010 | O cliente deve conseguir consultar as propostas recebidas em suas solicitações. | Essencial |
 | RF-011 | O cliente deve conseguir aceitar ou recusar uma proposta pendente de sua própria solicitação. | Essencial |
 | RF-012 | O prestador deve conseguir retirar uma proposta enquanto ela estiver pendente. | Essencial |
+| RF-021 | O sistema deve permitir apenas uma proposta pendente ou aceita por prestador em cada solicitação; após retirar uma proposta pendente, o prestador poderá enviar outra para a mesma solicitação. | Essencial |
 
 ### 2.2. Informações da proposta
 
@@ -133,6 +134,9 @@ O sinal e o saldo serão calculados automaticamente pelo sistema como 50% do val
 ### 2.4. Regras de negócio
 
 - Uma proposta só pode ser criada para uma solicitação no estado `OPEN`.
+- Cada prestador poderá manter apenas uma proposta ativa (`PENDING` ou `ACCEPTED`) por solicitação.
+- Se retirar uma proposta `PENDING`, o prestador poderá enviar uma nova proposta para a mesma solicitação, desde que ela continue `OPEN`.
+- Propostas retiradas permanecerão no histórico e não poderão ser reativadas; uma nova tentativa deverá gerar um novo registro.
 - Uma proposta começa no estado `PENDING`.
 - Somente o cliente proprietário da solicitação pode aceitar ou recusar suas propostas.
 - Somente o prestador autor da proposta pode retirá-la.
