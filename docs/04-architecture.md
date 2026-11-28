@@ -69,7 +69,8 @@ O diagrama representa responsabilidades lógicas, não uma topologia de implanta
 
 ## 5. Fronteiras e dependências
 
-- A interface web Next.js acessa a API NestJS por contratos HTTP explícitos.
+- O navegador acessa a camada web Next.js na mesma origem; o Next.js atua como BFF/Proxy e encaminha requisições à API NestJS por comunicação servidor-servidor, conforme ADR-0011.
+- O BFF limita-se ao encaminhamento HTTP e adaptações necessárias à fronteira web; não duplica regras de negócio nem substitui autenticação, validação de sessão ou autorização no NestJS.
 - O Next.js é responsável pela experiência web; o NestJS é responsável pela API e pelas regras executadas no servidor.
 - A API valida identidade, permissões e dados antes de executar casos de uso.
 - Casos de uso dependem de contratos/interfaces, não de SDKs ou detalhes do gateway.
@@ -139,7 +140,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 ### 8.3. Pendentes
 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
-- Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração final de CORS/cookies.
+- Detalhes de implementação do BFF/Proxy (Route Handlers ou rewrites), URL interna da API, encaminhamento seguro de Cookie/Set-Cookie/Origin/CSRF, timeouts, limites de payload, acesso direto à API e configuração final de CORS/cookies.
 - Detalhes de transporte, endpoint e ciclo de vida do token CSRF; cabeçalho HTTP; comportamento para requisições sem Origin; lista de origens permitidas.
 - Detalhes técnicos de renovação do identificador e revogação/limpeza das sessões; parâmetros finais do cookie; algoritmo e parâmetros do hash; verificação e recuperação de conta.
 - Topologia de execução dos workers, políticas de retry/backoff, retenção de jobs, monitoramento e eventual uso de outbox.
