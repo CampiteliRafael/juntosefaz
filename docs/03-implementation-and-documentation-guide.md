@@ -13,11 +13,15 @@ Este guia define o ciclo obrigatório para implementar, testar, revisar e regist
 | [Definição do Produto](./01-product-definition.md) | Visão, escopo do MVP e critérios de sucesso. |
 | [Requisitos Funcionais](./02-functional-requirements.md) | Regras de negócio, atores, permissões e comportamentos. |
 | Este guia | Processo de implementação, checklist e check-in. |
-| Arquitetura | Componentes, responsabilidades, integrações, fluxos de dados, segurança e decisões arquiteturais. |
-| Design System | Tokens, tipografia, cores, espaçamentos, componentes, estados, responsividade e acessibilidade. |
-| Documentação da API | Endpoints, contratos, autenticação, autorização, validações, erros e exemplos. |
-| Estratégia/Matriz de Testes | Pirâmide de testes, cenários, rastreabilidade e resultados. |
-| Guia de Ambiente e Operação | Configuração, variáveis, Docker Compose, execução, migrações e troubleshooting. |
+| [Arquitetura](./04-architecture.md) | Módulos, responsabilidades, integrações, fluxos e fronteiras. |
+| [Design System](./05-design-system.md) | Tokens, componentes, estados, responsividade e acessibilidade. |
+| [Padrões da API](./06-api-guidelines.md) | Contratos HTTP, autenticação, autorização, validação e erros. |
+| [Modelo de Dados](./07-data-model.md) | Entidades, relacionamentos, integridade e persistência. |
+| [Testes e CI](./08-testing-and-ci.md) | Testes, regressão, qualidade local e GitHub Actions. |
+| [Ambiente e Operação](./09-environment-and-operations.md) | Variáveis, Docker Compose, execução e troubleshooting. |
+| [Segurança](./10-security.md) | Controles de segurança, privacidade e auditoria. |
+| [ADRs](./adr/README.md) | Registro de decisões técnicas e arquiteturais. |
+| [Check-ins](./implementation/README.md) | Modelo de registro de cada entrega. |
 | Guia do Usuário | Manual final em linguagem simples, elaborado após validar o produto entregue. |
 
 Documentos especializados poderão ser separados em arquivos menores, mantendo uma fonte oficial por assunto.
@@ -126,6 +130,38 @@ A integração utilizará a API v1 do Juntos Se Faz exclusivamente em Staging.
 - Recursos de reembolso no Staging são simulados e não comprovam estorno financeiro.
 
 A evidência de integração deverá incluir requisições e respostas sanitizadas, status HTTP, cenário executado e resultado. Nenhum segredo deverá aparecer nas evidências. O relatório final deverá distinguir claramente integração HTTP autenticada em Staging de processamento financeiro real.
+
+### 6.2. Verificações locais de qualidade
+
+Os scripts oficiais serão definidos no manifesto do projeto após a escolha da stack e do gerenciador de pacotes. Os nomes esperados são:
+
+- `format`: aplicar Prettier e corrigir a formatação.
+- `format:check`: verificar a formatação sem alterar arquivos.
+- `lint`: executar as regras de análise estática.
+- `typecheck`: verificar tipos, quando aplicável.
+- `test`: executar a suíte automatizada.
+
+Antes de abrir ou atualizar um Pull Request, executar os scripts equivalentes disponíveis no projeto. Exemplo de interface de scripts via npm:
+
+```bash
+npm run format
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+```
+
+Se o projeto utilizar outro gerenciador, usar o comando equivalente (por exemplo, `pnpm run format:check`). Não executar `format` para mascarar falhas de CI sem revisar o diff produzido. O comando `format:check` deve ser não destrutivo.
+
+O Prettier deverá ser configurado com arquivo de configuração versionado e, se necessário, `.prettierignore`. O lint deverá ser executado separadamente: Prettier cuida de formatação, enquanto o linter verifica padrões e possíveis problemas de código.
+
+### 6.3. GitHub Actions e proteção contra regressões
+
+O workflow deverá ser criado em `.github/workflows/` quando existirem os manifests, lockfile e scripts reais. Deverá rodar em Pull Requests e em push na branch principal, executar instalação determinística, Prettier check, lint, typecheck e testes. Falhas deverão reprovar o job.
+
+Não criar workflow com comandos presumidos antes da stack ser definida. Após a primeira execução no GitHub, registrar o link e o resultado no check-in. Testes contra o gateway Staging não devem ser requisito de cada PR; a suíte padrão deve ser determinística e não depender da disponibilidade externa.
+
+Todo bug corrigido deverá incluir um teste de regressão que falhava antes da correção. Nenhuma alteração deverá ser considerada validada apenas porque o workflow foi criado: é necessário observar sua execução concluída.
 
 ## 7. Registro de check-in
 
