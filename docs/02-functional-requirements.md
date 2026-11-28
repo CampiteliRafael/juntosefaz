@@ -273,7 +273,16 @@ A plataforma terá dois tipos distintos de conta:
 - O envio de e-mails deverá ser realizado por um serviço configurado no ambiente, sem credenciais armazenadas no código-fonte.
 - O prazo de validade do link, os limites de solicitação e os detalhes de implementação segura serão definidos na especificação técnica.
 
-### 5.3. Regras de negócio
+### 5.3. Verificação de endereço de e-mail
+
+- Após o cadastro, o sistema deverá enviar um link para confirmação do endereço de e-mail informado.
+- O usuário deverá confirmar o endereço antes de acessar as funcionalidades principais da plataforma.
+- O link deverá utilizar token seguro, de uso único e validade limitada.
+- O sistema deverá permitir solicitar o reenvio da mensagem de confirmação, respeitando limites para evitar abuso.
+- O sistema não deverá considerar o endereço confirmado apenas porque o usuário acessou uma rota ou alterou dados no front-end; a confirmação deverá ser validada no back-end.
+- A validade do token e os limites de reenvio serão definidos na especificação técnica.
+
+### 5.4. Regras de negócio
 
 - No cadastro, o usuário deve escolher se deseja criar uma conta de cliente ou de prestador.
 - Cada conta terá apenas um papel: `CLIENT` ou `PROVIDER`.
