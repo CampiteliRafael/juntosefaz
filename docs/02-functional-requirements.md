@@ -37,7 +37,7 @@ Todos os requisitos desta seção fazem parte do **MVP**. Solicitações são o 
 | RF-003 | O prestador deve conseguir listar e consultar solicitações abertas disponíveis para propostas. | Essencial |
 | RF-004 | O sistema deve impedir que uma solicitação encerrada receba novas propostas. | Essencial |
 | RF-005 | Quando uma proposta for aceita, o sistema deve alterar a solicitação para contratada e impedir que outras propostas sejam aceitas para ela. | Essencial |
-| RF-006 | O cliente deve conseguir cancelar uma solicitação, respeitando as regras de estado que serão especificadas. | A definir |
+| RF-006 | O cliente deve conseguir cancelar uma solicitação antes da contratação, preservando seu histórico e encerrando as propostas pendentes associadas. | Essencial |
 | RF-013 | O cliente deve selecionar uma categoria ao criar uma solicitação de serviço. | Essencial |
 | RF-014 | O prestador deve conseguir filtrar solicitações abertas por categoria. | Essencial |
 | RF-015 | O cliente deve informar a modalidade de atendimento da solicitação: presencial ou remoto. | Essencial |
@@ -460,7 +460,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O prestador poderá reativar o perfil quando desejar, desde que a conta esteja ativa e em situação regular.
 - A ativação e desativação deverão ser validadas no back-end e registradas no histórico de auditoria.
 
-### 5.7. Segurança de sessão
+### 5.9. Segurança de sessão
 
 - O acesso autenticado deverá utilizar sessões com prazo de validade.
 - Ao realizar logout, a sessão correspondente deverá ser invalidada, impedindo sua reutilização.
@@ -469,7 +469,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O sistema deverá limitar tentativas de autenticação para reduzir tentativas automatizadas de acesso indevido.
 - Duração da sessão, renovação, armazenamento de credenciais de sessão e limites de tentativas serão definidos na especificação técnica, considerando os mecanismos seguros disponíveis na stack escolhida.
 
-### 5.8. Regras de negócio
+### 5.10. Regras de negócio
 
 - No cadastro, o usuário deve escolher se deseja criar uma conta de cliente ou de prestador.
 - Cada conta terá apenas um papel: `CLIENT` ou `PROVIDER`.
@@ -502,7 +502,6 @@ Todos os fluxos descritos nesta seção fazem parte do **MVP**. São necessário
 
 **Observação jurídica e operacional:** as regras financeiras e de retenção de valores deverão passar por validação jurídica antes da disponibilização do produto. A implementação não poderá prometer ou registrar reembolso como concluído sem confirmação do gateway.
 
-
 ### 6.1. Princípios
 
 - A política de cancelamento deve proteger tanto o cliente quanto o prestador.
@@ -520,44 +519,13 @@ Todos os fluxos descritos nesta seção fazem parte do **MVP**. São necessário
 5. O administrador registra a decisão e sua justificativa, incluindo o resultado para a contratação e os pagamentos.
 6. A decisão administrativa não será automatizada no MVP; o sistema deverá oferecer meios para registrar a análise e seu resultado.
 
-### 6.8. Integridade e moderação de mensagens e anexos
+### 6.3. Prazo para abertura de ocorrências
 
-- Cliente e prestador não poderão excluir mensagens ou anexos já enviados para uma ocorrência.
-- Caso uma informação tenha sido enviada incorretamente, o autor poderá enviar uma mensagem complementar esclarecendo ou corrigindo o conteúdo, sem substituir o registro original.
-- Administradores autorizados poderão restringir a visualização de conteúdo inadequado ou que viole as regras da plataforma, quando necessário.
-- Qualquer restrição administrativa deverá preservar o registro original para fins de auditoria, registrar responsável, data/hora e justificativa, e impedir acesso por usuários não autorizados.
-- A moderação não deverá apagar ou alterar silenciosamente mensagens, anexos ou seus metadados.
-- As regras de acesso aos registros preservados deverão observar as obrigações legais e a política de retenção aplicável.
-
-### 6.7. Notificações relacionadas às ocorrências
-
-- A plataforma deverá gerar notificações internas para os usuários envolvidos quando uma ocorrência for aberta.
-- Deverão ser geradas notificações quando uma nova mensagem ou anexo for enviado, quando o administrador solicitar esclarecimentos, quando uma resposta for registrada e quando uma decisão ou revisão for publicada.
-- A plataforma deverá notificar os responsáveis quando houver prazos de resposta ou contestação próximos do vencimento, conforme regras de antecedência a serem definidas na especificação técnica.
-- As notificações deverão direcionar o usuário ao contexto da ocorrência, respeitando as permissões de acesso.
-- As notificações seguirão as regras gerais de notificações internas do produto, incluindo identificação de leitura, histórico e retenção.
-- No MVP, as notificações serão exclusivamente internas, sem envio real por e-mail, SMS ou push.
-
-### 6.6. Anexos nas mensagens da ocorrência
-
-- Cliente e prestador poderão anexar imagens e documentos às mensagens da ocorrência para complementar explicações e informações apresentadas.
-- Os anexos deverão permanecer vinculados à mensagem e à ocorrência correspondente, com registro de autor e data/hora.
-- Os formatos permitidos, o tamanho máximo por arquivo e a quantidade máxima de anexos deverão seguir a política definida para evidências da ocorrência e ser detalhados na especificação técnica.
-- O back-end deverá validar os arquivos recebidos, incluindo tipo e tamanho, e impedir formatos não permitidos.
-- Os arquivos deverão ser armazenados e disponibilizados de forma segura, com acesso restrito às partes autorizadas e aos administradores responsáveis pela análise.
-- Anexos não poderão ser substituídos ou removidos de forma a comprometer o histórico da ocorrência; eventuais correções deverão preservar o registro original e sua rastreabilidade.
-- Após o encerramento definitivo da ocorrência, não será possível adicionar novos anexos, salvo reabertura administrativa devidamente justificada e registrada.
-
-### 6.5. Mensagens e esclarecimentos durante a ocorrência
-
-- Cliente e prestador poderão trocar mensagens relacionadas à ocorrência durante seu andamento, respeitando as permissões de acesso e os prazos aplicáveis.
-- As mensagens deverão permanecer vinculadas à ocorrência e integrar seu histórico auditável, com identificação do autor e data/hora.
-- As partes poderão utilizar as mensagens para apresentar explicações e complementar as informações já registradas, sem substituir o registro formal das evidências.
-- O administrador poderá solicitar esclarecimentos adicionais a uma ou ambas as partes, registrando a solicitação e o prazo concedido para resposta.
-- A solicitação de esclarecimentos e as respectivas respostas deverão ficar registradas no histórico da ocorrência.
-- Os prazos específicos para resposta a solicitações adicionais do administrador serão definidos posteriormente na especificação do fluxo.
-- Após o encerramento definitivo da ocorrência, não será possível adicionar novas mensagens, salvo reabertura administrativa devidamente justificada e registrada.
-- As mensagens não poderão alterar diretamente decisões administrativas nem estados de contratação ou pagamento.
+- Cliente ou prestador poderá abrir uma ocorrência durante a contratação, enquanto houver obrigações ou etapas do serviço em andamento.
+- Após a conclusão do serviço, a ocorrência poderá ser aberta em até 7 dias corridos, contados da data/hora em que a conclusão for registrada na plataforma.
+- Encerrado esse prazo, a plataforma não permitirá a abertura de uma nova ocorrência relacionada àquela conclusão, sem prejuízo dos direitos legais das partes.
+- A data/hora da conclusão e da abertura deverão ser registradas para permitir a validação do prazo.
+- Situações excepcionais e eventuais prazos legais prevalecem sobre a regra operacional da plataforma e deverão ser tratados por canal administrativo adequado.
 
 ### 6.4. Quantidade e duplicidade de ocorrências
 
@@ -568,27 +536,21 @@ Todos os fluxos descritos nesta seção fazem parte do **MVP**. São necessário
 - A decisão de recusar ou vincular uma ocorrência por duplicidade deverá ser registrada no histórico, com responsável, data/hora e justificativa.
 - A existência de uma ocorrência anterior não deverá impedir o registro de um fato novo e distinto relacionado à mesma contratação.
 
-### 6.3. Prazo para abertura de ocorrências
+### 6.5. Critérios para possíveis descumprimentos do cliente
 
-- Cliente ou prestador poderá abrir uma ocorrência durante a contratação, enquanto houver obrigações ou etapas do serviço em andamento.
-- Após a conclusão do serviço, a ocorrência poderá ser aberta em até 7 dias corridos, contados da data/hora em que a conclusão for registrada na plataforma.
-- Encerrado esse prazo, a plataforma não permitirá a abertura de uma nova ocorrência relacionada àquela conclusão, sem prejuízo dos direitos legais das partes.
-- A data/hora da conclusão e da abertura deverão ser registradas para permitir a validação do prazo.
-- Situações excepcionais e eventuais prazos legais prevalecem sobre a regra operacional da plataforma e deverão ser tratados por canal administrativo adequado.
+As situações abaixo poderão caracterizar descumprimento do cliente e deverão ser avaliadas pelo administrador considerando as condições acordadas, as justificativas e as evidências apresentadas:
 
-### 6.3. Regras da análise administrativa
+- **Falta de pagamento:** não realizar um pagamento devido conforme as condições e os prazos da contratação, sem justificativa aceita após análise.
+- **Falta de informações ou materiais necessários:** deixar de fornecer informações, materiais ou orientações que sejam de sua responsabilidade e indispensáveis à execução do serviço.
+- **Impedimento injustificado de acesso:** impedir o acesso ao local do serviço previamente combinado, quando esse acesso for necessário à execução.
+- **Solicitação fora do escopo:** exigir atividades relevantes que não estejam contempladas na proposta aceita, sem negociação ou acordo entre as partes.
+- **Conduta abusiva ou desrespeitosa:** adotar comportamento que viole condições acordadas ou inviabilize a execução adequada do serviço.
 
-- A ocorrência deverá ficar vinculada à contratação e identificar quem a abriu, o motivo, a descrição e as datas relevantes.
-- A outra parte deverá ter 48 horas, contadas a partir da notificação, para apresentar sua resposta.
-- Se não houver resposta dentro das 48 horas, o administrador poderá analisar a ocorrência com as informações disponíveis.
-- A ausência de resposta não representa, por si só, reconhecimento de culpa ou confirmação das alegações; a decisão deverá considerar as evidências e o histórico disponíveis.
-- Ambas as partes poderão anexar imagens e documentos pertinentes à ocorrência como evidências, respeitando os formatos e limites de tamanho definidos na especificação técnica.
-- O administrador deverá consultar o histórico da contratação, os pagamentos e as informações apresentadas por ambas as partes.
-- A decisão deverá registrar o responsável pela análise, a conclusão, a justificativa e as ações determinadas.
-- O sistema deverá manter um histórico auditável das alterações e decisões da ocorrência.
-- As permissões administrativas e os critérios objetivos de decisão ainda serão definidos.
+- Esses critérios representam hipóteses para análise, não decisões automáticas de responsabilidade.
+- A ocorrência deverá descrever o problema e, sempre que possível, incluir evidências pertinentes.
+- O administrador deverá considerar o contexto da contratação, as manifestações de ambas as partes e as evidências disponíveis antes de registrar uma decisão fundamentada.
 
-### 6.4. Critérios para possíveis descumprimentos do prestador
+### 6.6. Critérios para possíveis descumprimentos do prestador
 
 As situações abaixo poderão caracterizar descumprimento do prestador e deverão ser avaliadas pelo administrador considerando as condições acordadas, as justificativas e as evidências apresentadas:
 
@@ -603,27 +565,19 @@ As situações abaixo poderão caracterizar descumprimento do prestador e dever�
 - A ocorrência deverá descrever o problema e, sempre que possível, incluir evidências pertinentes.
 - O administrador deverá considerar o contexto da contratação, as manifestações de ambas as partes e as evidências disponíveis antes de registrar uma decisão fundamentada.
 
-### 6.8. Encerramento da ocorrência
+### 6.7. Regras da análise administrativa
 
-- A ocorrência somente poderá ser considerada encerrada após a conclusão da análise administrativa e o cumprimento do fluxo de contestação e revisão.
-- Quando nenhuma contestação for solicitada, a ocorrência poderá ser encerrada após o término do prazo de 48 horas contado da comunicação da decisão administrativa à parte afetada.
-- Se uma contestação for solicitada dentro do prazo, a ocorrência permanecerá aberta durante a revisão e somente poderá ser encerrada após o registro da decisão final da revisão.
-- Enquanto houver uma revisão pendente, a ocorrência não deverá ser marcada como encerrada.
-- O encerramento deverá registrar a data/hora e manter acessíveis o resultado da análise inicial, eventual revisão, justificativas e responsáveis.
-- O encerramento da ocorrência não deverá, por si só, alterar automaticamente os estados da contratação ou dos pagamentos; eventuais efeitos deverão decorrer das decisões registradas e das regras financeiras aplicáveis.
+- A ocorrência deverá ficar vinculada à contratação e identificar quem a abriu, o motivo, a descrição e as datas relevantes.
+- A outra parte deverá ter 48 horas, contadas a partir da notificação, para apresentar sua resposta.
+- Se não houver resposta dentro das 48 horas, o administrador poderá analisar a ocorrência com as informações disponíveis.
+- A ausência de resposta não representa, por si só, reconhecimento de culpa ou confirmação das alegações; a decisão deverá considerar as evidências e o histórico disponíveis.
+- Ambas as partes poderão anexar imagens e documentos pertinentes à ocorrência como evidências, respeitando os formatos e limites de tamanho definidos na especificação técnica.
+- O administrador deverá consultar o histórico da contratação, os pagamentos e as informações apresentadas por ambas as partes.
+- A decisão deverá registrar o responsável pela análise, a conclusão, a justificativa e as ações determinadas.
+- O sistema deverá manter um histórico auditável das alterações e decisões da ocorrência.
+- As permissões administrativas e os critérios objetivos de decisão ainda serão definidos.
 
-### 6.7. Contestação e revisão da decisão
-
-- A parte afetada por uma decisão administrativa poderá solicitar uma revisão uma única vez por ocorrência.
-- O prazo para solicitar a revisão será de 48 horas após a comunicação da decisão administrativa à parte afetada.
-- Encerrado esse prazo sem solicitação, a decisão será considerada definitiva no âmbito da plataforma, sem prejuízo dos direitos legais das partes.
-- A solicitação deverá apresentar a justificativa e, quando possível, novas informações ou evidências que não tenham sido consideradas na análise inicial.
-- A revisão deverá ser realizada por um administrador diferente daquele que tomou a decisão inicial, sempre que houver disponibilidade operacional.
-- A revisão deverá registrar o administrador responsável, a data/hora, os argumentos e evidências considerados e a decisão final fundamentada.
-- A solicitação de revisão não deverá alterar automaticamente o estado da contratação nem o estado dos pagamentos.
-- A decisão da revisão deverá permanecer vinculada ao histórico da ocorrência e da contratação.
-
-### 6.6. Resultados da análise de ocorrências
+### 6.8. Resultados da análise de ocorrências
 
 A análise administrativa de uma ocorrência deverá permitir os seguintes resultados:
 
@@ -640,21 +594,66 @@ A análise administrativa de uma ocorrência deverá permitir os seguintes resul
 - A decisão deverá indicar as consequências aplicáveis à contratação e aos pagamentos, quando houver, respeitando a política de cancelamento, os recursos do gateway e as regras legais aplicáveis.
 - A decisão e seus efeitos deverão permanecer disponíveis no histórico auditável da ocorrência e da contratação.
 
-### 6.5. Critérios para possíveis descumprimentos do cliente
+### 6.9. Contestação e revisão da decisão
 
-As situações abaixo poderão caracterizar descumprimento do cliente e deverão ser avaliadas pelo administrador considerando as condições acordadas, as justificativas e as evidências apresentadas:
+- A parte afetada por uma decisão administrativa poderá solicitar uma revisão uma única vez por ocorrência.
+- O prazo para solicitar a revisão será de 48 horas após a comunicação da decisão administrativa à parte afetada.
+- Encerrado esse prazo sem solicitação, a decisão será considerada definitiva no âmbito da plataforma, sem prejuízo dos direitos legais das partes.
+- A solicitação deverá apresentar a justificativa e, quando possível, novas informações ou evidências que não tenham sido consideradas na análise inicial.
+- A revisão deverá ser realizada por um administrador diferente daquele que tomou a decisão inicial, sempre que houver disponibilidade operacional.
+- A revisão deverá registrar o administrador responsável, a data/hora, os argumentos e evidências considerados e a decisão final fundamentada.
+- A solicitação de revisão não deverá alterar automaticamente o estado da contratação nem o estado dos pagamentos.
+- A decisão da revisão deverá permanecer vinculada ao histórico da ocorrência e da contratação.
 
-- **Falta de pagamento:** não realizar um pagamento devido conforme as condições e os prazos da contratação, sem justificativa aceita após análise.
-- **Falta de informações ou materiais necessários:** deixar de fornecer informações, materiais ou orientações que sejam de sua responsabilidade e indispensáveis à execução do serviço.
-- **Impedimento injustificado de acesso:** impedir o acesso ao local do serviço previamente combinado, quando esse acesso for necessário à execução.
-- **Solicitação fora do escopo:** exigir atividades relevantes que não estejam contempladas na proposta aceita, sem negociação ou acordo entre as partes.
-- **Conduta abusiva ou desrespeitosa:** adotar comportamento que viole condições acordadas ou inviabilize a execução adequada do serviço.
+### 6.10. Encerramento da ocorrência
 
-- Esses critérios representam hipóteses para análise, não decisões automáticas de responsabilidade.
-- A ocorrência deverá descrever o problema e, sempre que possível, incluir evidências pertinentes.
-- O administrador deverá considerar o contexto da contratação, as manifestações de ambas as partes e as evidências disponíveis antes de registrar uma decisão fundamentada.
+- A ocorrência somente poderá ser considerada encerrada após a conclusão da análise administrativa e o cumprimento do fluxo de contestação e revisão.
+- Quando nenhuma contestação for solicitada, a ocorrência poderá ser encerrada após o término do prazo de 48 horas contado da comunicação da decisão administrativa à parte afetada.
+- Se uma contestação for solicitada dentro do prazo, a ocorrência permanecerá aberta durante a revisão e somente poderá ser encerrada após o registro da decisão final da revisão.
+- Enquanto houver uma revisão pendente, a ocorrência não deverá ser marcada como encerrada.
+- O encerramento deverá registrar a data/hora e manter acessíveis o resultado da análise inicial, eventual revisão, justificativas e responsáveis.
+- O encerramento da ocorrência não deverá, por si só, alterar automaticamente os estados da contratação ou dos pagamentos; eventuais efeitos deverão decorrer das decisões registradas e das regras financeiras aplicáveis.
 
-### 6.5. Regras financeiras e pontos pendentes
+### 6.11. Mensagens e esclarecimentos durante a ocorrência
+
+- Cliente e prestador poderão trocar mensagens relacionadas à ocorrência durante seu andamento, respeitando as permissões de acesso e os prazos aplicáveis.
+- As mensagens deverão permanecer vinculadas à ocorrência e integrar seu histórico auditável, com identificação do autor e data/hora.
+- As partes poderão utilizar as mensagens para apresentar explicações e complementar as informações já registradas, sem substituir o registro formal das evidências.
+- O administrador poderá solicitar esclarecimentos adicionais a uma ou ambas as partes, registrando a solicitação e o prazo concedido para resposta.
+- A solicitação de esclarecimentos e as respectivas respostas deverão ficar registradas no histórico da ocorrência.
+- Os prazos específicos para resposta a solicitações adicionais do administrador serão definidos posteriormente na especificação do fluxo.
+- Após o encerramento definitivo da ocorrência, não será possível adicionar novas mensagens, salvo reabertura administrativa devidamente justificada e registrada.
+- As mensagens não poderão alterar diretamente decisões administrativas nem estados de contratação ou pagamento.
+
+### 6.12. Anexos nas mensagens da ocorrência
+
+- Cliente e prestador poderão anexar imagens e documentos às mensagens da ocorrência para complementar explicações e informações apresentadas.
+- Os anexos deverão permanecer vinculados à mensagem e à ocorrência correspondente, com registro de autor e data/hora.
+- Os formatos permitidos, o tamanho máximo por arquivo e a quantidade máxima de anexos deverão seguir a política definida para evidências da ocorrência e ser detalhados na especificação técnica.
+- O back-end deverá validar os arquivos recebidos, incluindo tipo e tamanho, e impedir formatos não permitidos.
+- Os arquivos deverão ser armazenados e disponibilizados de forma segura, com acesso restrito às partes autorizadas e aos administradores responsáveis pela análise.
+- Anexos não poderão ser substituídos ou removidos de forma a comprometer o histórico da ocorrência; eventuais correções deverão preservar o registro original e sua rastreabilidade.
+- Após o encerramento definitivo da ocorrência, não será possível adicionar novos anexos, salvo reabertura administrativa devidamente justificada e registrada.
+
+### 6.13. Notificações relacionadas às ocorrências
+
+- A plataforma deverá gerar notificações internas para os usuários envolvidos quando uma ocorrência for aberta.
+- Deverão ser geradas notificações quando uma nova mensagem ou anexo for enviado, quando o administrador solicitar esclarecimentos, quando uma resposta for registrada e quando uma decisão ou revisão for publicada.
+- A plataforma deverá notificar os responsáveis quando houver prazos de resposta ou contestação próximos do vencimento, conforme regras de antecedência a serem definidas na especificação técnica.
+- As notificações deverão direcionar o usuário ao contexto da ocorrência, respeitando as permissões de acesso.
+- As notificações seguirão as regras gerais de notificações internas do produto, incluindo identificação de leitura, histórico e retenção.
+- No MVP, as notificações serão exclusivamente internas, sem envio real por e-mail, SMS ou push.
+
+### 6.14. Integridade e moderação de mensagens e anexos
+
+- Cliente e prestador não poderão excluir mensagens ou anexos já enviados para uma ocorrência.
+- Caso uma informação tenha sido enviada incorretamente, o autor poderá enviar uma mensagem complementar esclarecendo ou corrigindo o conteúdo, sem substituir o registro original.
+- Administradores autorizados poderão restringir a visualização de conteúdo inadequado ou que viole as regras da plataforma, quando necessário.
+- Qualquer restrição administrativa deverá preservar o registro original para fins de auditoria, registrar responsável, data/hora e justificativa, e impedir acesso por usuários não autorizados.
+- A moderação não deverá apagar ou alterar silenciosamente mensagens, anexos ou seus metadados.
+- As regras de acesso aos registros preservados deverão observar as obrigações legais e a política de retenção aplicável.
+
+### 6.15. Regras financeiras e pontos pendentes
 
 - Não haverá cobrança de taxa adicional de cancelamento quando a ocorrência for julgada procedente contra a parte responsável pelo descumprimento.
 - Quando uma ocorrência for analisada e considerada procedente contra o prestador, o cliente terá direito ao reembolso integral dos valores que já tiver pago pela contratação, sem taxa de cancelamento.
@@ -711,7 +710,7 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - Preservar o conteúdo original e os metadados para auditoria, sem exclusão ou alteração silenciosa.
 - Registrar o administrador responsável, data/hora, justificativa e conteúdo afetado por cada ação de moderação.
 
-### 7.5. Atribuição e responsabilidade por ocorrências
+### 7.3. Atribuição e responsabilidade por ocorrências
 
 - Cada ocorrência em análise deverá possuir um administrador responsável principal, encarregado de conduzir as atividades administrativas e acompanhar os prazos.
 - O SUPER_ADMIN poderá atribuir ou reatribuir ocorrências a administradores ativos.
@@ -734,7 +733,7 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - O sistema deverá impedir que uma conta administrativa conceda a si própria permissões superiores às que já possui.
 - Os procedimentos para recuperação de acesso e eventual substituição do SUPER_ADMIN deverão ser definidos na especificação técnica, com controles que evitem perda de governança.
 
-### 7.3. Auditoria das ações administrativas
+### 7.5. Auditoria das ações administrativas
 
 - Consultar o histórico de ações administrativas, incluindo análises, decisões, revisões e moderação.
 - Cada ação deverá identificar o administrador responsável, a ação realizada, o recurso afetado, data/hora e justificativa ou contexto aplicável.
@@ -754,6 +753,92 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - Somente um administrador autorizado poderá criar outras contas administrativas.
 - A criação, desativação e gestão de contas administrativas deverão ser protegidas por autorização no back-end e registradas no histórico de auditoria.
 - Os níveis detalhados de permissão administrativa serão definidos na especificação técnica.
+
+### 7.6. Impedimento e conflito de interesse
+
+- Um administrador deverá declarar impedimento e não poderá conduzir a análise nem registrar a decisão de uma ocorrência quando tiver participado diretamente da contratação envolvida ou possuir vínculo pessoal que possa comprometer sua imparcialidade em relação a qualquer uma das partes.
+- Ao identificar possível conflito de interesse, o administrador deverá comunicar o impedimento e solicitar a redistribuição da ocorrência ao SUPER_ADMIN.
+- O SUPER_ADMIN deverá avaliar a solicitação e, quando aplicável, atribuir a ocorrência a outro administrador ativo e sem impedimento conhecido.
+- O administrador impedido não poderá decidir sobre a própria solicitação de impedimento nem sobre a ocorrência relacionada.
+- A declaração de impedimento, sua avaliação, a decisão administrativa e eventual reatribuição deverão ser registradas em auditoria, com responsáveis, data/hora e justificativa.
+- Se o SUPER_ADMIN estiver impedido, deverá ser utilizado um procedimento de substituição por outro SUPER_ADMIN não impedido; o fluxo de contingência para ausência de outro SUPER_ADMIN será definido na especificação técnica.
+
+### 7.7. Prazo para início da análise administrativa
+
+- Após a atribuição de uma ocorrência, o administrador responsável deverá iniciar sua análise em até 48 horas.
+- Considera-se início da análise o registro de uma primeira ação administrativa pertinente, como revisar as informações e evidências, solicitar esclarecimentos ou registrar uma manifestação de andamento.
+- Se não for possível iniciar ou concluir a análise no prazo esperado, o administrador deverá registrar uma justificativa.
+- Quando houver necessidade de prorrogação que afete a previsão de conclusão, as partes envolvidas deverão ser informadas por notificação interna, sem exposição de informações administrativas restritas.
+- A prorrogação não poderá eliminar os direitos de manifestação ou contestação das partes, nem alterar automaticamente os estados da contratação ou dos pagamentos.
+- O prazo, a justificativa, as comunicações e as ações realizadas deverão permanecer registrados para auditoria.
+- Regras de escalonamento quando o prazo não for cumprido serão definidas na especificação técnica.
+
+### 7.8. Prazo para conclusão da análise administrativa
+
+- O administrador responsável deverá concluir a análise da ocorrência em até 5 dias corridos, contados a partir do início efetivo da análise.
+- A conclusão deverá incluir o resultado, a justificativa, as alegações consideradas, as evidências avaliadas e as consequências contratuais ou financeiras aplicáveis, quando houver.
+- Quando forem necessários esclarecimentos ou evidências adicionais que impeçam a conclusão no prazo, o administrador poderá solicitar prorrogação mediante justificativa registrada.
+- A prorrogação e a nova previsão de conclusão deverão ser comunicadas às partes por notificação interna, preservando informações administrativas restritas.
+- A prorrogação não poderá eliminar os direitos de manifestação ou contestação das partes, nem alterar automaticamente os estados da contratação ou dos pagamentos.
+- O prazo original, as solicitações de prorrogação, as justificativas, as comunicações e a conclusão deverão permanecer registrados para auditoria.
+- Limites de prorrogação e medidas de escalonamento por atraso serão definidos na especificação técnica.
+
+### 7.9. Limite de prorrogação da análise administrativa
+
+- O prazo de conclusão da análise poderá ser prorrogado uma única vez, por até 5 dias corridos.
+- A prorrogação deverá ser solicitada pelo administrador responsável antes do encerramento do prazo original, acompanhada de justificativa concreta relacionada à necessidade de esclarecimentos ou obtenção/avaliação de evidências.
+- A solicitação deverá informar a nova previsão de conclusão e ser comunicada às partes por notificação interna.
+- Não será permitida uma segunda prorrogação pelo fluxo administrativo comum.
+- Se circunstâncias excepcionais impedirem a conclusão mesmo após a prorrogação, o caso deverá ser escalonado ao SUPER_ADMIN para definição de providências, com justificativa e registro auditável; esse procedimento não deverá permitir prorrogações automáticas ou indefinidas.
+
+### 7.10. Descumprimento dos prazos administrativos
+
+- Se o administrador responsável não iniciar a análise em até 48 horas após a atribuição, o sistema deverá notificar o SUPER_ADMIN.
+- Se o administrador não concluir a análise dentro do prazo de 5 dias corridos, considerada eventual prorrogação única aprovada conforme as regras deste documento, o sistema também deverá notificar o SUPER_ADMIN.
+- O SUPER_ADMIN deverá verificar o motivo do atraso e registrar a providência adotada, podendo manter o responsável atual ou reatribuir a ocorrência a outro administrador ativo e sem impedimento.
+- A verificação, a justificativa e eventual reatribuição deverão ser registradas em auditoria.
+- O descumprimento de prazo administrativo não poderá gerar decisão automática contra cliente ou prestador, nem alterar automaticamente os estados da ocorrência, contratação ou pagamentos.
+- As regras de escalonamento, alertas e acompanhamento de atrasos serão detalhadas na especificação técnica.
+
+### 7.11. Indisponibilidade e contingência do SUPER_ADMIN
+
+- Quando houver mais de um SUPER_ADMIN ativo e sem impedimento, outro SUPER_ADMIN poderá assumir as responsabilidades administrativas necessárias em caso de indisponibilidade, afastamento ou conflito de interesse do responsável original.
+- A substituição deverá ser registrada em auditoria, com identificação dos envolvidos, motivo e data/hora.
+- Se não houver outro SUPER_ADMIN ativo e apto, operações administrativas críticas que dependam desse nível de autorização deverão permanecer bloqueadas até que a governança seja restabelecida.
+- A recuperação deverá ocorrer por procedimento seguro e controlado no ambiente de implantação, com verificação de autorização e registro auditável, sem credenciais padrão, acesso público ou mecanismo de elevação de privilégio disponível a usuários comuns.
+- A indisponibilidade do SUPER_ADMIN não deverá interromper automaticamente as operações regulares de clientes e prestadores que não dependam de intervenção administrativa.
+- Os procedimentos técnicos de recuperação, validação de identidade e continuidade operacional serão definidos na especificação técnica.
+
+### 7.12. Consulta e gestão de usuários
+
+- O painel administrativo deverá permitir consultar contas de clientes e prestadores e visualizar seus respectivos perfis e estados.
+- A consulta deverá permitir pesquisa por nome, e-mail ou papel (`CLIENT` ou `PROVIDER`), respeitando as permissões administrativas.
+- O acesso aos dados deverá observar o princípio do menor privilégio; informações pessoais e dados sensíveis não necessários à atividade administrativa não deverão ser exibidos.
+- Ações administrativas sobre contas, como bloqueio, reativação ou outras restrições de acesso, deverão exigir permissão específica, justificativa e registro de auditoria com responsável e data/hora.
+- A gestão administrativa não deverá permitir exclusão de registros financeiros, contratuais ou de auditoria.
+- As diferenças entre bloqueio administrativo, desativação voluntária de perfil e encerramento de conta deverão ser respeitadas, sem tratar essas operações como equivalentes.
+- Os níveis de autorização, motivos permitidos, efeitos sobre sessões e operações em andamento e procedimentos de contestação serão detalhados na especificação técnica.
+
+### 7.13. Bloqueio administrativo de contas
+
+- Administradores com permissão específica poderão bloquear temporária ou permanentemente contas de clientes e prestadores quando houver indícios ou confirmação de fraude, abuso, violação dos termos da plataforma ou risco relevante à segurança e à operação.
+- Toda ação de bloqueio deverá apresentar motivo e justificativa, identificar o administrador responsável e registrar data/hora em auditoria.
+- O bloqueio deverá impedir a autenticação e novas operações da conta, além de invalidar suas sessões ativas.
+- O bloqueio não deverá excluir nem alterar automaticamente solicitações, propostas, contratações, pagamentos, ocorrências ou registros de auditoria existentes.
+- Obrigações e operações em andamento deverão permanecer registradas e poderão exigir tratamento administrativo específico, sem presumir cancelamento, culpa ou reembolso automático.
+- O desbloqueio deverá depender de autorização administrativa específica e registrar responsável, data/hora e justificativa.
+- O usuário deverá ser informado sobre o bloqueio e, quando apropriado, sobre os meios para solicitar revisão, sem revelar informações cuja divulgação possa comprometer uma investigação ou a segurança da plataforma.
+- As diferenças entre bloqueio temporário e permanente, critérios, níveis de autorização, prazos de revisão e efeitos operacionais serão detalhados na especificação técnica e nos termos da plataforma.
+
+### 7.14. Revisão de bloqueios administrativos
+
+- O usuário cuja conta foi bloqueada poderá solicitar uma revisão administrativa, apresentando justificativa e informações relevantes.
+- A solicitação de revisão não suspenderá nem removerá automaticamente o bloqueio.
+- Sempre que possível, a revisão deverá ser conduzida por administrador diferente daquele que aplicou o bloqueio, sem impedimento ou conflito de interesse.
+- O administrador responsável pela revisão deverá avaliar os argumentos e informações apresentados e registrar uma decisão fundamentada.
+- A decisão poderá manter, modificar ou revogar o bloqueio, conforme os elementos analisados e as regras da plataforma.
+- A solicitação, os responsáveis, a decisão, a justificativa e as respectivas datas/horários deverão permanecer registrados em auditoria.
+- Prazos, limites de solicitações de revisão, critérios de decisão e forma de comunicação ao usuário serão definidos na especificação técnica e nos termos da plataforma.
 
 ## 8. Notificações internas
 
@@ -951,89 +1036,3 @@ As principais regras de negócio e decisões funcionais dos tópicos abaixo já 
 - **Operação e qualidade:** detalhar testes unitários, de integração e ponta a ponta, observabilidade, tratamento de falhas, configuração por ambiente, Docker/Compose e documentação necessária à execução e manutenção do sistema.
 
 Esses detalhamentos não reduzem o escopo aprovado do MVP. Eles orientam o planejamento técnico e devem ser concluídos antes das respectivas implementações.
-
-### 7.6. Impedimento e conflito de interesse
-
-- Um administrador deverá declarar impedimento e não poderá conduzir a análise nem registrar a decisão de uma ocorrência quando tiver participado diretamente da contratação envolvida ou possuir vínculo pessoal que possa comprometer sua imparcialidade em relação a qualquer uma das partes.
-- Ao identificar possível conflito de interesse, o administrador deverá comunicar o impedimento e solicitar a redistribuição da ocorrência ao SUPER_ADMIN.
-- O SUPER_ADMIN deverá avaliar a solicitação e, quando aplicável, atribuir a ocorrência a outro administrador ativo e sem impedimento conhecido.
-- O administrador impedido não poderá decidir sobre a própria solicitação de impedimento nem sobre a ocorrência relacionada.
-- A declaração de impedimento, sua avaliação, a decisão administrativa e eventual reatribuição deverão ser registradas em auditoria, com responsáveis, data/hora e justificativa.
-- Se o SUPER_ADMIN estiver impedido, deverá ser utilizado um procedimento de substituição por outro SUPER_ADMIN não impedido; o fluxo de contingência para ausência de outro SUPER_ADMIN será definido na especificação técnica.
-
-### 7.7. Prazo para início da análise administrativa
-
-- Após a atribuição de uma ocorrência, o administrador responsável deverá iniciar sua análise em até 48 horas.
-- Considera-se início da análise o registro de uma primeira ação administrativa pertinente, como revisar as informações e evidências, solicitar esclarecimentos ou registrar uma manifestação de andamento.
-- Se não for possível iniciar ou concluir a análise no prazo esperado, o administrador deverá registrar uma justificativa.
-- Quando houver necessidade de prorrogação que afete a previsão de conclusão, as partes envolvidas deverão ser informadas por notificação interna, sem exposição de informações administrativas restritas.
-- A prorrogação não poderá eliminar os direitos de manifestação ou contestação das partes, nem alterar automaticamente os estados da contratação ou dos pagamentos.
-- O prazo, a justificativa, as comunicações e as ações realizadas deverão permanecer registrados para auditoria.
-- Regras de escalonamento quando o prazo não for cumprido serão definidas na especificação técnica.
-
-### 7.8. Prazo para conclusão da análise administrativa
-
-- O administrador responsável deverá concluir a análise da ocorrência em até 5 dias corridos, contados a partir do início efetivo da análise.
-- A conclusão deverá incluir o resultado, a justificativa, as alegações consideradas, as evidências avaliadas e as consequências contratuais ou financeiras aplicáveis, quando houver.
-- Quando forem necessários esclarecimentos ou evidências adicionais que impeçam a conclusão no prazo, o administrador poderá solicitar prorrogação mediante justificativa registrada.
-- A prorrogação e a nova previsão de conclusão deverão ser comunicadas às partes por notificação interna, preservando informações administrativas restritas.
-- A prorrogação não poderá eliminar os direitos de manifestação ou contestação das partes, nem alterar automaticamente os estados da contratação ou dos pagamentos.
-- O prazo original, as solicitações de prorrogação, as justificativas, as comunicações e a conclusão deverão permanecer registrados para auditoria.
-- Limites de prorrogação e medidas de escalonamento por atraso serão definidos na especificação técnica.
-
-### 7.9. Limite de prorrogação da análise administrativa
-
-- O prazo de conclusão da análise poderá ser prorrogado uma única vez, por até 5 dias corridos.
-- A prorrogação deverá ser solicitada pelo administrador responsável antes do encerramento do prazo original, acompanhada de justificativa concreta relacionada à necessidade de esclarecimentos ou obtenção/avaliação de evidências.
-- A solicitação deverá informar a nova previsão de conclusão e ser comunicada às partes por notificação interna.
-- Não será permitida uma segunda prorrogação pelo fluxo administrativo comum.
-- Se circunstâncias excepcionais impedirem a conclusão mesmo após a prorrogação, o caso deverá ser escalonado ao SUPER_ADMIN para definição de providências, com justificativa e registro auditável; esse procedimento não deverá permitir prorrogações automáticas ou indefinidas.
-
-### 7.10. Descumprimento dos prazos administrativos
-
-- Se o administrador responsável não iniciar a análise em até 48 horas após a atribuição, o sistema deverá notificar o SUPER_ADMIN.
-- Se o administrador não concluir a análise dentro do prazo de 5 dias corridos, considerada eventual prorrogação única aprovada conforme as regras deste documento, o sistema também deverá notificar o SUPER_ADMIN.
-- O SUPER_ADMIN deverá verificar o motivo do atraso e registrar a providência adotada, podendo manter o responsável atual ou reatribuir a ocorrência a outro administrador ativo e sem impedimento.
-- A verificação, a justificativa e eventual reatribuição deverão ser registradas em auditoria.
-- O descumprimento de prazo administrativo não poderá gerar decisão automática contra cliente ou prestador, nem alterar automaticamente os estados da ocorrência, contratação ou pagamentos.
-- As regras de escalonamento, alertas e acompanhamento de atrasos serão detalhadas na especificação técnica.
-
-### 7.11. Indisponibilidade e contingência do SUPER_ADMIN
-
-- Quando houver mais de um SUPER_ADMIN ativo e sem impedimento, outro SUPER_ADMIN poderá assumir as responsabilidades administrativas necessárias em caso de indisponibilidade, afastamento ou conflito de interesse do responsável original.
-- A substituição deverá ser registrada em auditoria, com identificação dos envolvidos, motivo e data/hora.
-- Se não houver outro SUPER_ADMIN ativo e apto, operações administrativas críticas que dependam desse nível de autorização deverão permanecer bloqueadas até que a governança seja restabelecida.
-- A recuperação deverá ocorrer por procedimento seguro e controlado no ambiente de implantação, com verificação de autorização e registro auditável, sem credenciais padrão, acesso público ou mecanismo de elevação de privilégio disponível a usuários comuns.
-- A indisponibilidade do SUPER_ADMIN não deverá interromper automaticamente as operações regulares de clientes e prestadores que não dependam de intervenção administrativa.
-- Os procedimentos técnicos de recuperação, validação de identidade e continuidade operacional serão definidos na especificação técnica.
-
-### 7.12. Consulta e gestão de usuários
-
-- O painel administrativo deverá permitir consultar contas de clientes e prestadores e visualizar seus respectivos perfis e estados.
-- A consulta deverá permitir pesquisa por nome, e-mail ou papel (`CLIENT` ou `PROVIDER`), respeitando as permissões administrativas.
-- O acesso aos dados deverá observar o princípio do menor privilégio; informações pessoais e dados sensíveis não necessários à atividade administrativa não deverão ser exibidos.
-- Ações administrativas sobre contas, como bloqueio, reativação ou outras restrições de acesso, deverão exigir permissão específica, justificativa e registro de auditoria com responsável e data/hora.
-- A gestão administrativa não deverá permitir exclusão de registros financeiros, contratuais ou de auditoria.
-- As diferenças entre bloqueio administrativo, desativação voluntária de perfil e encerramento de conta deverão ser respeitadas, sem tratar essas operações como equivalentes.
-- Os níveis de autorização, motivos permitidos, efeitos sobre sessões e operações em andamento e procedimentos de contestação serão detalhados na especificação técnica.
-
-### 7.13. Bloqueio administrativo de contas
-
-- Administradores com permissão específica poderão bloquear temporária ou permanentemente contas de clientes e prestadores quando houver indícios ou confirmação de fraude, abuso, violação dos termos da plataforma ou risco relevante à segurança e à operação.
-- Toda ação de bloqueio deverá apresentar motivo e justificativa, identificar o administrador responsável e registrar data/hora em auditoria.
-- O bloqueio deverá impedir a autenticação e novas operações da conta, além de invalidar suas sessões ativas.
-- O bloqueio não deverá excluir nem alterar automaticamente solicitações, propostas, contratações, pagamentos, ocorrências ou registros de auditoria existentes.
-- Obrigações e operações em andamento deverão permanecer registradas e poderão exigir tratamento administrativo específico, sem presumir cancelamento, culpa ou reembolso automático.
-- O desbloqueio deverá depender de autorização administrativa específica e registrar responsável, data/hora e justificativa.
-- O usuário deverá ser informado sobre o bloqueio e, quando apropriado, sobre os meios para solicitar revisão, sem revelar informações cuja divulgação possa comprometer uma investigação ou a segurança da plataforma.
-- As diferenças entre bloqueio temporário e permanente, critérios, níveis de autorização, prazos de revisão e efeitos operacionais serão detalhados na especificação técnica e nos termos da plataforma.
-
-### 7.14. Revisão de bloqueios administrativos
-
-- O usuário cuja conta foi bloqueada poderá solicitar uma revisão administrativa, apresentando justificativa e informações relevantes.
-- A solicitação de revisão não suspenderá nem removerá automaticamente o bloqueio.
-- Sempre que possível, a revisão deverá ser conduzida por administrador diferente daquele que aplicou o bloqueio, sem impedimento ou conflito de interesse.
-- O administrador responsável pela revisão deverá avaliar os argumentos e informações apresentados e registrar uma decisão fundamentada.
-- A decisão poderá manter, modificar ou revogar o bloqueio, conforme os elementos analisados e as regras da plataforma.
-- A solicitação, os responsáveis, a decisão, a justificativa e as respectivas datas/horários deverão permanecer registrados em auditoria.
-- Prazos, limites de solicitações de revisão, critérios de decisão e forma de comunicação ao usuário serão definidos na especificação técnica e nos termos da plataforma.
