@@ -47,6 +47,39 @@ A exigência vale também para correções que alterem comportamento observável
 9. **Documentar:** atualizar requisitos, arquitetura, API, Design System ou guias afetados.
 10. **Fazer check-in:** registrar cenários, testes executados, resultados e evidências. Só então marcar a entrega como concluída.
 
+
+## 4.1. Organização do trabalho: Feature e Task
+
+O trabalho será organizado em dois níveis, sem exigir a criação de registros excessivos:
+
+- **Feature:** entrega funcional identificável pelo usuário ou pelo domínio, vinculada aos requisitos e às regras de negócio que atende. Possui objetivo, escopo, critérios de aceite e validação integrada.
+- **Task:** unidade menor e executável de trabalho necessária para construir, ajustar, testar ou documentar uma Feature. Cada Task possui objetivo, escopo delimitado, dependências e critérios de conclusão próprios.
+
+Uma Feature pode ser dividida em Tasks por camada técnica ou etapa, desde que cada divisão produza trabalho verificável. Tasks não devem duplicar a mesma entrega nem fragmentar artificialmente mudanças pequenas. Correções pequenas e independentes podem ser registradas diretamente como uma entrega, sem criar uma Feature apenas por formalidade.
+
+### Fluxo de execução
+
+1. Registrar a Feature, seus requisitos, regras, critérios de aceite e dependências.
+2. Verificar o estado atual do repositório e identificar funcionalidades, estruturas e testes já existentes antes de criar Tasks ou implementar.
+3. Dividir a Feature em Tasks ordenadas por dependência, quando isso trouxer clareza.
+4. Implementar uma Task por vez, respeitando seu escopo e os critérios aprovados.
+5. Criar ou atualizar e executar os testes pertinentes à Task.
+6. Registrar resultado, evidências, documentação e pendências; só então marcar a Task como `DONE`.
+7. Após todas as Tasks, validar a Feature integrada contra seus critérios de aceite, executar testes de jornada/regressão aplicáveis e atualizar seu registro.
+8. Marcar a Feature como `DONE` somente quando todos os critérios de conclusão da Feature forem atendidos.
+
+### Estados e critérios
+
+Feature e Task utilizam os estados `PLANNED`, `IN_PROGRESS`, `IN_REVIEW`, `BLOCKED` e `DONE`.
+
+- Uma **Task** pode ser `DONE` quando seu escopo e critérios próprios foram atendidos, os testes aplicáveis foram executados, o resultado foi revisado e a documentação/evidência pertinente foi registrada. Dependências bloqueadas ou critérios não atendidos impedem a conclusão.
+- Uma **Feature** só pode ser `DONE` quando todas as Tasks vinculadas estiverem `DONE` (ou quando não houver divisão em Tasks), os critérios de aceite da Feature forem validados no conjunto integrado, as regressões relevantes forem verificadas e a documentação estiver atualizada.
+- `IN_REVIEW` indica que a implementação está pronta para revisão/validação, não que esteja entregue.
+- `BLOCKED` deve identificar o impedimento e o que falta para retomar.
+- Itens não aplicáveis devem ser registrados como N/A com justificativa. Não se deve presumir aprovação de teste não executado.
+
+A validação deve ser proporcional ao escopo: testes unitários e/ou de integração acompanham cada Task conforme o comportamento e o risco alterados. Testes E2E validam jornadas completas no nível da Feature ou fluxo integrado quando aplicáveis; não é obrigatório criar um E2E exclusivo para toda Task técnica pequena. Um teste pode cobrir mais de uma Task, desde que a rastreabilidade deixe claro quais comportamentos ele valida.
+
 ## 5. Checklist obrigatório por entrega
 
 ### Identificação e planejamento
