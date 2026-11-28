@@ -66,50 +66,48 @@ Para cada camada não aplicável, registrar N/A e a justificativa no check-in. T
 
 ## 6. Qualidade local
 
-Os comandos oficiais serão scripts do projeto, declarados no manifesto do gerenciador de pacotes escolhido. Nomes esperados:
+As ferramentas comuns estão configuradas na raiz do monorepo:
+
+| Ferramenta | Versão | Responsabilidade |
+|---|---:|---|
+| Prettier | 3.10.1 | Formatação independente do lint |
+| ESLint | 10.16.0 | Análise estática |
+| typescript-eslint | 8.74.0 | Regras e parser para TypeScript |
+| Vitest | 5.1.2 | Testes automatizados |
+| Vite | 6.4.6 | Peer dependency explícita do Vitest |
+
+Scripts disponíveis no manifesto raiz:
 
 | Script | Finalidade |
 |---|---|
-| `format` | Aplicar Prettier nos arquivos suportados |
-| `format:check` | Verificar formatação sem modificar arquivos |
-| `lint` | Executar análise estática |
-| `typecheck` | Verificar tipos, quando aplicável |
-| `test` | Executar a suíte padrão |
-| `test:unit` | Executar testes unitários |
-| `test:integration` | Executar testes de integração |
-| `test:e2e` | Executar jornadas E2E |
+| `pnpm format` | Aplicar Prettier nos arquivos suportados, sem formatar a documentação mantida separadamente |
+| `pnpm format:check` | Verificar formatação sem alterar arquivos |
+| `pnpm lint` | Executar ESLint sobre os arquivos TypeScript |
+| `pnpm typecheck` | Executar typecheck das aplicações web e API |
+| `pnpm test` | Executar a suíte Vitest |
+| `pnpm test:unit` | Alias explícito para a suíte unitária |
+| `pnpm build` | Gerar os builds web e API |
+| `pnpm check` | Executar format:check, lint, typecheck, test e build em sequência |
 
-Após os scripts serem configurados, o fluxo local esperado será executar formatação, lint, verificação de tipos e testes antes de abrir/atualizar um Pull Request. O comando de formatação deve ser separado do comando de verificação: `format` altera arquivos; `format:check` apenas verifica.
+A configuração do Vitest está na raiz e procura testes em apps/*/src com sufixos .spec.ts ou .test.ts. Os testes iniciais são executados em ambiente Node, sem banco de dados, Redis ou rede externa.
 
-Não documentar um comando como disponível até ele existir e ter sido executado com sucesso no repositório.
+A aplicação web atual contém somente uma página placeholder estática. Testes unitários de UI permanecem N/A até existir comportamento isolado relevante. A API possui um teste unitário do retorno técnico do AppController.
+
+Prettier e ESLint têm responsabilidades separadas. O comando format altera arquivos; format:check é não destrutivo. Não usar format para ocultar diferenças sem revisar o diff.
 
 ## 7. Política de GitHub Actions
 
-O workflow de CI deverá executar:
-- Em todo Pull Request direcionado à branch principal.
-- Em push na branch principal.
-- Opcionalmente em branches de trabalho, conforme a configuração final.
+O workflow ainda não foi criado. A TASK-001 permanece BLOCKED porque o lockfile pnpm não está versionado e a instalação frozen não foi validada. Conforme esta política, não criar um workflow que dependa de pnpm install --frozen-lockfile antes de essa pré-condição existir.
 
-Etapas mínimas:
-1. Checkout do código.
-2. Instalação da versão de runtime definida pelo projeto.
-3. Instalação determinística das dependências usando lockfile.
-4. Verificação de formatação Prettier.
-5. Lint.
-6. Typecheck, quando aplicável.
-7. Testes unitários e de integração.
-8. Testes E2E em job separado quando a aplicação e serviços necessários estiverem disponíveis.
+Após concluir TASK-001, o workflow deverá:
+- Rodar em Pull Requests direcionados à branch principal e em push na branch principal.
+- Configurar Node.js 26.13.1 e pnpm 12.18.0.
+- Executar instalação determinística usando o lockfile versionado.
+- Executar pnpm format:check, pnpm lint, pnpm typecheck, pnpm test e pnpm build.
+- Utilizar permissões mínimas, cache baseado no lockfile e versões de actions fixadas.
+- Falhar quando qualquer verificação obrigatória falhar.
 
-Critérios:
-- Jobs devem falhar quando qualquer verificação falhar.
-- Não ignorar falhas de testes para permitir merge.
-- Usar cache de dependências com chave baseada no lockfile.
-- Fixar versões de actions quando possível e manter dependências atualizadas.
-- Aplicar permissões mínimas ao token do workflow.
-- Não disponibilizar segredos em eventos de Pull Request de forks.
-- Não executar testes de Staging em cada PR por padrão; testes externos devem ser controlados e não bloquear a suíte determinística.
-- Publicar relatórios de teste como artifacts quando houver utilidade.
-- Não declarar CI concluído antes de executar o workflow no GitHub e observar resultado verde.
+Não disponibilizar segredos em eventos de Pull Request de forks. Não executar testes contra Staging em cada PR por padrão. Não declarar CI concluída antes de executar o workflow no GitHub e observar resultado verde.
 
 ## 8. Proteção contra regressões
 
