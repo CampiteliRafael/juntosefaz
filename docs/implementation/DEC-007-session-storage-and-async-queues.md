@@ -16,6 +16,9 @@ Registrar a definição do armazenamento das sessões de autenticação e da tec
 - O NestJS será responsável por validar, criar e encerrar sessões.
 - O acesso à persistência será integrado ao Prisma.
 - Redis não será utilizado como armazenamento das sessões.
+- As sessões expiram após 30 minutos de inatividade e possuem duração máxima absoluta de 24 horas desde sua criação.
+- A atividade válida renova somente o prazo de inatividade, sem estender o limite absoluto.
+- A proteção CSRF segue a estratégia aprovada no ADR-0010: token associado à sessão e validação de Origin no backend.
 
 ### Filas e processamento assíncrono
 - BullMQ será utilizado para gerenciar filas e workers.
