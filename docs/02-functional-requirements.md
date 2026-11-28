@@ -191,7 +191,7 @@ A plataforma terá dois tipos distintos de conta:
 - A outra parte deverá ter 48 horas, contadas a partir da notificação, para apresentar sua resposta.
 - Se não houver resposta dentro das 48 horas, o administrador poderá analisar a ocorrência com as informações disponíveis.
 - A ausência de resposta não representa, por si só, reconhecimento de culpa ou confirmação das alegações; a decisão deverá considerar as evidências e o histórico disponíveis.
-- As partes poderão anexar evidências pertinentes, respeitando limites de formato e tamanho que serão definidos na especificação técnica.
+- Ambas as partes poderão anexar imagens e documentos pertinentes à ocorrência como evidências, respeitando os formatos e limites de tamanho definidos na especificação técnica.
 - O administrador deverá consultar o histórico da contratação, os pagamentos e as informações apresentadas por ambas as partes.
 - A decisão deverá registrar o responsável pela análise, a conclusão, a justificativa e as ações determinadas.
 - O sistema deverá manter um histórico auditável das alterações e decisões da ocorrência.
