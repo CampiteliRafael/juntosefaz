@@ -193,6 +193,9 @@ A plataforma terá dois tipos distintos de conta:
 - Se o gateway não oferecer suporte ao estorno necessário, essa limitação deverá ser comunicada e tratada operacionalmente; não se deve marcar o reembolso como concluído sem confirmação.
 - Critérios objetivos para caracterizar descumprimento, prazos de resposta, processo de análise e consequências para cada parte ainda precisam ser definidos.
 - Quando o cliente solicitar o cancelamento por desistência própria, sem descumprimento atribuível ao prestador, poderá fazê-lo, mas não terá direito ao reembolso do pagamento inicial de 50%, independentemente de o serviço já ter sido iniciado.
+- Quando o prestador solicitar o cancelamento por desistência própria, sem descumprimento atribuível ao cliente, o cliente terá direito ao reembolso integral dos valores pagos pela contratação.
+- O reembolso deverá ser solicitado ao gateway e acompanhado até sua confirmação; a contratação não deve ser tratada como reembolsada antes da confirmação da operação.
+- Se o cancelamento decorrer de descumprimento comprovado do cliente, o caso deverá ser tratado pelo fluxo de ocorrência, não sendo aplicado automaticamente o reembolso integral previsto para desistência imotivada do prestador.
 - Essa regra de não reembolso não se aplica quando a ocorrência for julgada procedente contra o prestador; nesse caso prevalece o direito ao reembolso integral dos valores pagos.
 - A política de retenção do pagamento inicial deverá ser apresentada ao cliente antes da contratação e submetida à validação jurídica quanto à sua compatibilidade com a legislação aplicável, especialmente as normas de proteção ao consumidor.
 - Cancelamentos consensuais e desistências por outros motivos ainda precisam de regras específicas.
