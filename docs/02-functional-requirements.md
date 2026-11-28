@@ -266,7 +266,7 @@ Todos os requisitos desta seção fazem parte do **MVP**. A integração efetiva
 
 | Funcionalidade | Escopo | Observação |
 |---|---|---|
-| Integração com um gateway de pagamento | MVP | Um gateway será escolhido após comparar a documentação oficial; utilizar sandbox/staging, sem dinheiro real. |
+| Integração com gateway Pagsmile | MVP | Gateway selecionado; início condicionado à confirmação de acesso ao Sandbox e dos métodos/operações habilitados para a conta. |
 | Pagamentos independentes INITIAL e FINAL | MVP | Cada etapa possui registro e referência próprios. |
 | Cálculo de sinal e saldo de 50% | MVP | Valores em centavos inteiros; sinal arredondado para baixo e saldo como diferença exata. |
 | PIX e cartão de crédito à vista | MVP | Disponibilidade condicionada aos métodos suportados pelo gateway escolhido. |
@@ -344,6 +344,34 @@ Cada etapa terá seu próprio registro, identificador interno e referência da t
 - A contratação só passa para `PAID` quando os pagamentos `INITIAL` e `FINAL` estiverem confirmados.
 - O mecanismo de confirmação (webhook, consulta à API ou combinação) será definido após a análise da documentação do gateway escolhido.
 - O tratamento de reembolsos, disputas e cancelamentos após pagamento será especificado separadamente, considerando os recursos do gateway.
+
+### 4.6. Premissas de integração com a Pagsmile
+
+A Pagsmile foi selecionada como gateway do MVP. Esta decisão define o fornecedor, mas não antecipa detalhes que dependem da versão da API, do onboarding ou das permissões efetivamente habilitadas para a conta.
+
+Antes de implementar a integração, deverão ser confirmados:
+
+- Acesso ao ambiente Sandbox e às credenciais de teste, sem utilização de credenciais de produção.
+- Versão da API aplicável à conta e aos pagamentos no Brasil, bem como URLs, autenticação e formatos oficiais de requisição/resposta.
+- Disponibilidade efetiva de PIX e cartão de crédito à vista para o ambiente e a conta.
+- Dados obrigatórios do pagador e requisitos adicionais de antifraude, privacidade e segurança; coletar somente os dados necessários e justificar qualquer ampliação dos dados de cadastro.
+- Criação e consulta de transações, estados possíveis, prazos de expiração e comportamento de tentativas.
+- Webhooks: eventos disponíveis, mecanismo oficial de autenticação/assinatura, política de retentativas e resposta esperada do endpoint.
+- Estratégia de reconciliação por consulta à API para notificações perdidas, duplicadas, atrasadas ou estados inconclusivos.
+- Idempotência: confirmar os mecanismos documentados pelo gateway e complementar com identificadores internos únicos, restrições de unicidade e processamento idempotente na plataforma.
+- Cancelamentos e reembolsos: operações suportadas, integral/parcial quando aplicável, estados intermediários, prazos e confirmação final.
+- Limites, taxas e condições comerciais somente se forem disponibilizados oficialmente e forem relevantes à decisão operacional.
+
+Regras de integração:
+
+- Cada etapa de pagamento (INITIAL e FINAL) deverá possuir referência própria na plataforma e no gateway, sem criar contratação duplicada.
+- A referência enviada ao gateway deverá permitir relacionar inequivocamente a transação à etapa e à tentativa internas, sem incluir dados pessoais desnecessários.
+- A confirmação do pagamento deverá ser baseada em resposta autenticada/confiável do gateway; retorno do navegador ou redirecionamento não confirma pagamento.
+- Webhooks, quando disponíveis para a versão contratada, deverão ter autenticidade validada conforme a documentação oficial, proteção contra repetição e processamento idempotente.
+- A consulta à API deverá ser usada para reconciliação e recuperação, não para presumir sucesso em caso de timeout ou resposta inconclusiva.
+- Uma nova tentativa só poderá ser iniciada após reconciliar a tentativa anterior quando houver possibilidade de ela ter sido aprovada, prevenindo cobranças duplicadas.
+- O sistema deverá registrar os identificadores, estados, horários e resultados técnicos necessários à auditoria, sem armazenar credenciais, dados completos de cartão ou códigos de segurança.
+- Recursos não disponíveis no Sandbox ou não habilitados para a conta deverão ser registrados como limitação e escalados para confirmação com o provedor; não poderão ser simulados como integração real.
 
 ## 5. Autenticação e papéis de usuário
 
@@ -1030,7 +1058,7 @@ As principais regras de negócio e decisões funcionais dos tópicos abaixo já 
 - **Autenticação e autorização:** definir arquitetura de autenticação, estratégia de sessão e renovação, proteção de rotas, armazenamento seguro de credenciais e aplicação das permissões no back-end, respeitando os papéis e fluxos já definidos na seção 5.
 - **Ocorrências e administração:** transformar as regras de análise, atribuição, impedimento, prazos, decisões, revisão e gestão de contas da seção 7 em permissões, operações, estados, validações e fluxos técnicos.
 - **Reembolsos, falhas, expiração e novas tentativas:** detalhar os estados técnicos, tratamento de respostas inconclusivas, reconciliação antes de novas tentativas e rastreabilidade das operações, respeitando as políticas funcionais da seção 6 e as regras de pagamento.
-- **Escolha e integração do gateway:** comparar a documentação oficial e as capacidades de Juntos Se Faz e Pagsmile; selecionar o gateway; definir criação e consulta de transações, métodos disponíveis, webhooks quando suportados, validação de autenticidade, idempotência, reconciliação e limitações operacionais de reembolso.
+- **Integração Pagsmile:** confirmar a versão da API e os recursos habilitados para a conta e para o Brasil; validar Sandbox, PIX, cartão à vista, dados obrigatórios do pagador, criação/consulta, webhooks e sua autenticidade, idempotência, reconciliação, cancelamentos e reembolsos, conforme a seção 4.6.
 - **Notificações internas:** definir eventos de domínio, processamento assíncrono quando necessário, atualização de leitura, consultas, retenção e rotina de exclusão automática, respeitando as regras já estabelecidas na seção 8.
 - **Auditoria e retenção:** definir formato dos eventos, armazenamento, controles de acesso, proteção, monitoramento e política de retenção aplicável, conforme a seção 13.
 - **Operação e qualidade:** detalhar testes unitários, de integração e ponta a ponta, observabilidade, tratamento de falhas, configuração por ambiente, Docker/Compose e documentação necessária à execução e manutenção do sistema.
