@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
- > **Status:** FEAT-001 concluída. FEAT-002 (fundação da persistência) iniciada; TASK-005 adiciona a composição local do PostgreSQL, com inicialização e healthcheck validados em 2026-11-28; persistência do volume ainda pendente. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado e a instalação frozen foi validada em 2026-11-28 com pnpm 12.18.0; o workflow de CI foi executado com sucesso no GitHub Actions em 2026-11-28 (run #15, commit `0d1cc7f`), incluindo instalação frozen, formatação, lint, typecheck, testes e builds.
+ > **Status:** FEAT-001 concluída. FEAT-002 (fundação da persistência) iniciada; TASK-005 valida PostgreSQL local, healthcheck e persistência do volume após reinício e recriação do container em 2026-11-28; verificação de formatação/lint documental pendente. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). Prettier, ESLint, Vitest e scripts centralizados foram configurados e validados localmente em 2026-11-28 (formatação, lint, typecheck, teste unitário e builds). O lockfile está versionado e a instalação frozen foi validada em 2026-11-28 com pnpm 12.18.0; o workflow de CI foi executado com sucesso no GitHub Actions em 2026-11-28 (run #15, commit `0d1cc7f`), incluindo instalação frozen, formatação, lint, typecheck, testes e builds.
 
 ## 1. Visão do produto
 
@@ -44,7 +44,7 @@ Avaliações, chat em tempo real, aplicativos móveis nativos, carteira, custód
 
 ## 4. Desenvolvimento local
 
-O PostgreSQL local é definido em `compose.yaml`. Copie `.env.example` para `.env`, substitua `POSTGRES_PASSWORD` por uma senha local própria e execute `docker compose up -d postgres`. Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) para os comandos de status, logs e parada. O serviço publica a porta somente em `127.0.0.1` e utiliza volume nomeado. A configuração foi adicionada, mas ainda aguarda validação prática com Docker.
+O PostgreSQL local é definido em `compose.yaml`. Copie `.env.example` para `.env`, substitua `POSTGRES_PASSWORD` por uma senha local própria e execute `docker compose up -d postgres`. Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) para os comandos de status, logs e parada. O serviço publica a porta somente em `127.0.0.1` e utiliza volume nomeado. Em 2026-11-28, a composição foi validada com `docker compose config`; o serviço `postgres:17-alpine` iniciou saudável em `127.0.0.1:5433`. Um registro temporário sobreviveu tanto a `docker compose restart postgres` quanto a `docker compose down` seguido de `docker compose up -d postgres`, confirmando a persistência do volume nomeado. A tabela temporária de validação foi removida.
 
 ## 5. Documentação do projeto
 
