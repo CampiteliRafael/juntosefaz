@@ -17,7 +17,7 @@
 
 Estratégia geral aprovada: cadastro e login por e-mail e senha, com sessão identificada por cookie `HttpOnly`, `Secure` e `SameSite`. O Next.js fornece as interfaces; o NestJS autentica, valida sessões e aplica autorização no backend.
 
-Os registros de sessão serão persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. Permanecem pendentes: ciclo de vida e limpeza das sessões, duração e escopo do cookie, proteção CSRF, configuração CORS, algoritmo/parâmetros de hash, verificação e recuperação de conta e limitação de tentativas. Não tratar esses detalhes como implementados até que sejam definidos, codificados e testados.
+Os registros de sessão serão persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. A política aprovada é expirar sessões após 30 minutos de inatividade, com duração máxima absoluta de 24 horas desde a criação; atividade válida renova somente o prazo de inatividade. Permanecem pendentes: revogação e limpeza das sessões, nome/domínio/path e detalhes técnicos do cookie, proteção CSRF, configuração CORS, algoritmo/parâmetros de hash, verificação e recuperação de conta e limitação de tentativas. Não tratar esses detalhes como implementados até que sejam definidos, codificados e testados.
 
 - Armazenar senhas somente com algoritmo de hash apropriado e parâmetros atualizados, caso a aplicação gerencie senhas.
 - Proteger sessões e tokens contra exposição.
