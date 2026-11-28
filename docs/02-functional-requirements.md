@@ -209,7 +209,15 @@ Cada etapa terá seu próprio registro, identificador interno e referência da t
 - O pagamento com cartão de crédito será à vista; parcelamento não fará parte do MVP.
 - A disponibilidade efetiva de PIX e cartão, bem como as instruções e os estados específicos de cada método, deverá ser validada conforme os recursos do gateway escolhido.
 
-### 4.2. Estados do pagamento
+### 4.3. Histórico financeiro da contratação
+
+- O cliente e o prestador poderão consultar o histórico financeiro das contratações das quais participam, respeitando as permissões de cada papel.
+- O histórico deverá apresentar o valor total contratado, os valores do sinal e do saldo e o estado de cada etapa.
+- Para cada pagamento, deverão ser exibidos o método utilizado, a data e o horário das transações e o histórico de tentativas e respectivos resultados.
+- O cliente poderá consultar somente os dados financeiros de suas próprias contratações; o prestador poderá consultar somente os dados relacionados às contratações em que atua.
+- O histórico não deverá expor dados sensíveis do cartão, como número completo, código de segurança ou credenciais financeiras, nem dados de autenticação do gateway.
+
+### 4.4. Estados do pagamento
 
 | Estado | Significado |
 |---|---|
@@ -220,7 +228,7 @@ Cada etapa terá seu próprio registro, identificador interno e referência da t
 | `CANCELLED` | Pagamento cancelado conforme suporte e regras do gateway. |
 | `EXPIRED` | Prazo de pagamento expirou, conforme informação do gateway ou regra definida pelo sistema. |
 
-### 4.3. Regras de negócio
+### 4.5. Regras de negócio
 
 - O pagamento inicial deve ser criado após a aceitação da proposta.
 - O prazo de 24 horas para confirmação do pagamento inicial começa no momento da aceitação da proposta.
