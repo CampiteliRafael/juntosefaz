@@ -44,7 +44,7 @@ Arquivos previstos nesta Task:
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Conferência de conteúdo dos manifests | Revisão | Aprovado | Arquivos relidos na branch após gravação |
+| Conferência de conteúdo dos manifests | Revisão | Aprovado | Arquivos relidos na main após gravação |
 | Geração de lockfile com pnpm 12.18.0 | Integração | Bloqueado | Não há runtime pnpm disponível neste ambiente |
 | Instalação com lockfile frozen | Integração | Bloqueado | Depende da geração e execução local/CI |
 
