@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import "./globals.css";
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "Juntos e Faz",
-  description: "Aplicação web do projeto Juntos e Faz.",
+  title: 'Juntos e Faz',
+  description: 'Aplicação web do projeto Juntos e Faz.',
 };
 
 type RootLayoutProps = Readonly<{
