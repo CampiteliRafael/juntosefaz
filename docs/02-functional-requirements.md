@@ -425,7 +425,11 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - Cada usuário poderá consultar somente as notificações destinadas a ele; a autorização deverá ser validada no back-end.
 - As regras de retenção e eventual exclusão de notificações serão definidas na especificação técnica.
 
-## 9. Próximos tópicos a especificar
+## 9. Itens fora do MVP
+
+- Avaliações e comentários de clientes sobre prestadores serão considerados para uma evolução futura e não farão parte do MVP.
+
+## 10. Próximos tópicos a especificar
 
 - Requisitos detalhados de autenticação e autorização;
 - Critérios, permissões administrativas e decisões do fluxo de ocorrências;
