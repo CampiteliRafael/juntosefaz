@@ -66,8 +66,8 @@ O endpoint retorna somente o identificador técnico do serviço e o estado `ok`.
 
 ## Qualidade e documentação
 
-- [ ] Prettier format:check (TASK-004).
-- [ ] Lint (TASK-004).
+- [x] Prettier format:check (validado posteriormente de forma centralizada na TASK-004).
+- [x] Lint (validado posteriormente de forma centralizada na TASK-004).
 - [x] Typecheck.
 - [x] Build.
 - [x] Guia de ambiente e README revisados para refletir os comandos e o estado real.
@@ -75,7 +75,7 @@ O endpoint retorna somente o identificador técnico do serviço e o estado `ok`.
 
 ## Limitações e riscos
 
-- A instalação local das dependências foi confirmada com pnpm 12.18.0. A instalação determinística do workspace segue pendente na TASK-001 até lockfile versionado e instalação frozen; esta pendência não invalida a validação local isolada da API.
+- A instalação determinística do workspace foi concluída posteriormente na TASK-001, com lockfile versionado e `pnpm install --frozen-lockfile` aprovado.
 - O endpoint de status é somente um recurso técnico temporário; não deve ser confundido com readiness/liveness completo.
 - A API ainda não implementa autenticação, autorização, validação de entrada, rate limiting, proteção da credencial interna ou regras de negócio. Não deve ser exposta publicamente.
 - A API foi executada localmente; typecheck, build e smoke test HTTP foram confirmados pelo responsável do projeto em 2026-11-28.
@@ -84,4 +84,4 @@ O endpoint retorna somente o identificador técnico do serviço e o estado `ok`.
 
 - Validação local informada pelo responsável em 2026-11-28: `pnpm install` previamente executado com pnpm 12.18.0; `pnpm --filter @juntosefaz/api typecheck` e `pnpm --filter @juntosefaz/api build` finalizaram sem erros; `Invoke-RestMethod http://localhost:3001/api/v1` retornou `service=juntosefaz-api` e `status=ok`.
 - Fontes oficiais consultadas para compatibilidade e versões: [NestJS version compatibility](https://docs.nestjs.com/faq/versions), [NestJS migration guide](https://docs.nestjs.com/migration-guide), [NestJS releases](https://github.com/nestjs/nest/releases), [Nest CLI no npm](https://www.npmjs.com/package/@nestjs/cli) e [Nest Schematics no npm](https://www.npmjs.com/package/@nestjs/schematics).
-- Implementação registrada na branch `main`; verificações locais executadas no ambiente Windows do responsável. Prettier, lint e suíte de testes automatizados centralizados permanecem no escopo da TASK-004.
+- Implementação registrada na branch `main`; verificações locais executadas no ambiente Windows do responsável. Prettier, lint e suíte de testes automatizados centralizados foram concluídos posteriormente na TASK-004.
