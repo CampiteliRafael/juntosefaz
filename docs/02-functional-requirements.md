@@ -343,10 +343,12 @@ A plataforma terá dois tipos distintos de conta:
   - Pagamento confirmado ou com falha.
   - Serviço marcado como concluído.
   - Pagamento final pendente após o prazo de 24 horas.
-  - Nova ocorrência aberta.
-  - Resposta adicionada a uma ocorrência.
+  - Nova ocorrência aberta; o administrador deverá ser notificado para iniciar a análise.
+  - Resposta adicionada a uma ocorrência; o administrador deverá ser notificado quando houver resposta disponível para análise.
+  - Término do prazo de 48 horas para resposta de uma ocorrência; o administrador deverá ser notificado de que o prazo terminou e poderá analisar o caso com as informações disponíveis.
   - Decisão administrativa registrada para uma ocorrência.
   - Solicitação de manifestação em ocorrência, informando o prazo de 48 horas.
+  - Falha em uma solicitação de reembolso ou necessidade de acompanhamento; o administrador deverá ser notificado.
 - Cada notificação deverá identificar o evento relacionado e permitir que o usuário acesse o contexto correspondente, respeitando suas permissões.
 
 ## 9. Próximos tópicos a especificar
