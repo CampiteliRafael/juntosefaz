@@ -737,3 +737,11 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - A prorrogação não poderá eliminar os direitos de manifestação ou contestação das partes, nem alterar automaticamente os estados da contratação ou dos pagamentos.
 - O prazo original, as solicitações de prorrogação, as justificativas, as comunicações e a conclusão deverão permanecer registrados para auditoria.
 - Limites de prorrogação e medidas de escalonamento por atraso serão definidos na especificação técnica.
+
+### 7.9. Limite de prorrogação da análise administrativa
+
+- O prazo de conclusão da análise poderá ser prorrogado uma única vez, por até 5 dias corridos.
+- A prorrogação deverá ser solicitada pelo administrador responsável antes do encerramento do prazo original, acompanhada de justificativa concreta relacionada à necessidade de esclarecimentos ou obtenção/avaliação de evidências.
+- A solicitação deverá informar a nova previsão de conclusão e ser comunicada às partes por notificação interna.
+- Não será permitida uma segunda prorrogação pelo fluxo administrativo comum.
+- Se circunstâncias excepcionais impedirem a conclusão mesmo após a prorrogação, o caso deverá ser escalonado ao SUPER_ADMIN para definição de providências, com justificativa e registro auditável; esse procedimento não deverá permitir prorrogações automáticas ou indefinidas.
