@@ -745,3 +745,12 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - A solicitação deverá informar a nova previsão de conclusão e ser comunicada às partes por notificação interna.
 - Não será permitida uma segunda prorrogação pelo fluxo administrativo comum.
 - Se circunstâncias excepcionais impedirem a conclusão mesmo após a prorrogação, o caso deverá ser escalonado ao SUPER_ADMIN para definição de providências, com justificativa e registro auditável; esse procedimento não deverá permitir prorrogações automáticas ou indefinidas.
+
+### 7.10. Descumprimento dos prazos administrativos
+
+- Se o administrador responsável não iniciar a análise em até 48 horas após a atribuição, o sistema deverá notificar o SUPER_ADMIN.
+- Se o administrador não concluir a análise dentro do prazo de 5 dias corridos, considerada eventual prorrogação única aprovada conforme as regras deste documento, o sistema também deverá notificar o SUPER_ADMIN.
+- O SUPER_ADMIN deverá verificar o motivo do atraso e registrar a providência adotada, podendo manter o responsável atual ou reatribuir a ocorrência a outro administrador ativo e sem impedimento.
+- A verificação, a justificativa e eventual reatribuição deverão ser registradas em auditoria.
+- O descumprimento de prazo administrativo não poderá gerar decisão automática contra cliente ou prestador, nem alterar automaticamente os estados da ocorrência, contratação ou pagamentos.
+- As regras de escalonamento, alertas e acompanhamento de atrasos serão detalhadas na especificação técnica.
