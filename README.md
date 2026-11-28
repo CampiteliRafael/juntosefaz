@@ -69,8 +69,10 @@ Foram aprovados:
 - **Backend/API:** NestJS.
 - **Banco de dados:** PostgreSQL.
 - **ORM e migrações:** Prisma ORM e Prisma Migrate.
+- **Filas:** BullMQ com Redis.
+- **Sessões:** persistidas no PostgreSQL.
 
-Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O diretório `packages/shared` será criado somente se houver código compartilhado justificado. A estratégia geral de autenticação foi aprovada: cadastro/login por e-mail e senha, sessão por cookie HttpOnly/Secure/SameSite, interfaces no Next.js e validação de sessão/autorização no NestJS. Permanecem pendentes detalhes de sessão, CSRF/CORS, parâmetros de hash, recuperação de conta e comunicação entre Next.js e NestJS. Consulte os [ADRs](docs/adr/README.md). A aplicação ainda não foi implementada.
+Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O diretório `packages/shared` será criado somente se houver código compartilhado justificado. A estratégia geral de autenticação foi aprovada: cadastro/login por e-mail e senha, sessão por cookie HttpOnly/Secure/SameSite, interfaces no Next.js e validação de sessão/autorização no NestJS. Os registros de sessão serão persistidos no PostgreSQL. Para processamento assíncrono, foram aprovados BullMQ e Redis; Redis será utilizado pelas filas, não como armazenamento de sessões. Permanecem pendentes detalhes de ciclo de vida das sessões, CSRF/CORS, parâmetros de hash, recuperação de conta, políticas de jobs e comunicação entre Next.js e NestJS. Consulte os [ADRs](docs/adr/README.md). A aplicação ainda não foi implementada.
 
 ## 6. Execução local
 
@@ -99,6 +101,7 @@ O arquivo `.env.example` será criado junto ao esqueleto da aplicação. Ele con
 Variáveis já identificadas:
 - `JUNTOS_SE_FAZ_API_TOKEN`: token de Staging utilizado somente pelo backend.
 - `DATABASE_URL`: conexão do Prisma com o PostgreSQL; formato e escopo serão definidos na configuração da aplicação.
+- `REDIS_URL`: conexão do BullMQ com o Redis; formato e escopo serão definidos na configuração da aplicação.
 
 ## 9. Uso de inteligência artificial
 
@@ -127,6 +130,8 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Escolha do ORM e ferramenta de migrações: Prisma ORM e Prisma Migrate.
 - [x] Definição do gerenciador de pacotes e estrutura do repositório (pnpm workspaces; monorepo com `apps/web` e `apps/api`).
 - [x] Definição da estratégia geral de autenticação e autorização (detalhes operacionais pendentes).
+- [x] Definição do PostgreSQL para persistência de sessões.
+- [x] Definição de BullMQ + Redis para filas assíncronas.
 - [ ] Esqueleto da aplicação e scripts de qualidade.
 - [ ] Docker Compose e ambiente local.
 - [ ] GitHub Actions executável.
