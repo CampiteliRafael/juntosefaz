@@ -773,3 +773,14 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - A gestão administrativa não deverá permitir exclusão de registros financeiros, contratuais ou de auditoria.
 - As diferenças entre bloqueio administrativo, desativação voluntária de perfil e encerramento de conta deverão ser respeitadas, sem tratar essas operações como equivalentes.
 - Os níveis de autorização, motivos permitidos, efeitos sobre sessões e operações em andamento e procedimentos de contestação serão detalhados na especificação técnica.
+
+### 7.13. Bloqueio administrativo de contas
+
+- Administradores com permissão específica poderão bloquear temporária ou permanentemente contas de clientes e prestadores quando houver indícios ou confirmação de fraude, abuso, violação dos termos da plataforma ou risco relevante à segurança e à operação.
+- Toda ação de bloqueio deverá apresentar motivo e justificativa, identificar o administrador responsável e registrar data/hora em auditoria.
+- O bloqueio deverá impedir a autenticação e novas operações da conta, além de invalidar suas sessões ativas.
+- O bloqueio não deverá excluir nem alterar automaticamente solicitações, propostas, contratações, pagamentos, ocorrências ou registros de auditoria existentes.
+- Obrigações e operações em andamento deverão permanecer registradas e poderão exigir tratamento administrativo específico, sem presumir cancelamento, culpa ou reembolso automático.
+- O desbloqueio deverá depender de autorização administrativa específica e registrar responsável, data/hora e justificativa.
+- O usuário deverá ser informado sobre o bloqueio e, quando apropriado, sobre os meios para solicitar revisão, sem revelar informações cuja divulgação possa comprometer uma investigação ou a segurança da plataforma.
+- As diferenças entre bloqueio temporário e permanente, critérios, níveis de autorização, prazos de revisão e efeitos operacionais serão detalhados na especificação técnica e nos termos da plataforma.
