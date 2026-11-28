@@ -1,0 +1,57 @@
+# ADR-0014 — Invalidação e gerenciamento de sessões
+
+- **Estado:** Accepted
+- **Data:** 2026-11-28
+
+## Contexto
+
+A autenticação utiliza sessões persistidas no PostgreSQL, identificadas por cookie protegido e validadas pelo NestJS. Além dos prazos de expiração já definidos, é necessário estabelecer quando uma sessão isolada ou todas as sessões de uma conta devem ser invalidadas após ações do usuário e eventos administrativos.
+
+## Alternativas consideradas
+
+- Invalidar sessões somente no logout ou quando expirarem.
+- Invalidar sessões conforme eventos relevantes de segurança e permitir encerramento manual das demais sessões.
+- Invalidar indiscriminadamente todas as sessões em qualquer alteração de perfil.
+
+## Decisão
+
+Adotar invalidação explícita e centralizada pelo backend NestJS, conforme as regras:
+
+| Evento | Comportamento |
+|---|---|
+| Logout normal | Invalidar somente a sessão utilizada. |
+| Alteração autenticada de senha | Invalidar todas as sessões existentes, inclusive a atual; exigir novo login. |
+| Recuperação/redefinição de senha concluída | Invalidar todas as sessões existentes; exigir novo login. |
+| Alteração de e-mail confirmada | Invalidar todas as sessões existentes; exigir novo login com o endereço atualizado. |
+| Bloqueio administrativo da conta | Invalidar todas as sessões e impedir novas autenticações enquanto o bloqueio estiver ativo. |
+| Desativação/encerramento da conta | Invalidar todas as sessões e impedir novos acessos conforme o processo de encerramento de conta e as obrigações pendentes. |
+| Desbloqueio administrativo | Permitir nova autenticação; sessões invalidadas não serão restauradas. |
+| Expiração por inatividade ou limite absoluto | Invalidar a sessão expirada. |
+| Bloqueio temporário por tentativas de autenticação | Impedir novas autenticações durante o bloqueio, sem invalidar por si só sessões já autenticadas. Um bloqueio administrativo por suspeita de comprometimento segue a regra de invalidação geral. |
+| Desativação do perfil público de prestador | Não invalidar a sessão da conta; aplicar somente as restrições funcionais já previstas para o perfil inativo. |
+
+O usuário também poderá encerrar todas as outras sessões de sua conta manualmente, preservando a sessão que está realizando a operação. Não será exigido um painel completo de dispositivos no MVP.
+
+Após autenticação bem-sucedida, o identificador de sessão deverá ser novo, sem reutilizar identificadores anteriores. A validação e a revogação das sessões serão aplicadas no backend; a interface não será fonte de autoridade.
+
+Permanecem válidos os prazos aprovados: 30 minutos de inatividade e duração máxima absoluta de 24 horas desde a criação da sessão.
+
+## Consequências
+
+### Benefícios
+- Reduz a possibilidade de sessões antigas permanecerem válidas após mudanças importantes nas credenciais ou no estado da conta.
+- Permite ao usuário encerrar sessões remotas sem exigir gerenciamento complexo de dispositivos.
+- Mantém a revogação e a autorização sob responsabilidade do NestJS.
+
+### Detalhes técnicos pendentes
+- Estratégia de revogação transacional e propagação imediata da invalidação.
+- Modelagem e endpoint para encerrar as outras sessões.
+- Estratégia de rotação do identificador e proteção contra reutilização.
+- Política operacional de limpeza de sessões expiradas e revogadas.
+- Auditoria dos eventos de criação, renovação, revogação e encerramento de sessões.
+
+Esses detalhes deverão ser definidos na implementação, preservando os comportamentos aprovados neste ADR.
+
+## Revisão
+
+Revisar esta decisão se requisitos de segurança, evidências de implementação ou necessidades operacionais demonstrarem que a política não protege adequadamente as contas.
