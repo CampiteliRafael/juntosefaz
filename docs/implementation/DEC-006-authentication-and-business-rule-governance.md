@@ -14,7 +14,7 @@ Registrar a estratégia de autenticação aprovada e a exigência de aprovação
 ### Autenticação
 
 - Cadastro e login por e-mail e senha.
-- Senhas armazenadas somente por hash seguro; algoritmo e parâmetros serão escolhidos na implementação.
+- Senhas armazenadas somente como hashes Argon2id, gerados no backend NestJS; parâmetros operacionais serão definidos durante a implementação (ADR-0012).
 - Sessão identificada por cookie com atributos HttpOnly, Secure e SameSite.
 - Expiração após 30 minutos de inatividade.
 - Duração máxima absoluta de 24 horas (1 dia) desde a criação da sessão.
@@ -51,7 +51,7 @@ Correções de bugs também exigem aprovação quando a correção modificar o c
 - Parâmetros finais do cookie.
 - Detalhes de transporte do token CSRF, endpoint de obtenção, cabeçalho HTTP, ciclo de renovação e política para requisições sem Origin.
 - Lista final de origens permitidas e configuração CORS.
-- Algoritmo e parâmetros do hash de senha.
+- Parâmetros operacionais do Argon2id para hash de senha.
 - Verificação e recuperação de conta.
 - Limitação de tentativas e políticas de bloqueio.
 - Comunicação Next.js ↔ NestJS.
