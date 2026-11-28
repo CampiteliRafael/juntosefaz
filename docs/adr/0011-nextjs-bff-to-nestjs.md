@@ -61,6 +61,6 @@ Revisar se a aplicação passar a exigir outros clientes além da web, se a topo
 6. Timeout padrão de chamadas ao NestJS: 15 segundos.
 7. Limite geral do corpo da requisição: 1 MB. Uploads terão política específica a definir no módulo correspondente.
 8. Erros serão encaminhados com códigos HTTP relevantes e mensagens seguras; detalhes internos não serão expostos.
-9.. Não haverá repetição automática de operações mutáveis após timeout.
+9. Não haverá repetição automática de operações mutáveis após timeout.
 
 Estes parâmetros substituem as pendências correspondentes da seção anterior. Permanecem para implementação: Route Handlers versus rewrites, URL e topologia interna, configuração de proxy confiável/IP, limites específicos de upload, CORS final e testes de integração.
