@@ -323,7 +323,17 @@ A plataforma terá dois tipos distintos de conta:
 - A política de retenção do pagamento inicial deverá ser apresentada ao cliente antes da contratação e submetida à validação jurídica quanto à sua compatibilidade com a legislação aplicável, especialmente as normas de proteção ao consumidor.
 - Os procedimentos operacionais para executar e acompanhar reembolsos, bem como os critérios de análise de ocorrências, serão detalhados na especificação técnica e após a escolha do gateway.
 
-## 7. Notificações internas
+## 7. Painel administrativo
+
+- A plataforma deverá disponibilizar uma área administrativa protegida por permissões específicas, separadas dos papéis de cliente e prestador.
+- O administrador autorizado poderá consultar usuários, solicitações e contratações para fins de suporte e análise.
+- O administrador poderá consultar ocorrências abertas, visualizar as informações e evidências apresentadas pelas partes e registrar decisões com justificativas.
+- O administrador poderá acompanhar solicitações de reembolso e seus respectivos estados, sem marcar um reembolso como concluído antes da confirmação do gateway.
+- As ações administrativas relevantes, especialmente decisões sobre ocorrências, alterações de estado e acompanhamento de reembolsos, deverão ser registradas em histórico de auditoria com identificação do responsável e data/hora.
+- O acesso às funções administrativas deverá ser validado no back-end; não será suficiente ocultar opções na interface.
+- A criação e gestão de contas administrativas, bem como os níveis detalhados de permissão, serão definidos na especificação técnica.
+
+## 8. Notificações internas
 
 - A plataforma deverá disponibilizar notificações internas para comunicar eventos relevantes aos usuários.
 - No MVP, as notificações serão exibidas dentro da própria plataforma; envio por e-mail, SMS ou push não faz parte do escopo inicial.
@@ -339,7 +349,7 @@ A plataforma terá dois tipos distintos de conta:
   - Solicitação de manifestação em ocorrência, informando o prazo de 48 horas.
 - Cada notificação deverá identificar o evento relacionado e permitir que o usuário acesse o contexto correspondente, respeitando suas permissões.
 
-## 8. Próximos tópicos a especificar
+## 9. Próximos tópicos a especificar
 
 - Requisitos detalhados de autenticação e autorização;
 - Critérios, permissões administrativas e decisões do fluxo de ocorrências;
