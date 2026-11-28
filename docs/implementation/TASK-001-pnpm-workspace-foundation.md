@@ -51,7 +51,7 @@ Arquivos previstos nesta Task:
 
 ## Qualidade e documentação
 
-- [ ] Formatação, lint, typecheck e build pertinentes verificados.
+- [x] Formatação, lint, typecheck e build pertinentes verificados localmente (TASK-004); instalação frozen permanece pendente.
 - [x] Registros da Feature e Task criados.
 - [x] README e guia de ambiente atualizados para refletir o estado real do workspace; comandos de execução permanecem pendentes.
 - [x] Pendências e limitações registradas.
