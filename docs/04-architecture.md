@@ -112,11 +112,18 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 - **Banco de dados:** PostgreSQL.
 - **ORM e migrações:** Prisma ORM e Prisma Migrate.
 
-### 8.2. Pendentes
+### 8.2. Organização do repositório aprovada
+
+- Monorepo com **pnpm workspaces**.
+- Aplicação web em `apps/web` (Next.js).
+- API em `apps/api` (NestJS).
+- `packages/shared` é opcional e só deverá ser criado quando houver contratos, schemas ou utilitários realmente compartilhados.
+- Frontend e backend permanecem aplicações independentes, com responsabilidades e configurações próprias, coordenadas pelo workspace.
+
+### 8.3. Pendentes
 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
 - Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
-- Estratégia de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
 - Estratégia de autenticação e sessão.
 - Necessidade de Redis, filas e worker.
 - Estratégia de hospedagem e deploy.
