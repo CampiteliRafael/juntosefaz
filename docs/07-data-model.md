@@ -1,11 +1,13 @@
 # Modelo de Dados
 
-> Status: modelo conceitual. PostgreSQL foi aprovado como banco relacional. Tipos físicos, nomes de tabelas/colunas, índices e cardinalidades finais serão definidos na modelagem e nas migrações.
+> Status: modelo conceitual. PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. Os registros de sessão também serão persistidos no PostgreSQL. Tipos físicos, nomes de tabelas/colunas, índices e cardinalidades finais serão definidos na modelagem e nas migrações.
 
 ## 1. Tecnologia de persistência aprovada
 
 - **Banco de dados:** PostgreSQL.
-- O uso do PostgreSQL está decidido; ainda não foram escolhidos ORM, query builder, driver, ferramenta de migrações ou versão do servidor.
+- O PostgreSQL está aprovado como banco relacional.
+- Prisma ORM será utilizado como camada de acesso tipada e Prisma Migrate para versionar e aplicar migrações.
+- A versão do servidor e os detalhes físicos do schema serão definidos na implementação.
 - O esquema físico deverá utilizar recursos relacionais e restrições do PostgreSQL quando adequados, com migrações versionadas.
 
 ## 2. Princípios
@@ -20,9 +22,12 @@
 
 ## 3. Entidades conceituais
 
+Os registros de sessão serão persistidos no PostgreSQL. A modelagem física deverá armazenar somente os dados necessários à validação, expiração e revogação da sessão, sem persistir o valor bruto do identificador apresentado no cookie.
+
 | Entidade | Responsabilidade |
 |---|---|
 | User | Identidade, credenciais protegidas, estado da conta e papel |
+| Session | Sessão autenticada do usuário, identificador protegido, validade e encerramento |
 | ClientProfile | Informações específicas do cliente |
 | ProviderProfile | Informações específicas do prestador e disponibilidade |
 | ServiceRequest | Solicitação publicada pelo cliente |
@@ -39,6 +44,7 @@
 
 ```mermaid
 erDiagram
+  USER ||--o{ SESSION : owns
   USER ||--o| CLIENT_PROFILE : has
   USER ||--o| PROVIDER_PROFILE : has
   USER ||--o{ SERVICE_REQUEST : creates
