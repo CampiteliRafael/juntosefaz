@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: especificação inicial. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM, Prisma Migrate, pnpm workspaces e BullMQ com Redis foram aprovados. Comandos, portas, serviços e versões serão preenchidos após a criação dos arquivos de infraestrutura e configuração.
+> Status: configuração inicial do workspace pnpm criada na raiz. Lockfile, manifests das aplicações, comandos executáveis, portas, serviços e infraestrutura permanecem pendentes.
 
 ## 1. Objetivo
 
@@ -13,7 +13,7 @@ O repositório adotará pnpm workspaces com a seguinte organização:
 - `apps/api`: API NestJS.
 - `packages/shared`: opcional, somente para código compartilhado que tenha consumidores reais nos dois lados.
 
-O workspace centralizará a instalação e a coordenação de scripts, mas cada aplicação manterá suas responsabilidades e configurações. O `pnpm-workspace.yaml`, os manifests, o lockfile e os scripts serão criados quando o esqueleto for implementado. A aprovação da estrutura não significa que esses arquivos já existam.
+O workspace centralizará a instalação e a coordenação de scripts, mas cada aplicação manterá suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram criados na branch `feat/001-initial-app-skeleton`, com pnpm 12.18.0 e Node.js 26.13.1. O lockfile ainda precisa ser gerado e validado com a versão fixada. Os manifests de `apps/web` e `apps/api` e os scripts serão criados nas próximas etapas. A existência da configuração raiz não significa que as aplicações estejam prontas.
 
 ## 3. Ambientes
 
@@ -68,7 +68,7 @@ Nenhuma dessas ferramentas foi instalada ou configurada nesta fase documental.
 
 ## 7. Comandos operacionais
 
-Os comandos definitivos serão documentados após a criação dos scripts do projeto:
+Os comandos definitivos serão documentados após a criação e execução dos scripts do projeto. No estado atual, ainda não há scripts de aplicação disponíveis:
 - Instalar dependências.
 - Iniciar infraestrutura.
 - Gerar o Prisma Client.
