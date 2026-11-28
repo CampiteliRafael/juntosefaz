@@ -133,6 +133,7 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Definição do PostgreSQL para persistência de sessões.
 - [x] Definição de BullMQ + Redis para filas assíncronas.
 - [x] Definição documental da estratégia CSRF por token e validação de Origin.
+- [x] Aprovação do estilo arquitetural de monólito modular (ADR-0002).
 - [ ] Esqueleto da aplicação e scripts de qualidade.
 - [ ] Docker Compose e ambiente local.
 - [ ] GitHub Actions executável.
