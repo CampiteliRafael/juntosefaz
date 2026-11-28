@@ -26,6 +26,7 @@ Registrar a estratégia de autenticação aprovada e a exigência de aprovação
 - Verificação de e-mail incluída no MVP, com token/link seguro gerado e validado no backend antes do acesso às funcionalidades principais.
 - Recuperação de senha incluída no MVP, com token/link seguro de uso único e validade limitada.
 - Disponibilização dos links de verificação e recuperação por mecanismo local/simulado no ambiente de desenvolvimento; integração com provedor real de envio de e-mails desativada e fora do MVP.
+- Limitação de tentativas de autenticação com bloqueio temporário progressivo; sem bloqueio permanente automático por tentativas. Os limites e parâmetros operacionais permanecem pendentes (ADR-0013).
 
 ### Governança das regras de negócio
 
@@ -56,7 +57,7 @@ Correções de bugs também exigem aprovação quando a correção modificar o c
 - Lista final de origens permitidas e configuração CORS.
 - Parâmetros operacionais do Argon2id para hash de senha.
 - Detalhes técnicos dos fluxos locais/simulados de verificação de e-mail e recuperação de senha (disponibilização dos links, validade dos tokens e limites de solicitação).
-- Limitação de tentativas e políticas de bloqueio.
+- Parâmetros operacionais da limitação progressiva de tentativas (limites, janela, progressão, duração, escopo e controles contra abuso).
 - Comunicação Next.js ↔ NestJS.
 
 ## Validação documental
