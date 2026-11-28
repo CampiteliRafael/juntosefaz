@@ -34,7 +34,11 @@ Estratégia aprovada: cadastro/login por e-mail e senha e sessão identificada p
 - A interface pode ocultar ações, mas isso nunca substitui autorização no servidor.
 - Credenciais e tokens nunca devem aparecer em respostas, logs ou mensagens de erro.
 
-## 5. Formato de erro
+## 5. Comunicação web por BFF
+
+O navegador acessará a API por meio do BFF/Proxy no Next.js, conforme ADR-0011. O BFF encaminhará as requisições à API NestJS e não será uma segunda camada de regras de negócio ou autorização. O NestJS continuará validando sessão, permissões, dados e operações. O encaminhamento deverá preservar somente os cabeçalhos e cookies necessários ao contrato de sessão e CSRF, com tratamento explícito de cabeçalhos hop-by-hop e dados sensíveis. Os detalhes operacionais e testes de integração serão definidos durante a implementação.
+
+## 6. Formato de erro
 
 O formato final será consolidado na especificação OpenAPI. Como padrão conceitual, erros devem conter:
 - Código estável para tratamento pelo cliente.
@@ -44,17 +48,17 @@ O formato final será consolidado na especificação OpenAPI. Como padrão conce
 
 Não incluir stack traces, SQL, tokens, dados pessoais desnecessários ou detalhes internos de infraestrutura.
 
-## 6. Idempotência e concorrência
+## 7. Idempotência e concorrência
 
 Operações críticas, especialmente criação de tentativa de pagamento e processamento de eventos, devem impedir duplicidade. A estratégia (chave de idempotência, restrição única, transação ou combinação) será especificada no contrato e no modelo de dados.
 
 Conflitos de atualização devem ser detectados e respondidos de forma consistente; não sobrescrever silenciosamente alterações concorrentes.
 
-## 7. Paginação e filtros
+## 8. Paginação e filtros
 
 Listagens devem possuir paginação limitada, ordenação previsível e filtros permitidos explicitamente. O backend deve impor limites máximos e validar os parâmetros. Não aceitar campos arbitrários de ordenação.
 
-## 8. Grupos de recursos previstos
+## 9. Grupos de recursos previstos
 
 A documentação OpenAPI deverá organizar os endpoints por domínio:
 - Autenticação e sessão.
@@ -70,7 +74,7 @@ A documentação OpenAPI deverá organizar os endpoints por domínio:
 
 Os caminhos, métodos, schemas e códigos de resposta serão preenchidos a partir das rotas realmente implementadas, não de suposições.
 
-## 9. Integração Juntos Se Faz
+## 10. Integração Juntos Se Faz
 
 A API interna não deve expor diretamente o contrato do provedor. O backend traduz o contrato interno para a API externa e normaliza as respostas.
 
@@ -81,6 +85,6 @@ A API interna não deve expor diretamente o contrato do provedor. O backend trad
 - A documentação não pode afirmar que aprovação simulada é pagamento real.
 - Recursos de webhook e reembolso não serão descritos como funcionais sem evidência de comportamento externo real.
 
-## 10. Atualização da especificação
+## 11. Atualização da especificação
 
 Toda alteração de endpoint deve atualizar a especificação OpenAPI, exemplos e testes de contrato no mesmo ciclo. A documentação deve refletir a versão implementada. Endpoints planejados devem ser identificados como planejados, nunca apresentados como disponíveis.
