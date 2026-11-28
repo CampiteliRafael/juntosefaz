@@ -39,3 +39,22 @@ Registrar a estratégia aprovada para mitigar ataques CSRF na autenticação bas
 ## Limitações
 
 Este registro documenta uma decisão técnica. Não representa proteção CSRF implementada, auditoria de segurança ou testes executados.
+
+## Complemento aprovado — 2026-11-28
+
+- Token CSRF associado à sessão, válido durante toda a sessão.
+- Nova sessão recebe token novo; logout ou revogação invalida o token anterior.
+- Não haverá renovação a cada requisição.
+- POST, PUT, PATCH e DELETE exigem token válido e `Origin` autorizado.
+- Allowlist explícita por ambiente, sem curingas.
+- Requisições mutáveis sem `Origin` são rejeitadas; não há fallback para `Referer`.
+- O navegador obtém o token por fluxo mediado pelo Next.js; o BFF encaminha o cabeçalho CSRF e preserva o `Origin` original.
+- A API NestJS é privada no MVP e recebe chamadas server-to-server autenticadas por credencial interna.
+
+### Detalhes ainda técnicos
+- Definir endpoint e nome exato do cabeçalho na implementação.
+- Configurar origens concretas por ambiente.
+- Definir CORS de acordo com o acesso same-origin do navegador ao Next.js.
+- Implementar e executar testes unitários, de integração e E2E.
+
+A estratégia está aprovada documentalmente; proteção CSRF ainda não foi implementada nem testada.

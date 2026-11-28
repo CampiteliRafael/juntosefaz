@@ -59,3 +59,23 @@ Esses detalhes deverão ser definidos antes ou durante o planejamento técnico d
 ## Revisão
 
 Revisar esta decisão se requisitos de segurança, implantação ou integração demonstrarem que a estratégia escolhida não atende adequadamente à aplicação.
+
+## Complemento aprovado — 2026-11-28
+
+### Cookie
+- `HttpOnly`: habilitado.
+- `SameSite=Lax`.
+- `Path=/`.
+- Atributo `Domain`: omitido.
+- `Secure`: habilitado em produção/HTTPS; desabilitado somente no desenvolvimento local servido por HTTP.
+- O backend mantém os limites de 30 minutos de inatividade e 24 horas de duração absoluta.
+
+### Verificação e recuperação
+- Token de verificação de e-mail válido por 24 horas.
+- Token de recuperação de senha válido por 30 minutos.
+- Ambos de uso único; invalidados após uso. Um novo token invalida o anterior do mesmo fluxo.
+- Armazenar somente hash/representação protegida do token.
+- Links disponibilizados somente por mecanismo restrito ao ambiente de desenvolvimento, sem exposição em respostas públicas da API ou logs comuns.
+- Envio real por provedor de e-mail permanece fora do MVP.
+
+Os detalhes operacionais acima substituem as pendências correspondentes descritas anteriormente nesta ADR. Parâmetros Argon2id, limpeza/rotação técnica de sessões e limites específicos contra abuso ainda serão definidos na implementação.

@@ -55,3 +55,18 @@ Esses detalhes deverão ser definidos na implementação, preservando os comport
 ## Revisão
 
 Revisar esta decisão se requisitos de segurança, evidências de implementação ou necessidades operacionais demonstrarem que a política não protege adequadamente as contas.
+
+## Complemento aprovado — 2026-11-28
+
+Os parâmetros do cookie que acompanham esta política foram definidos:
+
+- `HttpOnly` habilitado.
+- `SameSite=Lax`.
+- `Path=/`.
+- Sem atributo `Domain`.
+- `Secure` habilitado em produção/HTTPS e desabilitado somente no desenvolvimento local por HTTP.
+- Inatividade máxima de 30 minutos e duração absoluta máxima de 24 horas.
+
+A política de invalidação por evento, o encerramento das outras sessões preservando a atual e a exigência de novo identificador após autenticação permanecem conforme a decisão principal desta ADR.
+
+Continuam pendentes somente os detalhes técnicos de revogação transacional/imediata, endpoint de encerramento das outras sessões, rotação/anti-reuso e limpeza de registros. Nenhum desses detalhes altera a política de negócio ou amplia o escopo funcional aprovado.

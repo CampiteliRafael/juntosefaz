@@ -161,3 +161,17 @@ Revisar este documento quando uma mudança:
 - Afetar consistência de pagamentos, idempotência ou auditoria.
 
 A arquitetura deve refletir o código existente. Propostas futuras devem estar identificadas como propostas.
+
+## 8.3. Decisões complementares aprovadas em 2026-11-28
+
+- O navegador acessa somente o Next.js; o BFF encaminha chamadas server-to-server ao NestJS.
+- A API NestJS permanece privada na rede interna no MVP. A comunicação interna utiliza credencial compartilhada em variáveis de ambiente, não exposta ao navegador.
+- O BFF encaminha somente os elementos necessários: cookie de sessão, resposta `Set-Cookie`, `Origin` original e cabeçalho CSRF. Não confia em cabeçalhos de identidade fornecidos pelo navegador.
+- Timeout padrão Next.js → NestJS: 15 segundos. Limite geral do corpo: 1 MB; uploads de anexos terão política própria definida na implementação.
+- O NestJS aplica validação definitiva, autenticação, autorização, CSRF e regras de negócio. A validação antecipada no Next.js não substitui a do backend.
+- Cookie: `HttpOnly`, `SameSite=Lax`, `Path=/`, sem `Domain`; `Secure` em produção/HTTPS e desativado apenas no HTTP local.
+- A allowlist de `Origin` é explícita por ambiente. Requisições mutáveis sem `Origin` válido são rejeitadas, sem fallback para `Referer`.
+- API REST/JSON versionada em `/api/v1`, com contrato documentado em Swagger/OpenAPI.
+- Rate limiting geral inicial: 100 requisições/minuto/IP; paginação padrão de 20 e máximo de 100 registros por página.
+
+Estes parâmetros registram decisões aprovadas, não implementação concluída. Permanecem para implementação os detalhes de Route Handlers versus rewrites, configuração concreta da rede/proxy confiável, CORS conforme a topologia, limites específicos de anexos, parâmetros de Argon2id e demais itens operacionais não decididos.

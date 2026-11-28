@@ -118,3 +118,41 @@ Segurança deverá ser revisada em:
 - Testes de operações financeiras, idempotência e concorrência.
 
 Este documento não representa certificação ou auditoria formal de segurança.
+
+## 9. Parâmetros complementares aprovados em 2026-11-28
+
+### Cookies e sessões
+- Cookie com `HttpOnly`, `SameSite=Lax`, `Path=/` e sem atributo `Domain`.
+- `Secure` habilitado em produção/HTTPS; pode ser desabilitado somente no desenvolvimento local por HTTP.
+- Expiração por inatividade de 30 minutos e duração absoluta máxima de 24 horas, controladas pelo NestJS.
+
+### Verificação de e-mail e recuperação
+- Token de verificação de e-mail: validade de 24 horas.
+- Token de recuperação de senha: validade de 30 minutos.
+- Ambos são de uso único e invalidados após utilização. A emissão de novo token invalida o anterior do mesmo fluxo.
+- Persistir somente representação protegida do token, nunca o valor original.
+- Links acessíveis somente por mecanismo restrito ao ambiente local de desenvolvimento; não os incluir em respostas públicas da API nem em logs comuns.
+- Não haverá envio real por provedor de e-mail no MVP.
+
+### CSRF e origem
+- Token CSRF associado à sessão e válido durante a sessão. Nova sessão recebe token novo; logout ou revogação invalida o token anterior.
+- POST, PUT, PATCH e DELETE exigem token válido e `Origin` permitido.
+- `Origin` deve corresponder a allowlist explícita por ambiente, sem curingas.
+- Requisições mutáveis sem `Origin` são rejeitadas; não há fallback automático para `Referer`.
+
+### BFF e API
+- O navegador acessa somente o Next.js; o BFF encaminha chamadas server-to-server ao NestJS.
+- A API NestJS será privada na rede interna no MVP.
+- A comunicação interna exige credencial compartilhada configurada em variável de ambiente, não exposta ao navegador, logs ou repositório.
+- Encaminhar somente cookies e cabeçalhos necessários, preservando `Origin` original e token CSRF. Não confiar em cabeçalhos de identidade enviados pelo cliente.
+- Timeout padrão: 15 segundos; limite geral do corpo: 1 MB. Uploads têm limites próprios a definir na implementação.
+- Rate limiting geral: 100 requisições/minuto/IP; excesso retorna HTTP 429. Rotas de autenticação e tokens mantêm limites específicos.
+- Paginação: padrão de 20 e máximo de 100 registros por página, processada no backend.
+
+### Auditoria e alertas
+- Gerar alerta para 5 tentativas negadas em 5 minutos e alerta de prioridade elevada para 10 tentativas negadas em 15 minutos.
+- A contagem é independente por usuário e por IP.
+- Registrar alertas no PostgreSQL e disponibilizá-los na área administrativa, sem notificações externas no MVP.
+- A política progressiva de bloqueio temporário permanece definida no ADR-0013; parâmetros numéricos de progressão que não estejam expressos nesta documentação não devem ser presumidos.
+
+Os parâmetros acima são decisões aprovadas, não evidência de implementação ou auditoria concluída.

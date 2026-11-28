@@ -88,3 +88,17 @@ A API interna não deve expor diretamente o contrato do provedor. O backend trad
 ## 11. Atualização da especificação
 
 Toda alteração de endpoint deve atualizar a especificação OpenAPI, exemplos e testes de contrato no mesmo ciclo. A documentação deve refletir a versão implementada. Endpoints planejados devem ser identificados como planejados, nunca apresentados como disponíveis.
+
+## 12. Decisões complementares aprovadas para o MVP
+
+- API REST com JSON, prefixo `/api/v1`, documentada com Swagger/OpenAPI.
+- O NestJS é a autoridade para DTOs e validação. Propriedades não permitidas devem ser rejeitadas. Validação no Next.js é somente antecipada.
+- Rate limiting geral: 100 requisições por minuto por IP, com HTTP 429 ao exceder. Rotas de autenticação, verificação e recuperação mantêm seus controles específicos.
+- Paginação processada no backend: padrão de 20 registros e máximo de 100 por página. Filtros, ordenação permitida e autorização são aplicados antes da paginação.
+- Timeout padrão do BFF para chamadas ao NestJS: 15 segundos.
+- Limite geral do corpo: 1 MB. Uploads de arquivos/anexos não estão cobertos por exceção implícita; terão política específica quando o módulo for implementado.
+- Erros devem usar códigos HTTP apropriados e formato estruturado. O BFF preserva status relevantes; detalhes internos, stack traces e consultas SQL não podem ser expostos.
+- Requisições mutáveis autenticadas exigem token CSRF e `Origin` autorizado; ausência de `Origin` é rejeitada. O BFF preserva o `Origin` original e o cabeçalho CSRF no encaminhamento.
+- O navegador chama somente o BFF Next.js. A API NestJS é privada no MVP e recebe chamadas server-to-server autenticadas por credencial interna.
+
+Os detalhes exatos dos schemas OpenAPI, DTOs, cabeçalhos, endpoints e limites específicos de anexos serão definidos junto à implementação. Esta seção não declara endpoints implementados.

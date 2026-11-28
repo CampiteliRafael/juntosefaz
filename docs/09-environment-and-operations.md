@@ -113,3 +113,20 @@ Nunca resolver falhas removendo validações ou desativando testes sem registrar
 ## 10. Atualização
 
 Toda mudança de runtime, dependência, serviço, variável, porta, migração ou comando deve atualizar este guia e o README no mesmo ciclo.
+
+## 11. Decisões complementares de comunicação e configuração
+
+As seguintes configurações foram aprovadas para orientar a implementação:
+
+- A API NestJS não será exposta publicamente no MVP; deverá ser acessível ao Next.js pela rede interna.
+- Next.js → NestJS utilizará credencial interna configurada por variável de ambiente, nunca exposta ao cliente, registrada em logs ou versionada.
+- A URL interna da API e a credencial de comunicação serão configurações exclusivas do servidor.
+- Timeout padrão entre BFF e API: 15 segundos.
+- Limite geral de corpo das requisições: 1 MB. Uploads de anexos exigirão limites próprios definidos na implementação.
+- Cookie: `HttpOnly`, `SameSite=Lax`, `Path=/`, sem `Domain`; `Secure` em produção/HTTPS e desativado somente para desenvolvimento HTTP local.
+- Allowlist de `Origin` explícita por ambiente; não usar curingas.
+- O BFF deverá preservar os cabeçalhos/cookies necessários ao contrato de sessão e CSRF e remover cabeçalhos hop-by-hop ou não confiáveis.
+- Rate limiting geral: 100 requisições/minuto/IP; controles específicos de autenticação e tokens são independentes.
+- Os links locais de verificação de e-mail e recuperação de senha deverão ser disponibilizados somente por mecanismo restrito ao ambiente de desenvolvimento, sem respostas públicas da API ou logs comuns.
+
+Os nomes finais das variáveis, portas, topologia de rede, configuração de proxy confiável e comandos serão definidos quando a infraestrutura for criada. Nenhum serviço ou variável é considerado implementado nesta fase.

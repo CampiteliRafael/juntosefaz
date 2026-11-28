@@ -46,3 +46,17 @@ Esta ADR registra a estratégia aprovada, não uma implementação concluída.
 ## Revisão
 
 Revisar a decisão se a arquitetura de comunicação entre Next.js e NestJS, o modelo de cookies ou os requisitos de implantação demonstrarem necessidade de ajuste.
+
+## Complemento aprovado — 2026-11-28
+
+- O token CSRF permanece válido durante a sessão autenticada.
+- Cada nova sessão recebe um token novo.
+- Logout ou revogação da sessão invalida o token associado.
+- Não haverá renovação a cada requisição.
+- O token será obtido pelo navegador por fluxo mediado pelo Next.js/BFF e enviado em cabeçalho próprio nas operações mutáveis.
+- POST, PUT, PATCH e DELETE exigem token válido e `Origin` autorizado.
+- A allowlist de origens será explícita e configurada por ambiente; não serão usados curingas.
+- Requisições mutáveis sem `Origin` serão rejeitadas; não haverá fallback para `Referer`.
+- O BFF preservará o `Origin` original do navegador e o cabeçalho CSRF ao encaminhar a chamada ao NestJS.
+
+Permanecem para implementação a escolha do endpoint e nome do cabeçalho, a lista concreta de origens por ambiente e os testes. A configuração CORS deverá refletir o fato de que o navegador acessa o Next.js na mesma origem e não a API privada diretamente.
