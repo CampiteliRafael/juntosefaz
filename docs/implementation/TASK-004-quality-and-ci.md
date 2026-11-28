@@ -57,7 +57,7 @@ Arquivos atualizados:
 
 Arquivos atualizados:
 - README.md com comandos comuns e resultados locais validados.
-- docs/09-environment-and-operations.md com comandos operacionais.
+- docs/09-environment-and-operations.md com comandos operacionais e resultados de validação local.
 
 Validação local realizada em 2026-11-28 pelo responsável pelo projeto: `pnpm format:check` e `pnpm lint` concluíram sem erros; `pnpm typecheck` concluiu para web e API; `pnpm test` aprovou 1 arquivo e 1 teste; `pnpm build` compilou Next.js e NestJS sem erros. `pnpm format` foi executado para aplicar o padrão de formatação.
 
