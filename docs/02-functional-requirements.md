@@ -567,6 +567,17 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - Preservar o conteúdo original e os metadados para auditoria, sem exclusão ou alteração silenciosa.
 - Registrar o administrador responsável, data/hora, justificativa e conteúdo afetado por cada ação de moderação.
 
+### 7.5. Atribuição e responsabilidade por ocorrências
+
+- Cada ocorrência em análise deverá possuir um administrador responsável principal, encarregado de conduzir as atividades administrativas e acompanhar os prazos.
+- O SUPER_ADMIN poderá atribuir ou reatribuir ocorrências a administradores ativos.
+- A substituição do responsável também poderá ocorrer quando necessária por indisponibilidade, impedimento ou conflito de interesse, respeitando as permissões administrativas.
+- Toda atribuição ou reatribuição deverá registrar o responsável anterior, o novo responsável, quem realizou a alteração, data/hora e justificativa.
+- O administrador responsável poderá conduzir a análise, solicitar esclarecimentos e preparar o registro da decisão dentro de suas permissões.
+- A revisão de uma decisão deverá ser atribuída preferencialmente a administrador diferente daquele que proferiu a decisão original.
+- A atribuição de uma ocorrência não limitará o acesso de outros administradores autorizados quando a atuação for necessária, e todas as ações deverão permanecer auditadas.
+- A desativação de uma conta administrativa não poderá deixar ocorrências sem responsável; o SUPER_ADMIN deverá poder reatribuí-las.
+
 ### 7.4. Níveis e permissões administrativas
 
 - A plataforma terá dois níveis administrativos: ADMIN e SUPER_ADMIN.
