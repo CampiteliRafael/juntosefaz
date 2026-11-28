@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-> **Status:** esqueleto técnico em andamento. A aplicação web Next.js foi instalada e validada localmente (typecheck, build e smoke test HTTP). A validação determinística do workspace/lockfile, a API, as ferramentas centralizadas de qualidade e a CI ainda estão pendentes.
+> **Status:** esqueleto técnico em andamento. A aplicação web Next.js foi instalada e validada localmente (typecheck, build e smoke test HTTP). A validação determinística do workspace/lockfile, a validação local da API NestJS, as ferramentas centralizadas de qualidade e a CI ainda estão pendentes.
 
 ## 1. Visão do produto
 
@@ -66,7 +66,7 @@ Os documentos identificam explicitamente o que já foi decidido e o que depende 
 Foram aprovados:
 - **Linguagem:** TypeScript no frontend e no backend.
 - **Frontend:** Next.js (baseado em React).
-- **Backend/API:** NestJS.
+- **Backend/API:** NestJS 12.6.3 (TypeScript 6.0.3).
 - **Banco de dados:** PostgreSQL.
 - **ORM e migrações:** Prisma ORM e Prisma Migrate.
 - **Filas:** BullMQ com Redis.
@@ -104,7 +104,7 @@ Pré-requisitos aprovados:
 
 A configuração raiz do workspace está presente em `package.json`, `pnpm-workspace.yaml` e `.node-version`. O lockfile ainda precisa ser gerado/validado com pnpm 12.18.0; portanto, a instalação determinística permanece pendente.
 
-A estrutura inicial da aplicação Next.js está em `apps/web`. Após instalar as dependências no workspace, os scripts disponíveis são:
+A estrutura inicial da aplicação Next.js está em `apps/web`. A API NestJS está sendo estruturada em `apps/api`, com prefixo técnico `/api/v1` e endpoint provisório de status. A execução local da API ainda aguarda instalação e validação. Após instalar as dependências no workspace, os scripts web disponíveis são:
 
 ```bash
 pnpm --filter @juntosefaz/web dev
@@ -113,7 +113,7 @@ pnpm --filter @juntosefaz/web build
 pnpm --filter @juntosefaz/web start
 ```
 
-Esses comandos estão declarados nos manifests, mas ainda aguardam execução local para validação. A API NestJS e a infraestrutura local ainda não foram criadas.
+Os comandos web foram executados localmente: typecheck e build aprovados, e smoke test HTTP com `GET / 200`. Os scripts da API estão declarados e aguardam validação local. A infraestrutura local ainda não foi criada.
 
 ## 7. Qualidade e integração contínua
 
@@ -165,9 +165,10 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Definição documental da política de invalidação e gerenciamento de sessões (ADR-0014).
 - [x] Aprovação do estilo arquitetural de monólito modular (ADR-0002).
 - [x] Configuração inicial do workspace pnpm (manifesto raiz, workspace yaml, versão Node.js e `.gitignore`).
-- [x] Estrutura inicial da aplicação web Next.js criada (execução e build ainda pendentes).
+- [x] Estrutura inicial da aplicação web Next.js criada e validada localmente (typecheck, build e smoke test HTTP).
 - [ ] Lockfile e instalação determinística do workspace.
-- [ ] API NestJS, scripts comuns de qualidade e validação integrada.
+- [ ] Validação local da API NestJS.
+- [ ] Scripts comuns de qualidade e validação integrada.
 - [ ] Docker Compose e ambiente local.
 - [ ] GitHub Actions executável.
 - [ ] Implementação e testes do MVP.
