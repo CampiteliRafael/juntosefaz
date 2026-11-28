@@ -76,7 +76,7 @@ O diagrama representa responsabilidades lógicas, não uma topologia de implanta
 - O adaptador do gateway converte o contrato interno para o formato externo e normaliza respostas.
 - A credencial `JUNTOS_SE_FAZ_API_TOKEN` existe somente no backend.
 - O PostgreSQL da aplicação é a fonte persistente do histórico, inclusive porque o Staging não persiste pagamentos.
-- Os registros de sessão serão persistidos no PostgreSQL; o NestJS valida e gerencia as sessões, com acesso à persistência integrado ao Prisma.
+- Os registros de sessão serão persistidos no PostgreSQL; o NestJS valida e gerencia as sessões, com acesso à persistência integrado ao Prisma. A sessão expira após 30 minutos de inatividade e possui duração máxima absoluta de 24 horas desde sua criação; atividade válida renova o prazo de inatividade, sem estender o limite absoluto.
 - BullMQ utilizará Redis para coordenar filas e workers. Redis não armazenará sessões nem substituirá o PostgreSQL como fonte de verdade dos dados e estados de negócio.
 - Jobs deverão tolerar repetição e falhas. Resultados relevantes ao negócio devem ser persistidos no PostgreSQL; publicação e gravação devem ser coordenadas para evitar inconsistências.
 - O Prisma é a ferramenta aprovada para mapear o modelo de dados da aplicação para PostgreSQL e gerar o cliente tipado utilizado pela camada de persistência.
@@ -136,7 +136,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
 - Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
-- Detalhes de armazenamento, expiração e renovação das sessões; parâmetros finais do cookie; proteção CSRF/CORS; algoritmo e parâmetros do hash; verificação e recuperação de conta.
+- Detalhes técnicos de renovação do identificador e revogação/limpeza das sessões; parâmetros finais do cookie; proteção CSRF/CORS; algoritmo e parâmetros do hash; verificação e recuperação de conta.
 - Topologia de execução dos workers, políticas de retry/backoff, retenção de jobs, monitoramento e eventual uso de outbox.
 - Estratégia de hospedagem e deploy.
 - Ferramentas de testes unitários, integração e E2E.
