@@ -13,7 +13,7 @@ O repositório adotará pnpm workspaces com a seguinte organização:
 - `apps/api`: API NestJS.
 - `packages/shared`: opcional, somente para código compartilhado que tenha consumidores reais nos dois lados.
 
-O workspace centralizará a instalação e a coordenação de scripts, mas cada aplicação manterá suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram criados na branch `feat/001-initial-app-skeleton`, com pnpm 12.18.0 e Node.js 26.13.1. O lockfile ainda precisa ser gerado e validado com a versão fixada. Os manifests de `apps/web` e `apps/api` e os scripts serão criados nas próximas etapas. A existência da configuração raiz não significa que as aplicações estejam prontas.
+O workspace centralizará a instalação e a coordenação de scripts, mas cada aplicação manterá suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. O lockfile ainda precisa ser gerado e validado com a versão fixada. Os manifests de `apps/web` e `apps/api` e os scripts serão criados nas próximas etapas. A existência da configuração raiz não significa que as aplicações estejam prontas.
 
 ## 3. Ambientes
 
