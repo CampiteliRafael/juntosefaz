@@ -1,0 +1,64 @@
+# DEC-006 — Estratégia inicial de autenticação e governança de regras de negócio
+
+- **Estado:** DONE (decisão documental)
+- **Data:** 2026-11-28
+- **Requisitos relacionados:** autenticação, sessão, autorização e proteção das regras de negócio
+- **Dependências:** ADR-0008; definições de produto e requisitos funcionais
+
+## Objetivo
+
+Registrar a estratégia de autenticação aprovada e a exigência de aprovação explícita antes de qualquer alteração de código que possa afetar regras de negócio.
+
+## Decisões aprovadas
+
+### Autenticação
+
+- Cadastro e login por e-mail e senha.
+- Senhas armazenadas somente por hash seguro; algoritmo e parâmetros serão escolhidos na implementação.
+- Sessão identificada por cookie com atributos HttpOnly, Secure e SameSite.
+- Next.js responsável pelas interfaces de autenticação.
+- NestJS responsável por autenticar, validar sessões e aplicar autorização no backend.
+
+### Governança das regras de negócio
+
+Nenhuma alteração de código que possa modificar, afetar, enfraquecer, ampliar, restringir ou reinterpretar uma regra de negócio poderá ser implementada sem comunicação prévia e aprovação explícita do responsável pelo projeto.
+
+O procedimento obrigatório é:
+
+1. Identificar a regra de negócio potencialmente afetada.
+2. Explicar o comportamento atual, a mudança proposta, a motivação, os impactos e os cenários de risco.
+3. Apresentar a alteração planejada e, quando útil, alternativas.
+4. Aguardar aprovação explícita antes de modificar o código afetado.
+5. Implementar somente o escopo aprovado e validar os comportamentos com testes de regressão.
+6. Atualizar requisitos, documentação e registro de implementação quando aplicável.
+
+Se durante uma tarefa surgir um impacto de negócio não identificado inicialmente, interromper a parte afetada, comunicar o impacto e solicitar aprovação. Trabalho técnico independente que não altere nem comprometa o comportamento de negócio poderá prosseguir, desde que permaneça dentro do escopo autorizado.
+
+Na dúvida sobre se uma alteração afeta uma regra de negócio, tratá-la como potencialmente impactante e pedir aprovação antes de prosseguir.
+
+Exemplos de áreas protegidas incluem estados e transições, permissões e elegibilidade, cálculos e valores, etapas de pagamento, aceite e cancelamento, prazos, notificações com efeito no fluxo e critérios de conclusão. A lista é ilustrativa, não limitante.
+
+Correções de bugs também exigem aprovação quando a correção modificar o comportamento observável ou a interpretação de uma regra. Uma refatoração que preserve o comportamento pode seguir o escopo técnico aprovado, mas deve ter equivalência validada por testes adequados.
+
+## Itens ainda pendentes
+
+- Armazenamento, expiração e renovação das sessões.
+- Parâmetros finais do cookie.
+- Estratégia CSRF e configuração CORS.
+- Algoritmo e parâmetros do hash de senha.
+- Verificação e recuperação de conta.
+- Limitação de tentativas e políticas de bloqueio.
+- Comunicação Next.js ↔ NestJS.
+
+## Validação documental
+
+- [x] Aprovação explícita da estratégia geral de autenticação.
+- [x] Aprovação explícita da regra de governança de alterações de negócio.
+- [x] ADR-0008 criado e indexado.
+- [x] Documentos de arquitetura, segurança, API e processo revisados.
+- [ ] Implementação da autenticação — ainda não iniciada.
+- [ ] Testes automatizados — ainda não aplicáveis, pois não há código implementado.
+
+## Limitações
+
+Este registro documenta decisões. Não representa autenticação implementada, testes executados ou aplicação configurada.
