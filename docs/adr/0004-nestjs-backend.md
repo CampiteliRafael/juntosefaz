@@ -21,7 +21,7 @@ Adotar **NestJS** como framework da API/backend, utilizando **TypeScript**.
 
 O Next.js permanece responsável pela aplicação web frontend. O NestJS será responsável pela API e pelas regras de negócio do servidor. A comunicação entre frontend e backend ocorrerá por contratos HTTP a serem definidos e documentados.
 
-Esta decisão não define ainda banco de dados, ORM ou ferramenta de migrações, gerenciador de pacotes, estratégia de monorepo, autenticação detalhada, hospedagem, necessidade de Redis/filas/worker ou eventual BFF/proxy.
+As decisões posteriores definiram banco de dados, ORM, gerenciador de pacotes, monorepo, autenticação e BFF/Proxy em ADRs próprios. A versão-base de implementação está registrada abaixo; decisões de infraestrutura e detalhes operacionais continuam nos documentos especializados.
 
 ## Consequências
 
@@ -41,3 +41,22 @@ Esta decisão não define ainda banco de dados, ORM ou ferramenta de migrações
 ## Revisão
 
 Revisar esta decisão se a implementação ou os requisitos demonstrarem que o framework cria complexidade desproporcional, limitações técnicas relevantes ou incompatibilidade com requisitos do desafio.
+
+## Baseline de implementação — 2026-11-28
+
+- NestJS: **12.6.3**.
+- Nest CLI: **12.0.15**.
+- Nest Schematics: **12.0.17**.
+- TypeScript: **6.0.3**.
+- Node.js: **26.13.1**, versão já aprovada para o monorepo.
+- Módulos: ESM com resolução `NodeNext`.
+- Adaptador HTTP inicial: `@nestjs/platform-express`.
+
+A escolha da linha 12 considera que é a versão major ativa atual do NestJS em 2026-11-28. O Node.js 26 satisfaz os requisitos atuais da aplicação e dos geradores oficiais. A versão 12 do NestJS utiliza pacotes ESM e requer TypeScript 6 nas ferramentas de scaffolding. As versões acima são a baseline técnica da TASK-003; alterações futuras devem ser avaliadas e registradas, não atualizadas silenciosamente.
+
+Referências oficiais consultadas:
+- https://docs.nestjs.com/faq/versions
+- https://docs.nestjs.com/migration-guide
+- https://github.com/nestjs/nest/releases
+- https://www.npmjs.com/package/@nestjs/cli
+- https://www.npmjs.com/package/@nestjs/schematics
