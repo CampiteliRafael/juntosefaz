@@ -29,7 +29,7 @@ Fora do escopo desta Feature:
 - [x] Aplicação Next.js inicializável e compilável (typecheck, build e smoke test local registrados na TASK-002).
 - [x] API NestJS inicializável e compilável (typecheck, build e smoke test local registrados na TASK-003).
 - [x] Scripts reais de formatação, lint, typecheck e testes declarados na raiz e validados localmente (TASK-004).
-- [ ] GitHub Actions executando as verificações aplicáveis em PR (workflow criado; primeira execução ainda pendente de validação).
+- [x] Workflow GitHub Actions executando as verificações configuradas (execução bem-sucedida no push da `main`; gatilho de Pull Request configurado).
 - [x] README e guias de ambiente/testes atualizados com os comandos e resultados verificados.
 
 ## Cenários de validação integrada
@@ -39,7 +39,7 @@ Fora do escopo desta Feature:
 | Lockfile versionado | Preparação técnica | Revisão | Aprovado | `pnpm-lock.yaml` versionado na `main`, commit `796dec7` |
 | Instalação determinística do workspace | Preparação técnica | Integração | Aprovado | `pnpm install --frozen-lockfile` passou em 2026-11-28 com pnpm 12.18.0 e reconheceu os 3 projetos |
 | Build das aplicações web e API | Preparação técnica | Integração | Aprovado | `pnpm build` executou os builds Next.js e NestJS em sequência, sem erros, em 2026-11-28 |
-| Verificações automatizadas no PR | Qualidade | CI | Pendente | Workflow `.github/workflows/ci.yml` criado; primeira execução no GitHub ainda não validada |
+| Verificações automatizadas | Qualidade | CI | Aprovado | Run #11 do GitHub Actions concluído com sucesso no commit `686ce2a`; workflow também possui gatilho para Pull Requests |
 
 ## Verificações da Feature
 
@@ -55,4 +55,4 @@ Fora do escopo desta Feature:
 - TASK-001 está DONE: lockfile versionado no commit `796dec7` e instalação `pnpm install --frozen-lockfile` aprovada em 2026-11-28.
 - TASK-002 está DONE: instalação local confirmada com pnpm 12.18.0, typecheck e build aprovados, e smoke test local com `GET / 200`. Lint/Prettier ficam para TASK-004.
 - TASK-003 está DONE: estrutura NestJS 12.6.3 criada em `apps/api`; instalação local com pnpm 12.18.0, typecheck, build e smoke test HTTP foram confirmados pelo responsável em 2026-11-28.
-- As verificações locais de qualidade e os builds web/API foram executados em 2026-11-28, conforme TASK-004. A validação integrada completa da Feature permanece pendente pela execução bem-sucedida da CI e pelos demais critérios de aceite.
+- As verificações locais de qualidade e os builds web/API foram executados em 2026-11-28, conforme TASK-004. A validação integrada da Feature permanece pendente pela confirmação de execução em Pull Request e pela revisão final dos critérios de aceite.
