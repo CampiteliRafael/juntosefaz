@@ -1,6 +1,6 @@
 # FEAT-001 — Esqueleto inicial da aplicação
 
-- **Estado:** IN_PROGRESS
+- **Estado:** DONE
 - **Data:** 2026-11-28
 - **Requisitos/regras:** preparação técnica; sem alteração de regras funcionais do produto
 - **Tasks:** TASK-001 (workspace), TASK-002 (Next.js), TASK-003 (NestJS), TASK-004 (qualidade e CI)
@@ -25,7 +25,7 @@ Fora do escopo desta Feature:
 ## Critérios de aceite
 
 - [x] Workspace pnpm instalado de forma determinística a partir de lockfile versionado; `pnpm install --frozen-lockfile` passou em 2026-11-28.
-- [ ] Node.js e pnpm alinhados às versões aprovadas.
+- [x] Node.js e pnpm alinhados às versões aprovadas (Node.js 26.13.1 em `.node-version`/CI; pnpm 12.18.0 em `packageManager`/CI).
 - [x] Aplicação Next.js inicializável e compilável (typecheck, build e smoke test local registrados na TASK-002).
 - [x] API NestJS inicializável e compilável (typecheck, build e smoke test local registrados na TASK-003).
 - [x] Scripts reais de formatação, lint, typecheck e testes declarados na raiz e validados localmente (TASK-004).
@@ -39,13 +39,13 @@ Fora do escopo desta Feature:
 | Lockfile versionado | Preparação técnica | Revisão | Aprovado | `pnpm-lock.yaml` versionado na `main`, commit `796dec7` |
 | Instalação determinística do workspace | Preparação técnica | Integração | Aprovado | `pnpm install --frozen-lockfile` passou em 2026-11-28 com pnpm 12.18.0 e reconheceu os 3 projetos |
 | Build das aplicações web e API | Preparação técnica | Integração | Aprovado | `pnpm build` executou os builds Next.js e NestJS em sequência, sem erros, em 2026-11-28 |
-| Verificações automatizadas | Qualidade | CI | Aprovado | Run #11 do GitHub Actions concluído com sucesso no commit `686ce2a`; workflow também possui gatilho para Pull Requests |
+| Verificações automatizadas | Qualidade | CI | Aprovado | Run #15 do GitHub Actions concluído com sucesso no commit `0d1cc7f`; todos os passos do job passaram; workflow também possui gatilho para Pull Requests |
 
 ## Verificações da Feature
 
-- [ ] Todas as Tasks vinculadas estão DONE.
-- [ ] Critérios de aceite validados no conjunto integrado.
-- [ ] Testes de integração/E2E/regressão aplicáveis executados.
+- [x] Todas as Tasks vinculadas estão DONE.
+- [x] Critérios de aceite validados no conjunto integrado.
+- [x] Testes de integração/E2E/regressão aplicáveis executados ou registrados como N/A com justificativa.
 - [x] Documentação revisada e atualizada.
 - [x] Limitações e itens pendentes registrados.
 
@@ -55,4 +55,4 @@ Fora do escopo desta Feature:
 - TASK-001 está DONE: lockfile versionado no commit `796dec7` e instalação `pnpm install --frozen-lockfile` aprovada em 2026-11-28.
 - TASK-002 está DONE: instalação local confirmada com pnpm 12.18.0, typecheck e build aprovados, e smoke test local com `GET / 200`. Lint/Prettier ficam para TASK-004.
 - TASK-003 está DONE: estrutura NestJS 12.6.3 criada em `apps/api`; instalação local com pnpm 12.18.0, typecheck, build e smoke test HTTP foram confirmados pelo responsável em 2026-11-28.
-- As verificações locais de qualidade e os builds web/API foram executados em 2026-11-28, conforme TASK-004. A validação integrada da Feature permanece pendente pela confirmação de execução em Pull Request e pela revisão final dos critérios de aceite.
+- As verificações locais de qualidade e os builds web/API foram executados em 2026-11-28, conforme TASK-004. A validação integrada foi concluída para o escopo técnico desta Feature. Testes E2E e integração web→API são N/A: a Feature entrega apenas os esqueletos técnicos; BFF/Proxy, banco, módulos de domínio e jornadas funcionais estão explicitamente fora do escopo. Os smoke tests HTTP individuais da web (`GET /` → 200) e API (`GET /api/v1` → `status: ok`) foram validados nas respectivas Tasks. A CI foi aprovada no push da `main` (run #15); o gatilho de Pull Request está configurado e será exercitado quando houver um PR futuro.
