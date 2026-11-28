@@ -21,7 +21,7 @@ Incluído:
 Fora do escopo nesta etapa:
 - Testes de domínio, integração com banco/Redis e E2E, pois ainda não há funcionalidades ou infraestrutura implementadas.
 - Testes de UI com browser/DOM, pois a página web atual é somente um placeholder sem comportamento próprio.
-- Workflow GitHub Actions executável enquanto não houver lockfile versionado, conforme docs/08-testing-and-ci.md.
+- Workflow GitHub Actions executável enquanto a instalação frozen do lockfile não estiver validada, conforme docs/08-testing-and-ci.md.
 - Alterações em regras de negócio.
 
 ## Critérios de conclusão
@@ -38,7 +38,7 @@ Fora do escopo nesta etapa:
 - [x] Typecheck e builds das duas aplicações revalidados após a configuração.
 - [ ] Instalação frozen validada (TASK-001).
 - [ ] GitHub Actions criado e executado com sucesso após resolver TASK-001.
-- [ ] Documentação e evidências finais revisadas.
+- [x] Documentação e evidências locais revisadas; CI permanece pendente.
 
 ## Implementação
 
@@ -56,7 +56,7 @@ Arquivos atualizados:
 - docs/adr/README.md.
 
 Arquivos atualizados:
-- README.md com comandos comuns e estado de validação pendente.
+- README.md com comandos comuns e resultados locais validados.
 - docs/09-environment-and-operations.md com comandos operacionais.
 
 Validação local realizada em 2026-11-28 pelo responsável pelo projeto: `pnpm format:check` e `pnpm lint` concluíram sem erros; `pnpm typecheck` concluiu para web e API; `pnpm test` aprovou 1 arquivo e 1 teste; `pnpm build` compilou Next.js e NestJS sem erros. `pnpm format` foi executado para aplicar o padrão de formatação.
