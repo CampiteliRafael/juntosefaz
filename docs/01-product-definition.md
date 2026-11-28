@@ -140,69 +140,69 @@ A documentação deverá refletir o comportamento realmente implementado. Itens 
 
 ## 11. Gateway de pagamento e premissas técnicas
 
-A Pagsmile foi escolhida como gateway do projeto. O objetivo desta integração é demonstrar tecnicamente o ciclo de pagamentos em ambiente de testes (Sandbox), sem movimentação de dinheiro real e sem implantação em produção no escopo atual.
+O gateway selecionado para o desafio é o **Juntos Se Faz Gateway**, utilizando exclusivamente o ambiente **Staging**. O token de API de Staging já foi obtido e deverá ser configurado localmente no backend. O token não deve ser incluído nesta documentação, no código-fonte, em commits, logs, screenshots ou no frontend.
 
-A documentação pública consultada apresenta uma API Payin com os seguintes elementos:
+A integração tem finalidade demonstrativa e de validação técnica. A documentação oficial caracteriza o Staging como um ambiente de operações simuladas, sem persistência dos recursos e sem movimentação de dinheiro real. Portanto, a integração comprova comunicação autenticada com uma API externa e o tratamento das respostas simuladas, mas não comprova processamento financeiro real.
 
-- **Ambiente de testes:** base URL documentada como `https://gateway-test.pagsmile.com`.
-- **Autenticação:** HTTP Basic com `app_id` e `security_key`; credenciais devem existir somente no backend, fornecidas por variáveis de ambiente e nunca versionadas, expostas ao frontend ou registradas em logs.
-- **Checkout hospedado:** operação documentada `POST /trade/create`, que cria a cobrança e retorna, entre outros dados, `prepay_id` e `web_url`.
-- **Integração direta:** operação documentada `POST /trade/pay`; não é a abordagem inicial escolhida para o MVP.
-- **Notificações:** IPN/webhook configurado por `notify_url`, com eventos de mudança de estado.
-- **Assinatura:** a documentação consultada descreve o cabeçalho `Pagsmile-Signature`, com timestamp e assinatura HMAC-SHA256. A validação deverá seguir exatamente a especificação da versão adotada e utilizar o corpo original da requisição.
-- **Reembolsos:** a documentação Payin apresenta `POST /trade/refund`; disponibilidade e comportamento deverão ser validados no Sandbox.
-- **Métodos:** PIX e cartão aparecem na documentação para o Brasil, mas a habilitação efetiva depende da conta e do ambiente de testes.
+### 11.1. Referência técnica e autenticação
 
-Referências oficiais consultadas:
+- **Documentação oficial:** [Juntos Se Faz — Gateway API v1](https://www.juntosefaz.com.br/gateway/docs).
+- **Página do gateway:** [Juntos Se Faz — Gateway](https://www.juntosefaz.com.br/gateway).
+- **Base URL:** `https://www.juntosefaz.com.br/gateway/api/v1`.
+- **Autenticação:** cabeçalho `Authorization: Bearer <token>`.
+- **Formato:** JSON, com `Content-Type: application/json` nas requisições com corpo.
+- **Limite publicado:** 120 requisições por minuto por IP.
+- **Credencial local:** variável de ambiente `JUNTOS_SE_FAZ_API_TOKEN`, mantida somente no backend e em ambiente local seguro. O arquivo `.env.example` deverá conter apenas um valor ilustrativo, nunca o token real.
 
-- [Pagsmile — documentação de Checkout hospedado](https://docs.pagsmile.com/reference/payin/checkout-page)
-- [Pagsmile — integração direta Payin](https://docs.pagsmile.com/reference/payin/submit-a-payin)
-- [Pagsmile — dados de teste Sandbox](https://docs.pagsmile.com/reference/payin/data/data-for-test-sandbox)
-- [Pagsmile — documentação geral](https://docs.pagsmile.com/)
+### 11.2. Operações e comportamento documentado
 
-### 11.1. Estratégia inicial de integração
+A API v1 documenta 282 operações distribuídas em recursos. Para o escopo inicial, a integração deverá se concentrar no recurso `payments`:
 
-A abordagem inicial será o Checkout hospedado da Pagsmile, por meio do backend. A aplicação deverá criar uma cobrança, armazenar os identificadores retornados e disponibilizar ao frontend somente a URL de checkout e os dados necessários à experiência do usuário.
+- `POST /payments`: retorna uma resposta simulada de criação, normalmente HTTP 201.
+- `GET /payments`: retorna uma lista demonstrativa; não representa consulta persistida das transações criadas anteriormente.
+- `GET /payments/:id`: retorna uma resposta demonstrativa baseada no ID informado; não recupera um registro anteriormente persistido.
+- `POST /payments/:id/approve`, `/decline`, `/cancel`, `/refund` e `/expire`: simulam ações e estados, sem persistir alterações nem validar a transição a partir do estado anterior.
 
-O produto exige duas cobranças independentes por contratação:
+O corpo de criação pode incluir `amount`, `currency`, `reference` e `method`. A documentação informa que os campos são amplamente permissivos: campos desconhecidos são ignorados, não há schema específico por recurso e a validação publicada de `amount` ocorre nas operações POST de criação. A aplicação deverá realizar validação rigorosa própria, independentemente da validação limitada do Staging.
+
+Os estados de criação documentados incluem `pending`, `approved`, `declined` e `failed`. A resposta identifica o ambiente com `environment: "staging"` e `simulated: true`. Para PIX, a API pode retornar `pix_code`, mas o próprio valor é explicitamente não pagável.
+
+### 11.3. Estratégia de integração do produto
+
+O backend será responsável por toda comunicação com o gateway. O frontend nunca receberá o token nem fará chamadas diretas à API externa.
+
+O banco de dados da aplicação será a fonte persistente para solicitações, contratações, etapas de pagamento, tentativas e histórico. Cada contratação continuará possuindo duas etapas independentes:
 
 - **INITIAL:** 50% do valor total, após a aceitação da proposta.
-- **FINAL:** valor restante, correspondente a 50%, após a conclusão do serviço.
+- **FINAL:** 50% restantes, após a conclusão do serviço.
 
-Cada etapa deverá possuir identificador interno, referência externa e tentativa próprias. O valor será armazenado em centavos inteiros; a etapa inicial será arredondada para baixo quando necessário, e a etapa final corresponderá ao total menos o valor inicial.
+Cada etapa terá identificador interno e referência própria enviada ao gateway. Os valores serão armazenados em centavos inteiros; o sinal será arredondado para baixo quando necessário e o saldo corresponderá à diferença exata.
 
-### 11.2. Notificações, estados e segurança
+Como o Staging não persiste pagamentos, os registros internos não poderão depender de consultas posteriores ao gateway para reconstruir o histórico. A resposta externa deverá ser armazenada como evidência técnica da tentativa, com os campos necessários e sem credenciais ou dados sensíveis.
 
-A confirmação financeira deverá ocorrer exclusivamente por mecanismo confiável da Pagsmile, como webhook autenticado e/ou consulta oficial à API. Redirecionamento do navegador, retorno do checkout ou ação do usuário não confirmam pagamento.
+### 11.4. Estados simulados, segurança e limites
 
-A documentação consultada lista estados/eventos como `SUCCESS`, `PROCESSING`, `AUTHORIZED`, `CANCEL`, `EXPIRED`, `REFUSED`, `REFUNDED`, `DISPUTE` e `CHARGEBACK`. O mapeamento desses valores para os estados internos deverá ser validado na versão efetivamente utilizada. Em particular, `AUTHORIZED` não deverá ser tratado automaticamente como pagamento concluído.
+Toda resposta deverá ser interpretada considerando os campos `environment` e `simulated`. O sistema deverá identificar claramente que as operações ocorreram em Staging e que os resultados são simulados. Uma resposta `approved` nesse ambiente não representa recebimento de dinheiro real.
 
-O endpoint de webhook deverá:
+As ações de aprovação, recusa, cancelamento, expiração e reembolso disponibilizadas pela API são simulações sem validação de transição. Elas não devem ser tratadas como prova de um fluxo financeiro real nem como substitutas das regras de domínio implementadas e testadas no backend.
 
-- Validar a assinatura conforme a documentação oficial da versão adotada;
-- Processar eventos de forma idempotente, inclusive em caso de reenvio;
-- Registrar identificadores, estado, data/hora e resultado técnico sem armazenar segredos ou dados completos de cartão;
-- Responder conforme o protocolo documentado pelo gateway;
-- Não permitir que eventos duplicados produzam efeitos financeiros ou transições repetidas.
+A documentação apresenta um recurso chamado `webhooks`, mas as operações exibidas são respostas simuladas de criação/atualização de recurso. Não há evidência documental suficiente de entrega automática de eventos HTTP para uma URL externa, assinatura de webhook ou mecanismo de retry. Portanto, não será afirmado que há webhook funcional do gateway. A aplicação poderá manter testes locais do endpoint receptor e do processamento idempotente, identificados como testes internos, até que a entrega real seja comprovada.
 
-A consulta à API deverá ser utilizada para reconciliação e recuperação de notificações perdidas ou inconclusivas. Antes de criar uma nova tentativa, o sistema deverá reconciliar a tentativa anterior quando houver possibilidade de aprovação, prevenindo cobranças duplicadas.
+O recurso `refunds` também está disponível como simulação, mas não comprova execução de estorno financeiro. A aplicação deverá distinguir solicitação simulada de reembolso de um reembolso real concluído.
 
-### 11.3. Pendências de validação no Sandbox
+### 11.5. Pendências de validação e critérios de evidência
 
-As informações públicas não comprovam que todos os recursos estejam habilitados para a conta ou disponíveis no Sandbox. Permanecem pendentes:
+Com o token de Staging disponível, as próximas verificações técnicas são:
 
-- Obter acesso autorizado ao Sandbox e credenciais de teste. Nenhuma credencial foi obtida até o momento.
-- Confirmar a versão da API aplicável e conferir os endpoints, formatos e autenticação na referência correspondente.
-- Confirmar habilitação de PIX e cartão de crédito à vista no ambiente de testes.
-- Confirmar o endpoint e os parâmetros de consulta de pagamento; a referência de consulta encontrada não estava acessível de forma completa durante a pesquisa.
-- Validar criação de duas cobranças independentes para uma mesma contratação.
-- Validar assinatura, eventos, retentativas e resposta esperada dos webhooks.
-- Validar expiração, cancelamento, falha, reembolso integral/parcial e estados intermediários.
-- Confirmar dados de pagador exigidos e dados de teste permitidos.
+1. Confirmar autenticação com uma requisição segura a `GET /payments`.
+2. Criar uma resposta simulada com `POST /payments`, utilizando dados fictícios.
+3. Verificar as respostas para `pending`, `approved`, `declined` e `failed`.
+4. Verificar o comportamento demonstrativo de consulta por ID e por referência.
+5. Verificar os endpoints de ações simuladas necessários aos testes.
+6. Registrar exemplos sanitizados de requisição/resposta, status HTTP e data do teste, sem incluir o token.
+7. Documentar explicitamente as limitações de não persistência, não pagamento e ausência de webhook com entrega comprovada.
 
-Enquanto o acesso ao Sandbox não estiver disponível, o desenvolvimento poderá avançar com uma interface de gateway e um adaptador local de testes claramente identificado como simulado. Esse adaptador servirá somente para testes automatizados de regras internas e não poderá ser apresentado como integração real nem produzir evidência de confirmação da Pagsmile. A integração real será considerada validada somente após execução contra o Sandbox autorizado.
-
-A API Payin descrita acima é a referência técnica inicial, não uma garantia de que os recursos estejam habilitados na conta. Não se deve misturar endpoints dessa referência com exemplos de outras versões ou demonstrações públicas baseadas em `payment_intents`. A compatibilidade comercial e operacional de uma futura operação em produção está fora do escopo desta entrega demonstrativa; o projeto não deverá ser usado para processar pagamentos reais.
+A integração será considerada tecnicamente validada quando a aplicação realizar chamadas autenticadas ao Staging, tratar as respostas e erros, persistir seu próprio histórico e identificar os resultados como simulados. Isso não deverá ser descrito como processamento de pagamentos reais ou confirmação financeira efetiva.
 
 ## 12. Critério de sucesso
 
