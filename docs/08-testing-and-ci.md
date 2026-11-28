@@ -95,6 +95,10 @@ A aplicação web atual contém somente uma página placeholder estática. Teste
 
 Prettier e ESLint têm responsabilidades separadas. O comando format altera arquivos; format:check é não destrutivo. Não usar format para ocultar diferenças sem revisar o diff.
 
+### 6.1. Integração real com PostgreSQL
+
+Os testes de integração que dependem do PostgreSQL utilizam uma base dedicada configurada por `DATABASE_URL_TEST`, distinta da base de desenvolvimento em `DATABASE_URL`. A suíte de integração da TASK-007 inicia a API NestJS, conecta pelo Prisma e valida o endpoint técnico HTTP. Quando `DATABASE_URL_TEST` não está configurada, esse teste é explicitamente ignorado; a execução local real e a habilitação na CI devem ser registradas separadamente. A TASK-008 configura o serviço PostgreSQL e a variável correspondente no GitHub Actions.
+
 ## 7. Política de GitHub Actions
 
 A pré-condição de instalação determinística foi atendida: em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace. O workflow está implementado em `.github/workflows/ci.yml` e sua execução foi validada no GitHub Actions.
