@@ -59,7 +59,7 @@ docker compose down
 
 No PowerShell, use `Copy-Item .env.example .env` para copiar o arquivo. `docker compose down` preserva o volume; `docker compose down -v` remove também os dados locais e deve ser usado somente quando essa limpeza for intencional.
 
-A configuração foi adicionada, mas ainda não foi executada/validada com Docker. O healthcheck, a persistência do volume e os comandos acima permanecem pendentes de confirmação local.
+Em 2026-11-28, `docker compose config` foi validado. A primeira inicialização falhou ao vincular `127.0.0.1:5432` com erro de acesso ao socket no Windows; o container não iniciou e o healthcheck ainda não foi validado. Se essa porta estiver indisponível ou reservada pelo Windows, defina `POSTGRES_PORT=5433` no `.env` e ajuste a porta correspondente na `DATABASE_URL`. Substitua também o placeholder `POSTGRES_PASSWORD` por uma senha local própria.
 
 Requisitos para a evolução do Compose:
 - Healthchecks para cada serviço que suportar.
