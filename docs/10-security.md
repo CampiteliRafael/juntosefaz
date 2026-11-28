@@ -1,0 +1,82 @@
+# Segurança e Privacidade
+
+> Status: requisitos e controles esperados. A conformidade só poderá ser declarada após implementação e testes.
+
+## 1. Princípios
+
+- Menor privilégio.
+- Defesa em profundidade.
+- Validação no servidor.
+- Segredos fora do código.
+- Coleta mínima de dados pessoais.
+- Mensagens de erro sem detalhes internos.
+- Auditoria de operações críticas.
+- Segurança testada continuamente.
+
+## 2. Identidade e acesso
+
+- Armazenar senhas somente com algoritmo de hash apropriado e parâmetros atualizados, caso a aplicação gerencie senhas.
+- Proteger sessões e tokens contra exposição.
+- Aplicar autorização no backend em toda operação protegida.
+- Verificar propriedade e participação em cada recurso.
+- Proteger operações administrativas com permissões específicas.
+- Limitar tentativas e aplicar proteção contra abuso conforme risco.
+- Encerrar/inutilizar sessões conforme regras de conta e segurança.
+
+## 3. Dados e API
+
+- Validar e normalizar entradas no backend.
+- Aplicar limites de tamanho, paginação e frequência.
+- Evitar SQL injection, XSS, CSRF e acesso indevido a objetos.
+- Restringir CORS às origens necessárias.
+- Usar HTTPS em ambientes externos.
+- Não retornar stack traces ou detalhes de infraestrutura.
+- Evitar exposição de dados pessoais em listagens e logs.
+
+## 4. Credenciais do gateway
+
+- Guardar `JUNTOS_SE_FAZ_API_TOKEN` somente no backend.
+- Não enviar o token ao navegador.
+- Não versionar token em `.env`, fixtures, screenshots ou documentação.
+- Sanitizar cabeçalhos e corpos antes de registrar logs.
+- Utilizar somente token de Staging no projeto demonstrativo.
+- Se houver exposição, interromper uso e solicitar rotação pelo canal oficial.
+
+## 5. Pagamentos
+
+- Valores monetários em centavos inteiros.
+- Recalcular valores no backend; nunca confiar em totais enviados pelo frontend.
+- Impedir duplicidade e processar operações críticas de forma idempotente.
+- Registrar tentativas e referências técnicas.
+- Não armazenar número completo de cartão, CVV ou credenciais financeiras.
+- Distinguir claramente estados simulados de estados financeiros reais.
+- Não considerar o retorno do navegador como confirmação.
+- Não afirmar reembolso concluído sem confirmação confiável; no Staging documentado, a operação é simulada.
+
+## 6. Auditoria e logs
+
+Registrar ator, ação, recurso, instante e resultado para eventos relevantes. Não registrar senhas, tokens, dados completos de cartão, códigos de segurança ou conteúdo pessoal desnecessário.
+
+Logs devem permitir diagnóstico sem revelar segredos. Definir retenção e acesso restrito.
+
+## 7. Uploads e conteúdo do usuário
+
+Caso uploads sejam implementados:
+- Validar tipo, tamanho e extensão real.
+- Gerar nomes internos, não confiar em nomes fornecidos.
+- Restringir acesso e verificar autorização.
+- Impedir execução de arquivos.
+- Definir retenção e exclusão.
+- Proteger conteúdo exibido contra XSS e conteúdo abusivo.
+
+## 8. Verificação
+
+Segurança deverá ser revisada em:
+- Testes de autorização por papel e propriedade.
+- Testes de validação e limites.
+- Revisão de dependências e vulnerabilidades.
+- Revisão de logs e mensagens de erro.
+- Revisão de segredos e arquivos versionados.
+- Testes de operações financeiras, idempotência e concorrência.
+
+Este documento não representa certificação ou auditoria formal de segurança.
