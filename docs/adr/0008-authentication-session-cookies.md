@@ -26,6 +26,7 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 - A expiração por inatividade poderá ser renovada enquanto houver atividade válida, sem ultrapassar o limite absoluto de 24 horas.
 - O backend aplicará proteção CSRF baseada em token associado à sessão, exigido nas requisições que alteram estado.
 - O backend também validará o cabeçalho `Origin` contra uma lista explícita de origens autorizadas.
+- O backend limitará tentativas de autenticação e aplicará bloqueio temporário progressivo quando os limites definidos forem atingidos. Não haverá bloqueio permanente automático da conta como consequência exclusiva de tentativas de autenticação (ADR-0013).
 - Os atributos `SameSite`, `HttpOnly` e `Secure` serão camadas complementares, não substitutos do token CSRF.
 - A interface não será fonte de autoridade para permissões. Toda autorização será aplicada no backend.
 - A verificação de endereço de e-mail fará parte do MVP. Após o cadastro, o backend gerará token/link de confirmação seguro, de uso único e com validade limitada; a confirmação será validada no backend antes do acesso às funcionalidades principais.
@@ -47,7 +48,7 @@ Esta ADR não define:
 - Lista final de origens autorizadas e configuração CORS.
 - Parâmetros operacionais do Argon2id para hash de senha (algoritmo definido no ADR-0012).
 - Detalhes técnicos dos mecanismos locais/simulados de verificação e recuperação (disponibilização dos links no ambiente de desenvolvimento, validade dos tokens, limites de solicitação e proteção contra abuso).
-- Bloqueio de conta e limitação de tentativas.
+- Parâmetros operacionais da limitação progressiva de tentativas: limites, janela de contagem, progressão, duração, escopo e controles contra abuso (política geral definida no ADR-0013).
 - Estratégia de comunicação Next.js ↔ NestJS (proxy/BFF ou comunicação direta).
 
 Esses detalhes deverão ser definidos antes ou durante o planejamento técnico da implementação, sem alterar regras de negócio sem aprovação.
