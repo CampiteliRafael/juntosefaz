@@ -27,6 +27,7 @@
 | RF-016 | Para solicitações presenciais, o cliente deve informar cidade e estado onde o serviço será realizado. | Essencial |
 | RF-017 | O prestador deve conseguir consultar a modalidade e a localização informadas na solicitação antes de enviar uma proposta. | Essencial |
 | RF-018 | O sistema deve encerrar automaticamente solicitações abertas que atinjam seu prazo de validade sem contratação. | Essencial |
+| RF-020 | O cliente deve poder anexar fotos ou documentos de referência opcionais à solicitação. | Desejável |
 
 ### 1.3. Categorias iniciais de serviço
 
@@ -59,7 +60,21 @@ A plataforma começará com as seguintes categorias:
 - O prestador deverá visualizar a modalidade e, quando aplicável, a cidade e o estado antes de enviar uma proposta.
 - O endereço completo do cliente não será exibido publicamente na solicitação; eventuais detalhes de endereço deverão ser compartilhados somente quando necessários e após a contratação, conforme regras de privacidade a definir.
 
-### 1.4. Estados da solicitação
+### 1.5. Informações da solicitação
+
+A criação de uma solicitação deverá contemplar os seguintes campos:
+
+| Campo | Obrigatoriedade / regra |
+|---|---|
+| Título | Obrigatório. |
+| Descrição detalhada | Obrigatória; deve explicar o serviço desejado. |
+| Categoria | Obrigatória; deve utilizar uma das categorias predefinidas. |
+| Modalidade | Obrigatória: presencial (`IN_PERSON`) ou remoto (`REMOTE`). |
+| Cidade e estado | Obrigatórios para modalidade presencial; opcionais para remoto. |
+| Prazo desejado para execução | Obrigatório; representa a expectativa do cliente para a realização do serviço e é diferente dos 7 dias de validade da solicitação. |
+| Anexos | Opcionais; fotos ou documentos que ajudem a explicar o serviço. |
+
+### 1.6. Estados da solicitação
 
 | Estado | Significado |
 |---|---|
@@ -68,7 +83,7 @@ A plataforma começará com as seguintes categorias:
 | `CANCELLED` | Solicitação cancelada pelo cliente. |
 | `EXPIRED` | Solicitação expirou sem contratação. |
 
-### 1.5. Regras de negócio
+### 1.7. Regras de negócio
 
 - Uma solicitação começa no estado `OPEN`.
 - Somente solicitações `OPEN` podem receber propostas.
@@ -89,12 +104,24 @@ A plataforma começará com as seguintes categorias:
 |---|---|---|
 | RF-007 | O prestador deve conseguir enviar uma proposta para uma solicitação que esteja aberta. | Essencial |
 | RF-008 | A proposta deve conter valor total, descrição do serviço proposto e prazo estimado. | Essencial |
+| RF-019 | O prestador deve poder incluir observações adicionais opcionais em uma proposta. | Desejável |
 | RF-009 | O prestador deve conseguir consultar as propostas que enviou e seus respectivos estados. | Essencial |
 | RF-010 | O cliente deve conseguir consultar as propostas recebidas em suas solicitações. | Essencial |
 | RF-011 | O cliente deve conseguir aceitar ou recusar uma proposta pendente de sua própria solicitação. | Essencial |
 | RF-012 | O prestador deve conseguir retirar uma proposta enquanto ela estiver pendente. | Essencial |
 
-### 2.2. Estados da proposta
+### 2.2. Informações da proposta
+
+| Campo | Obrigatoriedade / regra |
+|---|---|
+| Valor total | Obrigatório; representa o preço total proposto pelo prestador. |
+| Descrição do serviço proposto | Obrigatória; descreve o que será realizado. |
+| Prazo estimado para conclusão | Obrigatório. |
+| Observações adicionais | Opcionais. |
+
+O sinal e o saldo serão calculados automaticamente pelo sistema como 50% do valor total aceito, conforme as regras de pagamento.
+
+### 2.3. Estados da proposta
 
 | Estado | Significado |
 |---|---|
@@ -103,7 +130,7 @@ A plataforma começará com as seguintes categorias:
 | `REJECTED` | Proposta recusada pelo cliente ou automaticamente encerrada após outra proposta ser aceita. |
 | `WITHDRAWN` | Proposta retirada pelo prestador antes da decisão do cliente. |
 
-### 2.3. Regras de negócio
+### 2.4. Regras de negócio
 
 - Uma proposta só pode ser criada para uma solicitação no estado `OPEN`.
 - Uma proposta começa no estado `PENDING`.
