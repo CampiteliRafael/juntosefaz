@@ -1,0 +1,36 @@
+# Architecture Decision Records (ADR)
+
+ADRs registram decisões técnicas relevantes e seus impactos.
+
+## Estados
+- **Proposed:** em discussão, ainda não adotada.
+- **Accepted:** decisão adotada.
+- **Superseded:** substituída por outra decisão.
+- **Deprecated:** deixou de ser recomendada.
+
+## Como registrar
+Copie o modelo abaixo para o próximo arquivo numerado.
+
+```markdown
+# ADR-NNNN — Título
+
+- **Estado:** Proposed | Accepted | Superseded | Deprecated
+- **Data:** AAAA-MM-DD
+
+## Contexto
+Qual problema ou decisão precisa ser resolvida?
+
+## Alternativas consideradas
+Quais opções foram avaliadas e por quê?
+
+## Decisão
+O que foi escolhido?
+
+## Consequências
+Benefícios, custos, riscos e limitações.
+
+## Revisão
+Quais evidências ou mudanças justificariam rever a decisão?
+```
+
+Decisões devem ser pequenas, explícitas e atualizadas quando substituídas. Uma ADR não substitui os documentos de arquitetura, requisitos ou operação.
