@@ -187,9 +187,11 @@ A plataforma terá dois tipos distintos de conta:
 ### 6.3. Regras financeiras e pontos pendentes
 
 - Não haverá cobrança de taxa adicional de cancelamento quando a ocorrência for julgada procedente contra a parte responsável pelo descumprimento.
-- A possibilidade de estorno de valores já pagos dependerá dos recursos e das regras do gateway integrado; a plataforma não mantém custódia dos valores.
-- Não será prometido reembolso automático antes de validar a operação de estorno no gateway escolhido.
-- Critérios objetivos para caracterizar descumprimento, prazos de resposta, processo de análise, consequências para cada parte e tratamento de reembolsos ainda precisam ser definidos.
+- Quando uma ocorrência for analisada e considerada procedente contra o prestador, o cliente terá direito ao reembolso integral dos valores que já tiver pago pela contratação, sem taxa de cancelamento.
+- O reembolso deverá ser solicitado ao gateway por meio de uma operação de estorno ou mecanismo equivalente suportado pela integração; a plataforma deverá acompanhar e registrar o resultado.
+- A obrigação de reembolsar integralmente representa a regra de negócio da plataforma, mas sua execução técnica dependerá dos recursos, prazos e condições do gateway escolhido. A plataforma não mantém custódia dos valores.
+- Se o gateway não oferecer suporte ao estorno necessário, essa limitação deverá ser comunicada e tratada operacionalmente; não se deve marcar o reembolso como concluído sem confirmação.
+- Critérios objetivos para caracterizar descumprimento, prazos de resposta, processo de análise e consequências para cada parte ainda precisam ser definidos.
 - Cancelamentos consensuais e desistências sem descumprimento serão tratados por regras específicas ainda pendentes.
 
 ## 7. Próximos tópicos a especificar
