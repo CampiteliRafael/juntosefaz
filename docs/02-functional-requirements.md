@@ -196,6 +196,10 @@ A plataforma terá dois tipos distintos de conta:
 - Quando o prestador solicitar o cancelamento por desistência própria, sem descumprimento atribuível ao cliente, o cliente terá direito ao reembolso integral dos valores pagos pela contratação.
 - O reembolso deverá ser solicitado ao gateway e acompanhado até sua confirmação; a contratação não deve ser tratada como reembolsada antes da confirmação da operação.
 - Se o cancelamento decorrer de descumprimento comprovado do cliente, o caso deverá ser tratado pelo fluxo de ocorrência, não sendo aplicado automaticamente o reembolso integral previsto para desistência imotivada do prestador.
+- Cliente e prestador poderão solicitar o encerramento consensual da contratação, desde que ambos confirmem explicitamente o acordo.
+- O acordo deverá registrar o valor a reembolsar ao cliente, que poderá ser integral, parcial ou inexistente, conforme o que as partes aceitarem e os limites legais e operacionais aplicáveis.
+- O reembolso acordado deverá ser solicitado ao gateway e acompanhado até sua confirmação; o sistema não poderá registrar como concluído um estorno ainda não confirmado.
+- O cancelamento consensual e seus termos deverão ficar registrados no histórico da contratação.
 - Essa regra de não reembolso não se aplica quando a ocorrência for julgada procedente contra o prestador; nesse caso prevalece o direito ao reembolso integral dos valores pagos.
 - A política de retenção do pagamento inicial deverá ser apresentada ao cliente antes da contratação e submetida à validação jurídica quanto à sua compatibilidade com a legislação aplicável, especialmente as normas de proteção ao consumidor.
 - Cancelamentos consensuais e desistências por outros motivos ainda precisam de regras específicas.
