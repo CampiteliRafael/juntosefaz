@@ -1,0 +1,52 @@
+# Registros de Implementação
+
+Cada funcionalidade ou conjunto coeso de mudanças deverá possuir um arquivo de check-in nesta pasta, seguindo o modelo abaixo.
+
+## Modelo
+
+```markdown
+# [ID] — [Nome da entrega]
+
+- **Estado:** PLANNED | IN_PROGRESS | IN_REVIEW | BLOCKED | DONE
+- **Data:** AAAA-MM-DD
+- **Requisitos relacionados:** RF-...
+- **Dependências:** ...
+
+## Objetivo
+Descrever o resultado esperado.
+
+## Alterações
+- Backend:
+- Frontend:
+- Banco/migrações:
+- Integrações:
+- Documentação:
+
+## Critérios de aceite
+- [ ] ...
+
+## Cenários e testes
+| Cenário | Tipo | Resultado | Evidência |
+|---|---|---|---|
+| ... | Unitário/Integração/E2E | Aprovado/Reprovado/Bloqueado | ... |
+
+## Verificações de qualidade
+- [ ] Prettier format:check
+- [ ] Lint
+- [ ] Typecheck, quando aplicável
+- [ ] Testes unitários
+- [ ] Testes de integração
+- [ ] Testes E2E, quando aplicável
+- [ ] CI executado
+
+## Limitações e riscos
+Registrar itens não concluídos ou não aplicáveis, com justificativa.
+
+## Evidências
+Links para commits, PRs, relatórios ou capturas sanitizadas.
+```
+
+Regras:
+- Não marcar testes como aprovados sem execução.
+- Não incluir segredos ou dados pessoais reais.
+- Só usar estado DONE após cumprir todos os critérios aplicáveis.
