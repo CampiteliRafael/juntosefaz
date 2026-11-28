@@ -427,6 +427,8 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 
 ## 9. Itens fora do MVP
 
+- Favoritos de prestadores pelos clientes ficarão para uma evolução futura e não farão parte do MVP.
+
 - Avaliações e comentários de clientes sobre prestadores serão considerados para uma evolução futura e não farão parte do MVP.
 
 ## 10. Próximos tópicos a especificar
