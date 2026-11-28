@@ -395,6 +395,14 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 5. O administrador registra a decisão e sua justificativa, incluindo o resultado para a contratação e os pagamentos.
 6. A decisão administrativa não será automatizada no MVP; o sistema deverá oferecer meios para registrar a análise e seu resultado.
 
+### 6.3. Prazo para abertura de ocorrências
+
+- Cliente ou prestador poderá abrir uma ocorrência durante a contratação, enquanto houver obrigações ou etapas do serviço em andamento.
+- Após a conclusão do serviço, a ocorrência poderá ser aberta em até 7 dias corridos, contados da data/hora em que a conclusão for registrada na plataforma.
+- Encerrado esse prazo, a plataforma não permitirá a abertura de uma nova ocorrência relacionada àquela conclusão, sem prejuízo dos direitos legais das partes.
+- A data/hora da conclusão e da abertura deverão ser registradas para permitir a validação do prazo.
+- Situações excepcionais e eventuais prazos legais prevalecem sobre a regra operacional da plataforma e deverão ser tratados por canal administrativo adequado.
+
 ### 6.3. Regras da análise administrativa
 
 - A ocorrência deverá ficar vinculada à contratação e identificar quem a abriu, o motivo, a descrição e as datas relevantes.
