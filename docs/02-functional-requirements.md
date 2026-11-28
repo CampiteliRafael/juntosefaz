@@ -905,6 +905,21 @@ Esses recursos não são necessários para completar o fluxo principal da plataf
 
 ## 13. Registro de atividades e auditoria
 
+### 13.0. Classificação de escopo
+
+**Todo o sistema de registro de atividades e auditoria desta seção faz parte do MVP**, incluindo:
+
+- Registro das operações relevantes realizadas por clientes, prestadores e administradores.
+- Identificação do ator responsável, ação realizada, data/hora, tipo e identificador do recurso afetado e contexto necessário.
+- Rastreamento de alterações relevantes, preservando valores anteriores e posteriores quando necessário.
+- Controle de acesso aos registros conforme papel, permissão e finalidade.
+- Proteção contra alterações ou exclusões não autorizadas.
+- Exclusão de senhas, tokens, códigos de segurança de cartões, credenciais do gateway e demais dados sensíveis dos registros.
+- Definição e aplicação de retenção compatível com obrigações legais e necessidades legítimas da plataforma.
+
+Os prazos específicos de retenção, a política detalhada de acesso e os mecanismos técnicos serão definidos na especificação técnica, considerando a legislação aplicável. Isso não retira do MVP a implementação da auditoria e dos controles de proteção.
+
+
 - A plataforma deverá manter registros de auditoria das operações relevantes realizadas por usuários e administradores.
 - As atividades registradas deverão incluir, no mínimo:
   - Autenticação e encerramento de sessão, sem armazenar credenciais ou tokens.
