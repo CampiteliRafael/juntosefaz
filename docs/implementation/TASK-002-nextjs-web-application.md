@@ -1,7 +1,7 @@
 # TASK-002 — Aplicação web Next.js
 
 - **Feature:** FEAT-001
-- **Estado:** IN_PROGRESS
+- **Estado:** DONE
 - **Data:** 2026-11-28
 - **Requisitos relacionados:** preparação técnica; ADR-0003 (TypeScript/Next.js); DEC-005 (monorepo pnpm); ADR-0011 (BFF/Proxy)
 - **Dependências:** estrutura raiz do workspace; Node.js 26.13.1; pnpm 12.18.0
@@ -29,10 +29,10 @@ Fora do escopo:
 - [x] Next.js fixado em 16.4.6 e React definido na linha 19.x.
 - [x] App Router e TypeScript estrito configurados.
 - [x] Scripts reais de desenvolvimento, build, start e typecheck declarados.
-- [ ] Instalação de dependências executada no ambiente local com pnpm 12.18.0.
-- [ ] Typecheck executado com sucesso.
-- [ ] Build de produção executado com sucesso.
-- [ ] Inicialização local verificada no navegador.
+- [x] Instalação de dependências executada no ambiente local com pnpm 12.18.0 (confirmada pelo responsável).
+- [x] Typecheck executado com sucesso.
+- [x] Build de produção executado com sucesso.
+- [x] Servidor de desenvolvimento iniciado localmente e rota `/` respondeu HTTP 200 (smoke test).
 
 ## Implementação
 
@@ -52,28 +52,34 @@ A página inicial é apenas um placeholder técnico e não representa uma funcio
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
 | Revisão dos arquivos e dependências declaradas | Revisão | Aprovado | Arquivos registrados no commit desta Task |
-| Typecheck | Estático | Pendente | Depende da instalação local |
-| Build Next.js | Build | Pendente | Depende da instalação local |
-| Inicialização no navegador | Smoke test | Pendente | Depende da execução local |
+| Typecheck | Estático | Aprovado | `pnpm --filter @juntosefaz/web typecheck` executado localmente; `tsc --noEmit` concluído sem erros |
+| Build Next.js | Build | Aprovado | `pnpm --filter @juntosefaz/web build` concluiu a compilação, geração estática e otimização |
+| Inicialização local | Smoke test HTTP | Aprovado | `pnpm --filter @juntosefaz/web dev`; log local registrou `GET / 200` |
 
 Testes unitários e de integração: N/A nesta Task, pois ainda não existem comportamentos de domínio nem infraestrutura de testes; a configuração de testes será tratada na TASK-004.
 
 ## Qualidade e documentação
 
-- [ ] Prettier format:check (configuração será consolidada na TASK-004).
-- [ ] Lint (configuração será consolidada na TASK-004).
-- [ ] Typecheck.
-- [ ] Build.
+- [ ] Prettier format:check (adiado para TASK-004; scripts/ferramenta ainda não configurados).
+- [ ] Lint (adiado para TASK-004; scripts/ferramenta ainda não configurados).
+- [x] Typecheck.
+- [x] Build.
 - [x] Documentação da aplicação e comandos iniciais atualizada.
 - [x] Pendências de instalação e execução registradas.
 
 ## Limitações e riscos
 
 - O lockfile raiz ainda não foi validado. A instalação determinística do workspace permanece pendente na TASK-001.
-- Os scripts foram declarados, mas ainda não foram executados neste ciclo.
+- A instalação e os comandos `typecheck`, `build` e `dev` foram executados localmente; o servidor respondeu HTTP 200 na rota inicial.
 - A implementação do BFF permanece fora do escopo desta Task; a aplicação web ainda não se comunica com a API.
 
 ## Evidências
 
 - Commit de implementação: `83cf55551cf4e26d2d811eb4a1b00bcd7667dcb7`.
-- Validação local: pendente de execução no ambiente com Node.js 26.13.1 e pnpm 12.18.0.
+- Ambiente local: Node.js 26.13.1 e pnpm 12.18.0; instalação executada e confirmada pelo responsável.
+- Typecheck: `pnpm --filter @juntosefaz/web typecheck` — aprovado (`tsc --noEmit`).
+- Build: `pnpm --filter @juntosefaz/web build` — aprovado; Next.js 16.4.6 compilou e gerou as páginas estáticas.
+- Smoke test: `pnpm --filter @juntosefaz/web dev`; servidor pronto e `GET / 200`.
+- Durante o build, Next.js ajustou `jsx` para `react-jsx` em `apps/web/tsconfig.json`, mudança esperada e mantida no ambiente local. O Next.js também atualizou `next-env.d.ts` com referências a tipos gerados; manter a alteração local gerada, sem editar manualmente o arquivo.
+- `*.tsbuildinfo` é metadado incremental e foi incluído no `.gitignore`.
+- Pendência externa à Task: lockfile versionado e instalação frozen continuam sob TASK-001. Lint e Prettier serão configurados/validados em TASK-004.
