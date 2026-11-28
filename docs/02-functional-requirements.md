@@ -350,7 +350,16 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O processo deverá informar ao usuário quando a conta estiver desativada e se existem dados ou registros que precisam ser mantidos, sem expor informações desnecessárias.
 - Prazos de retenção, critérios de anonimização e tratamento de solicitações de exclusão deverão ser definidos conforme a legislação de proteção de dados aplicável, especialmente a LGPD, e validados juridicamente.
 
-### 5.7. Regras de negócio
+### 5.7. Segurança de sessão
+
+- O acesso autenticado deverá utilizar sessões com prazo de validade.
+- Ao realizar logout, a sessão correspondente deverá ser invalidada, impedindo sua reutilização.
+- A estratégia de renovação de sessão deverá utilizar mecanismos seguros compatíveis com a arquitetura de autenticação escolhida.
+- Rotas e operações protegidas deverão validar a autenticação e as permissões no back-end; a proteção apenas na interface não será suficiente.
+- O sistema deverá limitar tentativas de autenticação para reduzir tentativas automatizadas de acesso indevido.
+- Duração da sessão, renovação, armazenamento de credenciais de sessão e limites de tentativas serão definidos na especificação técnica, considerando os mecanismos seguros disponíveis na stack escolhida.
+
+### 5.8. Regras de negócio
 
 - No cadastro, o usuário deve escolher se deseja criar uma conta de cliente ou de prestador.
 - Cada conta terá apenas um papel: `CLIENT` ou `PROVIDER`.
