@@ -1,6 +1,6 @@
 # Arquitetura da Aplicação
 
-> Status: arquitetura lógica inicial. TypeScript no frontend e backend e Next.js no frontend foram aprovados. Framework/runtime da API, persistência, infraestrutura e implantação permanecem pendentes.
+> Status: arquitetura lógica inicial. TypeScript no frontend e backend, Next.js no frontend e NestJS para a API foram aprovados. Framework/runtime da API, persistência, infraestrutura e implantação permanecem pendentes.
 
 ## 1. Objetivo e princípios
 
@@ -51,7 +51,7 @@ Módulos devem expor operações explícitas e evitar acesso direto às estrutur
 
 ```mermaid
 flowchart TB
-  Browser[Interface Web] --> API[API / Camada de Aplicação]
+  Browser[Interface Web - Next.js] --> API[API - NestJS]
   API --> Auth[Identidade e Permissões]
   API --> Modules[Módulos de Domínio]
   Modules --> DB[(Banco de Dados da Aplicação)]
@@ -66,7 +66,8 @@ O diagrama representa responsabilidades lógicas, não uma topologia de implanta
 
 ## 5. Fronteiras e dependências
 
-- A interface web acessa somente a API da aplicação.
+- A interface web Next.js acessa a API NestJS por contratos HTTP explícitos.
+- O Next.js é responsável pela experiência web; o NestJS é responsável pela API e pelas regras executadas no servidor.
 - A API valida identidade, permissões e dados antes de executar casos de uso.
 - Casos de uso dependem de contratos/interfaces, não de SDKs ou detalhes do gateway.
 - O adaptador do gateway converte o contrato interno para o formato externo e normaliza respostas.
@@ -104,14 +105,14 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 
 - **Linguagem compartilhada:** TypeScript no frontend e no backend.
 - **Frontend web:** Next.js, baseado em React.
+- **Backend/API:** NestJS, sobre Node.js e TypeScript.
 
-Essas escolhas definem apenas a linguagem e o framework da aplicação web. Não implicam, por si só, adoção de monorepo, API Routes/Route Handlers como backend principal, ORM, banco de dados ou infraestrutura específicos.
+O Next.js e o NestJS terão responsabilidades distintas. A adoção de ambos não implica, por si só, monorepo, ORM, banco de dados, BFF, proxy ou infraestrutura específicos.
 
 ### 8.2. Pendentes
 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
-- Framework e runtime da API.
-- Estrutura de integração entre Next.js e a API (a definir conforme a escolha do backend).
+- Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
 - Banco de dados e ferramenta de migrações.
 - Estratégia de autenticação e sessão.
 - Necessidade de Redis, filas e worker.
