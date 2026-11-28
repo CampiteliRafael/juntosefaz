@@ -82,48 +82,52 @@ Cada etapa deverá possuir seu próprio registro de pagamento e status. A aplica
 
 Nesta versão do produto, as duas cobranças serão tratadas como transações independentes. Não está previsto implementar divisão automática de valores, carteira digital, custódia ou repasse financeiro ao prestador.
 
-## 8. Escopo inicial
+## 8. Escopo do MVP
 
-O foco será entregar o fluxo principal de ponta a ponta:
+O MVP deverá ser funcional e completo em relação aos processos centrais da plataforma. Não será apenas uma demonstração isolada do gateway: os perfis envolvidos deverão percorrer a jornada de solicitação, proposta, contratação, execução, pagamento e acompanhamento, com regras de negócio, permissões, persistência e tratamento dos caminhos alternativos necessários.
 
-- Identificação dos perfis de cliente e prestador;
-- Criação e consulta de solicitações;
-- Envio e consulta de propostas;
-- Aceitação e recusa de propostas;
-- Registro da contratação;
-- Cobrança do sinal e do saldo;
-- Consulta e apresentação dos status de pagamento;
-- Atualização da contratação após a conclusão;
-- Persistência das informações;
-- Validação de dados e tratamento de erros.
+Fazem parte do MVP:
 
-## 9. Diferenciais a planejar
-
-A implementação será avaliada conforme viabilidade e aderência aos critérios do desafio:
-
-- Histórico de transações;
-- Webhooks, caso suportados pelo gateway;
-- Testes automatizados;
+- Cadastro, autenticação, verificação de e-mail em fluxo local/simulado e recuperação de acesso conforme os requisitos funcionais;
+- Perfis e permissões de cliente, prestador e administração, incluindo operações administrativas necessárias ao funcionamento seguro;
+- Perfil e consulta de prestadores;
+- Criação, consulta, edição quando permitida, cancelamento e expiração de solicitações;
+- Envio, edição, retirada, consulta, aceitação e recusa de propostas;
+- Criação e acompanhamento da contratação e execução do serviço;
+- Pagamento do sinal e do saldo em Sandbox/Staging, incluindo criação, consulta, reconciliação, falhas, expiração e novas tentativas seguras;
+- Webhooks, quando disponibilizados e documentados pelo gateway escolhido;
+- Histórico financeiro e de contratações;
+- Cancelamentos, ocorrências, manifestações, análise administrativa, revisão e tratamento de reembolsos conforme as regras aprovadas e as capacidades do gateway;
+- Notificações internas necessárias para comunicar eventos e prazos;
+- Painéis de cliente, prestador e administração necessários para executar e acompanhar os processos;
+- Validação, autorização no back-end, auditoria, tratamento de erros, segurança e consistência dos estados;
+- Testes automatizados unitários, de integração e E2E para os cenários implementados;
 - Docker e Docker Compose;
-- Deploy acessível para avaliação;
 - Documentação da API;
-- Boas práticas de segurança;
-- Interface responsiva e consistente.
+- Interface responsiva e acessível para os fluxos previstos.
 
-## 10. Fora do escopo inicial
+A implementação deverá respeitar as limitações reais do gateway. Recursos não suportados deverão ser documentados e tratados por fluxo seguro, sem simular confirmações ou resultados financeiros.
 
-Para manter o projeto viável dentro do prazo do desafio, não estão previstos inicialmente:
+## 9. Fora do MVP
 
+Ficam para evoluções futuras funcionalidades que agregam valor, mas não são necessárias para completar os processos operacionais centrais, por exemplo:
+
+- Avaliações, notas, comentários e reputação;
+- Favoritos e listas personalizadas;
 - Chat em tempo real;
-- Avaliações e comentários;
-- Sistema de comissões;
-- Carteira digital ou repasses automáticos;
-- Parcelamento;
-- Negociação de contrapropostas;
-- Aplicativos móveis;
-- Gestão avançada de disputas, cancelamentos e reembolsos.
+- Sistema de comissões, carteira digital, custódia ou repasses automáticos;
+- Parcelamento e negociação de contrapropostas;
+- Aplicativos móveis nativos.
 
-Esses itens poderão ser reconsiderados apenas se o fluxo obrigatório estiver concluído e testado.
+A exclusão de uma funcionalidade deverá ser justificada por não comprometer a conclusão segura e consistente dos fluxos centrais. Não deverão ser removidos apenas por conveniência caminhos alternativos necessários, como falhas, cancelamentos, expiração, autorização, ocorrências e reconciliação de pagamentos.
+
+## 10. Entregáveis de qualidade e documentação
+
+A entrega incluirá testes automatizados unitários, de integração e E2E, Docker/Docker Compose, documentação da API e documentação técnica organizada. Cada implementação deverá ter seu checklist de implementação preenchido, com requisitos relacionados, cenários, testes executados, resultados e evidências. O guia de implementação funcionará como registro de check-in de todas as entregas.
+
+Os documentos do projeto incluirão definição do produto, requisitos funcionais, guia de implementação e check-in, arquitetura e decisões arquiteturais, Design System, documentação da API, estratégia e matriz de testes, guia de ambiente/operação e, ao final, guia do usuário em linguagem não técnica.
+
+A documentação deverá refletir o comportamento realmente implementado. Itens planejados não poderão ser apresentados como funcionalidades disponíveis.
 
 ## 11. Premissas e decisões pendentes
 
