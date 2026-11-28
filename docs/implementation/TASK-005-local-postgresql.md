@@ -24,7 +24,7 @@ Não inclui Redis, dados de domínio, migrações ou banco remoto.
 
 ## Implementação
 
-Arquivos previstos:
+Arquivos criados na `main`:
 - `compose.yaml`
 - `.env.example`
 - `docs/09-environment-and-operations.md`
@@ -48,4 +48,4 @@ A porta publicada deverá usar o endereço `127.0.0.1`, evitando exposição do 
 
 ## Evidências
 
-A implementação será confirmada após leitura dos arquivos no GitHub e execução local dos comandos acima.
+Arquivos conferidos no GitHub em 2026-11-28: `compose.yaml`, `.env.example`, `README.md` e `docs/09-environment-and-operations.md`. A validação prática continua pendente; nenhum comando Docker foi executado neste ambiente.
