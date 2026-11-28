@@ -754,3 +754,12 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - A verificação, a justificativa e eventual reatribuição deverão ser registradas em auditoria.
 - O descumprimento de prazo administrativo não poderá gerar decisão automática contra cliente ou prestador, nem alterar automaticamente os estados da ocorrência, contratação ou pagamentos.
 - As regras de escalonamento, alertas e acompanhamento de atrasos serão detalhadas na especificação técnica.
+
+### 7.11. Indisponibilidade e contingência do SUPER_ADMIN
+
+- Quando houver mais de um SUPER_ADMIN ativo e sem impedimento, outro SUPER_ADMIN poderá assumir as responsabilidades administrativas necessárias em caso de indisponibilidade, afastamento ou conflito de interesse do responsável original.
+- A substituição deverá ser registrada em auditoria, com identificação dos envolvidos, motivo e data/hora.
+- Se não houver outro SUPER_ADMIN ativo e apto, operações administrativas críticas que dependam desse nível de autorização deverão permanecer bloqueadas até que a governança seja restabelecida.
+- A recuperação deverá ocorrer por procedimento seguro e controlado no ambiente de implantação, com verificação de autorização e registro auditável, sem credenciais padrão, acesso público ou mecanismo de elevação de privilégio disponível a usuários comuns.
+- A indisponibilidade do SUPER_ADMIN não deverá interromper automaticamente as operações regulares de clientes e prestadores que não dependam de intervenção administrativa.
+- Os procedimentos técnicos de recuperação, validação de identidade e continuidade operacional serão definidos na especificação técnica.
