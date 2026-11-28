@@ -45,3 +45,4 @@ Decisões devem ser pequenas, explícitas e atualizadas quando substituídas. Um
 - [ADR-0006 — ORM e migrações: Prisma](./0006-prisma-orm.md) — Accepted.
 - [ADR-0007 — Organização do repositório e gerenciador de pacotes](./0007-pnpm-workspaces-monorepo.md) — Accepted.
 - [ADR-0008 — Autenticação por e-mail, senha e sessão via cookie](./0008-authentication-session-cookies.md) — Accepted.
+- [ADR-0009 — Persistência de sessões e processamento assíncrono](./0009-session-storage-and-async-processing.md) — Accepted.
