@@ -331,7 +331,12 @@ A plataforma terá dois tipos distintos de conta:
 - O administrador poderá acompanhar solicitações de reembolso e seus respectivos estados, sem marcar um reembolso como concluído antes da confirmação do gateway.
 - As ações administrativas relevantes, especialmente decisões sobre ocorrências, alterações de estado e acompanhamento de reembolsos, deverão ser registradas em histórico de auditoria com identificação do responsável e data/hora.
 - O acesso às funções administrativas deverá ser validado no back-end; não será suficiente ocultar opções na interface.
-- A criação e gestão de contas administrativas, bem como os níveis detalhados de permissão, serão definidos na especificação técnica.
+- Clientes e prestadores poderão realizar cadastro público, escolhendo exclusivamente um dos papéis `CLIENT` ou `PROVIDER`.
+- Não haverá cadastro público de contas administrativas.
+- A primeira conta administrativa deverá ser provisionada de forma segura por configuração do ambiente ou procedimento controlado de implantação, sem credenciais padrão expostas no código ou na documentação pública.
+- Somente um administrador autorizado poderá criar outras contas administrativas.
+- A criação, desativação e gestão de contas administrativas deverão ser protegidas por autorização no back-end e registradas no histórico de auditoria.
+- Os níveis detalhados de permissão administrativa serão definidos na especificação técnica.
 
 ## 8. Notificações internas
 
