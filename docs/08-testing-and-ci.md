@@ -1,6 +1,6 @@
 # Estratégia de Testes e Integração Contínua
 
-> Status: Prettier, ESLint e Vitest configurados e validados localmente em 2026-11-28. O lockfile está versionado e a instalação frozen da TASK-001 foi validada; implementação e execução do workflow GitHub Actions permanecem pendentes.
+ > Status: Prettier, ESLint e Vitest configurados e validados localmente em 2026-11-28. O lockfile está versionado e a instalação frozen da TASK-001 foi validada. O workflow GitHub Actions foi criado; a primeira execução falhou na configuração do cache por a etapa de instalação do pnpm estar depois do setup-node. A ordem foi corrigida e a nova execução precisa ser validada.
 
 ## 1. Objetivo
 
@@ -107,7 +107,7 @@ O workflow deverá:
 - Utilizar permissões mínimas (`contents: read`), cache pnpm baseado no lockfile e versões de actions fixadas (`actions/checkout@v4.2.2` e `actions/setup-node@v4.4.0`).
 - Falhar quando qualquer verificação obrigatória falhar.
 
-O workflow atual não utiliza segredos nem acessa serviços externos. Não disponibilizar segredos em eventos de Pull Request de forks. Não executar testes contra Staging em cada PR por padrão. Não declarar CI concluída antes de observar uma execução verde no GitHub.
+A primeira execução (run 1) falhou no passo `Set up Node.js`: o `setup-node` não encontrou o executável `pnpm`, pois o pnpm ainda não havia sido instalado. O workflow foi corrigido para instalar pnpm antes de configurar o cache. A execução após essa correção ainda precisa ser observada. O workflow atual não utiliza segredos nem acessa serviços externos. Não disponibilizar segredos em eventos de Pull Request de forks. Não executar testes contra Staging em cada PR por padrão. Não declarar CI concluída antes de observar uma execução verde no GitHub.
 
 ## 8. Proteção contra regressões
 
