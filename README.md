@@ -59,7 +59,7 @@ Avaliações, chat em tempo real, aplicativos móveis nativos, carteira, custód
 | [ADRs](docs/adr/README.md) | Registro das decisões arquiteturais |
 | [Check-ins](docs/implementation/README.md) | Modelo de registro de implementação |
 
-Os documentos identificam explicitamente o que já foi decidido e o que depende da implementação.
+Os documentos identificam explicitamente o que já foi decidido e o que depende da implementação. Alterações de código que possam afetar regras de negócio exigem comunicação prévia e aprovação explícita; consulte as [Diretrizes de Desenvolvimento](docs/11-development-guidelines.md).
 
 ## 5. Tecnologias
 
@@ -70,7 +70,7 @@ Foram aprovados:
 - **Banco de dados:** PostgreSQL.
 - **ORM e migrações:** Prisma ORM e Prisma Migrate.
 
-Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O diretório `packages/shared` será criado somente se houver código compartilhado justificado. Permanecem pendentes autenticação detalhada, comunicação entre Next.js e NestJS, versões específicas e configuração de ambiente. Consulte os [ADRs](docs/adr/README.md). A aplicação ainda não foi implementada.
+Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O diretório `packages/shared` será criado somente se houver código compartilhado justificado. A estratégia geral de autenticação foi aprovada: cadastro/login por e-mail e senha, sessão por cookie HttpOnly/Secure/SameSite, interfaces no Next.js e validação de sessão/autorização no NestJS. Permanecem pendentes detalhes de sessão, CSRF/CORS, parâmetros de hash, recuperação de conta e comunicação entre Next.js e NestJS. Consulte os [ADRs](docs/adr/README.md). A aplicação ainda não foi implementada.
 
 ## 6. Execução local
 
@@ -126,7 +126,7 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Escolha do banco de dados: PostgreSQL.
 - [x] Escolha do ORM e ferramenta de migrações: Prisma ORM e Prisma Migrate.
 - [x] Definição do gerenciador de pacotes e estrutura do repositório (pnpm workspaces; monorepo com `apps/web` e `apps/api`).
-- [ ] Definição da autenticação e autorização.
+- [x] Definição da estratégia geral de autenticação e autorização (detalhes operacionais pendentes).
 - [ ] Esqueleto da aplicação e scripts de qualidade.
 - [ ] Docker Compose e ambiente local.
 - [ ] GitHub Actions executável.
