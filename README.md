@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
- > **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). A validação determinística do workspace/lockfile, as ferramentas centralizadas de qualidade e a CI ainda estão pendentes.
+> **Status:** esqueleto técnico em andamento. As aplicações web Next.js e API NestJS foram instaladas e validadas localmente (typecheck, build e smoke tests HTTP). A validação determinística do workspace/lockfile, as ferramentas centralizadas de qualidade e a CI ainda estão pendentes.
 
 ## 1. Visão do produto
 
