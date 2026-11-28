@@ -202,6 +202,13 @@ Cada contratação terá dois pagamentos independentes, calculados a partir do v
 
 Cada etapa terá seu próprio registro, identificador interno e referência da transação no gateway, quando disponível.
 
+### 4.2. Formas de pagamento do MVP
+
+- O cliente poderá escolher PIX ou cartão de crédito em cada etapa de pagamento (`INITIAL` e `FINAL`).
+- A forma de pagamento escolhida para o sinal não precisa ser a mesma escolhida para o saldo.
+- O pagamento com cartão de crédito será à vista; parcelamento não fará parte do MVP.
+- A disponibilidade efetiva de PIX e cartão, bem como as instruções e os estados específicos de cada método, deverá ser validada conforme os recursos do gateway escolhido.
+
 ### 4.2. Estados do pagamento
 
 | Estado | Significado |
