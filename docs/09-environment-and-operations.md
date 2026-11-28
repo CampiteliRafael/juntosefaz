@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: workspace pnpm configurado; aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados individualmente para web e API. Lockfile/frozen install do workspace, qualidade centralizada/CI e infraestrutura permanecem pendentes.
+ > Status: workspace pnpm configurado; aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados individualmente para web e API. Ferramentas centralizadas de qualidade e scripts foram configurados, aguardando validação local. Lockfile/frozen install, GitHub Actions e infraestrutura permanecem pendentes.
 
 ## 1. Objetivo
 
@@ -87,6 +87,20 @@ pnpm --filter @juntosefaz/api build
 ```
 
 O endpoint `GET http://localhost:3001/api/v1` foi validado localmente (TASK-003). A validação determinística do workspace permanece pendente até versionar o lockfile e executar instalação frozen (TASK-001).
+
+### Scripts comuns de qualidade
+
+Na raiz do workspace, foram declarados os seguintes scripts:
+- pnpm format: aplica Prettier nos arquivos suportados.
+- pnpm format:check: verifica formatação sem modificar arquivos.
+- pnpm lint: executa ESLint nos arquivos TypeScript.
+- pnpm typecheck: verifica tipos das aplicações web e API.
+- pnpm test: executa a suíte Vitest.
+- pnpm test:unit: alias da suíte unitária.
+- pnpm build: gera os builds web e API.
+- pnpm check: executa format:check, lint, typecheck, test e build em sequência.
+
+A configuração foi versionada, mas esses comandos ainda precisam ser executados localmente após a instalação das novas dependências. Não considerar os resultados aprovados até a execução.
 
 ## 8. Diagnóstico
 
