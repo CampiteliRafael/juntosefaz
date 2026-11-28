@@ -21,8 +21,28 @@
 | RF-004 | O sistema deve impedir que uma solicitação encerrada receba novas propostas. | Essencial |
 | RF-005 | Quando uma proposta for aceita, o sistema deve alterar a solicitação para contratada e impedir que outras propostas sejam aceitas para ela. | Essencial |
 | RF-006 | O cliente deve conseguir cancelar uma solicitação, respeitando as regras de estado que serão especificadas. | A definir |
+| RF-013 | O cliente deve selecionar uma categoria ao criar uma solicitação de serviço. | Essencial |
+| RF-014 | O prestador deve conseguir filtrar solicitações abertas por categoria. | Essencial |
 
-### 1.3. Estados da solicitação
+### 1.3. Categorias iniciais de serviço
+
+A plataforma começará com as seguintes categorias:
+
+| Identificador | Categoria |
+|---|---|
+| `TECHNOLOGY` | Tecnologia e informática |
+| `HOME_REPAIRS` | Reformas e reparos |
+| `CLEANING_MAINTENANCE` | Limpeza e manutenção |
+| `DESIGN_COMMUNICATION` | Design e comunicação |
+| `LESSONS_CONSULTING` | Aulas e consultoria |
+| `OTHER` | Outros serviços |
+
+- Cada solicitação deverá pertencer a uma única categoria.
+- As categorias serão opções predefinidas pela plataforma no MVP.
+- A categoria `OTHER` permitirá registrar solicitações que não se encaixem nas demais opções.
+- O prestador poderá filtrar solicitações abertas por categoria.
+
+### 1.4. Estados da solicitação
 
 | Estado | Significado |
 |---|---|
@@ -31,7 +51,7 @@
 | `CANCELLED` | Solicitação cancelada pelo cliente. |
 | `EXPIRED` | Solicitação expirou sem contratação. |
 
-### 1.4. Regras de negócio
+### 1.5. Regras de negócio
 
 - Uma solicitação começa no estado `OPEN`.
 - Somente solicitações `OPEN` podem receber propostas.
