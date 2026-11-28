@@ -18,7 +18,9 @@ Prevenir regressões e tornar verificável que cada alteração preserva os comp
 
 ## 3. Cenários prioritários
 
-- Cadastro, autenticação, sessão e autorização por papel.
+- Cadastro, autenticação, persistência, expiração e revogação de sessão e autorização por papel.
+- Enfileiramento, processamento, falha, retry e idempotência de jobs BullMQ.
+- Comportamento de workers quando Redis ou dependências externas estão indisponíveis.
 - Isolamento dos dados de clientes, prestadores e administradores.
 - Criação, edição, publicação e cancelamento de solicitações.
 - Envio, alteração, aceite e recusa de propostas.
@@ -45,6 +47,7 @@ Prevenir regressões e tornar verificável que cada alteração preserva os comp
 
 - Utilizar dados sintéticos.
 - Cada teste deve preparar e limpar seu próprio estado.
+- Testes de filas devem usar Redis isolado e verificar explicitamente tentativas, repetição, concorrência e efeitos idempotentes, sem depender de serviços externos reais.
 - Evitar dependência de ordem entre testes.
 - Não compartilhar estado mutável entre execuções paralelas sem isolamento.
 - Credenciais devem vir de secrets/configuração segura e nunca de fixtures versionadas.
