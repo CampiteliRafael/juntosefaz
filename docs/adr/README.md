@@ -43,3 +43,4 @@ Decisões devem ser pequenas, explícitas e atualizadas quando substituídas. Um
 - [ADR-0004 — Framework do backend: NestJS](./0004-nestjs-backend.md) — Accepted.
 - [ADR-0005 — Banco de dados relacional: PostgreSQL](./0005-postgresql-database.md) — Accepted.
 - [ADR-0006 — ORM e migrações: Prisma](./0006-prisma-orm.md) — Accepted.
+- [ADR-0007 — Organização do repositório e gerenciador de pacotes](./0007-pnpm-workspaces-monorepo.md) — Accepted.
