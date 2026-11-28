@@ -75,9 +75,40 @@
 - Uma proposta aceita não pode ser alterada ou retirada.
 - A aceitação da proposta, a mudança da solicitação para `CONTRACTED` e a rejeição das demais propostas devem ser realizadas de forma atômica, evitando estados inconsistentes e contratações duplicadas.
 
-## 3. Próximos tópicos a especificar
+## 3. Contratação e execução do serviço
 
-- Estados da contratação e do serviço;
+### 3.1. Estados da contratação
+
+| Estado | Significado |
+|---|---|
+| `AWAITING_INITIAL_PAYMENT` | Proposta aceita; contratação criada e aguardando a confirmação do pagamento do sinal. |
+| `IN_PROGRESS` | Pagamento inicial confirmado; serviço autorizado para execução. |
+| `COMPLETED` | Prestador informou que concluiu o serviço. |
+| `AWAITING_FINAL_PAYMENT` | Serviço concluído e pagamento do saldo disponibilizado ao cliente. |
+| `PAID` | Pagamentos inicial e final confirmados; contratação financeiramente quitada. |
+| `CANCELLED` | Contratação cancelada conforme regras que ainda serão especificadas. |
+
+### 3.2. Regras de negócio
+
+- A aceitação de uma proposta cria uma contratação no estado `AWAITING_INITIAL_PAYMENT`.
+- A contratação só passa para `IN_PROGRESS` depois que o gateway confirmar o pagamento do sinal.
+- O prestador só pode iniciar a execução quando a contratação estiver em `IN_PROGRESS`.
+- O prestador pode informar a conclusão do serviço quando a contratação estiver em `IN_PROGRESS`.
+- Ao registrar a conclusão, a contratação passa por `COMPLETED` e fica apta a disponibilizar a cobrança final, passando para `AWAITING_FINAL_PAYMENT`.
+- O pagamento final só pode ser iniciado depois da conclusão do serviço.
+- A contratação só passa para `PAID` quando os dois pagamentos estiverem confirmados pelo gateway.
+- A interface não pode, por si só, determinar que um pagamento foi realizado; a confirmação deve vir de uma fonte confiável do gateway, conforme o mecanismo de integração escolhido.
+- As regras de cancelamento e seus efeitos sobre pagamentos já realizados serão definidas separadamente.
+
+### 3.3. Separação entre contratação e pagamentos
+
+- O estado da contratação representa a etapa do serviço e seu ciclo de vida.
+- Cada etapa financeira (sinal e saldo) terá seu próprio registro de pagamento e estado independente.
+- A contratação não será considerada quitada apenas porque o pagamento inicial foi confirmado.
+- Não haverá divisão automática de valores, carteira ou custódia de recursos no escopo definido até aqui.
+
+## 4. Próximos tópicos a especificar
+
 - Estados das transações e confirmação pelo gateway;
 - Autenticação, autorização e permissões;
 - Regras para cancelamentos, falhas e expiração.
