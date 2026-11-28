@@ -50,9 +50,13 @@ Arquivos criados:
 - apps/api/src/app.controller.spec.ts
 - docs/adr/0015-quality-tooling.md
 
-Arquivos a atualizar:
+Arquivos atualizados:
 - package.json da raiz com scripts e dependências comuns.
-- docs/08-testing-and-ci.md, README, guia de ambiente e registros da Feature.
+- docs/08-testing-and-ci.md.
+- docs/adr/README.md.
+
+Arquivos ainda a atualizar após validação local:
+- README.md e docs/09-environment-and-operations.md com resultados observados.
 
 ## Testes da Task
 
