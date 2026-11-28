@@ -75,7 +75,7 @@ A plataforma começará com as seguintes categorias:
 - Para serviços presenciais, a cidade e o estado identificam o local de realização do serviço.
 - Para serviços remotos, cidade e estado não serão obrigatórios.
 - O prestador deverá visualizar a modalidade e, quando aplicável, a cidade e o estado antes de enviar uma proposta.
-- O endereço completo do cliente não será exibido publicamente na solicitação; eventuais detalhes de endereço deverão ser compartilhados somente quando necessários e após a contratação, conforme regras de privacidade a definir.
+- O endereço completo do cliente não será exibido publicamente na solicitação; eventuais detalhes de endereço deverão ser compartilhados somente quando necessários e após a contratação, respeitando as permissões e regras de privacidade da plataforma.
 
 ### 1.5. Informações da solicitação
 
@@ -476,7 +476,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O papel será definido no cadastro e não poderá ser alternado livremente pelo usuário após a criação da conta.
 - Uma conta `CLIENT` não poderá executar operações exclusivas de prestador, e uma conta `PROVIDER` não poderá executar operações exclusivas de cliente.
 - As permissões devem ser validadas no back-end em todas as operações protegidas; ocultar ações na interface não é controle de autorização suficiente.
-- Os detalhes de autenticação, recuperação de acesso e eventual processo administrativo para alteração de papel serão definidos na especificação técnica.
+- Os mecanismos técnicos de autenticação e recuperação de acesso serão definidos na especificação técnica. A conta não poderá alterar livremente seu papel após o cadastro; qualquer exceção deverá depender de processo administrativo autorizado e auditado, se vier a ser disponibilizado.
 
 ## 6. Cancelamentos e ocorrências
 
@@ -575,7 +575,7 @@ As situações abaixo poderão caracterizar descumprimento do prestador e dever�
 - O administrador deverá consultar o histórico da contratação, os pagamentos e as informações apresentadas por ambas as partes.
 - A decisão deverá registrar o responsável pela análise, a conclusão, a justificativa e as ações determinadas.
 - O sistema deverá manter um histórico auditável das alterações e decisões da ocorrência.
-- As permissões administrativas e os critérios objetivos de decisão ainda serão definidos.
+- A análise deverá seguir os critérios de possível descumprimento definidos nas subseções 6.5 e 6.6 e as permissões administrativas estabelecidas na seção 7.
 
 ### 6.8. Resultados da análise de ocorrências
 
@@ -660,7 +660,7 @@ A análise administrativa de uma ocorrência deverá permitir os seguintes resul
 - O reembolso deverá ser solicitado ao gateway por meio de uma operação de estorno ou mecanismo equivalente suportado pela integração; a plataforma deverá acompanhar e registrar o resultado.
 - A obrigação de reembolsar integralmente representa a regra de negócio da plataforma, mas sua execução técnica dependerá dos recursos, prazos e condições do gateway escolhido. A plataforma não mantém custódia dos valores.
 - Se o gateway não oferecer suporte ao estorno necessário, essa limitação deverá ser comunicada e tratada operacionalmente; não se deve marcar o reembolso como concluído sem confirmação.
-- Critérios objetivos para caracterizar descumprimento, prazos de resposta, processo de análise e consequências para cada parte ainda precisam ser definidos.
+- Os critérios de possível descumprimento, prazos de manifestação, processo de análise e consequências para cada parte estão definidos nas subseções 6.2 a 6.10. A avaliação dos fatos e das evidências permanece humana, sem decisão automática.
 - Quando o cliente solicitar o cancelamento por desistência própria, sem descumprimento atribuível ao prestador, poderá fazê-lo, mas não terá direito ao reembolso do pagamento inicial de 50%, independentemente de o serviço já ter sido iniciado.
 - Quando o prestador solicitar o cancelamento por desistência própria, sem descumprimento atribuível ao cliente, o cliente terá direito ao reembolso integral dos valores pagos pela contratação.
 - O reembolso deverá ser solicitado ao gateway e acompanhado até sua confirmação; a contratação não deve ser tratada como reembolsada antes da confirmação da operação.
@@ -752,7 +752,7 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - A primeira conta administrativa deverá ser provisionada de forma segura por configuração do ambiente ou procedimento controlado de implantação, sem credenciais padrão expostas no código ou na documentação pública.
 - Somente um administrador autorizado poderá criar outras contas administrativas.
 - A criação, desativação e gestão de contas administrativas deverão ser protegidas por autorização no back-end e registradas no histórico de auditoria.
-- Os níveis detalhados de permissão administrativa serão definidos na especificação técnica.
+- A implementação deverá aplicar no back-end os níveis e permissões ADMIN e SUPER_ADMIN definidos nesta seção.
 
 ### 7.6. Impedimento e conflito de interesse
 
@@ -761,7 +761,7 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - O SUPER_ADMIN deverá avaliar a solicitação e, quando aplicável, atribuir a ocorrência a outro administrador ativo e sem impedimento conhecido.
 - O administrador impedido não poderá decidir sobre a própria solicitação de impedimento nem sobre a ocorrência relacionada.
 - A declaração de impedimento, sua avaliação, a decisão administrativa e eventual reatribuição deverão ser registradas em auditoria, com responsáveis, data/hora e justificativa.
-- Se o SUPER_ADMIN estiver impedido, deverá ser utilizado um procedimento de substituição por outro SUPER_ADMIN não impedido; o fluxo de contingência para ausência de outro SUPER_ADMIN será definido na especificação técnica.
+- Se o SUPER_ADMIN estiver impedido e não houver outro SUPER_ADMIN ativo e apto, operações administrativas críticas que dependam desse nível de autorização permanecerão bloqueadas até o restabelecimento seguro da governança, conforme a subseção 7.11.
 
 ### 7.7. Prazo para início da análise administrativa
 
@@ -771,7 +771,7 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - Quando houver necessidade de prorrogação que afete a previsão de conclusão, as partes envolvidas deverão ser informadas por notificação interna, sem exposição de informações administrativas restritas.
 - A prorrogação não poderá eliminar os direitos de manifestação ou contestação das partes, nem alterar automaticamente os estados da contratação ou dos pagamentos.
 - O prazo, a justificativa, as comunicações e as ações realizadas deverão permanecer registrados para auditoria.
-- Regras de escalonamento quando o prazo não for cumprido serão definidas na especificação técnica.
+- O escalonamento por descumprimento dos prazos deverá seguir a subseção 7.10.
 
 ### 7.8. Prazo para conclusão da análise administrativa
 
@@ -781,7 +781,7 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - A prorrogação e a nova previsão de conclusão deverão ser comunicadas às partes por notificação interna, preservando informações administrativas restritas.
 - A prorrogação não poderá eliminar os direitos de manifestação ou contestação das partes, nem alterar automaticamente os estados da contratação ou dos pagamentos.
 - O prazo original, as solicitações de prorrogação, as justificativas, as comunicações e a conclusão deverão permanecer registrados para auditoria.
-- Limites de prorrogação e medidas de escalonamento por atraso serão definidos na especificação técnica.
+- A prorrogação única e o escalonamento por atraso deverão seguir as subseções 7.9 e 7.10.
 
 ### 7.9. Limite de prorrogação da análise administrativa
 
@@ -807,7 +807,7 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - Se não houver outro SUPER_ADMIN ativo e apto, operações administrativas críticas que dependam desse nível de autorização deverão permanecer bloqueadas até que a governança seja restabelecida.
 - A recuperação deverá ocorrer por procedimento seguro e controlado no ambiente de implantação, com verificação de autorização e registro auditável, sem credenciais padrão, acesso público ou mecanismo de elevação de privilégio disponível a usuários comuns.
 - A indisponibilidade do SUPER_ADMIN não deverá interromper automaticamente as operações regulares de clientes e prestadores que não dependam de intervenção administrativa.
-- Os procedimentos técnicos de recuperação, validação de identidade e continuidade operacional serão definidos na especificação técnica.
+- Os procedimentos técnicos de recuperação, validação de identidade e continuidade operacional serão definidos na especificação técnica, respeitando a regra de governança estabelecida nesta subseção.
 
 ### 7.12. Consulta e gestão de usuários
 
