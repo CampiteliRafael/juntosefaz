@@ -50,6 +50,7 @@ Arquivos criados:
 - vitest.config.ts
 - apps/api/src/app.controller.spec.ts
 - docs/adr/0015-quality-tooling.md
+- `.github/workflows/ci.yml`.
 
 Arquivos atualizados:
 - package.json da raiz com scripts e dependências comuns.
