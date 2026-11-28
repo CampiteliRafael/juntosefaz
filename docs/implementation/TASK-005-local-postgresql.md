@@ -36,8 +36,8 @@ A porta publicada deverá usar o endereço `127.0.0.1`, evitando exposição do 
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Validação do Compose | Integração | Pendente | Aguardando `docker compose config` |
-| Inicialização e healthcheck | Integração | Pendente | Aguardando execução local |
+| Validação do Compose | Integração | Parcialmente aprovado | `docker compose config` validou a composição; saída mostrou publicação em `127.0.0.1:5432` |
+| Inicialização e healthcheck | Integração | Bloqueado | Container criado, mas daemon não conseguiu vincular `127.0.0.1:5432` por restrição de acesso do Windows; healthcheck não executado |
 | Persistência do volume | Integração | Pendente | Aguardando execução local |
 
 ## Qualidade e documentação
@@ -48,4 +48,4 @@ A porta publicada deverá usar o endereço `127.0.0.1`, evitando exposição do 
 
 ## Evidências
 
-Arquivos conferidos no GitHub em 2026-11-28: `compose.yaml`, `.env.example`, `README.md` e `docs/09-environment-and-operations.md`. A validação prática continua pendente; nenhum comando Docker foi executado neste ambiente.
+Em 2026-11-28, o responsável executou `docker compose config` com sucesso. `docker compose up -d postgres` criou a rede, o volume e o container, mas falhou ao vincular `127.0.0.1:5432` (erro do Windows: acesso ao socket proibido). `docker compose ps` não mostrou serviço em execução. A variável `POSTGRES_PASSWORD` ainda estava no placeholder do exemplo. Próximo passo: definir senha local própria e trocar `POSTGRES_PORT` para `5433` no `.env`; então repetir inicialização e healthcheck.
