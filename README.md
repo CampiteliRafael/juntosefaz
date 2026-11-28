@@ -1,144 +1,122 @@
-# Desafio técnico — Desenvolvedor Full Stack Júnior
+# Plataforma de Contratação de Serviços
 
-## 1. Objetivo
+Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-O objetivo deste desafio é avaliar suas habilidades de desenvolvimento Full Stack, organização de código, integração com APIs externas, resolução de problemas e capacidade de desenvolver uma aplicação funcional.
+> **Status:** fase de documentação e preparação técnica. A implementação da aplicação ainda não foi iniciada.
 
-Você terá liberdade para definir a ideia, a finalidade e as funcionalidades da aplicação. Queremos avaliar também sua criatividade e autonomia durante o desenvolvimento.
+## 1. Visão do produto
 
-Não existe uma linguagem de programação obrigatória. Utilize as linguagens, frameworks e tecnologias com as quais você se sente mais confortável.
+A plataforma conecta clientes e prestadores de serviços. Clientes publicam solicitações; prestadores enviam propostas com preço e prazo; o cliente aceita uma proposta e acompanha a execução e os pagamentos.
 
-## 2. Proposta do desafio
+O pagamento de cada contratação é dividido em duas etapas independentes:
+- **INITIAL:** 50% do valor contratado, após o aceite da proposta.
+- **FINAL:** 50% restantes, após a conclusão do serviço.
 
-Desenvolva uma aplicação Full Stack que possua uma funcionalidade de pagamento integrada a pelo menos um dos gateways indicados abaixo.
+O produto não implementa carteira digital, custódia, divisão automática de valores ou repasse financeiro ao prestador.
 
-A aplicação poderá ser uma loja virtual, plataforma de serviços, sistema de pedidos, plataforma de produtos digitais ou qualquer outra solução proposta por você.
+## 2. Gateway de pagamento
 
-A escolha do projeto, da identidade visual e das regras de negócio ficará a seu critério.
+O gateway escolhido é o **Juntos Se Faz Gateway**, API v1, exclusivamente no ambiente Staging.
 
-## 3. Integração obrigatória
+- Documentação: https://www.juntosefaz.com.br/gateway/docs
+- Base URL: `https://www.juntosefaz.com.br/gateway/api/v1`
+- Autenticação: Bearer Token no backend.
+- Variável prevista: `JUNTOS_SE_FAZ_API_TOKEN`.
 
-É obrigatório utilizar pelo menos um dos seguintes gateways de pagamentos:
+**Limitação importante:** o Staging documenta operações simuladas, sem persistência e sem movimentação financeira. Respostas de aprovação são resultados demonstrativos, não confirmação de recebimento real. A aplicação manterá seu próprio histórico.
 
-- **Juntos Se Faz:** https://www.juntosefaz.com.br/gateway
-- **Pagsmile:** https://www.pagsmile.com/
+Nunca adicione o token real ao repositório. Configure-o localmente no backend e mantenha somente placeholders no `.env.example`.
 
-O candidato terá liberdade para escolher o gateway com o qual deseja trabalhar, devendo consultar a documentação disponibilizada pela respectiva plataforma e realizar a integração de forma autônoma.
+## 3. Escopo do MVP
 
-A integração deverá ser realizada em ambiente de testes (Sandbox/Staging), sem movimentação de dinheiro real.
+O MVP contempla a jornada central completa:
+- Cadastro, autenticação e permissões.
+- Perfis de cliente e prestador.
+- Solicitações e propostas.
+- Contratação e execução do serviço.
+- Pagamentos em duas etapas no Staging, com tentativas e histórico local.
+- Cancelamentos, ocorrências e processos administrativos previstos nos requisitos.
+- Notificações internas e suas políticas de ciclo de vida.
+- Auditoria, validação, segurança e tratamento de erros.
+- Testes automatizados, Docker/Compose e documentação da API.
 
+Avaliações, chat em tempo real, aplicativos móveis nativos, carteira, custódia e repasses automáticos ficam fora do MVP.
 
-## 4. Requisitos mínimos
+## 4. Documentação do projeto
 
-### Front-end
+| Documento | Conteúdo |
+|---|---|
+| [Definição do Produto](docs/01-product-definition.md) | Visão, jornada, escopo e critérios de sucesso |
+| [Requisitos Funcionais](docs/02-functional-requirements.md) | Regras, atores, permissões e comportamentos |
+| [Guia de Implementação e Check-in](docs/03-implementation-and-documentation-guide.md) | Processo, checklist e registro de entregas |
+| [Arquitetura](docs/04-architecture.md) | Módulos, responsabilidades, fluxos e fronteiras |
+| [Design System](docs/05-design-system.md) | Princípios visuais, tokens, componentes e acessibilidade |
+| [Padrões da API](docs/06-api-guidelines.md) | Contratos HTTP, validação, erros e autorização |
+| [Modelo de Dados](docs/07-data-model.md) | Entidades, relacionamentos e integridade |
+| [Testes e CI](docs/08-testing-and-ci.md) | Estratégia de testes, regressão e GitHub Actions |
+| [Ambiente e Operação](docs/09-environment-and-operations.md) | Variáveis, Docker, execução e troubleshooting |
+| [Segurança](docs/10-security.md) | Controles de segurança e privacidade |
+| [ADRs](docs/adr/README.md) | Registro das decisões arquiteturais |
+| [Check-ins](docs/implementation/README.md) | Modelo de registro de implementação |
 
-- Interface funcional e responsiva.
-- Formulário para iniciar uma transação.
-- Exibição do status do pagamento.
-- Tratamento de erros e feedback visual ao usuário.
+Os documentos identificam explicitamente o que já foi decidido e o que depende da escolha da stack ou da implementação.
 
-### Back-end
+## 5. Tecnologias
 
-- Desenvolvimento de uma API.
-- Integração com pelo menos um dos gateways indicados.
-- Criação e consulta de pagamentos.
-- Persistência de dados em um banco de dados.
-- Validação dos dados recebidos.
-- Tratamento de erros e exceções.
-- Armazenamento seguro das credenciais de integração.
+A stack definitiva ainda será registrada após a decisão técnica. Este README será atualizado com linguagens, frameworks, banco de dados, ferramentas de teste e instruções executáveis antes da implementação.
 
-## 5. Liberdade tecnológica
+## 6. Execução local
 
-A escolha das tecnologias será inteiramente do candidato, incluindo:
+A execução local ainda não está disponível, pois a aplicação e seus arquivos de dependências/infraestrutura não foram criados.
 
-- Linguagens de programação.
-- Frameworks e bibliotecas.
-- Banco de dados.
-- Arquitetura da aplicação.
-- Identidade visual.
-- Regras de negócio.
+Quando a implementação começar, esta seção será preenchida com:
+- Pré-requisitos e versões.
+- Instalação de dependências.
+- Configuração do `.env`.
+- Inicialização via Docker Compose.
+- Migrações e dados de desenvolvimento.
+- Comandos para frontend, backend e testes.
 
-Não será concedida preferência a uma tecnologia ou gateway específico.
+## 7. Qualidade e integração contínua
 
-## 6. Diferenciais
+O projeto adotará verificações automatizadas de formatação (Prettier), lint, tipos quando aplicável e testes. O GitHub Actions deverá executar as verificações em Pull Requests e alterações na branch principal.
 
-Os seguintes itens são opcionais, mas serão considerados positivamente durante a avaliação:
+O workflow será adicionado após a definição da stack, dos lockfiles e dos scripts reais do projeto. Não serão usados comandos fictícios nem verificações que não possam ser executadas.
 
-- Autenticação de usuários.
-- Histórico de transações.
-- Integração com ambos os gateways.
-- Integração com webhooks, caso disponibilizados pelo gateway.
-- Testes automatizados.
-- Docker e Docker Compose.
-- Deploy da aplicação.
-- Boas práticas de segurança.
-- Documentação da API.
+Consulte [Estratégia de Testes e CI](docs/08-testing-and-ci.md).
 
-## 7. Critérios de avaliação
+## 8. Variáveis de ambiente
 
-| Critério | Peso |
-|---|---:|
-| Funcionalidade da aplicação | 25% |
-| Integração com o gateway | 25% |
-| Organização e qualidade do código | 20% |
-| Segurança e validação de dados | 10% |
-| Criatividade e experiência do usuário | 10% |
-| Documentação | 10% |
-| **Total** | **100%** |
+O arquivo `.env.example` será criado junto ao esqueleto da aplicação. Ele conterá apenas nomes e placeholders, nunca credenciais reais.
 
-## 8. Utilização de inteligência artificial
+Variável já definida:
+- `JUNTOS_SE_FAZ_API_TOKEN`: token de Staging utilizado somente pelo backend.
 
-É permitida a utilização de ferramentas de inteligência artificial como suporte ao desenvolvimento.
+## 9. Uso de inteligência artificial
 
-Entretanto, **o uso de inteligência artificial deverá ser obrigatoriamente explicado e documentado no arquivo README.md do projeto**, incluindo:
+O ChatGPT foi utilizado como ferramenta de apoio nas etapas de pesquisa técnica, análise da documentação do gateway, organização dos requisitos e elaboração/revisão inicial da documentação do projeto.
 
-- Quais ferramentas de inteligência artificial foram utilizadas.
-- Em quais etapas do desenvolvimento foram utilizadas.
-- Quais funcionalidades ou trechos de código foram desenvolvidos com auxílio de IA.
-- Qual foi a finalidade da utilização dessas ferramentas.
-- Como o código gerado foi revisado, validado e testado pelo candidato.
+Até esta fase, o auxílio de IA concentrou-se em pesquisa e documentação; a implementação do código da aplicação ainda não começou.
 
-Caso nenhuma ferramenta de inteligência artificial tenha sido utilizada, essa informação também deverá constar na documentação.
+As decisões e os documentos devem ser revisados pelo responsável pelo projeto. Na implementação, qualquer código produzido com auxílio de IA deverá ser compreendido, revisado, executado e testado. Este registro será atualizado conforme o desenvolvimento avançar.
 
-A utilização de IA não será considerada um fator negativo na avaliação.
+## 10. Segurança e limitações
 
-Entretanto, o candidato deverá compreender integralmente o código apresentado e estar preparado para explicar suas decisões técnicas, arquitetura, regras de negócio e implementação em uma eventual entrevista técnica.
+- Nenhuma credencial real deve ser versionada.
+- Não utilizar credenciais de produção.
+- Não processar dinheiro real.
+- Identificar resultados do Staging como simulados.
+- Não declarar webhooks, reembolsos ou recursos externos como funcionais sem evidência verificável.
+- Não afirmar que funcionalidades planejadas já foram implementadas.
 
-## 9. Criação do repositório
+## 11. Estado atual
 
-**IMPORTANTE: NÃO REALIZE UM FORK DO NOSSO REPOSITÓRIO.**
-
-O candidato deverá criar um novo repositório, independente, em sua própria conta do GitHub para desenvolver e disponibilizar a solução.
-
-Essa orientação tem como objetivo evitar que outros candidatos localizem e utilizem sua implementação por meio da lista de forks do repositório original, preservando a individualidade das entregas e a integridade do processo seletivo.
-
-## 10. Entrega
-
-O projeto deverá ser disponibilizado em um repositório GitHub acessível à equipe avaliadora, contendo um arquivo `README.md` com:
-
-- Nome e descrição do projeto.
-- Objetivo da aplicação.
-- Tecnologias utilizadas.
-- Instruções para execução local.
-- Configuração das variáveis de ambiente.
-- Identificação do gateway escolhido.
-- Explicação da integração com o gateway.
-- Descrição das principais funcionalidades.
-- Explicação sobre a utilização de inteligência artificial.
-- Link da aplicação hospedada, caso exista.
-
-As credenciais de integração e demais informações sensíveis não deverão ser disponibilizadas no repositório. Utilize um arquivo `.env.example` para exemplificar as variáveis de ambiente necessárias.
-
-Os links deverão ser encaminhados em resposta ao e-mail recebido.
-
-**Prazo de entrega:** 3 dias úteis, contados a partir da data de envio do e-mail.
-
-## 11. Considerações finais
-
-Não esperamos uma aplicação de grande complexidade ou pronta para produção. Uma aplicação simples, funcional e bem estruturada será mais valorizada do que um projeto complexo e incompleto.
-
-Valorize a qualidade do código, a organização, a segurança e a clareza da documentação.
-
-A ideia do projeto é inteiramente sua. Queremos conhecer sua maneira de pensar, desenvolver e solucionar problemas.
-
-**Boa sorte e bom desenvolvimento!**
+- [x] Definição do produto e requisitos funcionais.
+- [x] Seleção do Juntos Se Faz Staging.
+- [x] Documentação inicial de arquitetura e qualidade.
+- [ ] Decisão e registro final da stack.
+- [ ] Esqueleto da aplicação e scripts de qualidade.
+- [ ] Docker Compose e ambiente local.
+- [ ] GitHub Actions executável.
+- [ ] Implementação e testes do MVP.
+- [ ] Guia do usuário e evidências finais.
