@@ -1,0 +1,130 @@
+# Guia de Implementação e Check-in
+
+> Status: diretriz do projeto
+
+## 1. Objetivo
+
+Este guia define o ciclo obrigatório para implementar, testar, revisar e registrar cada funcionalidade. Código escrito, isoladamente, não significa que uma entrega esteja concluída.
+
+## 2. Documentação oficial
+
+| Documento | Responsabilidade |
+|---|---|
+| [Definição do Produto](./01-product-definition.md) | Visão, escopo do MVP e critérios de sucesso. |
+| [Requisitos Funcionais](./02-functional-requirements.md) | Regras de negócio, atores, permissões e comportamentos. |
+| Este guia | Processo de implementação, checklist e check-in. |
+| Arquitetura | Componentes, responsabilidades, integrações, fluxos de dados, segurança e decisões arquiteturais. |
+| Design System | Tokens, tipografia, cores, espaçamentos, componentes, estados, responsividade e acessibilidade. |
+| Documentação da API | Endpoints, contratos, autenticação, autorização, validações, erros e exemplos. |
+| Estratégia/Matriz de Testes | Pirâmide de testes, cenários, rastreabilidade e resultados. |
+| Guia de Ambiente e Operação | Configuração, variáveis, Docker Compose, execução, migrações e troubleshooting. |
+| Guia do Usuário | Manual final em linguagem simples, elaborado após validar o produto entregue. |
+
+Documentos especializados poderão ser separados em arquivos menores, mantendo uma fonte oficial por assunto.
+
+## 3. Ciclo obrigatório de implementação
+
+1. **Especificar:** identificar requisitos, regras, atores, permissões, estados e critérios de aceite.
+2. **Planejar:** mapear dependências e impactos em API, interface, banco de dados, integrações e documentação.
+3. **Implementar:** desenvolver em unidades pequenas, respeitando arquitetura e Design System.
+4. **Testar unitariamente:** validar regras, funções, serviços e componentes isolados relevantes.
+5. **Testar integração:** validar módulos em conjunto, persistência, API, autorização e integrações externas.
+6. **Testar E2E:** validar jornadas completas e resultados observáveis por cada perfil.
+7. **Cobrir exceções:** verificar entradas inválidas, falta de permissão, estados incompatíveis, falhas externas, duplicidade, concorrência, expiração e recuperação, conforme aplicável.
+8. **Revisar:** verificar qualidade, segurança, consistência, acessibilidade e aderência aos documentos.
+9. **Documentar:** atualizar requisitos, arquitetura, API, Design System ou guias afetados.
+10. **Fazer check-in:** registrar cenários, testes executados, resultados e evidências. Só então marcar a entrega como concluída.
+
+## 4. Checklist obrigatório por entrega
+
+### Identificação e planejamento
+- [ ] ID/nome e objetivo da entrega.
+- [ ] Requisitos e regras de negócio relacionados.
+- [ ] Atores e permissões envolvidos.
+- [ ] Critérios de aceite definidos.
+- [ ] Dependências e impactos identificados.
+
+### Implementação
+- [ ] Backend implementado, quando aplicável.
+- [ ] Frontend implementado, quando aplicável.
+- [ ] Persistência, migrações e integridade verificadas, quando aplicável.
+- [ ] Autenticação e autorização validadas no servidor.
+- [ ] Validação de entradas e tratamento de erros.
+- [ ] Logs e auditoria, quando necessários.
+- [ ] Integrações externas protegidas por configuração segura.
+- [ ] Interface aderente ao Design System e responsiva, quando aplicável.
+
+### Cenários e testes
+- [ ] Cenário principal de sucesso.
+- [ ] Cenários alternativos.
+- [ ] Entradas inválidas e limites.
+- [ ] Usuário não autenticado ou sem permissão.
+- [ ] Estados e transições não permitidos.
+- [ ] Falhas externas e recuperação, quando aplicável.
+- [ ] Duplicidade, idempotência e concorrência, quando aplicável.
+- [ ] Testes unitários criados/atualizados e executados.
+- [ ] Testes de integração criados/atualizados e executados.
+- [ ] Testes E2E criados/atualizados e executados.
+- [ ] Resultados registrados, incluindo falhas conhecidas.
+- [ ] Evidências de execução referenciadas.
+
+### Revisão e conclusão
+- [ ] Critérios de aceite atendidos.
+- [ ] Sem regressões conhecidas nos fluxos relacionados.
+- [ ] Documentação atualizada.
+- [ ] Revisão de segurança e privacidade realizada conforme o risco.
+- [ ] Limitações conhecidas registradas.
+- [ ] Check-in preenchido e entrega aprovada.
+
+Itens não aplicáveis devem ser marcados como **N/A**, com justificativa. Nenhum teste pode ser marcado como aprovado sem ter sido executado.
+
+## 5. Matriz de rastreabilidade dos cenários
+
+Cada cenário deverá estar ligado a um requisito e a uma entrega, registrando:
+
+| Campo | Conteúdo |
+|---|---|
+| ID do cenário | Identificador único |
+| Requisito | RF ou regra de negócio |
+| Funcionalidade | Entrega coberta |
+| Perfil | Ator utilizado |
+| Pré-condições | Estado inicial e dados |
+| Ação | Operação executada |
+| Resultado esperado | Comportamento verificável |
+| Tipo | Unitário, integração ou E2E |
+| Resultado | Aprovado, reprovado ou bloqueado |
+| Evidência | Relatório ou referência da execução |
+
+A cobertura deve contemplar sucesso, alternativas, erros, permissões e transições relevantes. Percentual de linhas cobertas não substitui validação dos comportamentos e regras do produto.
+
+## 6. Regras de qualidade
+
+- Regras críticas de negócio devem possuir testes determinísticos.
+- Operações financeiras devem testar valores, arredondamento, idempotência, duplicidade e reconciliação.
+- Permissões devem ser verificadas no backend e cobertas por testes.
+- Webhooks devem validar autenticidade conforme os recursos do gateway e tratar reenvios sem duplicar efeitos.
+- Testes não podem movimentar dinheiro real nem depender de credenciais de produção.
+- Testes E2E devem usar ambiente controlado e dados previsíveis.
+- Segredos e dados financeiros sensíveis não podem aparecer em logs, fixtures ou documentação.
+- Falhas conhecidas e limitações devem constar no check-in.
+
+## 7. Registro de check-in
+
+Cada funcionalidade ou conjunto coeso de mudanças deverá possuir um registro em `docs/implementation/`. O registro conterá identificação, requisitos relacionados, resumo técnico, cenários cobertos, testes executados, resultados, evidências, limitações e estado.
+
+Estados permitidos: `PLANNED`, `IN_PROGRESS`, `IN_REVIEW`, `BLOCKED` e `DONE`. O estado `DONE` só poderá ser utilizado quando todos os critérios aplicáveis estiverem preenchidos e validados.
+
+## 8. Quando atualizar cada documento
+
+- Mudança estrutural ou de integração: Arquitetura e decisões arquiteturais.
+- Mudança de endpoint/contrato: Documentação da API.
+- Mudança visual ou de componente: Design System.
+- Mudança de regra: Requisitos Funcionais.
+- Novo cenário ou mudança de comportamento: Matriz de Testes e check-in.
+- Mudança de configuração/execução: Guia de Ambiente e Operação.
+
+As atualizações documentais devem ocorrer no mesmo ciclo da implementação correspondente.
+
+## 9. Guia do Usuário
+
+O Guia do Usuário será elaborado ao final, após implementação e validação dos fluxos do MVP. Deve explicar tarefas por perfil, interpretação de estados e mensagens, situações comuns e orientações de suporte em linguagem simples. Não deve descrever funcionalidades indisponíveis na versão entregue.
