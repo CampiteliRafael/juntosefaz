@@ -500,7 +500,27 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - Favoritos de prestadores pelos clientes ficarão para uma evolução futura e não farão parte do MVP.
 - Avaliações e comentários de clientes sobre prestadores serão considerados para uma evolução futura e não farão parte do MVP.
 
-## 13. Próximos tópicos a especificar
+## 13. Registro de atividades e auditoria
+
+- A plataforma deverá manter registros de auditoria das operações relevantes realizadas por usuários e administradores.
+- As atividades registradas deverão incluir, no mínimo:
+  - Autenticação e encerramento de sessão, sem armazenar credenciais ou tokens.
+  - Alterações relevantes nos dados da conta e do perfil.
+  - Criação, edição e cancelamento de solicitações.
+  - Envio, edição, retirada, aceitação e recusa de propostas.
+  - Mudanças de estado das contratações e dos serviços.
+  - Criação, atualização de estado, confirmação, falha e cancelamento de pagamentos.
+  - Abertura, resposta e decisão de ocorrências.
+  - Solicitações e resultados de reembolsos.
+  - Ações administrativas relevantes, incluindo gestão de contas e permissões.
+- Cada registro deverá conter, quando aplicável, o ator responsável, a ação realizada, a data e hora, o tipo e identificador do recurso afetado e o contexto necessário para compreender a operação.
+- Os registros deverão permitir rastrear alterações relevantes, preservando informações anteriores e posteriores quando necessário.
+- O acesso aos registros deverá ser restrito a pessoas e processos autorizados, conforme o papel e a finalidade.
+- Senhas, tokens de autenticação, códigos de segurança de cartões, credenciais do gateway e outros dados sensíveis não deverão ser armazenados nos registros de auditoria.
+- Os registros deverão ser protegidos contra alterações ou exclusões não autorizadas.
+- Prazos de retenção, política de acesso e detalhes técnicos de implementação serão definidos na especificação técnica, considerando a legislação aplicável.
+
+## 14. Próximos tópicos a especificar
 
 - Requisitos detalhados de autenticação e autorização;
 - Critérios, permissões administrativas e decisões do fluxo de ocorrências;
