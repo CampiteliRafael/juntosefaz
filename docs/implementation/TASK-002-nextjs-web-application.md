@@ -60,8 +60,8 @@ Testes unitários e de integração: N/A nesta Task, pois ainda não existem com
 
 ## Qualidade e documentação
 
-- [ ] Prettier format:check (adiado para TASK-004; scripts/ferramenta ainda não configurados).
-- [ ] Lint (adiado para TASK-004; scripts/ferramenta ainda não configurados).
+- [x] Prettier format:check (validado posteriormente de forma centralizada na TASK-004).
+- [x] Lint (validado posteriormente de forma centralizada na TASK-004).
 - [x] Typecheck.
 - [x] Build.
 - [x] Documentação da aplicação e comandos iniciais atualizada.
@@ -69,7 +69,7 @@ Testes unitários e de integração: N/A nesta Task, pois ainda não existem com
 
 ## Limitações e riscos
 
-- O lockfile raiz ainda não foi validado. A instalação determinística do workspace permanece pendente na TASK-001.
+- A pendência de lockfile e instalação determinística foi resolvida posteriormente na TASK-001.
 - A instalação e os comandos `typecheck`, `build` e `dev` foram executados localmente; o servidor respondeu HTTP 200 na rota inicial.
 - A implementação do BFF permanece fora do escopo desta Task; a aplicação web ainda não se comunica com a API.
 
