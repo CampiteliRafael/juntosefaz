@@ -708,3 +708,12 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - Regras técnicas para reembolsos, falhas, expiração e novas tentativas;
 - Conciliação dos pagamentos com o gateway;
 - Regras de leitura, retenção e apresentação das notificações.
+
+### 7.6. Impedimento e conflito de interesse
+
+- Um administrador deverá declarar impedimento e não poderá conduzir a análise nem registrar a decisão de uma ocorrência quando tiver participado diretamente da contratação envolvida ou possuir vínculo pessoal que possa comprometer sua imparcialidade em relação a qualquer uma das partes.
+- Ao identificar possível conflito de interesse, o administrador deverá comunicar o impedimento e solicitar a redistribuição da ocorrência ao SUPER_ADMIN.
+- O SUPER_ADMIN deverá avaliar a solicitação e, quando aplicável, atribuir a ocorrência a outro administrador ativo e sem impedimento conhecido.
+- O administrador impedido não poderá decidir sobre a própria solicitação de impedimento nem sobre a ocorrência relacionada.
+- A declaração de impedimento, sua avaliação, a decisão administrativa e eventual reatribuição deverão ser registradas em auditoria, com responsáveis, data/hora e justificativa.
+- Se o SUPER_ADMIN estiver impedido, deverá ser utilizado um procedimento de substituição por outro SUPER_ADMIN não impedido; o fluxo de contingência para ausência de outro SUPER_ADMIN será definido na especificação técnica.
