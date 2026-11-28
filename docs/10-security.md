@@ -17,7 +17,22 @@
 
 Estratégia geral aprovada: cadastro e login por e-mail e senha, com sessão identificada por cookie `HttpOnly`, `Secure` e `SameSite`. O Next.js fornece as interfaces; o NestJS autentica, valida sessões e aplica autorização no backend.
 
-Os registros de sessão serão persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. A política aprovada é expirar sessões após 30 minutos de inatividade, com duração máxima absoluta de 24 horas desde a criação; atividade válida renova somente o prazo de inatividade. Permanecem pendentes: revogação e limpeza das sessões, nome/domínio/path e detalhes técnicos do cookie, proteção CSRF, configuração CORS, algoritmo/parâmetros de hash, verificação e recuperação de conta e limitação de tentativas. Não tratar esses detalhes como implementados até que sejam definidos, codificados e testados.
+Os registros de sessão serão persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. A política aprovada é expirar sessões após 30 minutos de inatividade, com duração máxima absoluta de 24 horas desde a criação; atividade válida renova somente o prazo de inatividade.
+
+### Proteção CSRF aprovada
+
+Como a autenticação utiliza cookies enviados automaticamente pelo navegador, a aplicação adotará proteção CSRF baseada em token, complementada por validação da origem:
+
+- O NestJS será responsável por emitir e validar um token CSRF associado à sessão autenticada.
+- O Next.js obterá o token por um mecanismo disponibilizado pela API e o enviará em um cabeçalho HTTP próprio nas requisições que alteram estado.
+- O backend exigirá e validará o token nas operações mutáveis, incluindo métodos como POST, PUT, PATCH e DELETE. Requisições de leitura não deverão provocar alterações de estado.
+- O backend validará o cabeçalho `Origin` contra uma lista explícita de origens autorizadas. A política para requisições sem Origin e eventual uso de Referer como fallback será definida na implementação, sem aceitar origem arbitrária.
+- Os atributos `SameSite`, `HttpOnly` e `Secure` permanecem como camadas complementares; não substituem a validação do token CSRF.
+- A configuração CORS deverá ser restritiva e coerente com as origens efetivamente utilizadas pela aplicação.
+
+O formato exato do token, seu endpoint de obtenção, o cabeçalho escolhido, o ciclo de renovação e a lista de origens permitidas serão detalhados durante a implementação. A estratégia está aprovada documentalmente, mas ainda não está implementada nem testada.
+
+Permanecem pendentes: revogação e limpeza das sessões, nome/domínio/path e detalhes técnicos do cookie, parâmetros finais da integração CSRF/CORS, algoritmo/parâmetros de hash, verificação e recuperação de conta e limitação de tentativas. Não tratar esses detalhes como implementados até que sejam definidos, codificados e testados.
 
 - Armazenar senhas somente com algoritmo de hash apropriado e parâmetros atualizados, caso a aplicação gerencie senhas.
 - Proteger sessões e tokens contra exposição.
@@ -79,6 +94,8 @@ Caso uploads sejam implementados:
 
 Segurança deverá ser revisada em:
 - Testes de autorização por papel e propriedade.
+- Testes CSRF: ausência de token, token inválido, token associado a outra sessão e origem não autorizada devem ser rejeitados.
+- Testes de origem autorizada e comportamento para requisições sem Origin.
 - Testes de validação e limites.
 - Revisão de dependências e vulnerabilidades.
 - Revisão de logs e mensagens de erro.
