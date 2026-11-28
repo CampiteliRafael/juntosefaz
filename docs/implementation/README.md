@@ -138,7 +138,7 @@ Links de PR, relatório ou referência da execução.
 
 - [TASK-005 — PostgreSQL local com Docker Compose](./TASK-005-local-postgresql.md) — DONE.
 - [TASK-006 — Integração do Prisma](./TASK-006-prisma-integration.md) — DONE.
-- TASK-007 — Integração da API e testes PostgreSQL — PLANNED.
+- [TASK-007 — Integração da API e testes PostgreSQL](./TASK-007-api-database-integration.md) — IN_PROGRESS.
 - TASK-008 — CI e operação de migrações — PLANNED.
 
 ## Registros existentes
