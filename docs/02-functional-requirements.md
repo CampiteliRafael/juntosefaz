@@ -422,6 +422,15 @@ As situações abaixo poderão caracterizar descumprimento do prestador e dever�
 - A ocorrência deverá descrever o problema e, sempre que possível, incluir evidências pertinentes.
 - O administrador deverá considerar o contexto da contratação, as manifestações de ambas as partes e as evidências disponíveis antes de registrar uma decisão fundamentada.
 
+### 6.7. Contestação e revisão da decisão
+
+- A parte afetada por uma decisão administrativa poderá solicitar uma revisão uma única vez por ocorrência.
+- A solicitação deverá apresentar a justificativa e, quando possível, novas informações ou evidências que não tenham sido consideradas na análise inicial.
+- A revisão deverá ser realizada por um administrador diferente daquele que tomou a decisão inicial, sempre que houver disponibilidade operacional.
+- A revisão deverá registrar o administrador responsável, a data/hora, os argumentos e evidências considerados e a decisão final fundamentada.
+- A solicitação de revisão não deverá alterar automaticamente o estado da contratação nem o estado dos pagamentos.
+- A decisão da revisão deverá permanecer vinculada ao histórico da ocorrência e da contratação.
+
 ### 6.6. Resultados da análise de ocorrências
 
 A análise administrativa de uma ocorrência deverá permitir os seguintes resultados:
