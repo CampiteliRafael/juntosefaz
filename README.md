@@ -70,7 +70,7 @@ Foram aprovados:
 - **Banco de dados:** PostgreSQL.
 - **ORM e migrações:** Prisma ORM e Prisma Migrate.
 
-Permanecem pendentes o gerenciador de pacotes, estratégia de monorepo, autenticação detalhada, comunicação entre Next.js e NestJS, versões específicas, configuração de ambiente e demais componentes. Consulte os [ADRs](docs/adr/README.md) para o histórico das decisões. A aplicação ainda não foi implementada.
+Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O diretório `packages/shared` será criado somente se houver código compartilhado justificado. Permanecem pendentes autenticação detalhada, comunicação entre Next.js e NestJS, versões específicas e configuração de ambiente. Consulte os [ADRs](docs/adr/README.md). A aplicação ainda não foi implementada.
 
 ## 6. Execução local
 
@@ -125,7 +125,7 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Definição da linguagem e dos frameworks principais (TypeScript, Next.js e NestJS).
 - [x] Escolha do banco de dados: PostgreSQL.
 - [x] Escolha do ORM e ferramenta de migrações: Prisma ORM e Prisma Migrate.
-- [ ] Definição do gerenciador de pacotes e estrutura do repositório.
+- [x] Definição do gerenciador de pacotes e estrutura do repositório (pnpm workspaces; monorepo com `apps/web` e `apps/api`).
 - [ ] Definição da autenticação e autorização.
 - [ ] Esqueleto da aplicação e scripts de qualidade.
 - [ ] Docker Compose e ambiente local.
