@@ -42,7 +42,7 @@ Correções de bugs também exigem aprovação quando a correção modificar o c
 
 ## Itens ainda pendentes
 
-- Armazenamento, expiração e renovação das sessões.
+- Expiração, renovação, revogação e limpeza das sessões (armazenamento definido no ADR-0009).
 - Parâmetros finais do cookie.
 - Estratégia CSRF e configuração CORS.
 - Algoritmo e parâmetros do hash de senha.
