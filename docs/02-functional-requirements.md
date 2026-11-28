@@ -328,15 +328,15 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O sistema deverá enviar um link de redefinição com token seguro, de uso único e validade limitada.
 - Após a redefinição bem-sucedida, o token deverá ser invalidado e a nova senha passará a ser utilizada para autenticação.
 - A resposta à solicitação não deverá revelar se determinado endereço de e-mail possui uma conta cadastrada.
-- O envio de e-mails deverá ser realizado por um serviço configurado no ambiente, sem credenciais armazenadas no código-fonte.
+- No MVP, o fluxo de recuperação deverá gerar o link de redefinição por meio de um mecanismo simulado/local de desenvolvimento, sem integração real com provedor de envio de e-mails. A integração com um serviço externo ficará como evolução futura.
 - O prazo de validade do link, os limites de solicitação e os detalhes de implementação segura serão definidos na especificação técnica.
 
 ### 5.6. Verificação de endereço de e-mail
 
-- Após o cadastro, o sistema deverá enviar um link para confirmação do endereço de e-mail informado.
+- Após o cadastro, o sistema deverá gerar um link para confirmação do endereço de e-mail informado. No MVP, o link deverá ser disponibilizado por um mecanismo simulado/local de desenvolvimento, sem integração real com provedor de envio de e-mails.
 - O usuário deverá confirmar o endereço antes de acessar as funcionalidades principais da plataforma.
 - O link deverá utilizar token seguro, de uso único e validade limitada.
-- O sistema deverá permitir solicitar o reenvio da mensagem de confirmação, respeitando limites para evitar abuso.
+- O sistema deverá permitir solicitar a geração de um novo link de confirmação, respeitando limites para evitar abuso. No ambiente de desenvolvimento, o link será disponibilizado sem envio real de e-mail.
 - O sistema não deverá considerar o endereço confirmado apenas porque o usuário acessou uma rota ou alterou dados no front-end; a confirmação deverá ser validada no back-end.
 - A validade do token e os limites de reenvio serão definidos na especificação técnica.
 
