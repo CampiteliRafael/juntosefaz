@@ -77,6 +77,7 @@ O diagrama representa responsabilidades lógicas, não uma topologia de implanta
 - A credencial `JUNTOS_SE_FAZ_API_TOKEN` existe somente no backend.
 - O PostgreSQL da aplicação é a fonte persistente do histórico, inclusive porque o Staging não persiste pagamentos.
 - Os registros de sessão serão persistidos no PostgreSQL; o NestJS valida e gerencia as sessões, com acesso à persistência integrado ao Prisma. A sessão expira após 30 minutos de inatividade e possui duração máxima absoluta de 24 horas desde sua criação; atividade válida renova o prazo de inatividade, sem estender o limite absoluto.
+- Para proteção CSRF, o NestJS emitirá e validará um token associado à sessão. O Next.js o enviará em cabeçalho próprio nas requisições mutáveis; o backend também validará `Origin` contra uma lista explícita de origens autorizadas. Os detalhes de transporte do token, política para ausência de Origin e configuração CORS serão definidos na implementação.
 - BullMQ utilizará Redis para coordenar filas e workers. Redis não armazenará sessões nem substituirá o PostgreSQL como fonte de verdade dos dados e estados de negócio.
 - Jobs deverão tolerar repetição e falhas. Resultados relevantes ao negócio devem ser persistidos no PostgreSQL; publicação e gravação devem ser coordenadas para evitar inconsistências.
 - O Prisma é a ferramenta aprovada para mapear o modelo de dados da aplicação para PostgreSQL e gerar o cliente tipado utilizado pela camada de persistência.
@@ -102,6 +103,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 - Cadastro e login utilizam e-mail e senha; senhas serão armazenadas somente por hash seguro.
 - A sessão será identificada por cookie com atributos HttpOnly, Secure e SameSite.
 - O Next.js implementará as interfaces de autenticação; o NestJS autentica credenciais, valida sessões e aplica autorização em cada operação protegida.
+- Para requisições que alteram estado, o NestJS validará token CSRF associado à sessão e a origem HTTP contra uma lista permitida.
 - A interface não é fonte de autoridade para papéis ou permissões.
 - Princípio do menor privilégio para cada papel.
 - Validação de entrada nas fronteiras da API.
@@ -110,7 +112,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 - Sanitização de logs e mensagens de erro.
 - Operações críticas e financeiras idempotentes.
 - Auditoria para decisões administrativas e alterações críticas.
-- Testes de autorização e isolamento entre usuários.
+- Testes de autorização, isolamento entre usuários e rejeição de requisições CSRF inválidas.
 
 ## 8. Tecnologias aprovadas e decisões pendentes
 
@@ -123,6 +125,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 - **ORM e migrações:** Prisma ORM e Prisma Migrate.
 - **Filas:** BullMQ com Redis.
 - **Sessões:** persistência no PostgreSQL.
+- **Proteção CSRF:** token associado à sessão, combinado com validação de Origin.
 
 ### 8.2. Organização do repositório aprovada
 
@@ -135,8 +138,9 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 ### 8.3. Pendentes
 
 As decisões abaixo não devem ser inventadas nem tratadas como implementadas:
-- Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração de CORS/cookies.
-- Detalhes técnicos de renovação do identificador e revogação/limpeza das sessões; parâmetros finais do cookie; proteção CSRF/CORS; algoritmo e parâmetros do hash; verificação e recuperação de conta.
+- Estrutura de comunicação entre Next.js e NestJS, incluindo eventual BFF/proxy e configuração final de CORS/cookies.
+- Detalhes de transporte, endpoint e ciclo de vida do token CSRF; cabeçalho HTTP; comportamento para requisições sem Origin; lista de origens permitidas.
+- Detalhes técnicos de renovação do identificador e revogação/limpeza das sessões; parâmetros finais do cookie; algoritmo e parâmetros do hash; verificação e recuperação de conta.
 - Topologia de execução dos workers, políticas de retry/backoff, retenção de jobs, monitoramento e eventual uso de outbox.
 - Estratégia de hospedagem e deploy.
 - Ferramentas de testes unitários, integração e E2E.
