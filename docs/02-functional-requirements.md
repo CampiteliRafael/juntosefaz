@@ -455,6 +455,8 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - Cada notificação deverá conter, no mínimo, título, mensagem, data e horário de criação e indicação de leitura.
 - A interface deverá apresentar um indicador com a quantidade de notificações não lidas.
 - O usuário poderá marcar uma notificação como lida.
+- O usuário deverá poder marcar todas as suas notificações como lidas em uma única ação.
+- A operação de marcar notificações como lidas deverá afetar somente notificações destinadas ao usuário autenticado e ser validada no back-end.
 - Ao selecionar uma notificação, o sistema deverá direcionar o usuário ao contexto relacionado, desde que ele ainda tenha permissão para acessá-lo.
 - Cada usuário poderá consultar somente as notificações destinadas a ele; a autorização deverá ser validada no back-end.
 - As regras de retenção e eventual exclusão de notificações serão definidas na especificação técnica.
