@@ -263,7 +263,17 @@ A plataforma terá dois tipos distintos de conta:
 | `CLIENT` | Conta criada para contratar serviços. |
 | `PROVIDER` | Conta criada para oferecer e executar serviços. |
 
-### 5.2. Regras de negócio
+### 5.2. Recuperação de senha
+
+- Clientes, prestadores e administradores deverão poder solicitar a redefinição de senha por e-mail.
+- O usuário deverá informar o endereço de e-mail associado à sua conta para iniciar o processo.
+- O sistema deverá enviar um link de redefinição com token seguro, de uso único e validade limitada.
+- Após a redefinição bem-sucedida, o token deverá ser invalidado e a nova senha passará a ser utilizada para autenticação.
+- A resposta à solicitação não deverá revelar se determinado endereço de e-mail possui uma conta cadastrada.
+- O envio de e-mails deverá ser realizado por um serviço configurado no ambiente, sem credenciais armazenadas no código-fonte.
+- O prazo de validade do link, os limites de solicitação e os detalhes de implementação segura serão definidos na especificação técnica.
+
+### 5.3. Regras de negócio
 
 - No cadastro, o usuário deve escolher se deseja criar uma conta de cliente ou de prestador.
 - Cada conta terá apenas um papel: `CLIENT` ou `PROVIDER`.
