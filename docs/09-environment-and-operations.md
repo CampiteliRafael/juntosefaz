@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
-> Status: FEAT-001 concluída. FEAT-002 em andamento: composição local do PostgreSQL adicionada em `compose.yaml` e variáveis de exemplo em `.env.example`; execução e healthcheck ainda aguardam validação. aplicações web Next.js e API NestJS criadas. Instalação local, typecheck, build e smoke test HTTP foram validados para ambas. Ferramentas centralizadas de qualidade foram validadas localmente em 2026-11-28 (format:check, lint, typecheck, test e build). Lockfile versionado e instalação frozen validados em 2026-11-28; GitHub Actions executado com sucesso (run #15, commit `0d1cc7f`); PostgreSQL, Redis e Docker Compose permanecem pendentes.
+> Status: FEAT-001 concluída. FEAT-002 em andamento: `compose.yaml` e `.env.example` adicionados para o PostgreSQL local; execução e healthcheck aguardam validação. Web e API, qualidade local e CI da FEAT-001 foram validadas conforme os registros correspondentes.
 
 ## 1. Objetivo
 
@@ -26,30 +26,49 @@ O workspace centraliza a instalação e a coordenação de scripts, mas cada apl
 
 ## 4. Variáveis de ambiente
 
-O projeto deverá manter um `.env.example` atualizado com nomes e descrições, sem valores secretos.
+O arquivo `.env.example` contém somente placeholders. Copie-o para `.env` e substitua a senha local antes de iniciar os serviços. O arquivo `.env` é ignorado pelo Git.
 
-Variáveis já identificadas:
-- `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer de Staging, somente no backend.
-- `DATABASE_URL`: URL de conexão utilizada pelo Prisma para acessar PostgreSQL. O formato exato, os escopos por aplicação e os valores locais serão definidos na configuração do projeto.
-- `REDIS_URL`: URL de conexão do BullMQ com o Redis. Formato, autenticação e valores locais serão definidos na configuração da aplicação.
+Variáveis:
+- `POSTGRES_DB`: nome do banco local no container.
+- `POSTGRES_USER`: usuário local do PostgreSQL.
+- `POSTGRES_PASSWORD`: senha local obrigatória para inicialização.
+- `POSTGRES_PORT`: porta publicada no loopback; padrão 5432.
+- `DATABASE_URL`: conexão do Prisma com PostgreSQL; a integração na API será feita na TASK-006.
+- `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer do Staging, somente no backend.
+- `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.
 
-Não expor a URL de conexão nem o token em variáveis públicas do frontend, logs, commits ou evidências.
+Não exponha URLs de conexão nem tokens em variáveis públicas do frontend, logs, commits ou evidências.
 
 ## 5. Docker e Docker Compose
 
-O Compose deverá permitir iniciar os serviços necessários com um comando e manter dados persistentes apenas onde necessário. A composição deverá incluir PostgreSQL e Redis, utilizado pelo BullMQ; os demais serviços dependerão das decisões restantes.
+A composição atual inicia somente o PostgreSQL, necessário à fundação de persistência da FEAT-002. Redis será adicionado quando a implementação de filas BullMQ exigir o serviço, evitando infraestrutura sem consumidor.
 
-Requisitos:
-- Healthchecks para serviços que suportarem, incluindo PostgreSQL e Redis.
+O arquivo `compose.yaml` define a imagem `postgres:17-alpine`, volume nomeado `postgres_data`, healthcheck por `pg_isready` e publicação da porta em `127.0.0.1` (padrão 5432). O serviço exige `POSTGRES_PASSWORD`; copie `.env.example` para `.env` e substitua a senha de exemplo. Essa senha é exclusivamente para desenvolvimento local.
+
+Comandos na raiz do repositório:
+
+```bash
+cp .env.example .env
+# Edite .env e substitua POSTGRES_PASSWORD
+docker compose config
+docker compose up -d postgres
+docker compose ps
+docker compose logs -f postgres
+docker compose down
+```
+
+No PowerShell, use `Copy-Item .env.example .env` para copiar o arquivo. `docker compose down` preserva o volume; `docker compose down -v` remove também os dados locais e deve ser usado somente quando essa limpeza for intencional.
+
+A configuração foi adicionada, mas ainda não foi executada/validada com Docker. O healthcheck, a persistência do volume e os comandos acima permanecem pendentes de confirmação local.
+
+Requisitos para a evolução do Compose:
+- Healthchecks para cada serviço que suportar.
 - Redis acessível somente pelos serviços internos que precisarem publicar ou consumir jobs; não expor a porta publicamente por padrão.
 - Volumes nomeados para persistência local.
-- Rede interna para comunicação entre serviços.
 - Configuração por variáveis de ambiente.
 - Nenhum segredo embutido na imagem ou no arquivo Compose.
 - Serviços com versões controladas.
-- Instruções para inicialização, parada, logs e limpeza de dados.
-- Migrações executadas de forma previsível por meio do Prisma Migrate, com comandos definidos nos scripts do projeto.
-- Separar o fluxo de criação de migrações durante desenvolvimento do fluxo de aplicação de migrações já versionadas em ambientes controlados.
+- Separar criação de migrações em desenvolvimento da aplicação controlada de migrações versionadas.
 
 Redis está aprovado como infraestrutura do BullMQ. A topologia e a quantidade de workers serão definidas conforme os casos de uso; não adicionar outros serviços sem requisito concreto.
 
