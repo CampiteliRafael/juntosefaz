@@ -39,6 +39,7 @@ A porta publicada deverá usar o endereço `127.0.0.1`, evitando exposição do 
 | Validação do Compose | Integração | Aprovado | `docker compose config` validou a composição; execução local utilizou `POSTGRES_PORT=5433` e publicou somente em `127.0.0.1` |
 | Inicialização e healthcheck | Integração | Aprovado | `docker compose up -d postgres` iniciou o serviço na porta `127.0.0.1:5433`; `docker compose ps` mostrou `Up 5 seconds (healthy)` |
 | Persistência após reinício | Integração | Aprovado | Registro temporário consultado após `docker compose restart postgres`; resultado preservado (1 linha) |
+| Persistência após recriação | Integração | Aprovado | Após `docker compose down` e `docker compose up -d postgres`, `SELECT * FROM volume_persistence_check` retornou `persisted-after-down` (1 linha) |
 
 ## Qualidade e documentação
 
