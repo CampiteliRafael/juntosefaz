@@ -1,0 +1,55 @@
+# FEAT-001 — Esqueleto inicial da aplicação
+
+- **Estado:** IN_PROGRESS
+- **Data:** 2026-11-28
+- **Requisitos/regras:** preparação técnica; sem alteração de regras funcionais do produto
+- **Tasks:** TASK-001, TASK-002, TASK-003
+- **Dependências:** decisões aprovadas de TypeScript, Next.js, NestJS, pnpm workspaces e versões-base da stack
+
+## Objetivo e escopo
+
+Criar a fundação técnica do monorepo e as aplicações web e API, com configurações e verificações de qualidade executáveis.
+
+Incluído:
+- Workspace pnpm e configuração raiz.
+- Aplicação web Next.js em `apps/web`.
+- API NestJS em `apps/api`.
+- Ferramentas e scripts reais de qualidade.
+- Validação automatizada em GitHub Actions após existirem manifests, lockfile e scripts.
+
+Fora do escopo desta Feature:
+- Banco de dados, Prisma, Redis, BullMQ e Docker Compose.
+- Módulos de domínio e regras de negócio.
+- Integrações externas e funcionalidades do MVP.
+
+## Critérios de aceite
+
+- [ ] Workspace pnpm instalado de forma determinística a partir de lockfile versionado.
+- [ ] Node.js e pnpm alinhados às versões aprovadas.
+- [ ] Aplicação Next.js inicializável e compilável.
+- [ ] API NestJS inicializável e compilável.
+- [ ] Scripts reais de formatação, lint, typecheck e testes disponíveis.
+- [ ] GitHub Actions executando as verificações aplicáveis em PR.
+- [ ] README e guias de ambiente/testes atualizados com comandos verificados.
+
+## Cenários de validação integrada
+
+| Cenário | Requisito | Tipo | Resultado | Evidência |
+|---|---|---|---|---|
+| Instalação determinística do workspace | Preparação técnica | Integração | Pendente | Aguardando lockfile |
+| Build das aplicações web e API | Preparação técnica | Integração | Pendente | Aplicações ainda não criadas |
+| Verificações automatizadas no PR | Qualidade | CI | Pendente | Workflow ainda não criado |
+
+## Verificações da Feature
+
+- [ ] Todas as Tasks vinculadas estão DONE.
+- [ ] Critérios de aceite validados no conjunto integrado.
+- [ ] Testes de integração/E2E/regressão aplicáveis executados.
+- [ ] Documentação revisada e atualizada.
+- [x] Limitações e itens pendentes registrados.
+
+## Evidências e pendências
+
+- Implementação em andamento na branch `feat/001-initial-app-skeleton`.
+- PR será aberta após uma primeira unidade revisável de alterações.
+- A validação local não está disponível neste ambiente; não registrar comandos como executados sem evidência.
