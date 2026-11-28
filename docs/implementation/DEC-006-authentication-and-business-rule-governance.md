@@ -19,8 +19,10 @@ Registrar a estratégia de autenticação aprovada e a exigência de aprovação
 - Expiração após 30 minutos de inatividade.
 - Duração máxima absoluta de 24 horas (1 dia) desde a criação da sessão.
 - A atividade válida renova o prazo de inatividade, sem ultrapassar o limite absoluto de 24 horas.
+- Proteção CSRF baseada em token associado à sessão, validado pelo NestJS nas requisições que alteram estado.
+- Validação do cabeçalho Origin pelo backend, usando lista explícita de origens autorizadas.
 - Next.js responsável pelas interfaces de autenticação.
-- NestJS responsável por autenticar, validar sessões e aplicar autorização no backend.
+- NestJS responsável por autenticar, validar sessões, validar CSRF e aplicar autorização no backend.
 
 ### Governança das regras de negócio
 
@@ -47,7 +49,8 @@ Correções de bugs também exigem aprovação quando a correção modificar o c
 
 - Detalhes técnicos de renovação do identificador, revogação e limpeza das sessões (armazenamento e política de expiração definidos no ADR-0009).
 - Parâmetros finais do cookie.
-- Estratégia CSRF e configuração CORS.
+- Detalhes de transporte do token CSRF, endpoint de obtenção, cabeçalho HTTP, ciclo de renovação e política para requisições sem Origin.
+- Lista final de origens permitidas e configuração CORS.
 - Algoritmo e parâmetros do hash de senha.
 - Verificação e recuperação de conta.
 - Limitação de tentativas e políticas de bloqueio.
@@ -57,11 +60,11 @@ Correções de bugs também exigem aprovação quando a correção modificar o c
 
 - [x] Aprovação explícita da estratégia geral de autenticação.
 - [x] Aprovação explícita da regra de governança de alterações de negócio.
-- [x] ADR-0008 criado e indexado.
-- [x] Documentos de arquitetura, segurança, API e processo revisados.
-- [ ] Implementação da autenticação — ainda não iniciada.
+- [x] Estratégia CSRF por token e validação de Origin aprovada.
+- [x] ADR-0008 atualizado.
+- [ ] Implementação da autenticação e proteção CSRF — ainda não iniciada.
 - [ ] Testes automatizados — ainda não aplicáveis, pois não há código implementado.
 
 ## Limitações
 
-Este registro documenta decisões. Não representa autenticação implementada, testes executados ou aplicação configurada.
+Este registro documenta decisões. Não representa autenticação ou proteção CSRF implementadas, testes executados ou aplicação configurada.
