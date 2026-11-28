@@ -13,7 +13,7 @@ Registrar a escolha do banco de dados para persistência da plataforma.
 
 - Banco de dados relacional: PostgreSQL.
 - A aplicação será responsável por persistir seus dados de negócio e histórico de pagamentos.
-- ORM, query builder, driver, migrações, versão e hospedagem permanecem pendentes.
+- Prisma ORM e Prisma Migrate foram aprovados em decisão separada (ADR-0006 / DEC-004) como ORM e ferramenta de migrações.
 
 ## Justificativa
 
@@ -33,12 +33,12 @@ O produto possui relacionamentos e invariantes transacionais entre usuários, so
 - [x] Diretrizes de desenvolvimento consultadas na versão atual do GitHub.
 - [x] README, arquitetura, modelo de dados, ambiente/operação, guia de implementação, índice de ADRs e registro de implementação consultados.
 - [x] Decisão aprovada explicitamente pelo responsável pelo projeto.
-- [ ] Releitura dos arquivos após gravação no GitHub.
+- [x] Releitura dos arquivos após gravação no GitHub.
 - [ ] Banco instalado, configurado ou testado (não realizado nesta etapa documental).
 
 ## Pendências
 
-- Escolher ORM/query builder e ferramenta de migrações.
+- Configurar PostgreSQL e Prisma no esqueleto da aplicação.
 - Definir tipos físicos, constraints, índices e política de migrações.
 - Definir variáveis de conexão, credenciais locais e serviços Docker.
 - Definir estratégia de testes de integração com PostgreSQL.
