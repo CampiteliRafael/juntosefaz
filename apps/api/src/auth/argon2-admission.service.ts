@@ -44,6 +44,7 @@ export class Argon2AdmissionService implements OnModuleDestroy {
         connectionString,
         max: MAX_CONNECTIONS,
         connectionTimeoutMillis: MAX_WAIT_MS,
+        statement_timeout: MAX_WAIT_MS,
       });
   }
 
@@ -74,13 +75,8 @@ export class Argon2AdmissionService implements OnModuleDestroy {
                 Math.min(POLL_INTERVAL_MS, deadline - Date.now()),
               ),
             );
-            const remainingMs = deadline - Date.now();
-            if (remainingMs <= 0) break;
-            activeLock = await this.tryAnyLock(
-              client,
-              ACTIVE_LOCKS,
-              remainingMs,
-            );
+            if (Date.now() >= deadline) break;
+            activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS, deadline);
             if (activeLock !== undefined) break;
           }
 
@@ -88,6 +84,7 @@ export class Argon2AdmissionService implements OnModuleDestroy {
             throw new Argon2AdmissionUnavailableError();
           }
 
+          await this.setStatementTimeout(client, MAX_WAIT_MS);
           await this.unlock(client, queueLock);
           queueLock = undefined;
         }
@@ -126,17 +123,30 @@ export class Argon2AdmissionService implements OnModuleDestroy {
   private async tryAnyLock(
     client: PoolClient,
     keys: readonly bigint[],
-    queryTimeoutMs = MAX_WAIT_MS,
+    deadline?: number,
   ): Promise<bigint | undefined> {
     for (const key of keys) {
-      const result = await client.query<{ locked: boolean }>({
-        text: 'SELECT pg_try_advisory_lock($1::bigint) AS locked',
-        values: [key.toString()],
-        query_timeout: queryTimeoutMs,
-      });
+      if (deadline !== undefined) {
+        const remainingMs = deadline - Date.now();
+        if (remainingMs <= 0) return undefined;
+        await this.setStatementTimeout(client, remainingMs);
+      }
+      const result = await client.query<{ locked: boolean }>(
+        'SELECT pg_try_advisory_lock($1::bigint) AS locked',
+        [key.toString()],
+      );
       if (result.rows[0]?.locked) return key;
     }
     return undefined;
+  }
+
+  private async setStatementTimeout(
+    client: PoolClient,
+    timeoutMs: number,
+  ): Promise<void> {
+    await client.query("SELECT set_config('statement_timeout', $1, false)", [
+      `${timeoutMs}ms`,
+    ]);
   }
 
   private async unlock(client: PoolClient, key: bigint): Promise<void> {
