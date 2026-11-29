@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { ServiceCategory, ServiceMode } from '../generated/prisma/client.js';
+import type {
+  ServiceCategory,
+  ServiceMode,
+} from '../generated/prisma/client.js';
 import { PasswordHasherService } from '../auth/password-hasher.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
