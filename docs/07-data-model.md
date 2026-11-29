@@ -45,9 +45,9 @@ As sessões e os controles de autenticação persistem no PostgreSQL. Os identif
 
 ### 3.1. Modelo físico inicial de contas e perfis (TASK-010)
 
-A primeira implementação física materializa as entidades conceituais abaixo, sem antecipar estados de conta ainda não especificados:
+A implementação física de User inclui o estado administrativo da conta, definido na FEAT-003:
 
-- **User:** `id` UUID, `fullName`, `email` aparado para exibição/contato, `emailNormalized` (trim + lowercase) com unicidade, `passwordHash` Argon2id, `role` (`CLIENT`, `PROVIDER`, `ADMIN`, `SUPER_ADMIN`), `emailVerifiedAt` nullable, `createdAt` e `updatedAt`.
+- **User:** `id` UUID, `fullName`, `email` aparado para exibição/contato, `emailNormalized` (trim + lowercase) com unicidade, `passwordHash` Argon2id, `role` (`CLIENT`, `PROVIDER`, `ADMIN`, `SUPER_ADMIN`), `status` (`ACTIVE`, `ADMIN_BLOCKED`, `DEACTIVATED`, padrão `ACTIVE`), `emailVerifiedAt` nullable, `createdAt` e `updatedAt`.
 - **ClientProfile:** relação 1:1 com User e telefone opcional.
 - **ProviderProfile:** relação 1:1 com User, nome profissional/comercial, descrição dos serviços, telefone, cidade/estado opcionais, categorias (`ServiceCategory[]`) e modalidades (`ServiceMode[]`).
 
@@ -55,7 +55,7 @@ As operações públicas de criação aceitam somente `CLIENT` e `PROVIDER`; con
 
 O campo `emailNormalized` remove espaços externos e aplica lowercase; não remove pontos nem sufixos `+` e não aplica regras específicas de provedores. O valor original aparado permanece em `email`. Essa normalização é uma convenção técnica para unicidade e busca, não uma regra de equivalência específica de provedor.
 
-Esta etapa não define estado de bloqueio/encerramento da conta, sessões, tokens de verificação/recuperação nem ativação pública do perfil. Esses comportamentos permanecem sujeitos às decisões e Tasks próprias.
+Somente `ACTIVE` permite autenticação e criação/validação de sessões. `ADMIN_BLOCKED` e `DEACTIVATED` impedem autenticação e invalidam todas as sessões. `ADMIN_BLOCKED` pode retornar a `ACTIVE` por desbloqueio autorizado, sem restaurar sessões; `DEACTIVATED` é terminal nesta entrega. As transições são serializadas com criação/validação de sessão por lock da linha User. A atribuição das permissões administrativas, justificativas e auditoria das operações permanece pendente de definição técnica específica.
 
 ### 3.2. Tokens de verificação de e-mail (TASK-011)
 
