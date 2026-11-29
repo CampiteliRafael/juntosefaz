@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   InvalidForwardedHeaderError,
+  parseTrustedProxyCidrs,
   resolveClientIp,
 } from './client-ip.js';
 
@@ -134,5 +135,23 @@ describe('resolveClientIp', () => {
         ['10.0.0.0/99'],
       ),
     ).toThrow(TypeError);
+  });
+});
+
+describe('parseTrustedProxyCidrs', () => {
+  it('returns an empty allowlist when no proxies are configured', () => {
+    expect(parseTrustedProxyCidrs(undefined)).toEqual([]);
+    expect(parseTrustedProxyCidrs('  ')).toEqual([]);
+  });
+
+  it('parses, trims and de-duplicates configured CIDRs', () => {
+    expect(
+      parseTrustedProxyCidrs(' 10.0.0.0/8, 2001:db8::/32,10.0.0.0/8 '),
+    ).toEqual(['10.0.0.0/8', '2001:db8::/32']);
+  });
+
+  it('rejects empty entries and invalid CIDRs at startup', () => {
+    expect(() => parseTrustedProxyCidrs('10.0.0.0/8,')).toThrow(TypeError);
+    expect(() => parseTrustedProxyCidrs('not-a-cidr')).toThrow(TypeError);
   });
 });
