@@ -49,7 +49,7 @@ describe.skipIf(!testDatabaseUrl)(
     beforeAll(async () => {
       if (!testDatabaseUrl || !developmentDatabaseUrl) {
         throw new Error(
-          'DATABASE_URL and DATABASE_URL_TEST are required for integration tests.',
+          'DATABASE_URL and DATABASE_URL_TEST are required.',
         );
       }
 
@@ -69,7 +69,7 @@ describe.skipIf(!testDatabaseUrl)(
         developmentDatabase.pathname === testDatabase.pathname
       ) {
         throw new Error(
-          'DATABASE_URL_TEST must point to a database separate from DATABASE_URL.',
+          'DATABASE_URL_TEST must use a separate database.',
         );
       }
 
@@ -147,12 +147,12 @@ describe.skipIf(!testDatabaseUrl)(
       }
 
       throw new Error(
-        `Timed out waiting for global admission slots. Active: ${counts.active}; queued: ${counts.queued}.`,
+        `Timed out: active=${counts.active}, queued=${counts.queued}`,
       );
     }
 
     it(
-      'enforces four active verifications and eight queued requests across independent instances',
+      'enforces global active and queue slots across independent instances',
       async () => {
         if (services.length !== 4) {
           throw new Error('Integration setup did not create four instances.');
