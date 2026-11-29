@@ -183,3 +183,9 @@ Foi criado `AuthAttemptStateService`, registrado no módulo NestJS. O serviço g
 A consulta também migra/reconcilia estado da versão HMAC anterior para a ativa sob locks que incluem ambas as versões, preservando eventos, progressão, prazo de penalidade, cadência e snapshots de alertas. Foram adicionados testes de integração PostgreSQL para limiar inicial, atraso pós-penalidade e concorrência de cinco falhas simultâneas no mesmo par conta/IP.
 
 **Não está concluído:** testes ainda não foram executados; o serviço não está integrado ao login/Argon2id/atraso HTTP, não registra eventos SUCCESS, e limpeza agendada/rotação operacional continuam pendentes. A concorrência entre pools independentes, coexistência de versões e rollback ainda precisam de testes reais. Nenhuma autenticação deve ser considerada habilitada por esta implementação parcial.
+
+## Progresso — serviço de sessões — 2026-11-29
+
+Foi criado `SessionService` para persistir sessões com hashes SHA-256 do cookie e token CSRF, validar/renovar inatividade até o limite absoluto de 24 horas, validar token CSRF em tempo constante, executar logout, revogação em lote e encerramento de outras sessões preservando a atual. Foram adicionados testes de integração PostgreSQL para ciclo de vida, CSRF, logout, encerramento de outras sessões e expiração absoluta.
+
+**Pendente:** execução dos testes, integração HTTP/cookie/CSRF, autenticação, auditoria, rotação/anti-reuso e limpeza agendada. O serviço ainda não está conectado a uma jornada de login e não habilita autenticação na API.
