@@ -191,12 +191,20 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       const setCookies = loginResponse.headers.getSetCookie();
       const sessionCookie = cookiePair(setCookies, 'juntosefaz_session');
       const csrfCookie = cookiePair(setCookies, 'juntosefaz_csrf');
-      expect(
-        setCookies.find((value) => value.startsWith('juntosefaz_session=')),
-      ).toContain('HttpOnly');
-      expect(
-        setCookies.find((value) => value.startsWith('juntosefaz_csrf=')),
-      ).not.toContain('HttpOnly');
+      const sessionSetCookie = setCookies.find((value) =>
+        value.startsWith('juntosefaz_session='),
+      );
+      const csrfSetCookie = setCookies.find((value) =>
+        value.startsWith('juntosefaz_csrf='),
+      );
+      expect(sessionSetCookie).toContain('HttpOnly');
+      expect(sessionSetCookie).toContain('SameSite=Lax');
+      expect(sessionSetCookie).toContain('Path=/');
+      expect(sessionSetCookie).not.toContain('Domain=');
+      expect(csrfSetCookie).not.toContain('HttpOnly');
+      expect(csrfSetCookie).toContain('SameSite=Lax');
+      expect(csrfSetCookie).toContain('Path=/');
+      expect(csrfSetCookie).not.toContain('Domain=');
 
       const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
       const secondLoginResponse = await fetch(`${baseUrl}/auth/login`, {
@@ -226,6 +234,16 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         id: registration.user.id,
         email,
       });
+
+      const forgedCsrfResponse = await fetch(`${baseUrl}/auth/logout`, {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: `${sessionCookie}; juntosefaz_csrf=forged-token`,
+          'X-CSRF-Token': 'forged-token',
+        },
+      });
+      expect(forgedCsrfResponse.status).toBe(403);
 
       const closeOthersResponse = await fetch(
         `${baseUrl}/auth/sessions/close-others`,
@@ -277,6 +295,19 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         },
       });
       expect(response.status).toBe(403);
+
+      const mismatchedCsrfResponse = await fetch(
+        `${baseUrl}/auth/logout`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: 'juntosefaz_csrf=cookie-value',
+            'X-CSRF-Token': 'different-header-value',
+          },
+        },
+      );
+      expect(mismatchedCsrfResponse.status).toBe(403);
     },
   );
 });
