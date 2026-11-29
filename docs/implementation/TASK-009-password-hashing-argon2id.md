@@ -70,3 +70,10 @@ O código inicial foi implementado no ZIP. A validação local completa não é 
 3. Aguardar a CI final no commit atualizado do PR.
 4. Corrigir falhas no ZIP, atualizar o PR e repetir até aprovação.
 5. Após CI aprovada, integrar na `main`, atualizar ZIP e registrar SHA final.
+
+
+## Ajuste de instalação identificado na CI
+
+- A execução CI #111 identificou que o pnpm 12 bloqueia scripts de build não aprovados por padrão (`ERR_PNPM_IGNORED_BUILDS`) e apontou `argon2@0.44.0`.
+- O workspace passou a permitir explicitamente o script nativo somente para `argon2`, em `pnpm-workspace.yaml` (`allowBuilds.argon2: true`). A proteção global de scripts permanece ativa.
+- A validação deverá confirmar que a instalação e o build nativo funcionam no runner Linux com Node.js 26.13.1.
