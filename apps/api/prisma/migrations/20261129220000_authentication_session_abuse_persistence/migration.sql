@@ -32,8 +32,10 @@ CREATE TABLE "sessions" (
   "revocation_reason" "SessionRevocationReason",
   CONSTRAINT "sessions_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "sessions_expiration_order_check"
-    CHECK ("created_at" < "absolute_expires_at"
-      AND "idle_expires_at" <= "absolute_expires_at"),
+    CHECK ("created_at" <= "last_seen_at"
+      AND "last_seen_at" <= "idle_expires_at"
+      AND "idle_expires_at" <= "absolute_expires_at"
+      AND "created_at" < "absolute_expires_at"),
   CONSTRAINT "sessions_revocation_consistency_check"
     CHECK (("revoked_at" IS NULL AND "revocation_reason" IS NULL)
       OR ("revoked_at" IS NOT NULL AND "revocation_reason" IS NOT NULL))
@@ -91,7 +93,13 @@ CREATE TABLE "security_alerts" (
     CHECK ("window_started_at" <= "window_ended_at"
       AND "window_ended_at" <= "triggered_at"),
   CONSTRAINT "security_alerts_count_check"
-    CHECK ("failed_attempt_count" > 0)
+    CHECK (
+      ("alert_type" = 'FAILED_LOGIN_5_IN_5_MINUTES'
+        AND "priority" = 'STANDARD' AND "failed_attempt_count" >= 5)
+      OR
+      ("alert_type" = 'FAILED_LOGIN_10_IN_15_MINUTES'
+        AND "priority" = 'HIGH' AND "failed_attempt_count" >= 10)
+    )
 );
 
 CREATE UNIQUE INDEX "sessions_token_hash_key" ON "sessions"("token_hash");
