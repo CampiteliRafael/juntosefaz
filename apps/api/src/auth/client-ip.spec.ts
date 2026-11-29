@@ -39,7 +39,7 @@ describe('resolveClientIp', () => {
   );
 
   it(
-    'stops at the first untrusted address and ignores spoofed entries to its left',
+    'stops at first untrusted hop and ignores spoofed values to its left',
     () => {
       expect(
         resolveClientIp(
