@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AppModule } from './app.module.js';
+import { createInternalApiAuthMiddleware } from './auth/internal-api-auth.middleware.js';
 import { parseTrustedProxyCidrs } from './auth/client-ip.js';
 import { createClientIpMiddleware } from './auth/client-ip.middleware.js';
 import {
@@ -22,8 +23,15 @@ async function bootstrap(): Promise<void> {
     process.env.TRUSTED_PROXY_CIDRS,
   );
   const allowedOrigins = parseAllowedOrigins(process.env.AUTH_ALLOWED_ORIGINS);
+  const internalApiSecret = process.env.API_INTERNAL_SHARED_SECRET;
+  if (!internalApiSecret || internalApiSecret.length < 32) {
+    throw new TypeError(
+      'API_INTERNAL_SHARED_SECRET must contain at least 32 characters.',
+    );
+  }
   const app = await NestFactory.create(AppModule);
 
+  app.use(createInternalApiAuthMiddleware(internalApiSecret));
   app.use(createClientIpMiddleware(trustedProxyCidrs));
   app.use(createAuthSecurityMiddleware(allowedOrigins));
   app.enableCors({
