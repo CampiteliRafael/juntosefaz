@@ -1,5 +1,6 @@
 import { createHmac, hkdfSync, timingSafeEqual } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
+import { normalizeEmailAddress } from '../users/email-address.js';
 
 export type AuthIdentifierPurpose = 'ACCOUNT' | 'IP';
 
@@ -144,7 +145,7 @@ export class AuthIdentifierService {
   ): VersionedAuthIdentifier {
     this.assertInput(value, purpose);
 
-    return deriveDigest(value, purpose, this.getKeyring().active);
+    return deriveDigest(this.normalizeValue(value, purpose), purpose, this.getKeyring().active);
   }
 
   /**
@@ -159,11 +160,26 @@ export class AuthIdentifierService {
     const keyring = this.getKeyring();
 
     return {
-      active: deriveDigest(value, purpose, keyring.active),
+      active: deriveDigest(this.normalizeValue(value, purpose), purpose, keyring.active),
       ...(keyring.previous
-        ? { previous: deriveDigest(value, purpose, keyring.previous) }
+        ? {
+            previous: deriveDigest(
+              this.normalizeValue(value, purpose),
+              purpose,
+              keyring.previous,
+            ),
+          }
         : {}),
     };
+  }
+
+  private normalizeValue(
+    value: string,
+    purpose: AuthIdentifierPurpose,
+  ): string {
+    return purpose === 'ACCOUNT'
+      ? normalizeEmailAddress(value).emailNormalized
+      : value;
   }
 
   private getKeyring(): HmacKeyring {
