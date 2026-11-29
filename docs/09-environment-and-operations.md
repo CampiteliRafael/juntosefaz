@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: FEAT-001 concluída. FEAT-002 em andamento: TASK-005 concluída com PostgreSQL local, healthcheck e persistência do volume validados em 2026-11-28. Na TASK-006, integração Prisma 7.10.1 concluída: schema validado, Client gerado, lifecycle NestJS coberto por testes unitários e verificações de qualidade aprovadas. A TASK-007 adicionou o endpoint e o teste HTTP de integração; a TASK-008 está configurando PostgreSQL dedicado na CI e os comandos de operação de migrações.
+ > Status: FEAT-001 concluída. FEAT-002 — fundação da persistência — implementada; TASK-005 a TASK-008 concluídas. PostgreSQL local, volume persistente, Prisma 7.10.1, healthcheck HTTP e teste de integração PostgreSQL dedicado foram validados. A CI #151 aplicou migrations, executou a integração real e aprovou formatação, lint, typecheck, 33 testes e builds.
 
 ## 1. Objetivo
 
