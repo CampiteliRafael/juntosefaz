@@ -1,4 +1,5 @@
 import { createHmac, hkdfSync, timingSafeEqual } from 'node:crypto';
+import { isIP } from 'node:net';
 import { Injectable } from '@nestjs/common';
 import { normalizeEmailAddress } from '../users/email-address.js';
 
@@ -113,6 +114,101 @@ function readKeyring(environment: NodeJS.ProcessEnv): HmacKeyring {
   return { active, previous };
 }
 
+function normalizeIpAddress(value: string): string {
+  if (value.includes('%') || isIP(value) === 0) {
+    throw new TypeError('A valid IP address is required.');
+  }
+
+  if (isIP(value) === 4) {
+    return value
+      .split('.')
+      .map((octet) => String(Number(octet)))
+      .join('.');
+  }
+
+  const address = value.toLowerCase();
+  const halves = address.split('::');
+  const left = halves[0] ? halves[0].split(':') : [];
+  const right = halves[1] ? halves[1].split(':') : [];
+  const last = right.length > 0 ? right[right.length - 1] : left[left.length - 1];
+
+  if (last?.includes('.')) {
+    const octets = last.split('.').map(Number);
+    const high = ((octets[0] << 8) | octets[1]).toString(16);
+    const low = ((octets[2] << 8) | octets[3]).toString(16);
+
+    if (right.length > 0) {
+      right.splice(right.length - 1, 1, high, low);
+    } else {
+      left.splice(left.length - 1, 1, high, low);
+    }
+  }
+
+  const groups =
+    halves.length === 2
+      ? [...left, ...Array(8 - left.length - right.length).fill('0'), ...right]
+      : left;
+
+  if (
+    groups.length !== 8 ||
+    groups.some((group) => !/^[0-9a-f]{1,4}$/.test(group))
+  ) {
+    throw new TypeError('A valid IP address is required.');
+  }
+
+  const expanded = groups.map((group) => Number.parseInt(group, 16));
+
+  if (
+    expanded.slice(0, 5).every((group) => group === 0) &&
+    expanded[5] === 0xffff
+  ) {
+    const high = expanded[6];
+    const low = expanded[7];
+
+    return [
+      high >> 8,
+      high & 0xff,
+      low >> 8,
+      low & 0xff,
+    ].join('.');
+  }
+
+  let bestStart = -1;
+  let bestLength = 1;
+
+  for (let index = 0; index < expanded.length; ) {
+    if (expanded[index] !== 0) {
+      index += 1;
+      continue;
+    }
+
+    let end = index;
+    while (end < expanded.length && expanded[end] === 0) end += 1;
+
+    if (end - index > bestLength) {
+      bestStart = index;
+      bestLength = end - index;
+    }
+
+    index = end;
+  }
+
+  if (bestStart === -1) {
+    return expanded.map((group) => group.toString(16)).join(':');
+  }
+
+  const before = expanded
+    .slice(0, bestStart)
+    .map((group) => group.toString(16))
+    .join(':');
+  const after = expanded
+    .slice(bestStart + bestLength)
+    .map((group) => group.toString(16))
+    .join(':');
+
+  return `${before}::${after}`;
+}
+
 function deriveDigest(
   value: string,
   purpose: AuthIdentifierPurpose,
@@ -178,7 +274,7 @@ export class AuthIdentifierService {
   ): string {
     return purpose === 'ACCOUNT'
       ? normalizeEmailAddress(value).emailNormalized
-      : value;
+      : normalizeIpAddress(value);
   }
 
   private getKeyring(): HmacKeyring {
