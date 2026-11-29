@@ -129,6 +129,11 @@ As decisões sobre efeito da penalidade, atraso progressivo, admissão Argon2id,
 A política progressiva completa foi aprovada documentalmente; **ainda não está implementada nem testada de ponta a ponta**.
 
 
+## Registro de implementação da persistência — TASK-016
+
+O schema Prisma e a migration `20261129220000_authentication_session_abuse_persistence` materializam `AuthAttemptState`, `AuthAttemptEvent` e `SecurityAlert`. O estado armazena somente tipo/versão/digest HMAC e os campos de progressão/cadência; eventos individuais registram falhas de credenciais inválidas e alertas preservam snapshots HMAC. A janela móvel deverá ser calculada pelos eventos. A aplicação da migration e os testes PostgreSQL ainda estão pendentes; contadores, transações, locks, penalidades, alertas e limpeza não estão funcionais.
+
+
 ## Complemento técnico aprovado — 2026-11-29
 
 O responsável aprovou, para orientar a implementação da proteção progressiva:
