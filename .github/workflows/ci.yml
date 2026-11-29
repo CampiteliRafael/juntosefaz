@@ -64,11 +64,6 @@ jobs:
       - name: Generate Prisma Client
         run: pnpm --filter @juntosefaz/api prisma:generate
 
-      - name: Temporary Prettier diagnostic
-        run: |
-          pnpm exec prettier --write apps/api/src/auth/argon2-admission.integration.spec.ts
-          cat apps/api/src/auth/argon2-admission.integration.spec.ts
-
       - name: Check formatting
         run: pnpm format:check
 
