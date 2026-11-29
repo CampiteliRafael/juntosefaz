@@ -32,8 +32,7 @@ CREATE TABLE "sessions" (
   "revocation_reason" "SessionRevocationReason",
   CONSTRAINT "sessions_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "sessions_expiration_order_check"
-    CHECK ("created_at" <= "last_seen_at"
-      AND "last_seen_at" <= "idle_expires_at"
+    CHECK ("last_seen_at" <= "idle_expires_at"
       AND "idle_expires_at" <= "absolute_expires_at"
       AND "created_at" < "absolute_expires_at"),
   CONSTRAINT "sessions_revocation_consistency_check"
