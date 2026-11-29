@@ -36,7 +36,9 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 ## Critérios de aceite
 
 - [ ] Cadastro, login e logout implementados conforme requisitos e ADRs.
+- [ ] Contas com `emailVerifiedAt = null` podem autenticar e utilizar normalmente as funcionalidades autorizadas ao seu papel, sem gate de verificação de e-mail.
 - [ ] Verificação de e-mail e recuperação de senha exibidas apenas como simulações desativadas, sem gerar/disponibilizar tokens, links, enviar mensagens ou alterar estado real.
+- [ ] Nenhuma rota, guard, policy ou serviço exige e-mail verificado para login ou uso normal da plataforma.
 - [ ] Senhas protegidas por Argon2id com parâmetros revisados e documentados.
 - [ ] Sessões persistidas, protegidas, expiradas e revogadas conforme ADR-0008/0014.
 - [ ] Autorização aplicada no backend para todas as operações protegidas.
