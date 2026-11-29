@@ -158,13 +158,14 @@ export class AuthIdentifierService {
   ): AuthIdentifierLookupCandidates {
     this.assertInput(value, purpose);
     const keyring = this.getKeyring();
+    const normalizedValue = this.normalizeValue(value, purpose);
 
     return {
-      active: deriveDigest(this.normalizeValue(value, purpose), purpose, keyring.active),
+      active: deriveDigest(normalizedValue, purpose, keyring.active),
       ...(keyring.previous
         ? {
             previous: deriveDigest(
-              this.normalizeValue(value, purpose),
+              normalizedValue,
               purpose,
               keyring.previous,
             ),
