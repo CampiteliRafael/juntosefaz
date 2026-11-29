@@ -13,7 +13,7 @@ A proteção progressiva de autenticação utiliza HMAC-SHA-256 para derivar ide
 Adotar identificadores versionados e uma rotação com **uma chave ativa e, no máximo, uma chave anterior**:
 
 1. Cada chave possui um identificador público de versão, distinto do segredo. A versão acompanha cada digest persistido.
-2. O segredo raiz de cada versão permanece fora do banco e do repositório. A partir dele são derivadas chaves distintas por finalidade (conta e IP), com separação explícita de domínio. O digest do identificador é produzido por HMAC-SHA-256 sobre o valor canônico.
+2. O segredo raiz de cada versão permanece fora do banco e do repositório. A partir dele são derivadas chaves distintas por finalidade (conta e IP), com separação explícita de domínio. A implementação usa HKDF-SHA-256 com contexto de versão/finalidade para derivar a chave e HMAC-SHA-256 para produzir o digest do valor canônico.
 3. A chave ativa é usada para novas gravações. Durante a janela de compatibilidade, a chave anterior é usada somente para localizar registros ainda não migrados.
 4. Para cada consulta, a aplicação deriva o identificador com a chave ativa e, se configurada, com a chave anterior. A leitura e a migração do estado anterior para o identificador ativo devem ocorrer atomicamente no PostgreSQL, sob coordenação/lock que serialize operações concorrentes para o mesmo identificador lógico.
 5. A migração deve preservar integralmente eventos, contadores, nível de progressão, última falha, penalidade ativa e qualquer estado de cadência associado. Após a migração, novas gravações ocorrem somente sob a versão ativa.
