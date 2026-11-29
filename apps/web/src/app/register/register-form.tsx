@@ -16,7 +16,7 @@ export function RegisterForm() {
   const [servicesDescription, setServicesDescription] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
-  const [serviceCategory, setServiceCategory] = useState('TECHNOLOGY');
+  const [serviceCategory, setServiceCategory] = useState('');
   const [serviceModes, setServiceModes] = useState<
     Array<'IN_PERSON' | 'REMOTE'>
   >([]);
@@ -54,7 +54,7 @@ export function RegisterForm() {
             servicesDescription,
             city: city || null,
             state: state || null,
-            serviceCategories: [serviceCategory],
+            serviceCategories: serviceCategory ? [serviceCategory] : [],
             serviceModes,
           };
 
@@ -162,6 +162,7 @@ export function RegisterForm() {
             onChange={(event) => setServiceCategory(event.target.value)}
             value={serviceCategory}
           >
+            <option value="">Selecione uma categoria (opcional)</option>
             <option value="TECHNOLOGY">Tecnologia e informática</option>
             <option value="HOME_REPAIRS">Reformas e reparos</option>
             <option value="CLEANING_MAINTENANCE">Limpeza e manutenção</option>
