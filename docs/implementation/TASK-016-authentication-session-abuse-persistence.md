@@ -94,7 +94,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - O schema/migration foi escrito via GitHub e não foi executado localmente nesta sessão; não declarar validação de Prisma ou PostgreSQL.
 - A migration deverá ser validada em PostgreSQL 17 pela CI antes de marcar a Task como DONE.
 - A migração HMAC deverá incluir os snapshots de SecurityAlert, além de estados e eventos, antes de remover uma chave anterior.
-- O estado administrativo da conta está modelado e integrado ao login/sessões; endpoints administrativos e autorização/auditoria aguardam definição da permissão específica conforme RF-7.13.
+- O estado administrativo da conta está modelado e integrado ao login/sessões; endpoints administrativos e auditoria atômica foram implementados conforme autorização aprovada em RF-7.13.
 - A Task não habilita qualquer fluxo de autenticação em produção.
 
 ## Arquivos
