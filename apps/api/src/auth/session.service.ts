@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import type { SessionRevocationReason } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -113,6 +113,24 @@ export class SessionService {
         },
       });
     });
+  }
+
+
+  async rotateCsrfToken(sessionId: string, now = new Date()): Promise<string> {
+    const csrfToken = randomBytes(32).toString('base64url');
+    const result = await this.prisma.session.updateMany({
+      where: {
+        id: sessionId,
+        revokedAt: null,
+        idleExpiresAt: { gt: now },
+        absoluteExpiresAt: { gt: now },
+      },
+      data: { csrfTokenHash: hashSecret(csrfToken) },
+    });
+    if (result.count !== 1) {
+      throw new UnauthorizedException('Authentication required.');
+    }
+    return csrfToken;
   }
 
   async verifyCsrfToken(
