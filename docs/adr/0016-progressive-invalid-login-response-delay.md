@@ -83,7 +83,7 @@ Adotar comportamento **fail-closed** para autenticação quando o PostgreSQL est
 - Validar em teste de carga a capacidade Argon2id e o impacto dos limites de admissão em credenciais corretas.
 - Detalhar observabilidade/auditoria sem registrar senhas, tokens, cookies ou identificadores brutos desnecessários.
 
-Esta ADR está **Accepted** após a aprovação da capacidade de respostas aguardando atraso e dos detalhes operacionais. A decisão é documental; implementação, testes e calibração de carga permanecem pendentes.
+Esta ADR está **Accepted** após a aprovação da capacidade de respostas aguardando atraso e dos detalhes operacionais. O mecanismo de espera limitada, cancelamento e resposta genérica HTTP 503 foi implementado na TASK-014, mas ainda não está integrado ao fluxo de login. Testes, integração HTTP de cancelamento e calibração de carga permanecem pendentes.
 
 ## Consequências
 
