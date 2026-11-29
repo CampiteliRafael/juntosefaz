@@ -153,11 +153,15 @@ export class AuthAttemptStateService {
   ): Promise<InvalidAuthAttemptResult> {
     if (
       identities.length !== 2 ||
-      new Set(identities.map((identity) => identity.identifierType)).size !== 2 ||
+      new Set(
+        identities.map((identity) => identity.identifierType),
+      ).size !== 2 ||
       !identities.some((identity) => identity.identifierType === 'ACCOUNT') ||
       !identities.some((identity) => identity.identifierType === 'IP')
     ) {
-      throw new TypeError('Account and IP authentication identities are required.');
+      throw new TypeError(
+        'Account and IP authentication identities are required.',
+      );
     }
 
     return this.transactions.runWithIdentifierLocks(
