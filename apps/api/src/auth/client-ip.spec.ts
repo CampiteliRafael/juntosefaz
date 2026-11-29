@@ -25,7 +25,9 @@ describe('resolveClientIp', () => {
     ).toBe('198.51.100.4');
   });
 
-  it('walks the X-Forwarded-For chain right to left through trusted proxies', () => {
+  it(
+    'walks the X-Forwarded-For chain right to left through trusted proxies',
+    () => {
     expect(
       resolveClientIp(
         '10.0.0.5',
@@ -33,9 +35,12 @@ describe('resolveClientIp', () => {
         ['10.0.0.0/8'],
       ),
     ).toBe('203.0.113.10');
-  });
+    },
+  );
 
-  it('stops at the first untrusted address and ignores spoofed entries to its left', () => {
+  it(
+    'stops at the first untrusted address and ignores spoofed entries to its left',
+    () => {
     expect(
       resolveClientIp(
         '10.0.0.5',
@@ -43,9 +48,12 @@ describe('resolveClientIp', () => {
         ['10.0.0.0/8'],
       ),
     ).toBe('198.51.100.7');
-  });
+    },
+  );
 
-  it('supports the standardized Forwarded header with bracketed IPv6 and port', () => {
+  it(
+    'supports the standardized Forwarded header with bracketed IPv6 and port',
+    () => {
     expect(
       resolveClientIp(
         '2001:db8:ffff::2',
@@ -53,7 +61,8 @@ describe('resolveClientIp', () => {
         ['2001:db8:ffff::/48'],
       ),
     ).toBe('2001:db8::10');
-  });
+    },
+  );
 
   it('rejects simultaneous Forwarded and X-Forwarded-For headers', () => {
     expect(() =>
