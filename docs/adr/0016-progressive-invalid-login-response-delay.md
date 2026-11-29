@@ -8,9 +8,7 @@
 
 A alternativa B aprovada no ADR-0013 determina que uma penalidade automática não rejeite antecipadamente uma tentativa de login: credenciais corretas devem continuar elegíveis à autenticação, mesmo quando a chave de conta ou IP estiver penalizada. Isso exige verificar a senha antes de concluir se a tentativa é válida.
 
-Sem um controle adicional, tentativas inválidas repetidas durante a penalidade poderiam continuar consumindo recursos de verificação Argon2id sem redução efetiva de cadência. Por outro lado, rejeitar antecipadamente todas as tentativas penalizadas impediria também o login legítimo e contrariaria a alternativa B.
-
-É necessário aplicar um efeito específico às falhas confirmadas durante uma penalidade, sem revelar o estado interno da conta ou origem, sem prolongar a penalidade existente e sem criar espera ilimitada de requisições.
+Sem um controle adicional, tentativas inválidas repetidas durante a penalidade poderiam continuar consumindo recursos de verificação Argon2id sem redução efetiva de cadência. Rejeitar antecipadamente todas as tentativas penalizadas impediria também o login legítimo e contrariaria a alternativa B.
 
 ## Alternativas consideradas
 
@@ -23,16 +21,70 @@ Sem um controle adicional, tentativas inválidas repetidas durante a penalidade 
 
 Adotar atraso progressivo de resposta **somente depois que a verificação de credenciais confirmar uma senha inválida**, quando houver penalidade automática ativa para a chave de conta ou IP aplicável.
 
-1. A requisição não será rejeitada antecipadamente apenas por causa da penalidade automática. O backend verificará as credenciais conforme a alternativa B.
+1. A requisição não será rejeitada antecipadamente apenas por causa da penalidade automática. O backend verificará as credenciais conforme a alternativa B, respeitados os controles gerais de admissão.
 2. Se as credenciais forem válidas, não será aplicado atraso artificial decorrente desta política; a autenticação seguirá sujeita às restrições independentes já aprovadas, como bloqueio administrativo e controles gerais de admissão.
-3. Se a senha for inválida e houver penalidade automática ativa, a resposta será postergada por um intervalo progressivo. A progressão desse atraso será independente dos níveis e prazos da penalidade do ADR-0013.
+3. Se a senha for inválida e houver penalidade automática ativa, a resposta será postergada pelo intervalo progressivo aprovado abaixo.
 4. Falhas ocorridas durante a penalidade poderão avançar somente o estado de cadência do atraso. Elas não avançarão níveis, não reiniciarão ciclos e não estenderão nem prolongarão a penalidade ativa do ADR-0013.
-5. O atraso deverá ser assíncrono e não bloquear a thread/event loop de execução. A quantidade de verificações Argon2id simultâneas e de respostas aguardando atraso deverá ser limitada; não será permitido acumular timers, conexões ou trabalho pendente sem limite.
-6. A admissão de trabalho antes do Argon2id deverá possuir limites próprios e calibrados. Esses limites são controles de capacidade independentes da penalidade progressiva e não poderão ser apresentados como exceção que permita ignorar o bloqueio administrativo.
-7. Respostas públicas permanecerão genéricas e não revelarão existência de conta, chave penalizada, nível, contador, duração ou motivo interno. O atraso não deverá criar diferenças observáveis que permitam enumeração de contas.
-8. A implementação deverá manter atualizações concorrentes consistentes e proteger os identificadores de conta/IP conforme os requisitos do ADR-0013.
+5. O atraso será assíncrono e não bloqueará a thread/event loop. A quantidade de verificações Argon2id simultâneas, requisições aguardando admissão e respostas aguardando atraso deverá ser limitada.
+6. Respostas públicas permanecerão genéricas e não revelarão existência de conta, chave penalizada, nível, contador, duração ou motivo interno. O atraso não deverá criar diferenças observáveis que permitam enumeração de contas.
+7. Atualizações concorrentes deverão ser consistentes e identificadores de conta/IP protegidos conforme o ADR-0013.
 
-Os valores do atraso, sua função de progressão, teto, janela/expiração do estado de cadência, limites de admissão e concorrência, capacidade máxima de respostas em espera e comportamento de saturação **não estão definidos nesta ADR**. Devem ser calibrados e registrados antes da implementação, com testes de carga e segurança. Esta ADR permanece Proposed até a aprovação desses parâmetros e dos trade-offs operacionais.
+### Parâmetros aprovados pelo responsável — 2026-11-29
+
+| Falha inválida durante penalidade | Atraso adicional |
+|---|---:|
+| 1ª | 250 ms |
+| 2ª | 500 ms |
+| 3ª | 1 segundo |
+| 4ª | 2 segundos |
+| 5ª e seguintes | 2 segundos (teto) |
+
+Regras complementares aprovadas:
+
+- O atraso é aplicado somente após a confirmação de senha inválida durante uma penalidade ativa.
+- Credenciais corretas não recebem atraso artificial desta política.
+- A cadência é mantida independentemente para as chaves de conta e IP.
+- Quando ambas as chaves estiverem penalizadas, aplica-se o maior atraso calculado; os atrasos não são somados.
+- A cadência de uma chave é reiniciada após 15 minutos sem falhas durante a penalidade ativa.
+- O estado de cadência não altera o nível, o contador ou o prazo da penalidade do ADR-0013.
+
+### Controles de admissão e capacidade aprovados — 2026-11-29
+
+| Controle | Limite inicial |
+|---|---:|
+| Verificações Argon2id simultâneas | 4 |
+| Requisições aguardando admissão | 8 |
+| Espera máxima na fila de admissão | 2 segundos |
+
+- A admissão será independente da penalidade automática e ocorrerá antes do cálculo/verificação Argon2id.
+- A espera na fila será limitada por quantidade e tempo.
+- Quando a fila estiver cheia ou a espera máxima expirar, a requisição será recusada com resposta genérica de indisponibilidade temporária, sem revelar o estado de autenticação.
+- Os valores são baseline inicial, não resultado de benchmark. Deverão ser avaliados em testes de carga no runtime oficial antes de produção.
+- A capacidade máxima de respostas que permanecem aguardando o atraso progressivo ainda precisa ser definida. Não se presume que o limite da fila de admissão cubra automaticamente esse segundo conjunto de requisições.
+
+## Identificação de conta e origem — decisões aprovadas em 2026-11-29
+
+- Derivar identificadores protegidos por HMAC-SHA-256 a partir do e-mail normalizado e do endereço IP normalizado.
+- Utilizar chaves derivadas separadas por finalidade, com segredo mantido fora do banco e do repositório.
+- Para IP, utilizar o endereço IPv4/IPv6 exato; não agrupar por prefixo nesta etapa.
+- Confiar em `Forwarded`/`X-Forwarded-For` somente quando a conexão vier de proxy explicitamente confiável e configurado. Caso contrário, usar o endereço remoto observado pelo servidor.
+- A normalização de e-mail deverá ser idêntica à utilizada no cadastro.
+
+A estratégia de rotação do segredo HMAC, período de compatibilidade entre versões, armazenamento da versão da chave e retenção/limpeza dos estados ainda precisam de especificação operacional.
+
+## Indisponibilidade do PostgreSQL — decisão aprovada em 2026-11-29
+
+Adotar comportamento **fail-closed** para autenticação quando o PostgreSQL estiver indisponível ou não for possível consultar/atualizar com segurança os estados e controles obrigatórios. Não autenticar ignorando a proteção nem recorrer a estado volátil local como substituto. A API deverá responder com erro genérico de indisponibilidade temporária, sem expor detalhes internos.
+
+## Pendências antes da implementação
+
+- Definir a capacidade máxima de respostas aguardando atraso, política de timeout/cancelamento e liberação de recursos associados.
+- Especificar rotação/versionamento do segredo HMAC, compatibilidade transitória e retenção/limpeza.
+- Definir limites específicos para verificação de e-mail e recuperação de senha.
+- Validar em teste de carga a capacidade Argon2id e o impacto dos limites de admissão em credenciais corretas.
+- Detalhar observabilidade/auditoria sem registrar senhas, tokens, cookies ou identificadores brutos desnecessários.
+
+Esta ADR permanece **Proposed** porque a capacidade de respostas aguardando atraso e detalhes operacionais necessários ainda não foram definidos. Os parâmetros explicitamente aprovados neste documento não autorizam a implementação de itens pendentes nem alteram as regras já aceitas no ADR-0013.
 
 ## Consequências
 
@@ -42,18 +94,19 @@ Os valores do atraso, sua função de progressão, teto, janela/expiração do e
 - Reduz a cadência de respostas para tentativas inválidas repetidas durante a penalidade.
 - Separa o controle de cadência da progressão e duração das penalidades do ADR-0013.
 - Evita bloqueio deliberado de todas as tentativas penalizadas antes de verificar a senha.
+- Limita inicialmente o custo simultâneo do Argon2id e a espera por admissão.
 
 ### Custos, riscos e cuidados
 
 - A verificação Argon2id continua necessária antes de identificar uma senha inválida e, portanto, continua consumindo CPU/memória.
-- Uma resposta postergada mantém recursos associados à requisição/conexão até sua conclusão, mesmo que a espera seja assíncrona; limites de concorrência, timeouts e capacidade de espera são obrigatórios.
+- Uma resposta postergada mantém recursos associados à requisição/conexão até sua conclusão; o limite específico de respostas em espera continua pendente.
 - Limites de admissão muito restritivos podem afetar usuários legítimos, inclusive aqueles com credenciais corretas. A calibração deve considerar esse impacto e não pode ser confundida com a penalidade automática.
 - O estado adicional de cadência precisa de proteção contra enumeração, abuso distribuído, concorrência e crescimento indefinido.
-- Não registrar senha, cookie, token ou identificadores brutos desnecessários em logs.
+- Não registrar senhas, cookies, tokens ou identificadores brutos desnecessários em logs.
 - A política não substitui limites específicos para verificação de e-mail e recuperação de senha.
 
 ## Revisão
 
 Reavaliar a decisão após testes de carga, concorrência, abuso distribuído, latência e falsos positivos. A decisão deverá ser revista se o atraso não reduzir a cadência de tentativas inválidas, se produzir diferenças exploráveis para enumeração ou se degradar de forma desproporcional a autenticação legítima.
 
-Esta ADR registra uma proposta aprovada para documentação e planejamento, mas ainda **não é uma decisão Accepted, não está implementada e não foi testada**.
+Os parâmetros aprovados são decisões documentais. Esta ADR não representa implementação nem evidência de teste funcional.
