@@ -57,6 +57,8 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
 | Login de conta não verificada | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
+| Login de conta bloqueada/desativada é negado mesmo com senha correta | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
+| Transições de estado revogam sessões e não restauram sessões no desbloqueio | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
 | Conta inexistente usa Argon2 e resposta genérica | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Credencial inválida aplica atraso; credencial correta não | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Cadastro CLIENT/PROVIDER e bloqueio de papéis administrativos | Unitário | Implementado; execução pendente | `auth.controller.spec.ts` |
