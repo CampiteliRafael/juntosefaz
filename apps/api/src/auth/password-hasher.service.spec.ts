@@ -1,10 +1,14 @@
 import argon2 from 'argon2';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PASSWORD_HASH_OPTIONS } from './password-hash-options.js';
+import { Argon2AdmissionService } from './argon2-admission.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 
 describe('PasswordHasherService', () => {
-  const service = new PasswordHasherService();
+  const admission = {
+    run: <T>(operation: () => Promise<T>) => operation(),
+  } as Argon2AdmissionService;
+  const service = new PasswordHasherService(admission);
   const password = 'synthetic-password-for-unit-tests';
   let encodedHash: string;
 
