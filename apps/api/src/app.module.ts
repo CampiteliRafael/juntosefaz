@@ -3,17 +3,11 @@ import { AppController } from './app.controller.js';
 import { Argon2AdmissionService } from './auth/argon2-admission.service.js';
 import { AuthIdentifierService } from './auth/auth-identifier.service.js';
 import { PasswordHasherService } from './auth/password-hasher.service.js';
-import {
-  ProgressiveLoginDelayService,
-} from './auth/progressive-login-delay.service.js';
-import {
-  DatabaseHealthController,
-} from './health/database-health.controller.js';
+import { ProgressiveLoginDelayService } from './auth/progressive-login-delay.service.js';
+import { DatabaseHealthController } from './health/database-health.controller.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { UserProfileService } from './users/user-profile.service.js';
-import {
-  EmailVerificationService,
-} from './users/email-verification.service.js';
+import { EmailVerificationService } from './users/email-verification.service.js';
 
 @Module({
   controllers: [AppController, DatabaseHealthController],
