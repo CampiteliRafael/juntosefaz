@@ -230,8 +230,37 @@ describe.skipIf(!testDatabaseUrl)(
       const refreshedStates = await prisma.authAttemptState.findMany({
         where: { id: { in: states.map((state) => state.id) } },
       });
-      expect(refreshedStates.every((state) => state.progressionLevel === 0)).toBe(true);
-      expect(refreshedStates.every((state) => state.lastFailureAt !== null)).toBe(true);
+      expect(refreshedStates.every((state) => state.progressionLevel === 0)).toBe(
+        true,
+      );
+      expect(
+        refreshedStates.every((state) => state.lastFailureAt !== null),
+      ).toBe(true);
+
+      const activePenaltyUntil = new Date(Date.now() + 60_000);
+      await prisma.authAttemptState.updateMany({
+        where: { id: { in: states.map((state) => state.id) } },
+        data: { progressionLevel: 2, penaltyUntil: activePenaltyUntil },
+      });
+      const validDuringPenalty = await authService.login(
+        { email: `${testPrefix}@example.test`, password },
+        '203.0.113.77',
+      );
+      sessionIds.push(validDuringPenalty.session.sessionId);
+      expect(validDuringPenalty.user.id).toBe(userId);
+
+      const afterValidLogin = await prisma.authAttemptState.findMany({
+        where: { id: { in: states.map((state) => state.id) } },
+      });
+      expect(
+        afterValidLogin.every((state) => state.progressionLevel === 2),
+      ).toBe(true);
+      expect(
+        afterValidLogin.every(
+          (state) =>
+            state.penaltyUntil?.getTime() === activePenaltyUntil.getTime(),
+        ),
+      ).toBe(true);
     });
 
     it('persists a session with hashed cookie and CSRF tokens', async () => {
