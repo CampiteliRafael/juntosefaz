@@ -56,7 +56,8 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [x] Atualizado `docs/07-data-model.md` com campos, relações, retenção e dependências HMAC.
 - [ ] Executar Prisma validate/generate.
 - [ ] Aplicar migration em PostgreSQL real e validar schema resultante.
-- [ ] Testes de integração de constraints, relações, retenção e índices.
+- [x] Criado teste de integração PostgreSQL para constraints, unicidade, relação SET NULL e idempotência de alertas.
+- [ ] Executar os testes de integração de constraints, relações, retenção e índices.
 - [ ] Formatação, lint, typecheck, testes e build.
 - [ ] Validar compatibilidade da migration com a base atual e CI oficial.
 
@@ -74,12 +75,12 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Migration cria quatro tabelas e enums sem alterar dados existentes | Integração PostgreSQL | Bloqueado | Runtime PostgreSQL não executado nesta sessão |
+| Migration cria quatro tabelas e enums sem alterar dados existentes | Integração PostgreSQL | Bloqueado | Teste criado; runtime PostgreSQL não executado nesta sessão |
 | Hashes e digests exigem 64 caracteres hexadecimais | Integração PostgreSQL | Bloqueado | Constraints SQL adicionadas; execução pendente |
-| Sessão respeita expiração ociosa/absoluta e consistência de revogação | Integração PostgreSQL | Bloqueado | Constraints SQL adicionadas; execução pendente |
-| Unicidade de estado HMAC por tipo/versão/digest | Integração PostgreSQL | Bloqueado | Índice único adicionado; execução pendente |
-| Evento sobrevive à limpeza do estado via SET NULL | Integração PostgreSQL | Bloqueado | FK adicionada; execução pendente |
-| Idempotência de alerta por evento/tipo | Integração PostgreSQL | Bloqueado | Índice único adicionado; execução pendente |
+| Sessão respeita expiração ociosa/absoluta e consistência de revogação | Integração PostgreSQL | Bloqueado | Testes criados; execução pendente |
+| Unicidade de estado HMAC por tipo/versão/digest | Integração PostgreSQL | Bloqueado | Testes criados; execução pendente |
+| Evento sobrevive à limpeza do estado via SET NULL | Integração PostgreSQL | Bloqueado | Teste criado; execução pendente |
+| Idempotência de alerta por evento/tipo | Integração PostgreSQL | Bloqueado | Teste criado; execução pendente |
 | Prisma schema valida e Client gera | Prisma | Bloqueado | Ambiente Node/pnpm não disponível nesta sessão |
 | Format, lint, typecheck, testes e build | Qualidade | Bloqueado | Aguardando CI da PR final da Feature |
 
@@ -94,6 +95,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 ## Arquivos
 
 - `apps/api/prisma/schema.prisma`
+- `apps/api/src/auth/authentication-persistence.integration.spec.ts`
 - `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql`
 - `docs/07-data-model.md`
 - `docs/implementation/TASK-016-authentication-session-abuse-persistence.md`
