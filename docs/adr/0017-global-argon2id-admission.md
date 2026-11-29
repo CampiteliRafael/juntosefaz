@@ -44,4 +44,4 @@ A admissão é fail-closed: erros de conexão/consulta, saturação ou timeout r
 
 ## Validação
 
-A implementação e os testes unitários desta decisão estão na TASK-012. A validação executável e o comportamento concorrente real dependem da CI da PR e de teste de carga com PostgreSQL; não considerar aprovados antes dessas evidências.
+A implementação e os testes unitários e de integração desta decisão estão na TASK-012. As PRs #18 e #19 foram integradas; CI #185 validou concorrência global com PostgreSQL real e CI #189 ampliou os cenários de falha segura/liberação de locks. A CI da main #190 passou no SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`. O responsável confirmou `pnpm check` local aprovado. O teste de carga e a calibração no runtime oficial continuam obrigatórios antes de produção.
