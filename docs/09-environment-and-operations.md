@@ -253,3 +253,6 @@ Endpoints disponíveis sob o prefixo `/api/v1`:
 - `POST /auth/sessions/close-others`: encerra outras sessões do usuário.
 
 Cookie de sessão: `juntosefaz_session`, HttpOnly, SameSite=Lax, Path=/, sem Domain; Secure em produção/HTTPS. Cookie CSRF: `juntosefaz_csrf`, SameSite=Lax, Path=/, sem HttpOnly, sem Domain; Secure em produção/HTTPS. O token CSRF não substitui a validação de sessão. Não registrar cookies, tokens ou cabeçalhos de autenticação em logs.
+
+
+**Topologia web/API:** os cookies usam `SameSite=Lax`; portanto, a aplicação web e a API devem ser implantadas no mesmo site (por exemplo, subdomínios da mesma origem registrável), ainda que possuam Origins/portas diferentes. Não implantar web e API em sites registráveis distintos esperando que cookies Lax sejam enviados em chamadas fetch. Uma topologia cross-site exigiria nova decisão explícita sobre proxy/BFF ou política de cookies; não alterar para `SameSite=None` implicitamente.
