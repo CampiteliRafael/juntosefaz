@@ -3,7 +3,7 @@
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016
-- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — IN_REVIEW
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
 
 ## Objetivo e escopo
@@ -106,3 +106,8 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
 ## Próxima Task — TASK-010
 
 A TASK-010 materializa User, ClientProfile e ProviderProfile no PostgreSQL e implementa criação transacional de contas/perfis, sem endpoints HTTP, sessões, tokens ou estados de bloqueio. A normalização técnica do e-mail e os limites do escopo estão registrados no próprio documento da Task.
+
+
+## Progresso — TASK-010 concluída
+
+A TASK-010 foi integrada à `main` pelo commit `5c8b3ea3af4a315106c742da676058ef334eab70`; CI #131 da main aprovada. Persistência User/ClientProfile/ProviderProfile, migração PostgreSQL, criação transacional, normalização de e-mail e testes reais de integração estão concluídos. A FEAT-003 permanece `IN_PROGRESS`.
