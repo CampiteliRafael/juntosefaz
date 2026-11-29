@@ -531,7 +531,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O acesso autenticado deverá utilizar sessões com prazo de validade.
 - Ao realizar logout, somente a sessão correspondente deverá ser invalidada, impedindo sua reutilização.
 - Após alteração autenticada de senha, redefinição de senha pelo fluxo de recuperação ou alteração de e-mail confirmada, todas as sessões existentes deverão ser invalidadas, inclusive a sessão atual; será necessário realizar novo login.
-- O bloqueio administrativo da conta deverá invalidar todas as sessões e impedir novas autenticações enquanto o bloqueio estiver ativo. Após desbloqueio, o usuário deverá autenticar-se novamente.
+- A conta deverá possuir estado administrativo `ACTIVE`, `ADMIN_BLOCKED` ou `DEACTIVATED`. Contas novas iniciam em `ACTIVE`; somente contas `ACTIVE` podem autenticar. O bloqueio administrativo e a desativação invalidam todas as sessões e impedem novas autenticações. O desbloqueio de `ADMIN_BLOCKED` retorna a conta para `ACTIVE`, sem restaurar sessões antigas; `DEACTIVATED` é terminal nesta entrega.
 - A desativação ou o encerramento da conta deverá invalidar todas as sessões e impedir novos acessos conforme o processo de encerramento e o tratamento de obrigações pendentes.
 - O usuário deverá poder encerrar todas as outras sessões da conta, preservando a sessão utilizada para solicitar a operação. Não será necessário painel completo de dispositivos no MVP.
 - A penalidade automática progressiva decorrente de tentativas inválidas não deverá invalidar sessões existentes nem impedir antecipadamente a verificação de credenciais corretas. Durante a penalidade, credenciais válidas poderão autenticar, desde que não exista bloqueio administrativo ou outra restrição independente. Bloqueio administrativo por suspeita de comprometimento continuará impedindo autenticação e invalidando todas as sessões.
@@ -905,7 +905,7 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 - O bloqueio deverá impedir a autenticação e novas operações da conta, além de invalidar suas sessões ativas.
 - O bloqueio não deverá excluir nem alterar automaticamente solicitações, propostas, contratações, pagamentos, ocorrências ou registros de auditoria existentes.
 - Obrigações e operações em andamento deverão permanecer registradas e poderão exigir tratamento administrativo específico, sem presumir cancelamento, culpa ou reembolso automático.
-- O desbloqueio deverá depender de autorização administrativa específica e registrar responsável, data/hora e justificativa.
+- O desbloqueio deverá depender de autorização administrativa específica e registrar responsável, data/hora e justificativa. O estado `DEACTIVATED` não poderá ser reativado nesta entrega.
 - O usuário deverá ser informado sobre o bloqueio e, quando apropriado, sobre os meios para solicitar revisão, sem revelar informações cuja divulgação possa comprometer uma investigação ou a segurança da plataforma.
 - As diferenças entre bloqueio temporário e permanente, critérios, níveis de autorização, prazos de revisão e efeitos operacionais serão detalhados na especificação técnica e nos termos da plataforma.
 
