@@ -59,13 +59,15 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [ ] Aplicar migration em PostgreSQL real e validar schema resultante.
 - [x] Criado teste de integração PostgreSQL para constraints, unicidade, referência histórica de estado e idempotência de alertas.
 - [ ] Executar os testes de integração de constraints, relações, retenção e índices.
-- [x] Criado coordenador de transações com locks consultivos PostgreSQL por identidade HMAC, aquisição determinística e escopo transacional.\n- [ ] Integrar o coordenador aos serviços de contagem, progressão, alertas e migração HMAC.\n- [ ] Formatação, lint, typecheck, testes e build.
+- [x] Criado coordenador de transações com locks consultivos PostgreSQL por identidade HMAC, aquisição determinística e escopo transacional.
+- [x] Integrado o coordenador ao serviço persistente de tentativas, progressão, alertas e migração sob demanda.
+- [ ] Formatação, lint, typecheck, testes e build.
 - [ ] Validar compatibilidade da migration com a base atual e CI oficial.
 
 ## Fora do escopo desta Task
 
 - Endpoints ou serviços de login/logout e criação/renovação de sessão.
-- Integração dos locks com progressão, cadência, alertas e migração HMAC.
+- Integração do serviço persistente ao fluxo HTTP de login, registro de sucessos e limpeza agendada.
 - Rotina de limpeza agendada.
 - Rotação do token de sessão e estratégia anti-reuso.
 - Definição de Origins, CORS, nome de cabeçalho CSRF e endpoint de obtenção do token.
