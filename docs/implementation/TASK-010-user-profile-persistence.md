@@ -1,7 +1,7 @@
 # TASK-010 — Persistência de contas e perfis de usuário
 
 - **Feature:** FEAT-003 — Autenticação, sessão e proteção contra abuso
-- **Estado:** IN_PROGRESS
+- **Estado:** IN_REVIEW
 - **Data:** 2026-11-29
 - **Requisitos relacionados:** seção 5 de `docs/02-functional-requirements.md`; modelo conceitual em `docs/07-data-model.md`; ADR-0008; ADR-0012
 - **Dependências:** PostgreSQL/Prisma (FEAT-002); `PasswordHasherService` (TASK-009)
@@ -75,3 +75,13 @@ O ambiente local desta sessão não possui Node.js 26.13.1, pnpm 12.18.0 ou Dock
 - Testes: 7 arquivos e 22 testes aprovados, incluindo 4 testes de integração do `UserProfileService` executados contra PostgreSQL real.
 - A execução inicial #124 falhou somente no Prettier para o import de tipos do serviço; a formatação foi corrigida no ZIP e a execução #125 passou.
 - A Task permanece `IN_REVIEW` até integração na `main` e aprovação da CI correspondente da branch principal.
+
+
+## Evidência CI final — 2026-11-29
+
+- CI #127: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279270128 — `success`, commit `c36f9180b6b3967aeb5a227f74e3aa5291b34977`.
+- Migration aplicada no PostgreSQL 17 dedicado; Prisma Client gerado; formatação, lint, typecheck e build aprovados.
+- Testes: 7 arquivos e 23 testes aprovados, incluindo 5 testes de integração do `UserProfileService` contra PostgreSQL real.
+- O teste de rollback provoca falha na persistência do perfil após a criação do User dentro da transação e confirma que nenhum User órfão permanece.
+- A execução #124 falhou apenas na formatação do import de tipos; corrigida antes da #125. A execução #127 valida também o teste de rollback.
+- Task em `IN_REVIEW`, aguardando integração na `main` e aprovação da CI da branch principal.
