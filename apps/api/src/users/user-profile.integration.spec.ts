@@ -168,6 +168,26 @@ describe.skipIf(!testDatabaseUrl)('UserProfileService integration', () => {
     ).resolves.toBe(1);
   });
 
+  it('rolls back user creation when provider profile persistence fails', async () => {
+    if (!service || !prisma) throw new Error('Integration setup did not run.');
+
+    const email = `${emailPrefix}rollback@example.test`;
+    await expect(
+      service.createProvider({
+        fullName: 'Rollback Provider',
+        email,
+        password: 'synthetic-rollback-password',
+        professionalName: 'Rollback Services',
+        servicesDescription: 'Description',
+        serviceCategories: ['INVALID' as never],
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      prisma.user.count({ where: { emailNormalized: email.toLowerCase() } }),
+    ).resolves.toBe(0);
+  });
+
   it('rejects invalid profile data before creating a user', async () => {
     if (!service || !prisma) throw new Error('Integration setup did not run.');
 
