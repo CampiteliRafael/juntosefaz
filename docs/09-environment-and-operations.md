@@ -236,3 +236,19 @@ A API utiliza `argon2@0.44.0` para gerar e verificar hashes Argon2id, com baseli
 
  
 As chaves HMAC devem ser geradas independentemente com pelo menos 32 bytes aleatórios (por exemplo, `openssl rand -base64 32`) e fornecidas somente ao backend por configuração segura. Não copie valores reais para `.env.example`, documentação, logs ou Git. A API carrega e valida o keyring na primeira derivação e o mantém em cache durante a vida do processo; configuração ausente/inválida falha de forma fechada quando o serviço é utilizado. Uma rotação exige atualização coordenada das variáveis e reinício de todas as instâncias, sem convivência de versões ativas divergentes. A versão ativa é a única retornada para gravação; a versão anterior aparece somente nos candidatos de consulta. A rotação deve seguir o [ADR-0018](adr/0018-versioned-auth-hmac-identifiers.md), incluindo retenção mínima de 24 horas e até a migração de todos os registros antigos.
+
+
+## Autenticação web, Origins e CSRF
+
+Configure `AUTH_ALLOWED_ORIGINS` no ambiente da API com uma lista separada por vírgulas de origens exatas (scheme + host + porta), sem caminhos ou barra final. Exemplo local: `http://localhost:3000`. Produção deve listar somente os domínios web oficiais. A lista vazia não autoriza requisições que alteram estado; a API falha fechada.
+
+A API habilita CORS com credenciais somente para essas origens. Requisições `POST`, `PUT`, `PATCH` e `DELETE` precisam apresentar um cabeçalho `Origin` permitido, cookie `juntosefaz_csrf` e cabeçalho `X-CSRF-Token` com valores correspondentes. Para rotas autenticadas, o token também é verificado contra o hash vinculado à sessão no PostgreSQL.
+
+Endpoints disponíveis sob o prefixo `/api/v1`:
+- `GET /auth/csrf`: emite/renova token CSRF e cookie legível pelo frontend.
+- `POST /auth/login`: recebe e-mail/senha, cria sessão e cookies.
+- `GET /auth/me`: valida sessão e retorna o usuário atual.
+- `POST /auth/logout`: revoga a sessão atual.
+- `POST /auth/sessions/close-others`: encerra outras sessões do usuário.
+
+Cookie de sessão: `juntosefaz_session`, HttpOnly, SameSite=Lax, Path=/, sem Domain; Secure em produção/HTTPS. Cookie CSRF: `juntosefaz_csrf`, SameSite=Lax, Path=/, sem HttpOnly, sem Domain; Secure em produção/HTTPS. O token CSRF não substitui a validação de sessão. Não registrar cookies, tokens ou cabeçalhos de autenticação em logs.
