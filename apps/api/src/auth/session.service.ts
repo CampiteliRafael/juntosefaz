@@ -115,7 +115,6 @@ export class SessionService {
     });
   }
 
-
   async rotateCsrfToken(sessionId: string, now = new Date()): Promise<string> {
     const csrfToken = randomBytes(32).toString('base64url');
     const result = await this.prisma.session.updateMany({
