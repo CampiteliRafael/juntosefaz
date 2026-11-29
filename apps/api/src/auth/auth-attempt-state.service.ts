@@ -1,8 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
-import type { AuthIdentifierLookupCandidates } from './auth-identifier.service.js';
-import { AuthAttemptTransactionService } from './auth-attempt-transaction.service.js';
-import type { AuthAttemptLockIdentifier } from './auth-attempt-transaction.service.js';
+import type {
+  AuthIdentifierLookupCandidates,
+} from './auth-identifier.service.js';
+import {
+  AuthAttemptTransactionService,
+} from './auth-attempt-transaction.service.js';
+import type {
+  AuthAttemptLockIdentifier,
+} from './auth-attempt-transaction.service.js';
 
 export interface AuthAttemptIdentity {
   identifierType: 'ACCOUNT' | 'IP';
@@ -58,11 +64,15 @@ export class AuthAttemptStateService {
   ): Promise<void> {
     if (
       identities.length !== 2 ||
-      new Set(identities.map((identity) => identity.identifierType)).size !== 2 ||
+      new Set(
+        identities.map((identity) => identity.identifierType),
+      ).size !== 2 ||
       !identities.some((identity) => identity.identifierType === 'ACCOUNT') ||
       !identities.some((identity) => identity.identifierType === 'IP')
     ) {
-      throw new TypeError('Account and IP authentication identities are required.');
+      throw new TypeError(
+        'Account and IP authentication identities are required.',
+      );
     }
 
     await this.transactions.runWithIdentifierLocks(
@@ -242,7 +252,9 @@ export class AuthAttemptStateService {
       });
     }
 
-    const penaltyWasActive = Boolean(state.penaltyUntil && state.penaltyUntil > now);
+    const penaltyWasActive = Boolean(
+      state.penaltyUntil && state.penaltyUntil > now,
+    );
     const lastFailure = state.lastFailureAt;
     const resetProgression =
       lastFailure !== null && now.getTime() - lastFailure.getTime() >= RESET_MS;
@@ -316,9 +328,10 @@ export class AuthAttemptStateService {
     let nextProgressionLevel = progressionLevel;
     if (!penaltyWasActive) {
       const rollingWindowStart = new Date(now.getTime() - WINDOW_MS);
-      const cycleStart = state.penaltyUntil && state.penaltyUntil > rollingWindowStart
-        ? state.penaltyUntil
-        : rollingWindowStart;
+      const cycleStart =
+        state.penaltyUntil && state.penaltyUntil > rollingWindowStart
+          ? state.penaltyUntil
+          : rollingWindowStart;
       const cycleCount = await transaction.authAttemptEvent.count({
         where: {
           stateId: state.id,
@@ -326,7 +339,8 @@ export class AuthAttemptStateService {
           occurredAt: { gt: cycleStart, lte: now },
         },
       });
-      const threshold = PROGRESSION[Math.min(progressionLevel, PROGRESSION.length - 1)];
+      const threshold =
+        PROGRESSION[Math.min(progressionLevel, PROGRESSION.length - 1)];
       if (cycleCount >= threshold.failures) {
         penaltyUntil = new Date(now.getTime() + threshold.penaltyMs);
         nextProgressionLevel = progressionLevel + 1;
