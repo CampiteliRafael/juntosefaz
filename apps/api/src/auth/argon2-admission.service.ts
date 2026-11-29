@@ -99,11 +99,13 @@ export class Argon2AdmissionService implements OnModuleDestroy {
 
       return await operation();
     } finally {
-      try {
-        if (queueLock !== undefined) await this.unlock(client, queueLock);
-        if (activeLock !== undefined) await this.unlock(client, activeLock);
-      } catch {
-        discardClient = true;
+      if (!discardClient) {
+        try {
+          if (queueLock !== undefined) await this.unlock(client, queueLock);
+          if (activeLock !== undefined) await this.unlock(client, activeLock);
+        } catch {
+          discardClient = true;
+        }
       }
       client.release(discardClient);
       this.checkedOutConnections -= 1;
@@ -130,7 +132,6 @@ export class Argon2AdmissionService implements OnModuleDestroy {
   ): Promise<bigint | undefined> {
     for (const key of keys) {
       const result = await this.queryWithTimeout(
-        client,
         () =>
           client.query<{ locked: boolean }>(
             'SELECT pg_try_advisory_lock($1::bigint) AS locked',
@@ -145,7 +146,6 @@ export class Argon2AdmissionService implements OnModuleDestroy {
 
   private async unlock(client: PoolClient, key: bigint): Promise<void> {
     await this.queryWithTimeout(
-      client,
       () =>
         client.query('SELECT pg_advisory_unlock($1::bigint)', [
           key.toString(),
@@ -155,7 +155,6 @@ export class Argon2AdmissionService implements OnModuleDestroy {
   }
 
   private async queryWithTimeout<T>(
-    client: PoolClient,
     query: () => Promise<T>,
     timeoutMs: number,
   ): Promise<T> {
