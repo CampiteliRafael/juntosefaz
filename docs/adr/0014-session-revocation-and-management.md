@@ -27,7 +27,7 @@ Adotar invalidação explícita e centralizada pelo backend NestJS, conforme as 
 | Desativação/encerramento da conta | Invalidar todas as sessões e impedir novos acessos conforme o processo de encerramento de conta e as obrigações pendentes. |
 | Desbloqueio administrativo | Permitir nova autenticação; sessões invalidadas não serão restauradas. |
 | Expiração por inatividade ou limite absoluto | Invalidar a sessão expirada. |
-| Bloqueio temporário por tentativas de autenticação | Impedir novas autenticações durante o bloqueio, sem invalidar por si só sessões já autenticadas. Um bloqueio administrativo por suspeita de comprometimento segue a regra de invalidação geral. |
+| Penalidade automática progressiva por tentativas inválidas (ADR-0013) | Não invalida sessões existentes nem rejeita antecipadamente credenciais corretas. Durante a penalidade, o backend continua verificando credenciais; autenticação válida é permitida se não houver outra restrição independente. Falhas adicionais não prolongam a penalidade ativa. |
 | Desativação do perfil público de prestador | Não invalidar a sessão da conta; aplicar somente as restrições funcionais já previstas para o perfil inativo. |
 
 O usuário também poderá encerrar todas as outras sessões de sua conta manualmente, preservando a sessão que está realizando a operação. Não será exigido um painel completo de dispositivos no MVP.
@@ -70,3 +70,16 @@ Os parâmetros do cookie que acompanham esta política foram definidos:
 A política de invalidação por evento, o encerramento das outras sessões preservando a atual e a exigência de novo identificador após autenticação permanecem conforme a decisão principal desta ADR.
 
 Continuam pendentes somente os detalhes técnicos de revogação transacional/imediata, endpoint de encerramento das outras sessões, rotação/anti-reuso e limpeza de registros. Nenhum desses detalhes altera a política de negócio ou amplia o escopo funcional aprovado.
+
+
+## Complemento aprovado — 2026-11-29
+
+A penalidade automática progressiva descrita no ADR-0013 não é um bloqueio absoluto de autenticação. Uma tentativa com credenciais válidas poderá criar uma nova sessão mesmo enquanto houver penalidade automática associada à conta ou ao IP, desde que a conta não esteja sujeita a bloqueio administrativo, desativação ou outra restrição independente.
+
+A penalidade automática:
+- não revoga sessões já existentes;
+- não impede, por si só, autenticação com credenciais corretas;
+- não altera a regra de bloqueio administrativo por suspeita de comprometimento, que invalida todas as sessões e impede novas autenticações;
+- não reinicia a progressão após login bem-sucedido: o reinício ocorre somente após 24 horas sem novas falhas, conforme ADR-0013.
+
+O complemento esclarece a distinção entre penalidade automática de tentativas inválidas e bloqueio administrativo; não modifica os demais eventos de invalidação de sessão.
