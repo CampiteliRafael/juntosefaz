@@ -128,7 +128,7 @@ pnpm --filter @juntosefaz/api prisma:validate
 pnpm --filter @juntosefaz/api prisma:generate
 ```
 
-A validação do schema e a geração do cliente devem ser executadas após alterações no schema. A geração não exige conexão com o PostgreSQL. A conectividade real será validada na TASK-007.
+A validação do schema e a geração do cliente devem ser executadas após alterações no schema. A geração não exige conexão com o PostgreSQL. A TASK-007 adicionou o endpoint de verificação e o teste HTTP de integração; a execução real contra o banco dedicado está pendente.
 
 Os comandos `dev`, `typecheck` e `build` da aplicação web foram executados localmente. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A API possui os scripts abaixo, já executados localmente sem erros:
 
