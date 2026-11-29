@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-  > **Status:** FEAT-001 e FEAT-002 concluídas; a FEAT-002 foi encerrada documentalmente após a integração da PR #12. TASK-005 a TASK-008 concluídas: PostgreSQL local com volume persistente, Prisma 7.10.1, healthcheck HTTP via consulta real e integração PostgreSQL automatizada na CI. FEAT-003 permanece em andamento: TASK-009 Argon2id, TASK-010 persistência de contas/perfis e TASK-011 tokens de verificação de e-mail concluídas e validadas. As decisões técnicas complementares de proteção de autenticação foram aprovadas em 2026-11-29 e estão documentadas nos ADRs 0013 e 0016; ainda não foram implementadas nem testadas.
+  > **Status:** FEAT-001 e FEAT-002 concluídas; a FEAT-002 foi encerrada documentalmente após a integração da PR #12. TASK-005 a TASK-008 concluídas: PostgreSQL local com volume persistente, Prisma 7.10.1, healthcheck HTTP via consulta real e integração PostgreSQL automatizada na CI. FEAT-003 permanece em andamento: TASK-009 Argon2id, TASK-010 persistência de contas/perfis e TASK-011 tokens de verificação de e-mail concluídas e validadas. As decisões complementares de proteção de autenticação estão documentadas nos ADRs 0013, 0016 e 0017. A TASK-012 implementa na branch de trabalho o gate global de verificações Argon2id coordenado pelo PostgreSQL; a CI da PR e os testes de carga ainda estão pendentes. Login, penalidades, atraso progressivo, alertas e sessões continuam não implementados.
 
 ## 1. Visão do produto
 
