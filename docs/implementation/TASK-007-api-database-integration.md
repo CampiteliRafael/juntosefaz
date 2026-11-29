@@ -48,7 +48,15 @@ Fora do escopo:
 
 ## Implementação
 
-A análise inicial confirmou que `PrismaService` já está registrado no `AppModule` e conecta no lifecycle NestJS. Os testes existentes de lifecycle usam spies e não comprovam conectividade real. A implementação desta Task adicionará uma verificação HTTP isolada e um teste de integração opt-in com PostgreSQL real.
+A análise inicial confirmou que `PrismaService` já está registrado no `AppModule` e conecta no lifecycle NestJS. Os testes existentes de lifecycle usam spies e não comprovam conectividade real.
+
+Implementação adicionada à `main`:
+- `apps/api/src/health/database-health.controller.ts`: endpoint HTTP com consulta `SELECT 1` e resposta genérica HTTP 503 em caso de falha.
+- `apps/api/src/health/database-health.controller.spec.ts`: testes unitários de sucesso e falha segura.
+- `apps/api/src/health/database-health.integration.spec.ts`: sobe a aplicação NestJS e testa o endpoint por HTTP contra `DATABASE_URL_TEST`, validando separação em relação a `DATABASE_URL`.
+- `apps/api/src/app.module.ts`: registra o controller técnico.
+
+A execução local e as verificações de qualidade ainda precisam ser realizadas pelo responsável; nenhum teste desta Task está marcado como aprovado.
 
 ## Testes da Task
 
