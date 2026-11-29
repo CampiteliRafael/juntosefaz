@@ -97,7 +97,7 @@ Conforme alternativa B aprovada, uma penalidade automática não impede a verifi
 - Toda requisição POST/PUT/PATCH/DELETE exige Origin exato na allowlist e correspondência entre cookie CSRF e cabeçalho. Nas rotas autenticadas, o token também deve corresponder ao hash CSRF associado à sessão.
 - A allowlist é configurada por ambiente na variável `AUTH_ALLOWED_ORIGINS`, separada por vírgulas, contendo somente origens exatas sem caminho. A ausência de configuração não autoriza operações mutáveis.
 - CORS usa a mesma allowlist e credenciais habilitadas.
-- Endpoints: `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout` e `POST /api/v1/auth/sessions/close-others`.
+- Endpoints: `POST /api/v1/auth/register`, `GET /api/v1/auth/csrf`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout` e `POST /api/v1/auth/sessions/close-others`.
 - Cookie de sessão HttpOnly; cookie CSRF legível pelo frontend. Ambos usam SameSite=Lax, Path=/ e sem Domain. Secure é habilitado em produção/HTTPS.
 
 
