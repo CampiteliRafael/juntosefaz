@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthAttemptTransactionService } from './auth-attempt-transaction.service.js';
 import { AuthAttemptStateService } from './auth-attempt-state.service.js';
+import { SessionService } from './session.service.js';
 import 'reflect-metadata';
 
 const envPath = resolve(
@@ -23,6 +24,7 @@ describe.skipIf(!testDatabaseUrl)(
   () => {
     let prisma: PrismaService | undefined;
     let attemptStateService: AuthAttemptStateService | undefined;
+    let sessionService: SessionService | undefined;
     let originalDatabaseUrl: string | undefined;
     let userId: string | undefined;
     const stateIds: string[] = [];
@@ -65,6 +67,7 @@ describe.skipIf(!testDatabaseUrl)(
       attemptStateService = new AuthAttemptStateService(
         new AuthAttemptTransactionService(prisma),
       );
+      sessionService = new SessionService(prisma);
 
       const user = await prisma.user.create({
         data: {
@@ -152,6 +155,108 @@ describe.skipIf(!testDatabaseUrl)(
           },
         }),
       ).rejects.toThrow();
+    });
+
+
+    it('creates, validates, touches, protects and revokes persisted sessions', async () => {
+      if (!prisma || !userId || !sessionService) {
+        throw new Error('Integration setup did not run.');
+      }
+
+      const now = new Date();
+      const created = await sessionService.create(userId, now);
+      sessionIds.push(created.sessionId);
+
+      const stored = await prisma.session.findUniqueOrThrow({
+        where: { id: created.sessionId },
+      });
+      expect(stored.tokenHash).not.toBe(created.cookieValue);
+      expect(stored.csrfTokenHash).not.toBe(created.csrfToken);
+      expect(stored.idleExpiresAt.getTime()).toBe(now.getTime() + 30 * 60_000);
+      expect(stored.absoluteExpiresAt.getTime()).toBe(now.getTime() + 24 * 60 * 60_000);
+      await expect(
+        sessionService.verifyCsrfToken(created.sessionId, created.csrfToken, now),
+      ).resolves.toBe(true);
+      await expect(
+        sessionService.verifyCsrfToken(created.sessionId, 'wrong-token', now),
+      ).resolves.toBe(false);
+
+      const touched = await sessionService.validateAndTouch(
+        created.cookieValue,
+        new Date(now.getTime() + 5 * 60_000),
+      );
+      expect(touched?.lastSeenAt).toEqual(new Date(now.getTime() + 5 * 60_000));
+      expect(touched?.idleExpiresAt).toEqual(
+        new Date(now.getTime() + 35 * 60_000),
+      );
+
+      const other = await sessionService.create(
+        userId,
+        new Date(now.getTime() + 6 * 60_000),
+      );
+      sessionIds.push(other.sessionId);
+      await expect(
+        sessionService.closeOtherSessions(
+          userId,
+          created.sessionId,
+          new Date(now.getTime() + 7 * 60_000),
+        ),
+      ).resolves.toBe(1);
+
+      await expect(
+        sessionService.validateAndTouch(
+          other.cookieValue,
+          new Date(now.getTime() + 8 * 60_000),
+        ),
+      ).resolves.toBeNull();
+      await expect(
+        sessionService.validateAndTouch(
+          created.cookieValue,
+          new Date(now.getTime() + 8 * 60_000),
+        ),
+      ).resolves.not.toBeNull();
+
+      await expect(
+        sessionService.logout(
+          created.sessionId,
+          new Date(now.getTime() + 9 * 60_000),
+        ),
+      ).resolves.toBe(true);
+      await expect(
+        sessionService.validateAndTouch(
+          created.cookieValue,
+          new Date(now.getTime() + 10 * 60_000),
+        ),
+      ).resolves.toBeNull();
+    });
+
+    it('never extends idle expiry beyond the absolute session deadline', async () => {
+      if (!sessionService || !userId) {
+        throw new Error('Integration setup did not run.');
+      }
+
+      const now = new Date();
+      const created = await sessionService.create(userId, now);
+      sessionIds.push(created.sessionId);
+
+      const nearAbsoluteExpiry = new Date(now.getTime() + 23 * 60 * 60_000 + 50 * 60_000);
+      const touched = await sessionService.validateAndTouch(
+        created.cookieValue,
+        nearAbsoluteExpiry,
+      );
+      expect(touched?.idleExpiresAt).toEqual(created.absoluteExpiresAt);
+
+      await expect(
+        sessionService.validateAndTouch(
+          created.cookieValue,
+          created.absoluteExpiresAt,
+        ),
+      ).resolves.toBeNull();
+
+      const expired = await prisma!.session.findUniqueOrThrow({
+        where: { id: created.sessionId },
+      });
+      expect(expired.revocationReason).toBe('SESSION_EXPIRED');
     });
 
     it('rejects a session whose idle expiry exceeds absolute expiry', async () => {
