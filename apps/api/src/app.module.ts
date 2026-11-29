@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { Pool } from 'pg';
 import { AppController } from './app.controller.js';
 import { Argon2AdmissionService } from './auth/argon2-admission.service.js';
 import { PasswordHasherService } from './auth/password-hasher.service.js';
