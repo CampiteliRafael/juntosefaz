@@ -74,7 +74,6 @@ describe('Argon2AdmissionService', () => {
     expect(database.query).toHaveBeenCalledTimes(2);
   });
 
-
   it('fails closed when PostgreSQL cannot provide a client', async () => {
     const pool = {
       connect: vi.fn().mockRejectedValue(new Error('database unavailable')),
@@ -89,7 +88,7 @@ describe('Argon2AdmissionService', () => {
     expect(operation).not.toHaveBeenCalled();
   });
 
-  it('discards a connection when PostgreSQL lock acquisition fails', async () => {
+  it('discards a connection when lock acquisition fails', async () => {
     const query = vi.fn().mockRejectedValue(new Error('database unavailable'));
     const release = vi.fn();
     const client = { query, release } as unknown as PoolClient;
