@@ -51,8 +51,7 @@ describe.skipIf(!testDatabaseUrl)(
         (localHosts.has(developmentDatabase.hostname) &&
           localHosts.has(testDatabase.hostname));
       const samePort =
-        (developmentDatabase.port || '5432') ===
-        (testDatabase.port || '5432');
+        (developmentDatabase.port || '5432') === (testDatabase.port || '5432');
 
       if (
         sameHost &&
@@ -111,7 +110,9 @@ describe.skipIf(!testDatabaseUrl)(
       return user.user.id;
     }
 
-    it('stores only a token hash and applies the approved 24-hour lifetime', async () => {
+    it(
+      'stores only a token hash and applies the approved 24-hour lifetime',
+      async () => {
       if (!verification || !prisma) {
         throw new Error('Integration setup did not run.');
       }
@@ -134,7 +135,9 @@ describe.skipIf(!testDatabaseUrl)(
       expect(stored.invalidatedAt).toBeNull();
     });
 
-    it('invalidates the previous token when issuing a replacement', async () => {
+    it(
+      'invalidates the previous token when issuing a replacement',
+      async () => {
       if (!verification || !prisma) {
         throw new Error('Integration setup did not run.');
       }
@@ -153,12 +156,14 @@ describe.skipIf(!testDatabaseUrl)(
       await expect(
         verification.verifyToken(first.token),
       ).rejects.toBeInstanceOf(InvalidEmailVerificationTokenError);
-      await expect(verification.verifyToken(second.token)).resolves.toMatchObject({
-        userId,
-      });
+      await expect(
+        verification.verifyToken(second.token),
+      ).resolves.toMatchObject({ userId });
     });
 
-    it('verifies the user and consumes the token exactly once', async () => {
+    it(
+      'verifies the user and consumes the token exactly once',
+      async () => {
       if (!verification || !prisma) {
         throw new Error('Integration setup did not run.');
       }
@@ -181,7 +186,9 @@ describe.skipIf(!testDatabaseUrl)(
       ).rejects.toBeInstanceOf(InvalidEmailVerificationTokenError);
     });
 
-    it('rejects expired tokens', async () => {
+    it(
+      'rejects expired tokens',
+      async () => {
       if (!verification || !prisma) {
         throw new Error('Integration setup did not run.');
       }
@@ -198,7 +205,9 @@ describe.skipIf(!testDatabaseUrl)(
       ).rejects.toBeInstanceOf(InvalidEmailVerificationTokenError);
     });
 
-    it('allows only one concurrent verification to consume a token', async () => {
+    it(
+      'allows only one concurrent verification to consume a token',
+      async () => {
       if (!verification || !prisma) {
         throw new Error('Integration setup did not run.');
       }
@@ -221,16 +230,18 @@ describe.skipIf(!testDatabaseUrl)(
       ).resolves.toMatchObject({ emailVerifiedAt: expect.any(Date) });
     });
 
-    it('does not issue another token for an already verified account', async () => {
+    it(
+      'does not issue another token for an already verified account',
+      async () => {
       if (!verification) throw new Error('Integration setup did not run.');
 
       const userId = await createUnverifiedUser('already-verified');
       const issued = await verification.issueToken(userId);
       await verification.verifyToken(issued.token);
 
-      await expect(verification.issueToken(userId)).rejects.toBeInstanceOf(
-        EmailAlreadyVerifiedError,
-      );
+      await expect(
+        verification.issueToken(userId),
+      ).rejects.toBeInstanceOf(EmailAlreadyVerifiedError);
     });
 
     it(
@@ -238,12 +249,12 @@ describe.skipIf(!testDatabaseUrl)(
       async () => {
         if (!verification) throw new Error('Integration setup did not run.');
 
-        await expect(verification.issueToken(randomUUID())).rejects.toBeInstanceOf(
-          UserNotFoundForVerificationError,
-        );
-        await expect(verification.verifyToken('not-a-token')).rejects.toBeInstanceOf(
-          InvalidEmailVerificationTokenError,
-        );
+        await expect(
+          verification.issueToken(randomUUID()),
+        ).rejects.toBeInstanceOf(UserNotFoundForVerificationError);
+        await expect(
+          verification.verifyToken('not-a-token'),
+        ).rejects.toBeInstanceOf(InvalidEmailVerificationTokenError);
       },
     );
   },
