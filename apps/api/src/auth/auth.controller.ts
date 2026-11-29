@@ -1,5 +1,7 @@
 import {
+  BadRequestException,
   Body,
+  ConflictException,
   Controller,
   ForbiddenException,
   Get,
@@ -16,6 +18,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
 import { CSRF_COOKIE_NAME } from './auth-security.middleware.js';
 import { SessionService } from './session.service.js';
+import { UserProfileService } from '../users/user-profile.service.js';
 
 const SESSION_COOKIE_NAME = 'juntosefaz_session';
 
@@ -72,7 +75,91 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly sessions: SessionService,
     private readonly prisma: PrismaService,
+    private readonly userProfiles: UserProfileService,
   ) {}
+
+
+  @Post('register')
+  @HttpCode(HttpStatus.CREATED)
+  async register(@Body() body: Record<string, unknown>) {
+    if (!body || typeof body !== 'object') {
+      throw new BadRequestException('Invalid registration data.');
+    }
+
+    const common = {
+      fullName: body.fullName as string,
+      email: body.email as string,
+      password: body.password as string,
+      phone: body.phone as string | null | undefined,
+    };
+
+    try {
+      if (body.role === 'CLIENT') {
+        const result = await this.userProfiles.createClient(common);
+        return { user: result.user, profile: result.clientProfile };
+      }
+
+      if (body.role === 'PROVIDER') {
+        const categories = [
+          'TECHNOLOGY',
+          'HOME_REPAIRS',
+          'CLEANING_MAINTENANCE',
+          'DESIGN_COMMUNICATION',
+          'LESSONS_CONSULTING',
+          'OTHER',
+        ];
+        const modes = ['IN_PERSON', 'REMOTE'];
+        if (
+          body.serviceCategories !== undefined &&
+          (!Array.isArray(body.serviceCategories) ||
+            body.serviceCategories.some(
+              (category) => !categories.includes(category as string),
+            ))
+        ) {
+          throw new BadRequestException('Invalid service categories.');
+        }
+        if (
+          body.serviceModes !== undefined &&
+          (!Array.isArray(body.serviceModes) ||
+            body.serviceModes.some((mode) => !modes.includes(mode as string)))
+        ) {
+          throw new BadRequestException('Invalid service modes.');
+        }
+
+        const result = await this.userProfiles.createProvider({
+          ...common,
+          professionalName: body.professionalName as string,
+          servicesDescription: body.servicesDescription as string,
+          city: body.city as string | null | undefined,
+          state: body.state as string | null | undefined,
+          serviceCategories: body.serviceCategories as never,
+          serviceModes: body.serviceModes as never,
+        });
+        return { user: result.user, profile: result.providerProfile };
+      }
+
+      throw new BadRequestException('Choose CLIENT or PROVIDER as account role.');
+    } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof ConflictException
+      ) {
+        throw error;
+      }
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('An account with this email already exists.');
+      }
+      if (error instanceof TypeError) {
+        throw new BadRequestException('Invalid registration data.');
+      }
+      throw error;
+    }
+  }
 
   @Get('csrf')
   async issueCsrfToken(
