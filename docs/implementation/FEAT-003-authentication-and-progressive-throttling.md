@@ -3,7 +3,7 @@
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016
-- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — IN_REVIEW
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
 
 ## Objetivo e escopo
@@ -101,3 +101,8 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
 - CI #116 da PR e CI #121 da main passaram. A execução final da main, no commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`, validou instalação frozen, Prisma Client, formatação, lint, typecheck, 15 testes em 5 arquivos e build. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277832280).
 - A validação documental e a CI #118 também passaram; a PR #6 aguarda integração.
 - A implementação de cadastro/login, usuários, sessões, penalidade progressiva, atraso, alertas e endpoints permanece fora desta Task e ainda não foi realizada.
+
+
+## Próxima Task — TASK-010
+
+A TASK-010 materializa User, ClientProfile e ProviderProfile no PostgreSQL e implementa criação transacional de contas/perfis, sem endpoints HTTP, sessões, tokens ou estados de bloqueio. A normalização técnica do e-mail e os limites do escopo estão registrados no próprio documento da Task.
