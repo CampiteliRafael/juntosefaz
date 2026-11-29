@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { config as loadEnv } from 'dotenv';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../app.module.js';
@@ -34,7 +35,7 @@ function cookieValue(cookie: string): string {
 }
 
 describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
-  let app: Awaited<ReturnType<typeof NestFactory.create>> | undefined;
+  let app: INestApplication | undefined;
   let baseUrl: string;
   let originalDatabaseUrl: string | undefined;
   const originalHmacEnvironment: Record<string, string | undefined> = {};
