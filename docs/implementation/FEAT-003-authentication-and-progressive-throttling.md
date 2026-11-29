@@ -3,14 +3,14 @@
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016
-- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — IN_REVIEW
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
 
 ## Objetivo e escopo
 
 Implementar cadastro, autenticação por e-mail e senha, verificação de e-mail, recuperação de senha, sessões persistidas, autorização e proteção contra abuso, respeitando as decisões aprovadas nos ADRs.
 
-A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK-009 está em revisão após aprovação da CI #116, que validou instalação frozen, 9 testes Argon2id e build no runtime oficial. Nenhum mecanismo de login, contador, penalidade, sessão ou alerta descrito aqui deve ser considerado implementado.
+A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK-009 foi concluída e integrada à `main` pelo commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`; a CI #121 da `main` passou. A Task validou instalação frozen, 9 testes Argon2id e build no runtime oficial. Nenhum mecanismo de login, contador, penalidade, sessão ou alerta descrito aqui deve ser considerado implementado.
 
 ## Decisões aprovadas relevantes
 
@@ -98,6 +98,6 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
 ## Progresso da implementação — 2026-11-29
 
 - TASK-009 implementou o serviço Argon2id, a configuração centralizada e 9 testes unitários.
-- CI #116 passou no commit `d96be4af6b011423eb4ab2dc5782154498186739`, com instalação frozen, geração do Prisma Client, formatação, lint, typecheck, 15 testes em 5 arquivos e build. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277385754).
+- CI #116 da PR e CI #121 da main passaram. A execução final da main, no commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`, validou instalação frozen, Prisma Client, formatação, lint, typecheck, 15 testes em 5 arquivos e build. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277832280).
 - A validação documental e a CI #118 também passaram; a PR #6 aguarda integração.
 - A implementação de cadastro/login, usuários, sessões, penalidade progressiva, atraso, alertas e endpoints permanece fora desta Task e ainda não foi realizada.
