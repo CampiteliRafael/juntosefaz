@@ -293,3 +293,21 @@ export function resolveClientIp(
 
   return clientAddress;
 }
+
+/**
+ * Reads the explicitly trusted proxy allowlist. An absent or blank value means
+ * no proxy is trusted; malformed entries fail application startup.
+ */
+export function parseTrustedProxyCidrs(value: string | undefined): string[] {
+  if (value === undefined || value.trim().length === 0) return [];
+
+  const cidrs = value.split(',').map((entry) => entry.trim());
+
+  if (cidrs.some((cidr) => cidr.length === 0)) {
+    throw new TypeError('Trusted proxy CIDR configuration is invalid.');
+  }
+
+  for (const cidr of cidrs) parseCidr(cidr);
+
+  return [...new Set(cidrs)];
+}
