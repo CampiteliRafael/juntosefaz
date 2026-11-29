@@ -174,35 +174,26 @@ A evidência de integração deverá incluir requisições e respostas sanitizad
 
 ### 7.2. Verificações locais de qualidade
 
-Os scripts oficiais serão definidos no manifesto do projeto após a escolha da stack e do gerenciador de pacotes. Os nomes esperados são:
+Quando o responsável ou colaborador executar o projeto localmente, utilizar os scripts reais dos manifests e as versões declaradas no repositório. Para o workspace atual, os comandos principais incluem `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` e `pnpm check`. A execução local é uma evidência válida, mas deve registrar ambiente, comando, resultado e limitações. Não executar `format` para mascarar falhas sem revisar o diff; `format:check` deve ser não destrutivo.
 
-- `format`: aplicar Prettier e corrigir a formatação.
-- `format:check`: verificar a formatação sem alterar arquivos.
-- `lint`: executar as regras de análise estática.
-- `typecheck`: verificar tipos, quando aplicável.
-- `test`: executar a suíte automatizada.
+A execução local pelo responsável não é pré-requisito para que o assistente trabalhe diretamente no GitHub. Quando o assistente não dispuser de terminal/runtime do projeto, deve declarar essa limitação e usar a CI oficial como validação executável, sem alegar que executou comandos localmente.
 
-Antes de abrir ou atualizar um Pull Request, executar os scripts equivalentes disponíveis no projeto. Exemplo de interface de scripts via npm:
+### 7.3. GitHub Actions, Pull Requests e proteção contra regressões
 
-```bash
-npm run format
-npm run format:check
-npm run lint
-npm run typecheck
-npm test
-```
+O fluxo padrão de entrega utiliza branches remotas de curta duração e Pull Requests direcionadas à `main`. O workflow atual em `.github/workflows/ci.yml` é acionado em Pull Requests para `main` e em push na `main`; push isolado em outra branch não garante execução.
 
-Se o projeto utilizar outro gerenciador, usar o comando equivalente (por exemplo, `pnpm run format:check`). Não executar `format` para mascarar falhas de CI sem revisar o diff produzido. O comando `format:check` deve ser não destrutivo.
+A PR deve:
+- Descrever objetivo, escopo, requisitos, decisões relevantes e riscos.
+- Resumir arquivos e comportamentos alterados.
+- Informar testes adicionados/atualizados e verificações realmente executadas.
+- Identificar verificações não executadas, bloqueadas ou N/A.
+- Vincular o registro da Feature/Task e a documentação pertinente.
 
-O Prettier deverá ser configurado com arquivo de configuração versionado e, se necessário, `.prettierignore`. O lint deverá ser executado separadamente: Prettier cuida de formatação, enquanto o linter verifica padrões e possíveis problemas de código.
+Antes do merge, conferir que a CI executou no SHA atual da PR e que todas as etapas obrigatórias aplicáveis passaram. Se a PR receber novos commits, validar novamente o SHA mais recente. CI pendente, cancelada, ausente, sem jobs ou com etapas necessárias ignoradas não está aprovada. Após o merge, registrar SHA integrado e verificar a CI disparada na `main`.
 
-### 7.3. GitHub Actions e proteção contra regressões
+Não criar ou alterar workflow com comandos presumidos. Preserve instalação frozen, versões oficiais, migrações, geração do Prisma Client e testes reais. Testes contra o gateway Staging não devem ser requisito de cada PR; a suíte padrão deve ser determinística e não depender da disponibilidade externa.
 
-O workflow deverá ser criado em `.github/workflows/` quando existirem os manifests, lockfile e scripts reais. Deverá rodar em Pull Requests e em push na branch principal, executar instalação determinística, Prettier check, lint, typecheck e testes. Falhas deverão reprovar o job.
-
-Não criar workflow com comandos presumidos antes da stack ser definida. Após a primeira execução no GitHub, registrar o link e o resultado no check-in. Testes contra o gateway Staging não devem ser requisito de cada PR; a suíte padrão deve ser determinística e não depender da disponibilidade externa.
-
-Todo bug corrigido deverá incluir um teste de regressão que falhava antes da correção. Nenhuma alteração deverá ser considerada validada apenas porque o workflow foi criado: é necessário observar sua execução concluída.
+Todo bug corrigido deverá incluir teste de regressão quando aplicável. Nenhuma alteração será considerada validada apenas porque o workflow foi criado: é necessário observar sua execução concluída no commit pertinente.
 
 ## 8. Registro de check-in
 
