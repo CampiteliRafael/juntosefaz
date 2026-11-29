@@ -106,3 +106,7 @@ O schema Prisma e a migration `20261129220000_authentication_session_abuse_persi
 O `SessionService` foi criado na branch FEAT-003 para criação de sessões persistidas com hashes de cookie/CSRF, validação com renovação de inatividade limitada pelo prazo absoluto, verificação CSRF em tempo constante, logout, revogação em lote e encerramento das demais sessões preservando a atual. Testes de integração PostgreSQL foram adicionados, mas ainda não executados.
 
 A integração HTTP, auditoria, rotação/anti-reuso, limpeza agendada e validação em PostgreSQL real continuam pendentes. Este registro não marca a política de sessões como funcionalmente concluída.
+
+## Estado da implementação HTTP — 2026-11-29
+
+O endpoint `POST /api/v1/auth/sessions/close-others` foi implementado e exige sessão ativa e CSRF vinculado à sessão. `POST /api/v1/auth/logout` revoga a sessão atual. A validação/renovação de sessão é utilizada por `GET /api/v1/auth/me`. A integração de invalidação em eventos de mudança de senha/e-mail, bloqueio administrativo e encerramento de conta permanece pendente porque esses fluxos/estados ainda não existem nesta Feature. Auditoria, rotação/anti-reuso e limpeza agendada também continuam pendentes; testes ainda não executados.
