@@ -41,7 +41,8 @@ As sessões e os controles de autenticação persistem no PostgreSQL. Os identif
 | Occurrence | Manifestação ou disputa relacionada à contratação |
 | OccurrenceMessage | Mensagem vinculada à ocorrência |
 | Notification | Notificação interna e seu ciclo de leitura/expiração/exclusão |
-| AuditEvent | Registro de ação relevante e ator responsável |
+| AuditEvent | Registro genérico de ação relevante e ator responsável |
+| AccountAdminAudit | Auditoria imutável de bloqueio/desbloqueio administrativo, justificativa e responsáveis |
 
 ### 3.1. Modelo físico inicial de contas e perfis (TASK-010)
 
@@ -55,7 +56,7 @@ As operações públicas de criação aceitam somente `CLIENT` e `PROVIDER`; con
 
 O campo `emailNormalized` remove espaços externos e aplica lowercase; não remove pontos nem sufixos `+` e não aplica regras específicas de provedores. O valor original aparado permanece em `email`. Essa normalização é uma convenção técnica para unicidade e busca, não uma regra de equivalência específica de provedor.
 
-Somente `ACTIVE` permite autenticação e criação/validação de sessões. `ADMIN_BLOCKED` e `DEACTIVATED` impedem autenticação e invalidam todas as sessões. `ADMIN_BLOCKED` pode retornar a `ACTIVE` por desbloqueio autorizado, sem restaurar sessões; `DEACTIVATED` é terminal nesta entrega. As transições são serializadas com criação/validação de sessão por lock da linha User. A atribuição das permissões administrativas, justificativas e auditoria das operações permanece pendente de definição técnica específica.
+Somente `ACTIVE` permite autenticação e criação/validação de sessões. `ADMIN_BLOCKED` e `DEACTIVATED` impedem autenticação e invalidam todas as sessões. `ADMIN_BLOCKED` pode retornar a `ACTIVE` por desbloqueio autorizado, sem restaurar sessões; `DEACTIVATED` é terminal nesta entrega. As transições são serializadas com criação/validação de sessão por lock da linha User. Somente atores ativos com papel `ADMIN` ou `SUPER_ADMIN` podem bloquear/desbloquear contas `CLIENT` ou `PROVIDER`; contas administrativas não são alvos desses endpoints.
 
 ### 3.2. Tokens de verificação de e-mail (TASK-011)
 
@@ -63,7 +64,7 @@ Somente `ACTIVE` permite autenticação e criação/validação de sessões. `AD
 
 A tabela e o primitivo técnico de token foram implementados anteriormente, mas não integram a jornada desta entrega. Por decisão do responsável, a verificação permanece desativada e simulada: nenhum token é emitido em jornadas de usuário, nenhum link é disponibilizado, nenhuma mensagem é enviada e `emailVerifiedAt` não é alterado. Não criar mecanismo local/restrito de entrega ou depuração. A eventual ativação exige aprovação futura.
 
-### 3.3. Sessões (TASK-016)
+### 3.3. Auditoria de bloqueio administrativo (TASK-017)\n\nA tabela `account_admin_audits` registra cada transição administrativa efetivada:\n\n- `actorId` e `targetUserId`: referências a contas administrativas e contas CLIENT/PROVIDER afetadas.\n- `action`: `ADMIN_BLOCK` ou `ADMIN_UNBLOCK`.\n- `reason`: justificativa obrigatória, aparada, entre 1 e 1000 caracteres.\n- `createdAt`: instante da operação.\n\nA gravação da auditoria, atualização do estado e revogação de sessões ocorre na mesma transação. As relações usam `ON DELETE RESTRICT`; os índices permitem consulta por alvo, ator e data. A retenção aprovada para auditoria é de 180 dias; rotina de limpeza ainda pendente. A tabela não armazena senha, cookie, token, e-mail ou IP.\n\n### 3.4. Sessões (TASK-016)
 
 A tabela física `sessions` persiste uma sessão por autenticação bem-sucedida:
 
@@ -78,7 +79,7 @@ A constraint garante que a expiração ociosa não ultrapasse a absoluta e que i
 
 A aplicação deverá calcular a expiração ociosa como o menor valor entre atividade válida + 30 minutos e expiração absoluta. Sessões expiradas/revogadas permanecem por 30 dias após o evento correspondente e só então podem ser limpas. A persistência não implementa, por si só, a rotação do identificador ou a proteção anti-reuso, que continuam pendentes no ADR-0014.
 
-### 3.4. Estado e eventos de tentativas de autenticação (TASK-016)
+### 3.5. Estado e eventos de tentativas de autenticação (TASK-016)
 
 A tabela `auth_attempt_states` mantém um estado independente para cada identidade lógica de conta ou IP:
 
@@ -95,7 +96,7 @@ A tabela `auth_attempt_events` registra cada tentativa de autenticação por ide
 
 Os eventos dos últimos 15 minutos são a fonte para os limiares de progressão e de alertas. Login bem-sucedido não zera progressão nem é convertido em evento de falha. Falhas durante penalidade não avançam nem prolongam a penalidade ativa, conforme ADR-0013.
 
-### 3.5. Alertas de segurança (TASK-016)
+### 3.6. Alertas de segurança (TASK-016)
 
 A tabela `security_alerts` registra ocorrências de alerta independentes das penalidades:
 
