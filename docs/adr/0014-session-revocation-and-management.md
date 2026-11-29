@@ -123,10 +123,8 @@ A entidade User deverá persistir um estado administrativo:
 Transições permitidas nesta entrega:
 
 - `ACTIVE -> ADMIN_BLOCKED`.
-- `ACTIVE -> DEACTIVATED`.
 - `ADMIN_BLOCKED -> ACTIVE` por desbloqueio autorizado; sessões antigas permanecem revogadas.
-- `ADMIN_BLOCKED -> DEACTIVATED`.
-- `DEACTIVATED` é terminal nesta entrega; não há reativação.
+- `DEACTIVATED` é terminal nesta entrega; não há reativação nem endpoint de desativação nesta TASK-017. A transição para esse estado dependerá do fluxo de encerramento de conta, que exige especificação e aprovação próprias.
 
 A penalidade automática do ADR-0013 não altera o estado administrativo e não substitui bloqueio/desativação. O backend verifica o estado antes de criar sessão. A criação, validação de sessão e transição de estado são serializadas por lock transacional da linha User, evitando que uma sessão seja criada ou validada após o bloqueio/desativação ter sido confirmado.
 
@@ -135,7 +133,7 @@ Os papéis autorizados, justificativa obrigatória e auditoria das operações f
 
 ## Complemento aprovado — 2026-11-29 (autorização e auditoria de bloqueio administrativo)
 
-- Somente contas ativas com papel `ADMIN` ou `SUPER_ADMIN` podem bloquear/desbloquear contas `CLIENT` e `PROVIDER`.
+- Somente contas ativas com papel `ADMIN` ou `SUPER_ADMIN` podem bloquear/desbloquear contas `CLIENT` e `PROVIDER`. Estes endpoints não realizam desativação/encerramento de conta.
 - Contas administrativas não podem ser alvo dos endpoints de bloqueio/desbloqueio nesta entrega.
 - Cada bloqueio/desbloqueio exige justificativa obrigatória, aparada, de 1 a 1000 caracteres.
 - O bloqueio não expira automaticamente; permanece até desbloqueio explícito.
