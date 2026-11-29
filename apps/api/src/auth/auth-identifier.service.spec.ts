@@ -19,7 +19,9 @@ afterEach(() => {
 });
 
 describe('AuthIdentifierService', () => {
-  it('derives a deterministic identifier for the same value, purpose and version', () => {
+  it(
+    'derives a deterministic identifier for the same value, purpose and version',
+    () => {
     configureActiveKey();
 
     const first = new AuthIdentifierService().deriveForWrite(
@@ -66,10 +68,7 @@ describe('AuthIdentifierService', () => {
     );
 
     vi.stubEnv('AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION', 'v3');
-    vi.stubEnv(
-      'AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64',
-      PREVIOUS_SECRET,
-    );
+    vi.stubEnv('AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64', ACTIVE_SECRET);
     const rotated = new AuthIdentifierService().deriveForWrite(
       'user@example.com',
       'ACCOUNT',
@@ -119,7 +118,10 @@ describe('AuthIdentifierService', () => {
     vi.stubEnv('AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION', 'v1');
 
     expect(() =>
-      new AuthIdentifierService().deriveForLookup('user@example.com', 'ACCOUNT'),
+      new AuthIdentifierService().deriveForLookup(
+        'user@example.com',
+        'ACCOUNT',
+      ),
     ).toThrow(AuthIdentifierConfigurationError);
   });
 
@@ -180,7 +182,9 @@ describe('AuthIdentifierService', () => {
     ).toThrow(TypeError);
   });
 
-  it('does not expose the secret or raw identifier in configuration errors', () => {
+  it(
+    'does not expose the secret or raw identifier in configuration errors',
+    () => {
     vi.stubEnv('AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION', 'v2');
     vi.stubEnv('AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64', 'secret-value');
 
@@ -196,6 +200,7 @@ describe('AuthIdentifierService', () => {
 
     expect(error).toBeInstanceOf(AuthIdentifierConfigurationError);
     expect(error?.message).not.toContain('secret-value');
-    expect(error?.message).not.toContain('private-user@example.com');
-  });
+      expect(error?.message).not.toContain('private-user@example.com');
+    },
+  );
 });
