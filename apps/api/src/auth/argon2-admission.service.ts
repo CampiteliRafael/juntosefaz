@@ -44,7 +44,6 @@ export class Argon2AdmissionService implements OnModuleDestroy {
         connectionString,
         max: MAX_CONNECTIONS,
         connectionTimeoutMillis: MAX_WAIT_MS,
-        statement_timeout: 500,
       });
   }
 
@@ -70,9 +69,18 @@ export class Argon2AdmissionService implements OnModuleDestroy {
           const deadline = Date.now() + MAX_WAIT_MS;
           while (Date.now() < deadline) {
             await new Promise((resolve) =>
-              setTimeout(resolve, POLL_INTERVAL_MS),
+              setTimeout(
+                resolve,
+                Math.min(POLL_INTERVAL_MS, deadline - Date.now()),
+              ),
             );
-            activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS);
+            const remainingMs = deadline - Date.now();
+            if (remainingMs <= 0) break;
+            activeLock = await this.tryAnyLock(
+              client,
+              ACTIVE_LOCKS,
+              remainingMs,
+            );
             if (activeLock !== undefined) break;
           }
 
@@ -118,12 +126,14 @@ export class Argon2AdmissionService implements OnModuleDestroy {
   private async tryAnyLock(
     client: PoolClient,
     keys: readonly bigint[],
+    queryTimeoutMs = MAX_WAIT_MS,
   ): Promise<bigint | undefined> {
     for (const key of keys) {
-      const result = await client.query<{ locked: boolean }>(
-        'SELECT pg_try_advisory_lock($1::bigint) AS locked',
-        [key.toString()],
-      );
+      const result = await client.query<{ locked: boolean }>({
+        text: 'SELECT pg_try_advisory_lock($1::bigint) AS locked',
+        values: [key.toString()],
+        query_timeout: queryTimeoutMs,
+      });
       if (result.rows[0]?.locked) return key;
     }
     return undefined;
