@@ -133,6 +133,15 @@ describe('AuthIdentifierService', () => {
     ).toThrow(AuthIdentifierConfigurationError);
   });
 
+  it('rejects malformed key version identifiers', () => {
+    vi.stubEnv('AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION', 'invalid/version');
+    vi.stubEnv('AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64', ACTIVE_SECRET);
+
+    expect(() =>
+      new AuthIdentifierService().deriveForWrite('user@example.com', 'ACCOUNT'),
+    ).toThrow(AuthIdentifierConfigurationError);
+  });
+
   it('rejects secrets shorter than 256 bits and malformed base64', () => {
     vi.stubEnv('AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION', 'v2');
     vi.stubEnv(
