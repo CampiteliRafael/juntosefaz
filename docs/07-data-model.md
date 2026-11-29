@@ -62,6 +62,50 @@ Esta etapa não define estado de bloqueio/encerramento da conta, sessões, token
 
 A tabela e o primitivo técnico de token foram implementados anteriormente, mas não integram a jornada desta entrega. Por decisão do responsável, a verificação permanece desativada e simulada: nenhum token é emitido em jornadas de usuário, nenhum link é disponibilizado, nenhuma mensagem é enviada e `emailVerifiedAt` não é alterado. Não criar mecanismo local/restrito de entrega ou depuração. A eventual ativação exige aprovação futura.
 
+### 3.3. Sessões (TASK-016)
+
+A tabela física `sessions` persiste uma sessão por autenticação bem-sucedida:
+
+- `id`: UUID interno.
+- `userId`: usuário proprietário.
+- `tokenHash`: SHA-256 do identificador aleatório opaco enviado no cookie; o valor original nunca é persistido.
+- `csrfTokenHash`: SHA-256 do token CSRF associado à sessão; o token original não é persistido.
+- `createdAt`, `lastSeenAt`, `idleExpiresAt` e `absoluteExpiresAt`: ciclo de vida da sessão.
+- `revokedAt` e `revocationReason`: revogação explícita e motivo aprovado no ADR-0014.
+
+A constraint garante que a expiração ociosa não ultrapasse a absoluta e que instante/motivo de revogação sejam consistentes. O índice único do hash do cookie impede identificadores persistidos duplicados. Índices por usuário e datas de expiração/revogação apoiam validação, encerramento e limpeza. A relação com User usa exclusão restrita.
+
+A aplicação deverá calcular a expiração ociosa como o menor valor entre atividade válida + 30 minutos e expiração absoluta. Sessões expiradas/revogadas permanecem por 30 dias após o evento correspondente e só então podem ser limpas. A persistência não implementa, por si só, a rotação do identificador ou a proteção anti-reuso, que continuam pendentes no ADR-0014.
+
+### 3.4. Estado e eventos de tentativas de autenticação (TASK-016)
+
+A tabela `auth_attempt_states` mantém um estado independente para cada identidade lógica de conta ou IP:
+
+- `identifierType`: ACCOUNT ou IP.
+- `identifierVersion` e `identifierDigest`: versão pública e digest HMAC-SHA-256 hexadecimal; e-mail/IP bruto nunca é persistido.
+- `progressionLevel`: nível progressivo atual, iniciado em zero.
+- `lastFailureAt` e `penaltyUntil`: referência à última falha e fim da penalidade ativa.
+- `delayFailureCount` e `delayLastFailureAt`: cadência separada do atraso ADR-0016.
+- Timestamps de criação e atualização.
+
+A unicidade por tipo + versão + digest evita estados duplicados para a mesma chave HMAC. A contagem móvel de 15 minutos e os limiares são calculados a partir dos eventos, não de um contador agregado que perderia a precisão da janela. Atualizações concorrentes, progressão, cadência e migração HMAC deverão ser executadas em transações PostgreSQL com coordenação por identidade lógica.
+
+A tabela `auth_attempt_events` registra cada falha de credencial inválida por identidade afetada. Uma tentativa recebe um UUID de correlação comum para seus eventos de conta e IP; a combinação tentativa + estado é única. O evento guarda somente o tipo de resultado e o instante, sem e-mail/IP, senha ou token. A relação opcional com o estado usa `ON DELETE SET NULL`: o estado inativo pode ser limpo após 48 horas sem falhas e sem penalidade ativa, enquanto o evento permanece por 90 dias. O UUID de correlação não identifica o usuário.
+
+Os eventos dos últimos 15 minutos são a fonte para os limiares de progressão e de alertas. Login bem-sucedido não zera progressão nem é convertido em evento de falha. Falhas durante penalidade não avançam nem prolongam a penalidade ativa, conforme ADR-0013.
+
+### 3.5. Alertas de segurança (TASK-016)
+
+A tabela `security_alerts` registra ocorrências de alerta independentes das penalidades:
+
+- Identidade protegida por tipo, versão e digest HMAC.
+- Tipo do limiar: 5 falhas em 5 minutos ou 10 falhas em 15 minutos.
+- Prioridade STANDARD ou HIGH, respectivamente.
+- UUID do evento que disparou o alerta, contagem observada, início/fim da janela e instante do disparo.
+- Timestamps de criação.
+
+O alerta mantém um snapshot HMAC para consulta administrativa e retenção de 180 dias, sem FK para o estado de 48 horas ou evento de 90 dias. A unicidade por evento disparador + tipo torna a gravação idempotente para o mesmo cruzamento de limiar. Não há envio externo nem estado de acknowledgement definido nesta entrega; a consulta é administrativa conforme ADR-0013.
+
 ## 4. Relações conceituais
 
 ```mermaid
@@ -85,24 +129,17 @@ O diagrama é conceitual e não substitui as regras de cardinalidade e integrida
 
 ## 5. Controle de tentativas de autenticação
 
-A política progressiva aprovada no ADR-0013 requer persistência no PostgreSQL do estado de contagem por chave de conta e por IP, de forma independente. Os identificadores serão armazenados como versão + digest HMAC-SHA-256, nunca como e-mail/IP bruto. Conforme ADR-0018, a rotação admite uma chave ativa e uma anterior; consultas durante a compatibilidade derivam ambos os identificadores e a migração do estado antigo para a versão ativa ocorre atomicamente, preservando eventos e progressão. A chave anterior permanece disponível por pelo menos 24 horas após a rotação e até não haver registros que dependam dela. A modelagem física ainda será definida na implementação; não há migration nem tabela implementada nesta etapa.
+A modelagem física aprovada e materializada na TASK-016 utiliza:
 
-Campos conceituais a avaliar para AuthAttemptState:
-- Identificador interno e tipo da chave (ACCOUNT ou IP).
-- Identificador derivado protegido (HMAC ou mecanismo equivalente), nunca e-mail ou IP bruto como chave persistida sem proteção.
-- Início/fim da janela de contagem e contador do ciclo atual.
-- Nível atual da progressão.
-- Instante da última falha e instante final da penalidade ativa.
-- Datas de criação e atualização.
+- `AuthAttemptState`: uma linha por tipo + versão + digest HMAC, com nível progressivo, última falha, penalidade e cadência de atraso.
+- `AuthAttemptEvent`: evento individual de credencial inválida, com UUID de tentativa correlacionando as identidades de conta e IP.
+- `SecurityAlert`: snapshot de alerta por identidade HMAC, limiar e evento disparador.
 
-Restrições conceituais:
-- Unicidade por tipo de chave e identificador derivado.
-- Atualização atômica/transacional para suportar tentativas concorrentes.
-- Reinício do nível após 24 horas sem falhas; login bem-sucedido não zera a progressão.
-- A expiração da penalidade não apaga o nível; a limpeza de registros inativos depende de política de retenção a definir.
-- Não armazenar senhas, cookies, tokens de sessão ou valores brutos de identificadores em logs.
+A janela móvel de 15 minutos é calculada consultando os eventos vinculados ao estado. Os índices compostos por estado/instante suportam essas consultas; o índice de instante global apoia retenção. A limpeza remove estados somente após não haver penalidade ativa e 48 horas desde a última falha. A FK dos eventos usa `SET NULL`, preservando os eventos por 90 dias mesmo após a limpeza do estado. Alertas preservam seu digest HMAC por 180 dias e não dependem da existência do estado/evento original.
 
-Os alertas de segurança permanecem uma responsabilidade distinta e poderão exigir entidade/estrutura própria para prioridade, chave de agregação, janela e estado de tratamento. A estrutura física deverá evitar duplicar ou confundir alertas com penalidades.
+A migração HMAC deve operar em transação, sob coordenação PostgreSQL por identidade lógica, preservando o estado mais restritivo e reatribuindo eventos sem duplicar falhas. Alertas também são registros dependentes da versão HMAC e precisam ser migrados/reconciliados antes de remover a chave anterior. A chave anterior permanece até não haver registros dependentes, respeitando o mínimo de 24 horas após a rotação (ADR-0018).
+
+Os modelos e índices foram adicionados ao Prisma e à migration `20261129220000_authentication_session_abuse_persistence`. A integração dos serviços, transações, coordenação de locks, migração HMAC, rotina de retenção e testes PostgreSQL permanecem nas próximas etapas da FEAT-003; schema/migration não representam autenticação funcional.
 
 ## 6. Pagamentos
 
