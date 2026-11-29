@@ -44,9 +44,7 @@ Fora do escopo:
 - [x] `pnpm install --frozen-lockfile`, formatação, lint, typecheck, testes e build passam no GitHub Actions.
 - [x] Execução final da CI e arquivos alterados registrados com evidência.
 
-## Implementação
-
-Pendente de validação após o primeiro push:
+## Implementação e validação concluídas:
 - `.github/workflows/ci.yml`: serviço PostgreSQL, criação do banco dedicado e variáveis de conexão do job.
 - `apps/api/package.json`: scripts `prisma:migrate:dev` e `prisma:migrate:deploy`.
 - `docs/08-testing-and-ci.md`: configuração e comportamento esperado da integração no workflow.
