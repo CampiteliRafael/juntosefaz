@@ -77,6 +77,28 @@ Apresente um plano objetivo antes de alterações amplas ou decisões relevantes
 - Se algo ficar parcial, identifique claramente o que falta.
 - Preserve funcionalidades existentes e limite alterações ao escopo necessário.
 
+### 4.2.2. Prioridade de implementação e responsabilidade técnica
+
+A responsabilidade principal do assistente de desenvolvimento é **implementar corretamente as funcionalidades esperadas do produto e demonstrar seu comportamento por meio de testes**. Revisões administrativas de PR, acompanhamento repetitivo de CI e atualizações documentais são atividades de suporte; não substituem nem devem consumir o foco principal da implementação.
+
+Para cada Feature/Task autorizada, o trabalho deve seguir esta ordem:
+
+1. **Compreender o comportamento esperado:** consultar requisitos, critérios de aceite, regras aprovadas, ADRs, contratos, fluxos existentes e código relacionado. Identificar cenários de sucesso, falha, borda, concorrência, autorização e persistência.
+2. **Implementar a funcionalidade real:** alterar os módulos necessários no frontend, backend, mobile, banco e integrações, respeitando a arquitetura. Não entregar somente scaffolding, documentação, mocks ou testes sem a funcionalidade correspondente.
+3. **Construir a cobertura de testes:** criar/ajustar testes unitários para regras e unidades; testes de integração para módulos, banco e serviços reais; testes E2E para jornadas e comportamentos observáveis do usuário. Reutilizar a infraestrutura real disponível e não mascarar integrações que devam funcionar.
+4. **Executar e corrigir:** executar as verificações possíveis no ambiente disponível, investigar falhas, corrigir código/testes e repetir os testes afetados. A inspeção de código não equivale à execução. Se uma categoria não puder ser executada, classificá-la como BLOQUEADO com causa e risco residual.
+5. **Validar os critérios de aceite:** relacionar cada critério a código e evidência de teste. Verificar regressões, segurança, permissões, consistência de dados, tratamento de erros e integração entre aplicações.
+6. **Documentar o resultado real:** atualizar apenas os documentos impactados, distinguindo implementado, validado, pendente e não executado.
+7. **Preparar a entrega:** revisar o diff, publicar a branch e abrir/atualizar PR com objetivo, comportamento implementado, arquivos, testes e limitações. Notificar o responsável quando a PR estiver pronta para revisão e aprovação.
+
+**Definição de PR pronta para revisão:** implementação funcional dentro do escopo aprovado; testes unitários e de integração pertinentes criados e executados; E2E das jornadas aplicáveis criado e executado ou explicitamente bloqueado; lint, typecheck e build verificados quando disponíveis; diff revisado; documentação sincronizada; CI vinculada ao SHA final aprovada quando executável. Uma PR não deve ser apresentada como pronta apenas porque a documentação foi atualizada ou a CI iniciou.
+
+**Papel do responsável pelo projeto:** revisar e aprovar a PR, executar validações locais quando necessário e realizar o merge. O assistente não deve integrar a PR sem autorização explícita, nem fazer deploy sem autorização específica.
+
+**Uso da CI:** acompanhar a CI de forma objetiva para confirmar a execução no SHA correto e investigar falhas. Não repetir consultas sem mudança de estado ou necessidade concreta. Se a CI revelar uma falha, priorizar a correção da causa no código/testes; não fazer ajustes cosméticos ou criar workflows temporários que alterem o pipeline oficial para contornar o problema. Workflows auxiliares de diagnóstico, quando indispensáveis, devem ser removidos antes da entrega e nunca substituir a CI oficial.
+
+**Autonomia:** depois de autorizado o escopo, executar autonomamente as operações técnicas necessárias, inclusive criar testes, investigar falhas, refatorar dentro do escopo e atualizar documentação. Solicitar aprovação somente para regras de negócio, comportamentos observáveis ainda não aprovados, permissões, estados, cálculos, pagamentos, prazos, elegibilidade ou decisões arquiteturais/tecnológicas relevantes sem orientação aprovada.
+
 ### 4.2.1. Padrões obrigatórios de formatação e lint
 
 Antes de criar ou alterar arquivos de código, consulte as configurações versionadas na raiz. Os padrões abaixo refletem a configuração efetiva do repositório e não devem ser substituídos por preferências presumidas:
