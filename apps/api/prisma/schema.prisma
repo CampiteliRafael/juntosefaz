@@ -20,6 +20,11 @@ enum AccountStatus {
   DEACTIVATED
 }
 
+enum AccountAdminAuditAction {
+  ADMIN_BLOCK
+  ADMIN_UNBLOCK
+}
+
 enum ServiceCategory {
   TECHNOLOGY
   HOME_REPAIRS
@@ -80,6 +85,8 @@ model User {
   providerProfile         ProviderProfile?
   emailVerificationTokens EmailVerificationToken[]
   sessions                Session[]
+  accountAdminActions     AccountAdminAudit[] @relation("AccountAdminActor")
+  accountAdminHistory     AccountAdminAudit[] @relation("AccountAdminTarget")
 
   @@index([role, createdAt])
   @@index([status, role])
@@ -128,6 +135,22 @@ model EmailVerificationToken {
   @@index([userId, createdAt])
   @@index([expiresAt])
   @@map("email_verification_tokens")
+}
+
+model AccountAdminAudit {
+  id           String                  @id @default(uuid()) @db.Uuid
+  actorId      String                  @map("actor_id") @db.Uuid
+  targetUserId String                  @map("target_user_id") @db.Uuid
+  action       AccountAdminAuditAction
+  reason       String                  @db.VarChar(1000)
+  createdAt    DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor        User                    @relation("AccountAdminActor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  target       User                    @relation("AccountAdminTarget", fields: [targetUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([targetUserId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@map("account_admin_audits")
 }
 
 model Session {
