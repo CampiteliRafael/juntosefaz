@@ -51,7 +51,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 
 ## Implementação
 
-- [x] Adicionados enums e modelos Prisma para Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert.
+- [x] Adicionados enums e modelos Prisma para Session, AuthAttemptState, AuthAttemptEvent, SecurityAlert e AccountStatus.
 - [x] Adicionada migration PostgreSQL `20261129220000_authentication_session_abuse_persistence`.
 - [x] Constraints e índices para unicidade, integridade, lookup e retenção.
 - [x] Atualizado `docs/07-data-model.md` com campos, relações, retenção e dependências HMAC.
@@ -94,14 +94,14 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - O schema/migration foi escrito via GitHub e não foi executado localmente nesta sessão; não declarar validação de Prisma ou PostgreSQL.
 - A migration deverá ser validada em PostgreSQL 17 pela CI antes de marcar a Task como DONE.
 - A migração HMAC deverá incluir os snapshots de SecurityAlert, além de estados e eventos, antes de remover uma chave anterior.
-- O estado de conta para bloqueio administrativo/desativação ainda precisa de modelagem específica aprovada antes da implementação desses comportamentos.
+- O estado administrativo da conta está modelado e integrado ao login/sessões; endpoints administrativos e autorização/auditoria aguardam definição da permissão específica conforme RF-7.13.
 - A Task não habilita qualquer fluxo de autenticação em produção.
 
 ## Arquivos
 
 - `apps/api/prisma/schema.prisma`
 - `apps/api/src/auth/authentication-persistence.integration.spec.ts`
-- `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql`
+- `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql` e `apps/api/prisma/migrations/20261129230000_account_access_status/migration.sql`
 - `docs/07-data-model.md`
 - `docs/implementation/TASK-016-authentication-session-abuse-persistence.md`
 - `docs/implementation/FEAT-003-authentication-and-progressive-throttling.md`
