@@ -60,4 +60,9 @@ Resolver o IP do cliente sem confiar em cabeçalhos encaminhados arbitrários, u
 
 ## Limitações
 
-O resolvedor está integrado como middleware HTTP global. `TRUSTED_PROXY_CIDRS` permanece vazio por padrão; ambientes atrás de proxy devem configurar somente os CIDRs controlados pela infraestrutura. Nenhum teste foi executado nesta sessão por indisponibilidade do runtime do workspace. O fluxo de autenticação ainda não consome `request.clientIp`, pois login e persistência de penalidades não estão implementados.
+O resolvedor está integrado como middleware HTTP global e o `AuthController` encaminha `request.clientIp` ao `AuthService`, que deriva a identidade HMAC de IP para cada tentativa. `TRUSTED_PROXY_CIDRS` permanece vazio por padrão; ambientes atrás de proxy devem configurar somente os CIDRs controlados pela infraestrutura. Testes unitários e integração foram criados, mas ainda não executados nesta sessão. E2E/segurança e validação da configuração real de proxy continuam pendentes.
+
+
+## Integração ao login — 2026-11-29
+
+O endpoint `POST /api/v1/auth/login` utiliza exclusivamente `request.clientIp` populado pelo middleware global; não lê cabeçalhos encaminhados diretamente no serviço de autenticação. Falha na resolução ou ausência de IP faz a autenticação falhar fechada.
