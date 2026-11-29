@@ -23,7 +23,7 @@ loadEnv({ path: envPath });
 
 const developmentDatabaseUrl = process.env.DATABASE_URL;
 const testDatabaseUrl = process.env.DATABASE_URL_TEST;
-const emailPrefix = \`email-verification-\${randomUUID()}-\`;
+const emailPrefix = `email-verification-${randomUUID()}-`;
 
 describe.skipIf(!testDatabaseUrl)(
   'EmailVerificationService integration',
@@ -104,8 +104,8 @@ describe.skipIf(!testDatabaseUrl)(
 
       const user = await profiles.createClient({
         fullName: 'Email Verification User',
-        email: \`\${emailPrefix}\${suffix}@example.test\`,
-        password: \`synthetic-\${suffix}-password\`,
+        email: `${emailPrefix}${suffix}@example.test`,
+        password: `synthetic-${suffix}-password`,
       });
       createdUserIds.push(user.user.id);
       return user.user.id;
