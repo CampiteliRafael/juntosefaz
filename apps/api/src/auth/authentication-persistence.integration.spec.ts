@@ -316,6 +316,9 @@ describe.skipIf(!testDatabaseUrl)(
           await expect(
             sessionService.validateAndTouch(first.cookieValue),
           ).resolves.toBeNull();
+          await expect(sessionService.create(user.id)).rejects.toMatchObject({
+            status: 401,
+          });
           await expect(
             prisma.session.findUniqueOrThrow({
               where: { id: first.sessionId },
