@@ -253,3 +253,6 @@ A CI aplica as migrações Prisma no banco PostgreSQL dedicado de teste antes da
 - CI #127: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279270128 — sucesso no commit `c36f9180b6b3967aeb5a227f74e3aa5291b34977`.
 - A CI cria `juntosefaz_test`, aplica as migrations Prisma com `prisma migrate deploy` e só então gera o cliente e executa os testes.
 - A suíte aprovou 7 arquivos e 23 testes, incluindo 5 testes de integração com PostgreSQL 17 para criação de contas CLIENT/PROVIDER, hash Argon2id, unicidade de e-mail normalizado, validação prévia e rollback transacional.
+
+
+A integração da TASK-010 também passou na CI #131 da `main`: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279485757, commit `5c8b3ea3af4a315106c742da676058ef334eab70`. Migração, Prisma Client, formatação, lint, typecheck, 23 testes e build concluídos com sucesso.
