@@ -50,6 +50,92 @@ function lockIdentifiers(
 export class AuthAttemptStateService {
   constructor(private readonly transactions: AuthAttemptTransactionService) {}
 
+
+  async recordSuccessfulAttempt(
+    identities: readonly AuthAttemptIdentity[],
+    attemptId: string,
+    now = new Date(),
+  ): Promise<void> {
+    if (
+      identities.length !== 2 ||
+      new Set(identities.map((identity) => identity.identifierType)).size !== 2 ||
+      !identities.some((identity) => identity.identifierType === 'ACCOUNT') ||
+      !identities.some((identity) => identity.identifierType === 'IP')
+    ) {
+      throw new TypeError('Account and IP authentication identities are required.');
+    }
+
+    await this.transactions.runWithIdentifierLocks(
+      lockIdentifiers(identities),
+      async (transaction) => {
+        for (const { identifierType, candidates } of identities) {
+          const activeWhere = {
+            identifierType,
+            identifierVersion: candidates.active.version,
+            identifierDigest: candidates.active.digest,
+          };
+          let state = await transaction.authAttemptState.findUnique({
+            where: {
+              identifierType_identifierVersion_identifierDigest: activeWhere,
+            },
+          });
+          const previous = candidates.previous
+            ? await transaction.authAttemptState.findUnique({
+                where: {
+                  identifierType_identifierVersion_identifierDigest: {
+                    identifierType,
+                    identifierVersion: candidates.previous.version,
+                    identifierDigest: candidates.previous.digest,
+                  },
+                },
+              })
+            : null;
+
+          if (!state && previous) {
+            state = await transaction.authAttemptState.update({
+              where: { id: previous.id },
+              data: {
+                identifierVersion: candidates.active.version,
+                identifierDigest: candidates.active.digest,
+              },
+            });
+            await transaction.securityAlert.updateMany({
+              where: {
+                identifierType,
+                identifierVersion: candidates.previous!.version,
+                identifierDigest: candidates.previous!.digest,
+              },
+              data: {
+                identifierVersion: candidates.active.version,
+                identifierDigest: candidates.active.digest,
+              },
+            });
+          } else if (state && previous) {
+            await this.mergePreviousState(transaction, state, previous);
+            state = await transaction.authAttemptState.findUniqueOrThrow({
+              where: { id: state.id },
+            });
+          }
+
+          if (!state) {
+            state = await transaction.authAttemptState.create({
+              data: activeWhere,
+            });
+          }
+
+          await transaction.authAttemptEvent.create({
+            data: {
+              attemptId,
+              stateId: state.id,
+              outcome: 'SUCCESS',
+              occurredAt: now,
+            },
+          });
+        }
+      },
+    );
+  }
+
   async recordInvalidAttempt(
     identities: readonly AuthAttemptIdentity[],
     attemptId: string,
