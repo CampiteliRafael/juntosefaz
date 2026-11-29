@@ -43,7 +43,12 @@ type AuthResponse = ServerResponse & {
   ): void;
   clearCookie(
     name: string,
-    options: { httpOnly: boolean; secure: boolean; sameSite: 'lax'; path: string },
+    options: {
+      httpOnly: boolean;
+      secure: boolean;
+      sameSite: 'lax';
+      path: string;
+    },
   ): void;
 };
 
@@ -65,7 +70,8 @@ function readCookie(request: AuthRequest, name: string): string | null {
 function cookieOptions(request: AuthRequest, httpOnly: boolean) {
   return {
     httpOnly,
-    secure: process.env.NODE_ENV === 'production' || request.protocol === 'https',
+    secure:
+      process.env.NODE_ENV === 'production' || request.protocol === 'https',
     sameSite: 'lax' as const,
     path: '/',
   };
@@ -140,7 +146,9 @@ export class AuthController {
         return { user: result.user, profile: result.providerProfile };
       }
 
-      throw new BadRequestException('Choose CLIENT or PROVIDER as account role.');
+      throw new BadRequestException(
+        'Choose CLIENT or PROVIDER as account role.',
+      );
     } catch (error) {
       if (
         error instanceof BadRequestException ||
@@ -154,7 +162,9 @@ export class AuthController {
         'code' in error &&
         error.code === 'P2002'
       ) {
-        throw new ConflictException('An account with this email already exists.');
+        throw new ConflictException(
+          'An account with this email already exists.',
+        );
       }
       if (error instanceof TypeError) {
         throw new BadRequestException('Invalid registration data.');
@@ -180,15 +190,21 @@ export class AuthController {
       ? await this.sessions.validateAndTouch(sessionCookie)
       : null;
     const existingCsrfToken = readCookie(request, CSRF_COOKIE_NAME);
-    const csrfToken = activeSession
-      ? existingCsrfToken &&
+    let csrfToken: string;
+    if (activeSession) {
+      const existingTokenIsValid =
+        existingCsrfToken !== null &&
         (await this.sessions.verifyCsrfToken(
           activeSession.id,
           existingCsrfToken,
-        ))
+        ));
+      csrfToken = existingTokenIsValid
         ? existingCsrfToken
-        : await this.sessions.rotateCsrfToken(activeSession.id)
-      : existingCsrfToken ?? randomBytes(32).toString('base64url');
+        : await this.sessions.rotateCsrfToken(activeSession.id);
+    } else {
+      csrfToken =
+        existingCsrfToken ?? randomBytes(32).toString('base64url');
+    }
 
     response.cookie(CSRF_COOKIE_NAME, csrfToken, {
       ...cookieOptions(request, false),
@@ -235,7 +251,9 @@ export class AuthController {
     @Res({ passthrough: true }) response: AuthResponse,
   ) {
     const sessionCookie = readCookie(request, SESSION_COOKIE_NAME);
-    if (!sessionCookie) throw new UnauthorizedException('Authentication required.');
+    if (!sessionCookie) {
+      throw new UnauthorizedException('Authentication required.');
+    }
     const session = await this.sessions.validateAndTouch(sessionCookie);
     if (!session) throw new UnauthorizedException('Authentication required.');
 
@@ -260,7 +278,10 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  async logout(@Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthResponse) {
+  async logout(
+    @Req() request: AuthRequest,
+    @Res({ passthrough: true }) response: AuthResponse,
+  ) {
     const session = await this.requireSession(request);
     const csrfToken = request.headers['x-csrf-token'];
     const token = Array.isArray(csrfToken) ? csrfToken[0] : csrfToken;
