@@ -132,6 +132,20 @@ describe.skipIf(!testDatabaseUrl)(
       expect(session.csrfTokenHash).toBe('b'.repeat(64));
       expect(session.revokedAt).toBeNull();
       expect(session.revocationReason).toBeNull();
+
+      await expect(
+        prisma.session.create({
+          data: {
+            userId,
+            tokenHash: '1'.repeat(64),
+            csrfTokenHash: '2'.repeat(64),
+            lastSeenAt: now,
+            idleExpiresAt: new Date(now.getTime() + 30 * 60 * 1000),
+            absoluteExpiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
+            revokedAt: now,
+          },
+        }),
+      ).rejects.toThrow();
     });
 
     it('rejects a session whose idle expiry exceeds absolute expiry', async () => {
@@ -239,6 +253,23 @@ describe.skipIf(!testDatabaseUrl)(
           },
         }),
       ).rejects.toMatchObject({ code: 'P2002' });
+
+      await expect(
+        prisma.securityAlert.create({
+          data: {
+            identifierType: 'IP',
+            identifierVersion: 'v1',
+            identifierDigest: '0'.repeat(64),
+            alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
+            priority: 'HIGH',
+            triggerEventId: randomUUID(),
+            windowStartedAt: new Date(now.getTime() - 5 * 60 * 1000),
+            windowEndedAt: now,
+            failedAttemptCount: 5,
+            triggeredAt: now,
+          },
+        }),
+      ).rejects.toThrow();
     });
   },
 );
