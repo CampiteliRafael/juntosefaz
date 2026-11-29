@@ -26,7 +26,7 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 - A expiração por inatividade poderá ser renovada enquanto houver atividade válida, sem ultrapassar o limite absoluto de 24 horas.
 - O backend aplicará proteção CSRF baseada em token associado à sessão, exigido nas requisições que alteram estado.
 - O backend também validará o cabeçalho `Origin` contra uma lista explícita de origens autorizadas.
-- O backend limitará tentativas de autenticação e aplicará bloqueio temporário progressivo quando os limites definidos forem atingidos. Não haverá bloqueio permanente automático da conta como consequência exclusiva de tentativas de autenticação (ADR-0013).
+- O backend limitará tentativas de autenticação conforme a política progressiva aprovada no ADR-0013. Penalidades automáticas por falhas inválidas não rejeitam antecipadamente credenciais corretas; controles independentes de admissão e bloqueios administrativos continuam aplicáveis.
 - Os atributos `SameSite`, `HttpOnly` e `Secure` serão camadas complementares, não substitutos do token CSRF.
 - A interface não será fonte de autoridade para permissões. Toda autorização será aplicada no backend.
 - A verificação de endereço de e-mail fará parte do MVP. Após o cadastro, o backend gerará token/link de confirmação seguro, de uso único e com validade limitada; a confirmação será validada no backend antes do acesso às funcionalidades principais.
@@ -50,7 +50,7 @@ Esta ADR não define:
 - Lista final de origens autorizadas e configuração CORS.
 - Parâmetros operacionais do Argon2id para hash de senha (algoritmo definido no ADR-0012).
 - Detalhes técnicos dos mecanismos locais/simulados de verificação e recuperação (disponibilização dos links no ambiente de desenvolvimento, validade dos tokens, limites de solicitação e proteção contra abuso).
-- Parâmetros operacionais da limitação progressiva de tentativas: limites, janela de contagem, progressão, duração, escopo e controles contra abuso (política geral definida no ADR-0013).
+- Detalhes operacionais ainda pendentes da limitação progressiva: limite de admissão/concorrência do login, parâmetros Argon2id, tratamento de IPv4/IPv6, proxies confiáveis, HMAC/rotação, retenção, indisponibilidade do armazenamento e limites de verificação/recuperação (ADR-0013).
 - Política geral de invalidação e gerenciamento de sessões definida no ADR-0014; detalhes técnicos de revogação, encerramento de outras sessões, rotação do identificador e limpeza permanecem pendentes.
 - Estratégia de comunicação Next.js ↔ NestJS (proxy/BFF ou comunicação direta).
 
@@ -79,3 +79,10 @@ Revisar esta decisão se requisitos de segurança, implantação ou integração
 - Envio real por provedor de e-mail permanece fora do MVP.
 
 Os detalhes operacionais acima substituem as pendências correspondentes descritas anteriormente nesta ADR. Parâmetros Argon2id, limpeza/rotação técnica de sessões e limites específicos contra abuso ainda serão definidos na implementação.
+
+
+## Complemento aprovado — 2026-11-29
+
+A limitação progressiva de tentativas segue os parâmetros e o comportamento definidos no ADR-0013: chaves independentes por conta e IP, progressão em janela móvel de 15 minutos, níveis de 1/5/15/30/60/120 minutos e reinício após 24 horas sem falhas.
+
+Conforme alternativa B aprovada, uma penalidade automática não impede a verificação de credenciais corretas nem, isoladamente, impede a criação de sessão. Bloqueios administrativos e demais restrições independentes continuam impedindo autenticação conforme suas próprias regras. A implementação deverá proteger o custo de verificação Argon2id por controles de admissão/concorrência independentes, ainda pendentes de calibração.
