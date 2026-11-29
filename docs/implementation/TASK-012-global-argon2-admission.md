@@ -50,6 +50,7 @@ Aplicar o limite aprovado de quatro verificações Argon2id simultâneas, oito r
 - CI do SHA atual: aguardando execução. Lint, typecheck, testes e build ainda não possuem resultado aprovado para o SHA final.
 - Teste de concorrência real com PostgreSQL: BLOQUEADO até execução em ambiente com banco.
 - Teste de carga no runtime oficial: BLOQUEADO, obrigatório antes de produção.
+- Execução #46306892186: REPROVADA nos testes (37 aprovados, 1 falhou); correção do mock registrada na branch de follow-up.
 
 ## Critérios de aceite
 
@@ -64,5 +65,5 @@ Aplicar o limite aprovado de quatro verificações Argon2id simultâneas, oito r
 
 - 2026-11-29: responsável aprovou a topologia global coordenada por PostgreSQL (opção 1).
 - 2026-11-29: PR #14 integrada pelo commit `c0844e61c4124326d1e898a9cd2a02b34c632c00`. A CI da PR e da main falhou no typecheck porque `query_timeout` não existe no tipo QueryConfig da versão instalada de pg; formatação e lint passaram.
-- 2026-11-29: correção do timeout baseada em `statement_timeout` do PostgreSQL preparada na branch `fix/TASK-012-post-merge-typecheck`; CI desta correção pendente.
+- 2026-11-29: correção do timeout baseada em `statement_timeout` do PostgreSQL preparada na branch `fix/TASK-012-post-merge-typecheck`. A primeira CI desta correção aprovou formatação, lint e typecheck, mas falhou em um teste unitário porque o mock não distinguia a consulta `set_config` das tentativas de lock. Mock corrigido para refletir as consultas reais; nova CI pendente.
 - O teste de concorrência real e o teste de carga continuam pendentes.
