@@ -10,6 +10,8 @@ import { AppModule } from '../app.module.js';
 import { createAuthSecurityMiddleware } from './auth-security.middleware.js';
 import { createClientIpMiddleware } from './client-ip.middleware.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PasswordHasherService } from './password-hasher.service.js';
+import { SessionService } from './session.service.js';
 
 const envPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -298,6 +300,184 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       });
       expect(afterLogout.status).toBe(401);
     },
+  );
+
+  it(
+    'allows ADMIN and SUPER_ADMIN to block/unblock client accounts with audit and session revocation',
+    async () => {
+      if (!app) throw new Error('HTTP integration app is unavailable.');
+      const prisma = app.get(PrismaService);
+      const hasher = app.get(PasswordHasherService);
+      const sessions = app.get(SessionService);
+      const suffix = randomUUID();
+      const adminEmail = `admin-${suffix}@example.test`;
+      const targetEmail = `target-${suffix}@example.test`;
+      const otherAdminEmail = `other-admin-${suffix}@example.test`;
+      const passwordHash = await hasher.hash('synthetic-admin-password');
+      const [admin, target, otherAdmin] = await Promise.all([
+        prisma.user.create({
+          data: {
+            fullName: 'Integration Admin',
+            email: adminEmail,
+            emailNormalized: adminEmail,
+            passwordHash,
+            role: 'ADMIN',
+          },
+        }),
+        prisma.user.create({
+          data: {
+            fullName: 'Integration Target',
+            email: targetEmail,
+            emailNormalized: targetEmail,
+            passwordHash,
+            role: 'CLIENT',
+          },
+        }),
+        prisma.user.create({
+          data: {
+            fullName: 'Integration Other Admin',
+            email: otherAdminEmail,
+            emailNormalized: otherAdminEmail,
+            passwordHash,
+            role: 'SUPER_ADMIN',
+          },
+        }),
+      ]);
+      let targetSession: Awaited<ReturnType<SessionService['create']>> | undefined;
+      try {
+        targetSession = await sessions.create(target.id);
+        const csrfResponse = await fetch(`${baseUrl}/auth/csrf`);
+        const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
+        const preAuthCookie = cookiePair(
+          csrfResponse.headers.getSetCookie(),
+          'juntosefaz_csrf',
+        );
+        const loginResponse = await fetch(`${baseUrl}/auth/login`, {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: preAuthCookie,
+            'X-CSRF-Token': csrfPayload.csrfToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: adminEmail,
+            password: 'synthetic-admin-password',
+          }),
+        });
+        expect(loginResponse.status).toBe(200);
+        const adminCookies = loginResponse.headers.getSetCookie();
+        const sessionCookie = cookiePair(adminCookies, 'juntosefaz_session');
+        const csrfCookie = cookiePair(adminCookies, 'juntosefaz_csrf');
+        const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
+        const csrfToken = cookieValue(csrfCookie);
+
+        const blockResponse = await fetch(
+          `${baseUrl}/admin/accounts/${target.id}/block`,
+          {
+            method: 'POST',
+            headers: {
+              Origin: origin,
+              Cookie: authenticatedCookie,
+              'X-CSRF-Token': csrfToken,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ reason: 'Confirmed policy violation' }),
+          },
+        );
+        expect(blockResponse.status).toBe(200);
+        await expect(blockResponse.json()).resolves.toMatchObject({
+          status: 'ADMIN_BLOCKED',
+          revokedSessions: 1,
+        });
+        await expect(
+          sessions.validateAndTouch(targetSession.cookieValue),
+        ).resolves.toBeNull();
+
+        const blockedLogin = await fetch(`${baseUrl}/auth/login`, {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: authenticatedCookie,
+            'X-CSRF-Token': csrfToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: targetEmail,
+            password: 'synthetic-admin-password',
+          }),
+        });
+        expect(blockedLogin.status).toBe(401);
+
+        const unblockResponse = await fetch(
+          `${baseUrl}/admin/accounts/${target.id}/unblock`,
+          {
+            method: 'POST',
+            headers: {
+              Origin: origin,
+              Cookie: authenticatedCookie,
+              'X-CSRF-Token': csrfToken,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ reason: 'Appeal reviewed and accepted' }),
+          },
+        );
+        expect(unblockResponse.status).toBe(200);
+        await expect(unblockResponse.json()).resolves.toMatchObject({
+          status: 'ACTIVE',
+          revokedSessions: 0,
+        });
+        await expect(
+          sessions.validateAndTouch(targetSession.cookieValue),
+        ).resolves.toBeNull();
+
+        const audit = await prisma.accountAdminAudit.findMany({
+          where: { targetUserId: target.id },
+          orderBy: { createdAt: 'asc' },
+        });
+        expect(audit).toHaveLength(2);
+        expect(audit.map((entry) => entry.action)).toEqual([
+          'ADMIN_BLOCK',
+          'ADMIN_UNBLOCK',
+        ]);
+        expect(audit.map((entry) => entry.reason)).toEqual([
+          'Confirmed policy violation',
+          'Appeal reviewed and accepted',
+        ]);
+        expect(audit.every((entry) => entry.actorId === admin.id)).toBe(true);
+
+        const cannotBlockAdmin = await fetch(
+          `${baseUrl}/admin/accounts/${otherAdmin.id}/block`,
+          {
+            method: 'POST',
+            headers: {
+              Origin: origin,
+              Cookie: authenticatedCookie,
+              'X-CSRF-Token': csrfToken,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ reason: 'Attempt to block admin' }),
+          },
+        );
+        expect(cannotBlockAdmin.status).toBe(403);
+      } finally {
+        await prisma.accountAdminAudit.deleteMany({
+          where: {
+            OR: [
+              { actorId: { in: [admin.id, target.id, otherAdmin.id] } },
+              { targetUserId: { in: [admin.id, target.id, otherAdmin.id] } },
+            ],
+          },
+        });
+        await prisma.session.deleteMany({
+          where: { userId: { in: [admin.id, target.id, otherAdmin.id] } },
+        });
+        await prisma.user.deleteMany({
+          where: { id: { in: [admin.id, target.id, otherAdmin.id] } },
+        });
+      }
+    },
+    30_000,
   );
 
   it(
