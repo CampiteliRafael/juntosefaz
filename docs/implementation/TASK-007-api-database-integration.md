@@ -1,7 +1,7 @@
 # TASK-007 — Integração da API e testes PostgreSQL
 
 - **Feature:** FEAT-002
-- **Estado:** IN_PROGRESS
+- **Estado:** DONE
 - **Data:** 2026-11-28
 - **Requisitos relacionados:** fundação técnica de persistência; conectividade PostgreSQL; verificação operacional da API
 - **Dependências:** TASK-005 e TASK-006 concluídas; ADR-0005 e ADR-0006 aceitas
@@ -38,7 +38,7 @@ Fora do escopo:
 
 - [x] Endpoint técnico executa consulta real via Prisma e retorna sucesso somente após a consulta.
 - [x] Falhas de consulta retornam erro HTTP 503 com mensagem segura, sem detalhes internos.
-- [ ] Endpoint geral de status permanece compatível.
+- [x] Endpoint geral de status permanece compatível; `AppController` possui teste de regressão para o payload técnico.
 - [x] Testes unitários cobrem sucesso e indisponibilidade.
 - [x] Teste de integração sobe a aplicação NestJS e consulta PostgreSQL real usando banco isolado.
 - [x] Teste de integração impede o uso acidental do mesmo banco de desenvolvimento.
@@ -56,7 +56,7 @@ Implementação adicionada à `main`:
 - `apps/api/src/health/database-health.integration.spec.ts`: sobe a aplicação NestJS e testa o endpoint por HTTP contra `DATABASE_URL_TEST`, validando separação em relação a `DATABASE_URL`.
 - `apps/api/src/app.module.ts`: registra o controller técnico.
 
-A execução local dos testes de health foi realizada: o teste HTTP de integração passou (1 teste) e a suíte `apps/api/src/health` passou com 2 arquivos e 3 testes. A configuração SWC necessária à injeção de dependências do NestJS está registrada no ADR-0015 e em `docs/08-testing-and-ci.md`. O responsável confirmou que a pipeline está verde após o envio das alterações; a CI atual valida instalação, formatação, lint, typecheck, testes e build, mas não executa o PostgreSQL de integração, que permanece dependente da configuração da TASK-008.
+A execução local dos testes de health foi reportada pelo responsável: o teste HTTP de integração passou (1 teste) e a suíte `apps/api/src/health` passou com 2 arquivos e 3 testes. A CI #151 executou a integração contra PostgreSQL 17 real e dedicado; `database-health.integration.spec.ts` passou com 1 teste. A regressão do endpoint geral também foi executada por `apps/api/src/app.controller.spec.ts`.
 
 ## Testes da Task
 
@@ -66,7 +66,7 @@ A execução local dos testes de health foi realizada: o teste HTTP de integraç
 | Falha de conexão é convertida em HTTP 503 sem detalhes internos | Unitário | Aprovado | `pnpm exec vitest run apps/api/src/health` — 3 testes aprovados no total |
 | API HTTP + Prisma + PostgreSQL real | Integração | Aprovado | `pnpm exec vitest run apps/api/src/health/database-health.integration.spec.ts` — 1 teste aprovado |
 | Isolamento do banco de testes | Configuração/Integração | Aprovado | Verificação de diferença entre `DATABASE_URL` e `DATABASE_URL_TEST` executada no setup do teste |
-| Endpoint geral preservado | Regressão | Pendente | Regressão específica ainda não registrada separadamente |
+| Endpoint geral preservado | Regressão | Aprovado | `apps/api/src/app.controller.spec.ts` — teste executado na CI #151 |
 
 ## Qualidade e documentação
 
@@ -91,5 +91,5 @@ A alteração está registrada no commit do workflow `f483eeb96c36381d32f117a17a
 ## Limitações e riscos
 
 - A integração real depende de PostgreSQL local e de um banco dedicado de testes. Não executar testes contra o banco de desenvolvimento ou produção.
-- A CI atual está verde conforme confirmação do responsável, mas ainda não sobe PostgreSQL nem executa a integração real; essa automação permanece no escopo da TASK-008.
-- A execução local completa de `pnpm check` foi aprovada em 2026-11-28 (exit code 0), após remover `apps/api/src/prisma/prisma-vitest-diagnostic.spec.ts`, arquivo temporário de diagnóstico. Permanecem pendentes a regressão específica do endpoint geral e a configuração da integração PostgreSQL na CI, prevista na TASK-008; por isso, a Task continua IN_PROGRESS.
+- A CI #151 subiu PostgreSQL 17, aplicou migrations e executou o teste de integração HTTP real; resultado registrado em https://github.com/CampiteliRafael/juntosefaz/actions/runs/46302254611.
+- A execução local completa de `pnpm check` foi reportada como aprovada em 2026-11-28 (exit code 0). A CI #151 aprovou 33 testes em 9 arquivos, incluindo a integração PostgreSQL e o teste do endpoint geral. Os critérios desta Task estão atendidos.

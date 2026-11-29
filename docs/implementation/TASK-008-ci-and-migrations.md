@@ -1,7 +1,7 @@
 # TASK-008 — CI e operação de migrações
 
 - **Feature:** FEAT-002
-- **Estado:** IN_PROGRESS
+- **Estado:** DONE
 - **Data:** 2026-11-29
 - **Requisitos relacionados:** fundação técnica de persistência; execução automatizada dos testes PostgreSQL; operação segura de migrações
 - **Dependências:** TASK-005, TASK-006 e TASK-007; ADR-0005 (PostgreSQL), ADR-0006 (Prisma) e ADR-0015 (qualidade e testes)
@@ -40,13 +40,11 @@ Fora do escopo:
 - [x] Workflow cria banco de teste separado e define as duas URLs no job.
 - [x] Scripts Prisma separados para desenvolvimento e deploy foram adicionados.
 - [x] Documentação explica os comandos e proíbe executar migrations artificiais.
-- [ ] Teste HTTP de integração executa na CI (não ignorado) e passa contra PostgreSQL real.
-- [ ] `pnpm install --frozen-lockfile`, formatação, lint, typecheck, testes e build passam no GitHub Actions.
-- [ ] Execução final da CI e arquivos alterados registrados com evidência.
+- [x] Teste HTTP de integração executa na CI (não ignorado) e passa contra PostgreSQL real.
+- [x] `pnpm install --frozen-lockfile`, formatação, lint, typecheck, testes e build passam no GitHub Actions.
+- [x] Execução final da CI e arquivos alterados registrados com evidência.
 
-## Implementação
-
-Pendente de validação após o primeiro push:
+## Implementação e validação concluídas:
 - `.github/workflows/ci.yml`: serviço PostgreSQL, criação do banco dedicado e variáveis de conexão do job.
 - `apps/api/package.json`: scripts `prisma:migrate:dev` e `prisma:migrate:deploy`.
 - `docs/08-testing-and-ci.md`: configuração e comportamento esperado da integração no workflow.
@@ -58,22 +56,22 @@ Pendente de validação após o primeiro push:
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Serviço PostgreSQL saudável no runner | CI/Integração | Pendente | Aguardar execução do workflow atualizado |
-| Banco de teste distinto do banco principal | Integração | Pendente | Etapa de criação + validação de URLs no teste existente |
-| Endpoint HTTP consulta PostgreSQL via Prisma | Integração | Pendente | `database-health.integration.spec.ts` deverá executar, não ser ignorado |
-| Comandos Prisma de migração disponíveis | Operação | Configuração adicionada; validação pendente | Scripts no manifesto da API; nenhuma migration será aplicada nesta Task |
-| Verificações gerais | CI | Pendente | Aguardar workflow atualizado |
+| Serviço PostgreSQL saudável no runner | CI/Integração | Aprovado | CI #151 — job Quality checks concluído com sucesso; PostgreSQL 17 iniciou e aceitou conexões |
+| Banco de teste distinto do banco principal | Integração | Aprovado | CI #151 — `juntosefaz_test` criado separadamente; teste de integração utilizou `DATABASE_URL_TEST` |
+| Endpoint HTTP consulta PostgreSQL via Prisma | Integração | Aprovado | CI #151 — `database-health.integration.spec.ts` executou 1 teste e passou |
+| Comandos Prisma de migração disponíveis | Operação | Aprovado | Scripts `prisma:migrate:dev` e `prisma:migrate:deploy` presentes em `apps/api/package.json`; migration deploy executado com sucesso na CI #151 |
+| Verificações gerais | CI | Aprovado | CI #151 — frozen install, migrations, Prisma generate, Prettier, ESLint, typecheck, 33 testes (9 arquivos) e builds Web/API passaram |
 
 ## Qualidade e documentação
 
 - [x] Diretrizes, README, guia de implementação, CI, ambiente, TASK-007, FEAT-002 e ADRs relevantes consultados.
 - [x] Documentação de CI e operação atualizada junto da configuração.
-- [ ] Formatação, lint, typecheck, testes e build aprovados após a alteração.
-- [ ] Execução real da integração PostgreSQL na CI comprovada.
-- [ ] Releitura dos arquivos publicados no GitHub.
+- [x] Formatação, lint, typecheck, testes e build aprovados após a alteração.
+- [x] Execução real da integração PostgreSQL na CI comprovada.
+- [x] Releitura dos arquivos publicados no GitHub.
 
 ## Limitações e riscos
 
 - A integração exercita conectividade HTTP/API/Prisma e consulta `SELECT 1`; não valida migrations ou tabelas de domínio.
 - A aplicação de migrations permanece N/A nesta Task porque o schema ainda não possui modelos persistentes. Criar migration vazia ou tabela artificial é explicitamente proibido pela FEAT-002.
-- A conclusão da Task depende de observar a execução do GitHub Actions. A configuração do workflow, isoladamente, não comprova o teste integrado.
+- Concluída com a execução #151 da CI da PR #11, no SHA `c1e4d3fd928f8102a3257404fa991afe4f2734bb`. A execução aplicou migrations, gerou Prisma Client, executou a integração PostgreSQL sem skip, aprovou 33 testes e concluiu os builds.
