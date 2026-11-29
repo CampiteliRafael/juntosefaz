@@ -43,7 +43,17 @@ export class AuthApiError extends Error {
 }
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001/api/v1';
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  (process.env.NODE_ENV === 'production'
+    ? ''
+    : 'http://localhost:3001/api/v1');
+
+function apiUrl(path: string): string {
+  if (!API_BASE_URL) {
+    throw new Error('NEXT_PUBLIC_API_BASE_URL must be configured.');
+  }
+  return apiUrl(path);
+}
 
 async function readResponse<T>(response: Response): Promise<T> {
   const payload = (await response.json().catch(() => null)) as
@@ -62,7 +72,7 @@ async function readResponse<T>(response: Response): Promise<T> {
 }
 
 async function getCsrfToken(): Promise<string> {
-  const response = await fetch(`${API_BASE_URL}/auth/csrf`, {
+  const response = await fetch(apiUrl('/auth/csrf'), {
     method: 'GET',
     credentials: 'include',
     cache: 'no-store',
@@ -76,7 +86,7 @@ async function mutate<T>(
   body?: unknown,
 ): Promise<T> {
   const csrfToken = await getCsrfToken();
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(apiUrl(path), {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',
@@ -98,7 +108,7 @@ export async function login(input: { email: string; password: string }) {
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  const response = await fetch(`${API_BASE_URL}/auth/me`, {
+  const response = await fetch(apiUrl('/auth/me'), {
     method: 'GET',
     credentials: 'include',
     cache: 'no-store',
