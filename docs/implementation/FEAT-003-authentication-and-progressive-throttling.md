@@ -97,9 +97,9 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 ## Evidências e pendências
 
 - Especificação documental consolidada em 2026-11-29.
-- Há implementação parcial: normalização IPv4/IPv6 no serviço HMAC e mecanismo limitado de atraso progressivo. Não foram executados testes nesta sessão e ainda não há login/sessões/penalidades integrados.
+- Há implementação parcial: normalização IPv4/IPv6 no serviço HMAC, middleware HTTP de resolução segura do IP e mecanismo limitado de atraso progressivo. Não foram executados testes nesta sessão e ainda não há login/sessões/penalidades integrados.
 - ADR-0016 aprovada (`Accepted`) após definição da capacidade de respostas em espera, timeout, saturação, cancelamento e liberação de recursos.
-- Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, capacidade de 32 respostas em atraso por instância e timeout de 3 segundos, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, normalização IPv4/IPv6, proxy confiável, HMAC-SHA-256, retenção/limpeza e limites próprios de verificação/recuperação. Nesta branch foram implementados a normalização de IP no derivador HMAC e o mecanismo de capacidade/cancelamento do atraso progressivo; a resolução de proxy, a persistência/migração, a cadência, o fluxo de login, a limpeza e os limites auxiliares permanecem pendentes.
+- Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, capacidade de 32 respostas em atraso por instância e timeout de 3 segundos, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, normalização IPv4/IPv6, proxy confiável, HMAC-SHA-256, retenção/limpeza e limites próprios de verificação/recuperação. Nesta branch foram implementados a normalização de IP no derivador HMAC, o middleware HTTP com allowlist explícita de proxies confiáveis e o mecanismo de capacidade/cancelamento do atraso progressivo; a persistência/migração, a cadência, o fluxo de login, a limpeza e os limites auxiliares permanecem pendentes.
 
 
 ## Progresso da implementação — 2026-11-29
