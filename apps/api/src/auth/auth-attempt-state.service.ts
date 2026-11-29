@@ -56,7 +56,6 @@ function lockIdentifiers(
 export class AuthAttemptStateService {
   constructor(private readonly transactions: AuthAttemptTransactionService) {}
 
-
   async recordSuccessfulAttempt(
     identities: readonly AuthAttemptIdentity[],
     attemptId: string,
