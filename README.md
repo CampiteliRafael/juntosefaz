@@ -46,6 +46,10 @@ Avaliações, chat em tempo real, aplicativos móveis nativos, carteira, custód
 
 O PostgreSQL local é definido em `compose.yaml`. Copie `.env.example` para `.env`, substitua `POSTGRES_PASSWORD` por uma senha local própria e execute `docker compose up -d postgres`. Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) para os comandos de status, logs e parada. O serviço publica a porta somente em `127.0.0.1` e utiliza volume nomeado. Em 2026-11-28, a composição foi validada com `docker compose config`; o serviço `postgres:17-alpine` iniciou saudável em `127.0.0.1:5433`. Um registro temporário sobreviveu tanto a `docker compose restart postgres` quanto a `docker compose down` seguido de `docker compose up -d postgres`, confirmando a persistência do volume nomeado. A tabela temporária de validação foi removida.
 
+### Fluxo de implementação assistida por IA
+
+Quando o trabalho for conduzido por meio de um ZIP local, o pacote será mantido durante todo o projeto e atualizado a cada etapa relevante. A implementação e a validação inicial ocorrerão em Linux, com as versões oficiais de Node.js e pnpm e, quando disponível, Docker/Compose. Somente o diff validado será promovido para uma cópia Git limpa e enviado ao GitHub; depois da publicação, o commit e o CI remoto serão conferidos. O ZIP final deverá corresponder ao conteúdo publicado e não poderá conter `.env`, segredos, dependências instaladas ou metadados Git. O procedimento completo está em [Diretrizes de Desenvolvimento, seção 4.5](docs/11-development-guidelines.md#45-fluxo-de-implementacao-local-em-zip-e-publicacao-remota).
+
 ## 5. Documentação do projeto
 
 | Documento | Conteúdo |
