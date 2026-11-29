@@ -154,7 +154,6 @@ model AuthAttemptState {
   delayLastFailureAt DateTime?          @map("delay_last_failure_at") @db.Timestamptz(3)
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
-  events             AuthAttemptEvent[]
 
   @@unique([identifierType, identifierVersion, identifierDigest])
   @@index([lastFailureAt])
@@ -166,10 +165,9 @@ model AuthAttemptState {
 model AuthAttemptEvent {
   id         String             @id @default(uuid()) @db.Uuid
   attemptId  String             @map("attempt_id") @db.Uuid
-  stateId    String?            @map("state_id") @db.Uuid
+  stateId    String             @map("state_id") @db.Uuid
   outcome    AuthAttemptOutcome
   occurredAt DateTime           @default(now()) @map("occurred_at") @db.Timestamptz(3)
-  state      AuthAttemptState?  @relation(fields: [stateId], references: [id], onDelete: SetNull, onUpdate: Cascade)
 
   @@unique([attemptId, stateId])
   @@index([stateId, occurredAt])
