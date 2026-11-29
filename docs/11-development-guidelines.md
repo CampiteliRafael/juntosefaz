@@ -77,6 +77,45 @@ Apresente um plano objetivo antes de alterações amplas ou decisões relevantes
 - Se algo ficar parcial, identifique claramente o que falta.
 - Preserve funcionalidades existentes e limite alterações ao escopo necessário.
 
+### 4.2.1. Padrões obrigatórios de formatação e lint
+
+Antes de criar ou alterar arquivos de código, consulte as configurações versionadas na raiz. Os padrões abaixo refletem a configuração efetiva do repositório e não devem ser substituídos por preferências presumidas:
+
+**Prettier (`.prettierrc.json`, versão 3.10.1):**
+
+- Aspas simples em strings (`singleQuote: true`).
+- Ponto e vírgula ao final das instruções (`semi: true`).
+- Vírgulas finais em estruturas multilinha (`trailingComma: "all"`).
+- Largura preferencial de linha de 80 caracteres (`printWidth: 80`); é uma preferência de quebra, não um limite rígido.
+- Para opções não declaradas no arquivo, preservar os padrões nativos do Prettier 3.10.1. Não criar configurações locais divergentes sem decisão aprovada.
+
+**Arquivos ignorados pelo Prettier (`.prettierignore`):**
+
+- `node_modules`, `.next`, `dist` e `coverage`.
+- `pnpm-lock.yaml`, `README.md` e todo o diretório `docs/`.
+- `apps/web/next-env.d.ts` e `apps/api/src/generated/prisma/`.
+
+A documentação Markdown está, portanto, fora do `format:check` automático atual. Mantenha-a legível e consistente manualmente; não afirme que o CI validou sua formatação.
+
+**ESLint (`eslint.config.mjs`):**
+
+- Utilizar a configuração flat do ESLint 10.16.0 com `typescript-eslint` 8.74.0 e `typescript-eslint.configs.recommended`.
+- Não presumir regras adicionais: a configuração atual não declara overrides ou regras próprias além do preset recomendado.
+- Os caminhos `**/.next/**`, `**/dist/**`, `**/coverage/**`, `**/node_modules/**` e `**/src/generated/**` são ignorados.
+- Corrigir avisos/erros apontados pelo ESLint sem desabilitar regras ou adicionar exceções apenas para fazer o CI passar. Uma exceção necessária deve ser localizada, justificada e revisada.
+
+**Rotina antes de publicar:**
+
+1. Formatar somente os arquivos de código alterados com `pnpm exec prettier --write <arquivos>` e revisar o diff produzido. Evitar executar formatação global sem necessidade.
+2. Verificar os arquivos alterados com `pnpm exec prettier --check <arquivos>`.
+3. Executar `pnpm format:check` para reproduzir a verificação global do CI.
+4. Executar `pnpm lint` e, em seguida, `pnpm typecheck`, `pnpm test` e `pnpm build` (ou `pnpm check`, que executa essas etapas na ordem definida no `package.json`).
+5. Conferir que a execução não deixou alterações inesperadas; revisar novamente o diff antes do commit.
+
+O workflow `.github/workflows/ci.yml` executa instalação frozen, migrações e geração do Prisma Client antes de `format:check`, `lint`, `typecheck`, `test` e `build`. Uma falha em uma etapa interrompe as seguintes; etapas marcadas como `skipped` não estão aprovadas. O padrão de aceite é o workflow oficial passar no commit final, sem remover ou enfraquecer verificações.
+
+Não tente reproduzir manualmente a saída do Prettier por alinhamento visual. A ferramenta instalada e a configuração versionada são a fonte de verdade para arquivos cobertos por ela.
+
 ### 4.3 Testes e validação
 
 Crie ou ajuste testes conforme o risco e o comportamento alterado:
