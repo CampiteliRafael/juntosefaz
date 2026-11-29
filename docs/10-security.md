@@ -188,6 +188,7 @@ A progressão é independente por chave de conta e IP. A penalidade ativa mais l
 - **Enumeração e vazamento:** respostas genéricas; chaves derivadas por HMAC ou mecanismo equivalente; não registrar e-mails/IPs brutos sem necessidade.
 - **Concorrência:** transações/atualizações atômicas no PostgreSQL e testes sob requisições simultâneas.
 - **Consumo de CPU:** dimensionar limite de admissão/concorrência para login e Argon2id independentemente da penalidade, preservando a alternativa B.
+- **Eficácia da penalidade:** especificar como tentativas inválidas durante a penalidade terão sua cadência efetivamente limitada após a verificação de credenciais. Apenas manter um estado de penalidade sem alterar a cadência/resposta não reduz brute force; qualquer atraso ou resposta de rate limit deve ser calibrado para não consumir recursos excessivos nem revelar o estado da conta.
 - **Falha de infraestrutura:** definir comportamento em indisponibilidade do PostgreSQL, latência e limpeza/retention antes da implementação.
 
 Os alertas aprovados (5 tentativas negadas em 5 minutos; 10 em 15 minutos para prioridade elevada) continuam independentes dos limiares de penalidade. Os controles específicos para verificação e recuperação também permanecem separados.
