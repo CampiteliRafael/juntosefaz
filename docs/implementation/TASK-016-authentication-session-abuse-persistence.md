@@ -61,6 +61,8 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [ ] Executar os testes de integração de constraints, relações, retenção, índices, progressão, concorrência e reconciliação HMAC.
 - [x] Criado coordenador de transações com locks consultivos PostgreSQL por identidade HMAC, aquisição determinística e escopo transacional.
 - [x] Integrado o coordenador ao serviço persistente de tentativas, progressão, alertas e migração sob demanda.
+- [x] Criado SessionService para criação, validação/renovação, CSRF, logout e revogação de sessões.
+- [x] Criados testes de integração para ciclo de vida de sessão, limite absoluto e proteção CSRF.
 - [ ] Formatação, lint, typecheck, testes e build.
 - [ ] Validar compatibilidade da migration com a base atual e CI oficial.
 
