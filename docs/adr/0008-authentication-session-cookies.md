@@ -47,8 +47,7 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 ### Decisões ainda pendentes
 Esta ADR não define:
 - Nome, domínio e path do cookie, além dos detalhes técnicos da renovação do identificador da sessão.
-- Endpoint e formato de entrega do token CSRF, cabeçalho HTTP, ciclo de renovação e comportamento para requisições sem Origin.
-- Lista final de origens autorizadas e configuração CORS.
+- Estratégia de comunicação Next.js ↔ NestJS (proxy/BFF ou comunicação direta).
 - Parâmetros operacionais do Argon2id para hash de senha (algoritmo definido no ADR-0012).
 - Qualquer futura ativação operacional da verificação/recuperação, incluindo entrega de links, tokens, validade, endpoints e controles de abuso, dependerá de aprovação explícita.
 - Detalhes operacionais ainda pendentes da limitação progressiva: limite de admissão/concorrência do login, parâmetros Argon2id, tratamento de IPv4/IPv6, proxies confiáveis, HMAC/rotação, retenção, indisponibilidade do armazenamento e limites de verificação/recuperação (ADR-0013).
@@ -100,3 +99,8 @@ Conforme alternativa B aprovada, uma penalidade automática não impede a verifi
 - CORS usa a mesma allowlist e credenciais habilitadas.
 - Endpoints: `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout` e `POST /api/v1/auth/sessions/close-others`.
 - Cookie de sessão HttpOnly; cookie CSRF legível pelo frontend. Ambos usam SameSite=Lax, Path=/ e sem Domain. Secure é habilitado em produção/HTTPS.
+
+
+## Estado da implementação — 2026-11-29
+
+O complemento aprovado de Origins/CSRF foi implementado parcialmente na branch FEAT-003: middleware global, CORS com credenciais, allowlist por `AUTH_ALLOWED_ORIGINS`, cookies `juntosefaz_session`/`juntosefaz_csrf`, cabeçalho `X-CSRF-Token` e endpoint `GET /api/v1/auth/csrf`. O backend também expõe cadastro, login, sessão atual, logout e encerramento de outras sessões. Testes unitários e integração foram adicionados, mas ainda não executados. A validação E2E e a integração da interface Next.js permanecem pendentes.
