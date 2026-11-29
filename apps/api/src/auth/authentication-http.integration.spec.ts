@@ -207,6 +207,21 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       expect(csrfSetCookie).not.toContain('Domain=');
 
       const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
+      const csrfRefreshResponse = await fetch(`${baseUrl}/auth/csrf`, {
+        headers: { Cookie: authenticatedCookie },
+      });
+      expect(csrfRefreshResponse.status).toBe(200);
+      const refreshedCsrf = (await csrfRefreshResponse.json()) as {
+        csrfToken: string;
+      };
+      expect(refreshedCsrf.csrfToken).toBe(cookieValue(csrfCookie));
+      expect(
+        cookiePair(
+          csrfRefreshResponse.headers.getSetCookie(),
+          'juntosefaz_session',
+        ),
+      ).toBe(sessionCookie);
+
       const secondLoginResponse = await fetch(`${baseUrl}/auth/login`, {
         method: 'POST',
         headers: {
