@@ -1,4 +1,8 @@
-import { ForbiddenException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { AccountAdminController } from './account-admin.controller.js';
 
@@ -49,6 +53,28 @@ describe('AccountAdminController', () => {
       '123e4567-e89b-42d3-a456-426614174000',
       'Confirmed abuse report',
     );
+  });
+
+  it('rejects requests without an authenticated session', async () => {
+    const { controller, sessions, accountStatus, request } = createController();
+    sessions.validateAndTouch.mockResolvedValueOnce(null);
+    await expect(
+      controller.block(
+        '123e4567-e89b-42d3-a456-426614174000',
+        { reason: 'Confirmed abuse report' },
+        request as never,
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(accountStatus.block).not.toHaveBeenCalled();
+  });
+
+  it('rejects malformed target identifiers', async () => {
+    const { controller, sessions, accountStatus, request } = createController();
+    await expect(
+      controller.block('not-a-uuid', { reason: 'Confirmed abuse report' }, request as never),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(sessions.validateAndTouch).not.toHaveBeenCalled();
+    expect(accountStatus.block).not.toHaveBeenCalled();
   });
 
   it('rejects missing, blank and oversized reasons before domain action', async () => {
