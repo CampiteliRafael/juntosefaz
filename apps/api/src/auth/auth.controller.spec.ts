@@ -68,6 +68,27 @@ describe('AuthController registration', () => {
     },
   );
 
+  it('rejects oversized credential fields before password hashing', async () => {
+    const { controller, userProfiles } = createController();
+    await expect(
+      controller.register({
+        role: 'CLIENT',
+        fullName: 'Test User',
+        email: 'test@example.test',
+        password: 'x'.repeat(1_025),
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      controller.register({
+        role: 'CLIENT',
+        fullName: 'Test User',
+        email: `${'x'.repeat(321)}@example.test`,
+        password: 'synthetic-password',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(userProfiles.createClient).not.toHaveBeenCalled();
+  });
+
   it('rejects public registration of administrative roles', async () => {
     const { controller, userProfiles } = createController();
     await expect(
