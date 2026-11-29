@@ -3,7 +3,7 @@
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016; ADR-0017; ADR-0018
-- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE; [TASK-012 — Admissão global de verificações Argon2id](./TASK-012-global-argon2-admission.md) — DONE; [TASK-013 — Derivação HMAC versionada para identificadores de autenticação](./TASK-013-versioned-auth-hmac-identifiers.md) — IN_PROGRESS
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE; [TASK-012 — Admissão global de verificações Argon2id](./TASK-012-global-argon2-admission.md) — DONE; [TASK-013 — Derivação HMAC versionada para identificadores de autenticação](./TASK-013-versioned-auth-hmac-identifiers.md) — IN_PROGRESS; [TASK-014 — Capacidade limitada para atraso progressivo de respostas de login](./TASK-014-bounded-progressive-login-response-delay.md) — IN_PROGRESS
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); implementação e validação dos parâmetros de segurança aprovados
 
 ## Objetivo e escopo
@@ -31,7 +31,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
   - alternativa B: credenciais corretas continuam elegíveis à autenticação durante penalidade automática, desde que não exista restrição independente.
 - Alertas de 5 falhas em 5 minutos e 10 falhas em 15 minutos permanecem separados dos limiares de penalidade.
 - A proposta do ADR-0016 prevê atraso progressivo somente após confirmar senha inválida durante penalidade automática; credenciais válidas não recebem esse atraso. O estado de cadência é independente da progressão de penalidade do ADR-0013 e não altera seu prazo.
-- Os parâmetros de atraso foram aprovados em 2026-11-29 e registrados nos ADRs 0013/0016. A ADR-0016 está `Accepted`; a implementação, testes de carga, concorrência, cancelamento e liberação de recursos permanecem pendentes.
+- Os parâmetros de atraso foram aprovados em 2026-11-29 e registrados nos ADRs 0013/0016. A ADR-0016 está `Accepted`; a TASK-014 implementa o mecanismo limitado de espera e cancelamento, ainda sem execução de testes e sem integração ao login.
 
 ## Critérios de aceite
 
@@ -55,7 +55,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 
 ## Pendências técnicas e riscos antes da implementação
 
-- Implementar e testar a capacidade aprovada de 32 respostas aguardando atraso por instância, timeout de 3 segundos, saturação HTTP 503, cancelamento e liberação de recursos (ADR-0016).
+- Integrar a TASK-014 ao fluxo de login, mapear saturação para HTTP 503 e validar desconexão/cancelamento e concorrência no adaptador HTTP.
 - Validar em testes de carga os limites aprovados de 4 verificações Argon2id simultâneas, fila de admissão de 8 requisições e espera máxima de 2 segundos; avaliar impacto em credenciais válidas.
 - Validar o comportamento integrado dos controles de admissão e concorrência, preservando a alternativa B e os limites iniciais aprovados.
 - Implementar e testar a normalização canônica IPv4/IPv6 e a resolução de proxies confiáveis conforme ADR-0013.
@@ -75,7 +75,8 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 | Reinício após 24h sem falhas; login bem-sucedido não reinicia | ADR-0013 | Unitário/Integração | Pendente | Não implementado |
 | Senha correta durante penalidade automática | ADR-0013 alternativa B | Integração/E2E | Pendente | Não implementado |
 | Falhas durante penalidade não estendem prazo | ADR-0013 | Unitário/Integração | Pendente | Não implementado |
-| Senha inválida durante penalidade recebe atraso progressivo; senha válida não recebe atraso | ADR-0016 | Integração/E2E | Pendente | Não implementado |
+| Senha inválida durante penalidade recebe atraso progressivo; senha válida não recebe atraso | ADR-0016 | Integração/E2E | Pendente | Login ainda não implementado |
+| Capacidade de 32 respostas, sem fila, com cancelamento | ADR-0016 | Unitário | Implementado; execução bloqueada | TASK-014; testes não executados nesta sessão |
 | Atraso não bloqueia event loop nem acumula respostas pendentes sem limite | ADR-0016 | Integração/Carga | Pendente | Não implementado |
 | Cadência do atraso não altera níveis ou prazo da penalidade | ADR-0013/0016 | Unitário/Integração | Pendente | Não implementado |
 | Conta e IP penalizados simultaneamente | ADR-0013 | Integração | Pendente | Não implementado |
@@ -128,7 +129,7 @@ A TASK-011 implementa somente o primitivo interno de ciclo de vida do token, sem
 
 A validação unitária e a CI existentes passaram, e o responsável também confirmou aprovação de `pnpm check` no clone local após integrar as PRs #14–#17. Antes de considerar a TASK-012 concluída, foi criada uma suíte de integração PostgreSQL para validar os quatro slots globais, os oito slots de espera e o timeout de admissão de dois segundos usando pools independentes. A aprovação desta suíte ficará vinculada à CI do SHA da PR correspondente. O teste de carga oficial permanece uma condição pré-produção.
 
-A TASK-013 está em implementação para derivar identificadores HMAC versionados de conta/IP conforme ADR-0018. O serviço usa uma chave ativa para gravações e disponibiliza a chave anterior somente para consultas de compatibilidade; as chaves derivadas são separadas por finalidade. O e-mail de conta usa normalização compartilhada e o IP agora é validado/normalizado com `node:net`, incluindo IPv4, IPv6 comprimido e IPv4 mapeado. Foram adicionados testes unitários para esses casos, ainda sem execução nesta sessão. A persistência/migração atômica dos estados, resolução de proxy confiável e política geral de retenção/limpeza permanecem pendentes. A TASK-013 não implementa login, persistência de falhas ou penalidades. O atraso progressivo do ADR-0016 está aprovado documentalmente; sua implementação e validação de capacidade, timeout/cancelamento e liberação de recursos continuam pendentes.
+A TASK-014 adicionou o mecanismo assíncrono de atraso progressivo, com 32 posições máximas, sem fila, cancelamento por AbortSignal, liberação no encerramento do módulo e timeout defensivo de 3 segundos. A suíte unitária foi criada, mas não executada nesta sessão. O serviço ainda não está integrado ao fluxo de login. A TASK-013 está em implementação para derivar identificadores HMAC versionados de conta/IP conforme ADR-0018. O serviço usa uma chave ativa para gravações e disponibiliza a chave anterior somente para consultas de compatibilidade; as chaves derivadas são separadas por finalidade. O e-mail de conta usa normalização compartilhada e o IP agora é validado/normalizado com `node:net`, incluindo IPv4, IPv6 comprimido e IPv4 mapeado. Foram adicionados testes unitários para esses casos, ainda sem execução nesta sessão. A persistência/migração atômica dos estados, resolução de proxy confiável e política geral de retenção/limpeza permanecem pendentes. A TASK-013 não implementa login, persistência de falhas ou penalidades. O atraso progressivo do ADR-0016 está aprovado documentalmente; sua implementação e validação de capacidade, timeout/cancelamento e liberação de recursos continuam pendentes.
 
 
 ## Encerramento da TASK-012 — 2026-11-29
