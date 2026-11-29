@@ -8,10 +8,12 @@ import { AccountAdminController } from './account-admin.controller.js';
 
 function createController() {
   const sessions = {
-    validateAndTouch: vi.fn(async () => ({
-      id: 'session-id',
-      userId: 'admin-id',
-    })),
+    validateAndTouch: vi.fn(
+      async (): Promise<{ id: string; userId: string } | null> => ({
+        id: 'session-id',
+        userId: 'admin-id',
+      }),
+    ),
     verifyCsrfToken: vi.fn(async () => true),
   };
   const accountStatus = {
