@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AppModule } from '../app.module.js';
+import 'reflect-metadata';
 
 const envPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
