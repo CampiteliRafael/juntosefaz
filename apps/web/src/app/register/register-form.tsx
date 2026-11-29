@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import {
   registerAccount,
+  type ProviderServiceCategory,
   type RegistrationInput,
 } from '@/lib/auth-client';
 
@@ -16,13 +17,23 @@ export function RegisterForm() {
   const [servicesDescription, setServicesDescription] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
-  const [serviceCategory, setServiceCategory] = useState('');
+  const [serviceCategories, setServiceCategories] = useState<
+    ProviderServiceCategory[]
+  >([]);
   const [serviceModes, setServiceModes] = useState<
     Array<'IN_PERSON' | 'REMOTE'>
   >([]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+
+  function toggleCategory(category: ProviderServiceCategory) {
+    setServiceCategories((current) =>
+      current.includes(category)
+        ? current.filter((item) => item !== category)
+        : [...current, category],
+    );
+  }
 
   function toggleMode(mode: 'IN_PERSON' | 'REMOTE') {
     setServiceModes((current) =>
@@ -54,7 +65,7 @@ export function RegisterForm() {
             servicesDescription,
             city: city || null,
             state: state || null,
-            serviceCategories: serviceCategory ? [serviceCategory] : [],
+            serviceCategories,
             serviceModes,
           };
 
@@ -156,20 +167,28 @@ export function RegisterForm() {
             rows={4}
             value={servicesDescription}
           />
-          <label htmlFor="serviceCategory">Categoria principal</label>
-          <select
-            id="serviceCategory"
-            onChange={(event) => setServiceCategory(event.target.value)}
-            value={serviceCategory}
-          >
-            <option value="">Selecione uma categoria (opcional)</option>
-            <option value="TECHNOLOGY">Tecnologia e informática</option>
-            <option value="HOME_REPAIRS">Reformas e reparos</option>
-            <option value="CLEANING_MAINTENANCE">Limpeza e manutenção</option>
-            <option value="DESIGN_COMMUNICATION">Design e comunicação</option>
-            <option value="LESSONS_CONSULTING">Aulas e consultoria</option>
-            <option value="OTHER">Outros</option>
-          </select>
+          <fieldset className="auth-fieldset">
+            <legend>Categorias de serviço (opcional)</legend>
+            {(
+              [
+                ['TECHNOLOGY', 'Tecnologia e informática'],
+                ['HOME_REPAIRS', 'Reformas e reparos'],
+                ['CLEANING_MAINTENANCE', 'Limpeza e manutenção'],
+                ['DESIGN_COMMUNICATION', 'Design e comunicação'],
+                ['LESSONS_CONSULTING', 'Aulas e consultoria'],
+                ['OTHER', 'Outros'],
+              ] as Array<[ProviderServiceCategory, string]>
+            ).map(([category, label]) => (
+              <label className="auth-check" key={category}>
+                <input
+                  checked={serviceCategories.includes(category)}
+                  onChange={() => toggleCategory(category)}
+                  type="checkbox"
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
           <label htmlFor="city">Cidade (opcional)</label>
           <input
             id="city"
