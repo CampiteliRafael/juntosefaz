@@ -55,7 +55,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 
 ## Pendências técnicas e riscos antes da implementação
 
-- Integrar a TASK-014 ao fluxo de login, mapear saturação para HTTP 503 e validar desconexão/cancelamento e concorrência no adaptador HTTP.
+- Integrar a TASK-014 ao fluxo de login e validar desconexão/cancelamento e concorrência no adaptador HTTP. A saturação já lança exceção NestJS que resulta em HTTP 503 genérico.
 - Validar em testes de carga os limites aprovados de 4 verificações Argon2id simultâneas, fila de admissão de 8 requisições e espera máxima de 2 segundos; avaliar impacto em credenciais válidas.
 - Validar o comportamento integrado dos controles de admissão e concorrência, preservando a alternativa B e os limites iniciais aprovados.
 - Implementar e testar a normalização canônica IPv4/IPv6 e a resolução de proxies confiáveis conforme ADR-0013.
