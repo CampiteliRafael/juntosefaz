@@ -110,3 +110,21 @@ Foi criado `AuthAttemptTransactionService`, que recebe identificadores HMAC vers
 Foram adicionados testes unitários para ordenação independente da ordem de entrada, deduplicação, separação por tipo/versão, validação de digest, execução somente após aquisição e falha fechada. O serviço foi registrado no módulo NestJS.
 
 **Limite atual:** o coordenador ainda não foi conectado aos fluxos de autenticação, atualização dos estados, criação de eventos/alertas ou migração HMAC. A suíte não foi executada; os testes de concorrência PostgreSQL real continuam pendentes. Chamadores durante rotação devem fornecer candidatos ativo e anterior para cada identidade lógica.
+
+
+## Progresso — persistência das tentativas — 2026-11-29
+
+Foi criado `AuthAttemptStateService`, registrado e exportado no módulo NestJS. O serviço exige exatamente uma identidade de conta e uma de IP, adquire os locks ativos/anteriores em ordem determinística e executa cada gravação na mesma transação PostgreSQL.
+
+Para cada identidade, o serviço:
+- localiza estado pela versão ativa/anterior e migra ou reconcilia registros para a versão ativa;
+- preserva eventos individuais, removendo somente duplicatas da mesma tentativa/estado durante reconciliação;
+- reconcilia snapshots HMAC de alertas sem duplicar alertas do mesmo evento/tipo;
+- registra falhas inválidas e calcula janelas móveis de 15 minutos;
+- aplica os limiares e durações aprovados, sem estender penalidade ativa;
+- registra alertas de 5/5 min e 10/15 min independentemente da progressão;
+- mantém cadência de atraso separada e retorna o maior atraso entre conta/IP, limitado a 2 segundos.
+
+Foi adicionado cenário de integração PostgreSQL para verificar o primeiro limiar (5 falhas), a duração de 1 minuto, a não extensão da penalidade e o atraso de 250 ms somente na falha seguinte durante penalidade. O teste também verifica dois estados, dois alertas e os 12 eventos esperados.
+
+**Limites atuais:** os testes ainda não foram executados. O serviço ainda não registra eventos SUCCESS e não está integrado ao login, Argon2id e atraso HTTP. A migração foi implementada no caminho de consulta, mas ainda precisa de testes dedicados para coexistência de versões, concorrência entre pools e falhas/rollback. A rotina de limpeza e o processo operacional de rotação da chave anterior continuam pendentes.
