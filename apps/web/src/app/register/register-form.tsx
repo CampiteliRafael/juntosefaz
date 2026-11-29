@@ -39,7 +39,6 @@ export function RegisterForm() {
     setPending(true);
 
     const common = {
-      role,
       fullName,
       email,
       password,
@@ -47,7 +46,7 @@ export function RegisterForm() {
     };
     const input: RegistrationInput =
       role === 'CLIENT'
-        ? common
+        ? { ...common, role: 'CLIENT' }
         : {
             ...common,
             role: 'PROVIDER',
