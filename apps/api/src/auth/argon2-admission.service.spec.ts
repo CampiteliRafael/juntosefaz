@@ -34,6 +34,19 @@ describe('Argon2AdmissionService', () => {
     expect(database.release).toHaveBeenCalledWith(false);
   });
 
+  it('waits for and acquires a global active lock', async () => {
+    const database = createPool([
+      false, false, false, false,
+      true,
+      true,
+    ]);
+    const service = new Argon2AdmissionService(database.pool);
+
+    await expect(service.run(async () => 'queued')).resolves.toBe('queued');
+    expect(database.query).toHaveBeenCalledTimes(8);
+    expect(database.release).toHaveBeenCalledWith(false);
+  });
+
   it('rejects when all active and queue locks are occupied', async () => {
     const database = createPool(Array(12).fill(false));
     const service = new Argon2AdmissionService(database.pool);
