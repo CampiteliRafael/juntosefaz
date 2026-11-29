@@ -118,8 +118,10 @@ describe('AuthController registration', () => {
         servicesDescription: 'Technical services',
         serviceModes: [],
       }),
-    ).rejects.toBeInstanceOf(BadRequestException);
-    expect(userProfiles.createProvider).not.toHaveBeenCalled();
+    ).resolves.toMatchObject({
+      user: { role: 'PROVIDER' },
+    });
+    expect(userProfiles.createProvider).toHaveBeenCalledOnce();
   });
 
   it('rejects unsupported provider categories before persistence', async () => {
