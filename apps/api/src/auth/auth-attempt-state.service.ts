@@ -219,7 +219,7 @@ export class AuthAttemptStateService {
     let penaltyUntil = state.penaltyUntil;
     let nextProgressionLevel = progressionLevel;
     if (!penaltyWasActive) {
-      const cycleStart = state.penaltyUntil ?? new Date(now.getTime() - WINDOW_MS);
+      const rollingWindowStart = new Date(now.getTime() - WINDOW_MS);\n      const cycleStart = state.penaltyUntil && state.penaltyUntil > rollingWindowStart\n        ? state.penaltyUntil\n        : rollingWindowStart;
       const cycleCount = await transaction.authAttemptEvent.count({
         where: {
           stateId: state.id,
