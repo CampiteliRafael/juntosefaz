@@ -434,7 +434,7 @@ Os requisitos desta seção fazem parte do **MVP**, pois cadastro, identidade, a
 
 **Regra de cadastro administrativo:** não haverá cadastro público de contas ADMIN ou SUPER_ADMIN. A primeira conta SUPER_ADMIN deverá ser provisionada por procedimento seguro no ambiente de implantação; novas contas administrativas serão criadas somente por um SUPER_ADMIN autorizado, conforme as regras de administração já aprovadas.
 
-Os fluxos de verificação de e-mail e recuperação de senha serão somente demonstrativos nesta entrega. Não poderão emitir ou disponibilizar links/tokens, enviar mensagens, confirmar e-mail ou redefinir senha. A interface deverá identificá-los como simulação/desativados e não poderá sugerir que a operação foi concluída.
+Os fluxos de verificação de e-mail e recuperação de senha serão somente demonstrativos nesta entrega. Não poderão emitir ou disponibilizar links/tokens, enviar mensagens, confirmar e-mail ou redefinir senha. A interface deverá identificá-los como simulação/desativados e não poderá sugerir que a operação foi concluída. A ausência de verificação de e-mail não restringe cadastro, autenticação, acesso à conta ou uso das funcionalidades da plataforma; `emailVerifiedAt = null` é um estado permitido e não constitui condição de bloqueio.
 
 
 ### 5.1. Tipos de conta
@@ -474,7 +474,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - Cidade e estado de atuação, opcionais.
 - Modalidades de atendimento aceitas: presencial, remoto ou ambas.
 
-- O perfil deverá estar associado a uma conta PROVIDER com endereço de e-mail confirmado.
+- O perfil deverá estar associado a uma conta PROVIDER ativa. A ausência de verificação de e-mail (`emailVerifiedAt = null`) não impede a criação, ativação, publicação ou utilização do perfil.
 - O prestador poderá atualizar suas informações de perfil; os campos e regras de validação serão definidos na especificação técnica.
 - O prestador poderá desativar temporariamente e reativar seu perfil, desde que a conta esteja em situação regular.
 - Enquanto o perfil estiver inativo, não deverá aparecer nas buscas públicas e o prestador não poderá enviar novas propostas.
@@ -504,7 +504,8 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - A interface poderá apresentar o estado de verificação somente como simulação desativada.
 - A simulação não deverá gerar ou disponibilizar links/tokens, enviar mensagens, confirmar o e-mail ou alterar `emailVerifiedAt`.
 - Não haverá endpoint de emissão, reenvio ou confirmação de token nesta entrega.
-- A conta não poderá ser considerada verificada por ação exclusiva do front-end. A política de acesso de contas não verificadas deverá respeitar o estado real mantido pelo backend; a simulação não o altera.
+- A conta não poderá ser considerada verificada por ação exclusiva do front-end. O estado real permanece `emailVerifiedAt = null` até uma futura verificação real aprovada.
+- A ausência de verificação não poderá bloquear login, criação/ativação de perfil, busca, propostas, solicitações, contratações ou qualquer outra funcionalidade disponível ao papel da conta.
 - A ativação futura da verificação real dependerá de decisão explícita e de implementação própria.
 
 ### 5.7. Encerramento de conta e dados pessoais
@@ -549,6 +550,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 ### 5.10. Regras de negócio
 
 - No cadastro, o usuário deve escolher se deseja criar uma conta de cliente ou de prestador.
+- A autenticação e o uso normal da plataforma não dependem de `emailVerifiedAt`; contas não verificadas seguem as mesmas permissões e regras de autorização definidas para seu papel e estado administrativo.
 - Cada conta terá apenas um papel: `CLIENT` ou `PROVIDER`.
 - O papel será definido no cadastro e não poderá ser alternado livremente pelo usuário após a criação da conta.
 - Uma conta `CLIENT` não poderá executar operações exclusivas de prestador, e uma conta `PROVIDER` não poderá executar operações exclusivas de cliente.
