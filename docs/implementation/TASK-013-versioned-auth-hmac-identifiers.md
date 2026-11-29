@@ -5,7 +5,7 @@
 - **Data:** 2026-11-29
 - **Requisitos relacionados:** ADR-0013, ADR-0016 e ADR-0018
 - **Dependências:** TASK-012 concluída; decisão de rotação aprovada no ADR-0018
-- **Branch:** `feat/TASK-013-versioned-auth-hmac-identifiers`
+- **Branch:** `feat/FEAT-003-authentication-session-abuse-protection`
 - **SHA-base:** `632fdb466276d1a6ace0c93e38036b3ec1878842`
 
 ## Objetivo
@@ -19,7 +19,7 @@ Implementar a derivação criptográfica e a configuração versionada dos ident
 - Separação explícita de domínio entre `ACCOUNT` e `IP`, incluindo versão no contexto HKDF.
 - `deriveForWrite` retorna exclusivamente a versão ativa; `deriveForLookup` retorna a ativa e, quando configurada, a anterior.
 - E-mail de conta normalizado pela função existente. A função foi extraída para `users/email-address.ts` e continua reexportada pelo módulo anterior para preservar os imports existentes.
-- IP é recebido sem transformação, com contrato de que o futuro adaptador forneça valor já validado e canônico. Esta Task não define normalização IPv4/IPv6 nem proxy confiável.
+- IP é validado com `node:net` e normalizado antes da derivação: IPv4 decimal canônico; IPv6 comprimido/em minúsculas; IPv4 mapeado em IPv6 convertido para a identidade IPv4. Entradas inválidas, zone IDs e formatos ambíguos são rejeitados. A resolução de proxy confiável permanece na camada HTTP e não faz parte deste serviço.
 - Keyring carregado sob demanda e mantido em memória durante a vida da instância. Configuração ausente/inválida gera erro genérico, sem fallback; o erro não inclui segredo nem identificador bruto.
 - Segredos Base64 canônicos de pelo menos 32 bytes; versões distintas e segredos ativo/anterior distintos; variáveis anteriores devem ser fornecidas em par.
 - Nenhum segredo real foi adicionado ao repositório. `.env.example` contém somente nomes e placeholders comentados.
@@ -39,7 +39,7 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 
 - Persistência/migração de estado e eventos de falha no PostgreSQL (Task subsequente).
 - Login, logout, sessões, penalidades, atraso progressivo, alertas e recuperação de senha.
-- Definição de normalização canônica IPv4/IPv6 e confiança em proxy.
+- Resolução de proxy confiável e seleção segura do IP remoto/encaminhado.
 - Política geral de retenção/limpeza dos estados.
 - Rotação operacional automatizada ou gerenciamento de segredos por provedor externo.
 - Teste de carga e calibração de produção.
@@ -54,6 +54,7 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 - [x] A versão anterior pode ser derivada para leituras/migração durante compatibilidade.
 - [x] Configuração sem chave necessária falha de forma fechada.
 - [x] E-mail de conta utiliza a normalização compartilhada existente.
+- [x] IP utiliza normalização canônica IPv4/IPv6 aprovada antes da derivação.
 - [ ] Testes automatizados executados e aprovados na CI do SHA final.
 - [ ] Formatação, lint, typecheck, testes e build aprovados.
 - [x] Documentação e registros da FEAT-003 atualizados.
@@ -64,6 +65,9 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 |---|---|---|---|
 | Digest determinístico para mesma entrada, finalidade e versão | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
 | E-mail de conta normalizado antes da derivação | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| Representações equivalentes de IPv6 geram o mesmo identificador | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| IPv4 mapeado em IPv6 converge para o identificador IPv4 | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| IP inválido, zone ID e IPv4 ambíguo são rejeitados | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
 | Separação criptográfica entre ACCOUNT e IP | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
 | Digests distintos entre versões | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
 | Derivação ativa/anterior para lookup; ativa para write | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
@@ -90,7 +94,7 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 
 - A Task fornece os identificadores e candidatos de consulta; não implementa leitura, migração ou reconciliação dos estados persistidos.
 - A chave anterior não poderá ser removida antes de 24 horas após a rotação nem enquanto houver registros que ainda a referenciem.
-- Normalização canônica de IP, proxy confiável e retenção/limpeza dos estados precisam ser especificadas antes da Task de persistência.
+- Normalização canônica de IP implementada no serviço e coberta por testes ainda não executados. A resolução de proxy confiável, a persistência/migração e a retenção/limpeza permanecem pendentes.
 - O serviço não deve ser tratado como controle funcional completo enquanto a persistência de estados e o fluxo de autenticação não estiverem implementados.
 - Os limites de admissão Argon2id da TASK-012 continuam sujeitos a teste de carga antes de produção.
 
