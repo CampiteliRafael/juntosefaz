@@ -43,9 +43,7 @@ describe('AuthIdentifierService', () => {
 
     expect(
       service.deriveForWrite('  User.Name+tag@Example.COM ', 'ACCOUNT'),
-    ).toEqual(
-      service.deriveForWrite('user.name+tag@example.com', 'ACCOUNT'),
-    );
+    ).toEqual(service.deriveForWrite('user.name+tag@example.com', 'ACCOUNT'));
   });
 
   it('separates account and IP identifiers cryptographically', () => {
@@ -181,9 +179,9 @@ describe('AuthIdentifierService', () => {
     const service = new AuthIdentifierService();
 
     expect(() => service.deriveForWrite('', 'ACCOUNT')).toThrow(TypeError);
-    expect(() =>
-      service.deriveForWrite('value', 'OTHER' as never),
-    ).toThrow(TypeError);
+    expect(() => service.deriveForWrite('value', 'OTHER' as never)).toThrow(
+      TypeError,
+    );
   });
 
   it('does not expose raw values in configuration errors', () => {
