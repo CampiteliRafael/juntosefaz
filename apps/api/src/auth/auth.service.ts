@@ -84,6 +84,13 @@ export class AuthService {
         throw new UnauthorizedException('Invalid email or password.');
       }
 
+      await this.attempts.recordSuccessfulAttempt(
+        [
+          { identifierType: 'ACCOUNT', candidates: accountCandidates },
+          { identifierType: 'IP', candidates: ipCandidates },
+        ],
+        randomUUID(),
+      );
       const session = await this.sessions.create(user.id);
       return {
         user: {
