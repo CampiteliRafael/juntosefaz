@@ -174,3 +174,12 @@ A TASK-016 permanece IN_PROGRESS: Prisma validate/generate, aplicação da migra
 ## Progresso — coordenação de identidades — 2026-11-29
 
 Criado e registrado no módulo NestJS o `AuthAttemptTransactionService`, com locks consultivos transacionais por identidade HMAC e aquisição em ordem numérica determinística. Testes unitários cobrem ordenação, deduplicação, isolamento por tipo/versão e falha fechada. A integração com os serviços de autenticação, migração HMAC e testes reais de concorrência PostgreSQL permanece pendente. A suíte não foi executada nesta sessão.
+
+
+## Progresso — persistência de tentativas e proteção progressiva — 2026-11-29
+
+Foi criado `AuthAttemptStateService`, registrado no módulo NestJS. O serviço grava eventos de falhas inválidas para as identidades HMAC de conta e IP dentro de uma transação protegida por advisory locks determinísticos. Implementa contagem móvel de 15 minutos, limiares e durações de progressão aprovados, reset após 24 horas sem falhas, não extensão de penalidades ativas, alertas separados e cálculo do maior atraso entre conta/IP.
+
+A consulta também migra/reconcilia estado da versão HMAC anterior para a ativa sob locks que incluem ambas as versões, preservando eventos, progressão, prazo de penalidade, cadência e snapshots de alertas. Foram adicionados testes de integração PostgreSQL para limiar inicial, atraso pós-penalidade e concorrência de cinco falhas simultâneas no mesmo par conta/IP.
+
+**Não está concluído:** testes ainda não foram executados; o serviço não está integrado ao login/Argon2id/atraso HTTP, não registra eventos SUCCESS, e limpeza agendada/rotação operacional continuam pendentes. A concorrência entre pools independentes, coexistência de versões e rollback ainda precisam de testes reais. Nenhuma autenticação deve ser considerada habilitada por esta implementação parcial.
