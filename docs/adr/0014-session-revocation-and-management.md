@@ -110,3 +110,24 @@ A integração HTTP, auditoria, rotação/anti-reuso, limpeza agendada e valida�
 ## Estado da implementação HTTP — 2026-11-29
 
 O endpoint `POST /api/v1/auth/sessions/close-others` foi implementado e exige sessão ativa e CSRF vinculado à sessão. `POST /api/v1/auth/logout` revoga a sessão atual. A validação/renovação de sessão é utilizada por `GET /api/v1/auth/me`. A integração de invalidação em eventos de mudança de senha/e-mail, bloqueio administrativo e encerramento de conta permanece pendente porque esses fluxos/estados ainda não existem nesta Feature. Auditoria, rotação/anti-reuso e limpeza agendada também continuam pendentes; testes ainda não executados.
+
+
+## Complemento aprovado — 2026-11-29 (estados administrativos da conta)
+
+A entidade User deverá persistir um estado administrativo:
+
+- `ACTIVE`: estado inicial de toda conta nova; permite autenticação e sessões.
+- `ADMIN_BLOCKED`: bloqueio administrativo; impede autenticação e invalida todas as sessões.
+- `DEACTIVATED`: conta desativada/encerrada; impede autenticação e invalida todas as sessões.
+
+Transições permitidas nesta entrega:
+
+- `ACTIVE -> ADMIN_BLOCKED`.
+- `ACTIVE -> DEACTIVATED`.
+- `ADMIN_BLOCKED -> ACTIVE` por desbloqueio autorizado; sessões antigas permanecem revogadas.
+- `ADMIN_BLOCKED -> DEACTIVATED`.
+- `DEACTIVATED` é terminal nesta entrega; não há reativação.
+
+A penalidade automática do ADR-0013 não altera o estado administrativo e não substitui bloqueio/desativação. O backend verifica o estado antes de criar sessão. A criação, validação de sessão e transição de estado são serializadas por lock transacional da linha User, evitando que uma sessão seja criada ou validada após o bloqueio/desativação ter sido confirmado.
+
+Atribuição de permissões administrativas para bloquear/desbloquear, justificativa obrigatória e registro de auditoria continuam pendentes de definição conforme os requisitos funcionais da seção 7.13; não serão presumidos nesta implementação.
