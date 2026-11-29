@@ -900,14 +900,14 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 
 ### 7.13. Bloqueio administrativo de contas
 
-- Administradores com permissão específica poderão bloquear temporária ou permanentemente contas de clientes e prestadores quando houver indícios ou confirmação de fraude, abuso, violação dos termos da plataforma ou risco relevante à segurança e à operação.
-- Toda ação de bloqueio deverá apresentar motivo e justificativa, identificar o administrador responsável e registrar data/hora em auditoria.
+- Os papéis `ADMIN` e `SUPER_ADMIN` poderão bloquear e desbloquear contas `CLIENT` e `PROVIDER`. Contas administrativas não poderão ser alvo desses endpoints nesta entrega. O bloqueio permanecerá ativo até desbloqueio explícito; não haverá expiração automática.
+- Toda ação de bloqueio ou desbloqueio exigirá justificativa não vazia (máximo de 1000 caracteres), identificará o administrador responsável e registrará ação, conta afetada e data/hora em auditoria.
 - O bloqueio deverá impedir a autenticação e novas operações da conta, além de invalidar suas sessões ativas.
 - O bloqueio não deverá excluir nem alterar automaticamente solicitações, propostas, contratações, pagamentos, ocorrências ou registros de auditoria existentes.
 - Obrigações e operações em andamento deverão permanecer registradas e poderão exigir tratamento administrativo específico, sem presumir cancelamento, culpa ou reembolso automático.
-- O desbloqueio deverá depender de autorização administrativa específica e registrar responsável, data/hora e justificativa. O estado `DEACTIVATED` não poderá ser reativado nesta entrega.
+- O desbloqueio deverá depender de autorização administrativa e registrar responsável, data/hora e justificativa. Somente contas em `ADMIN_BLOCKED` podem ser desbloqueadas; `DEACTIVATED` não poderá ser reativada nesta entrega.
 - O usuário deverá ser informado sobre o bloqueio e, quando apropriado, sobre os meios para solicitar revisão, sem revelar informações cuja divulgação possa comprometer uma investigação ou a segurança da plataforma.
-- As diferenças entre bloqueio temporário e permanente, critérios, níveis de autorização, prazos de revisão e efeitos operacionais serão detalhados na especificação técnica e nos termos da plataforma.
+- O bloqueio não altera nem exclui solicitações, propostas, contratações, pagamentos ou ocorrências existentes. A revisão/contestação de bloqueios permanece fora do escopo desta entrega.
 
 ### 7.14. Revisão de bloqueios administrativos
 
