@@ -87,7 +87,7 @@ O diagrama é conceitual e não substitui as regras de cardinalidade e integrida
 
 ## 5. Controle de tentativas de autenticação
 
-A política progressiva aprovada no ADR-0013 requer persistência no PostgreSQL do estado de contagem por chave de conta e por IP, de forma independente. A modelagem física ainda será definida na implementação; não há migration nem tabela implementada nesta etapa.
+A política progressiva aprovada no ADR-0013 requer persistência no PostgreSQL do estado de contagem por chave de conta e por IP, de forma independente. Os identificadores serão armazenados como versão + digest HMAC-SHA-256, nunca como e-mail/IP bruto. Conforme ADR-0018, a rotação admite uma chave ativa e uma anterior; consultas durante a compatibilidade derivam ambos os identificadores e a migração do estado antigo para a versão ativa ocorre atomicamente, preservando eventos e progressão. A chave anterior permanece disponível por pelo menos 24 horas após a rotação e até não haver registros que dependam dela. A modelagem física ainda será definida na implementação; não há migration nem tabela implementada nesta etapa.
 
 Campos conceituais a avaliar para AuthAttemptState:
 - Identificador interno e tipo da chave (ACCOUNT ou IP).
