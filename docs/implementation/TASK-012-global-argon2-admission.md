@@ -65,5 +65,5 @@ Aplicar o limite aprovado de quatro verificações Argon2id simultâneas, oito r
 
 - 2026-11-29: responsável aprovou a topologia global coordenada por PostgreSQL (opção 1).
 - 2026-11-29: PR #14 integrada pelo commit `c0844e61c4124326d1e898a9cd2a02b34c632c00`. A CI da PR e da main falhou no typecheck porque `query_timeout` não existe no tipo QueryConfig da versão instalada de pg; formatação e lint passaram.
-- 2026-11-29: correção do timeout baseada em `statement_timeout` do PostgreSQL preparada na branch `fix/TASK-012-post-merge-typecheck`. A primeira CI desta correção aprovou formatação, lint e typecheck, mas falhou em um teste unitário porque o mock não distinguia a consulta `set_config` das tentativas de lock. Mock corrigido para refletir as consultas reais; nova CI pendente.
+- 2026-11-29: correção do timeout baseada em `statement_timeout` do PostgreSQL preparada na branch `fix/TASK-012-post-merge-typecheck`. A primeira CI da correção aprovou formatação, lint e typecheck, mas falhou em um teste unitário porque o mock não distinguia a consulta `set_config` das tentativas de lock. O mock foi corrigido; CI #167 da PR #15 passou.
 - O teste de concorrência real e o teste de carga continuam pendentes.
