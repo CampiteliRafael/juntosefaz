@@ -167,7 +167,7 @@ describe('AuthIdentifierService', () => {
 
     expect(() => service.deriveForWrite('', 'ACCOUNT')).toThrow(TypeError);
     expect(() =>
-      service.deriveForWrite('value', 'OTHER' as 'ACCOUNT'),
+      service.deriveForWrite('value', 'OTHER' as never),
     ).toThrow(TypeError);
   });
 
