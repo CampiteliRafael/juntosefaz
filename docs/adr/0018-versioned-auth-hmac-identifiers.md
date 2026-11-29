@@ -51,3 +51,10 @@ O serviço de derivação HMAC com chave ativa/anterior, separação por finalid
 
 
 A TASK-016 adicionou persistência de digests versionados também para snapshots de `SecurityAlert`. A migração futura deverá mover/reconciliar estados, reatribuir eventos e atualizar snapshots de alertas antes de considerar a chave anterior sem dependências. A migration estrutural não executa essa rotação; a implementação transacional permanece pendente.
+
+
+## Complemento de implementação — 2026-11-29
+
+A branch da FEAT-003 agora contém `AuthAttemptTransactionService`: os locks são derivados por SHA-256 de um domínio fixo mais tipo, versão e digest HMAC; o identificador original nunca participa do lock. As chaves são deduplicadas e ordenadas numericamente antes da aquisição via `pg_advisory_xact_lock` dentro de uma transação Prisma. A operação de domínio só é chamada depois da aquisição de todos os locks; erro de banco interrompe a transação.
+
+O chamador deverá incluir simultaneamente os candidatos HMAC ativo/anterior para conta e IP. A reconciliação, migração de eventos/alertas e atualização dos estados ainda não estão integradas. Testes unitários foram adicionados, mas aguardam execução; a concorrência e o rollback precisam ser comprovados com PostgreSQL real antes de concluir a Task.
