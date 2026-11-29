@@ -12,6 +12,7 @@ import { createClientIpMiddleware } from './client-ip.middleware.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 import { SessionService } from './session.service.js';
+import { createInternalApiAuthMiddleware } from './internal-api-auth.middleware.js';
 
 const envPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -25,6 +26,13 @@ const testId = randomUUID();
 const email = `auth-http-${testId}@example.test`;
 const origin = 'http://localhost:3000';
 const hmacVersion = `http-test-${testId.slice(0, 8)}`;
+const internalApiSecret = randomBytes(32).toString('base64');
+
+async function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  headers.set('X-Internal-Api-Key', internalApiSecret);
+  return fetch(url, { ...init, headers });
+}
 
 function cookiePair(setCookie: string[], name: string): string {
   const cookie = setCookie.find((value) => value.startsWith(`${name}=`));
@@ -40,6 +48,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
   let app: INestApplication | undefined;
   let baseUrl: string;
   let originalDatabaseUrl: string | undefined;
+  let originalInternalApiSecret: string | undefined;
   const originalHmacEnvironment: Record<string, string | undefined> = {};
 
   beforeAll(async () => {
@@ -70,6 +79,8 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     }
 
     originalDatabaseUrl = process.env.DATABASE_URL;
+    originalInternalApiSecret = process.env.API_INTERNAL_SHARED_SECRET;
+    process.env.API_INTERNAL_SHARED_SECRET = internalApiSecret;
     process.env.DATABASE_URL = testDatabaseUrl;
     for (const key of [
       'AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION',
@@ -86,6 +97,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     delete process.env.AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64;
 
     app = await NestFactory.create(AppModule, { logger: false });
+    app.use(createInternalApiAuthMiddleware(internalApiSecret));
     app.use(createClientIpMiddleware([]));
     app.use(createAuthSecurityMiddleware([origin]));
     app.enableCors({
@@ -135,6 +147,11 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
+    if (originalInternalApiSecret === undefined) {
+      delete process.env.API_INTERNAL_SHARED_SECRET;
+    } else {
+      process.env.API_INTERNAL_SHARED_SECRET = originalInternalApiSecret;
+    }
     if (originalDatabaseUrl) {
       process.env.DATABASE_URL = originalDatabaseUrl;
     } else {
@@ -145,7 +162,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
   it(
     'registers, logs in, reads the session and logs out over HTTP',
     async () => {
-      const csrfResponse = await fetch(`${baseUrl}/auth/csrf`);
+      const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
       expect(csrfResponse.status).toBe(200);
       const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
       const preAuthCookie = cookiePair(
@@ -153,7 +170,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         'juntosefaz_csrf',
       );
 
-      const registrationResponse = await fetch(`${baseUrl}/auth/register`, {
+      const registrationResponse = await apiFetch(`${baseUrl}/auth/register`, {
         method: 'POST',
         headers: {
           Origin: origin,
@@ -174,7 +191,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       };
       expect(registration.user.emailVerifiedAt).toBeNull();
 
-      const loginResponse = await fetch(`${baseUrl}/auth/login`, {
+      const loginResponse = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
         headers: {
           Origin: origin,
@@ -210,7 +227,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       expect(csrfSetCookie).not.toContain('Domain=');
 
       const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
-      const csrfRefreshResponse = await fetch(`${baseUrl}/auth/csrf`, {
+      const csrfRefreshResponse = await apiFetch(`${baseUrl}/auth/csrf`, {
         headers: { Cookie: authenticatedCookie },
       });
       expect(csrfRefreshResponse.status).toBe(200);
@@ -225,7 +242,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         ),
       ).toBe(sessionCookie);
 
-      const secondLoginResponse = await fetch(`${baseUrl}/auth/login`, {
+      const secondLoginResponse = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
         headers: {
           Origin: origin,
@@ -241,7 +258,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         'juntosefaz_session',
       );
 
-      const meResponse = await fetch(`${baseUrl}/auth/me`, {
+      const meResponse = await apiFetch(`${baseUrl}/auth/me`, {
         headers: { Cookie: authenticatedCookie },
       });
       expect(meResponse.status).toBe(200);
@@ -253,7 +270,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         email,
       });
 
-      const forgedCsrfResponse = await fetch(`${baseUrl}/auth/logout`, {
+      const forgedCsrfResponse = await apiFetch(`${baseUrl}/auth/logout`, {
         method: 'POST',
         headers: {
           Origin: origin,
@@ -263,7 +280,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       });
       expect(forgedCsrfResponse.status).toBe(403);
 
-      const closeOthersResponse = await fetch(
+      const closeOthersResponse = await apiFetch(
         `${baseUrl}/auth/sessions/close-others`,
         {
           method: 'POST',
@@ -279,12 +296,12 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         closedCount: 1,
       });
 
-      const closedSessionResponse = await fetch(`${baseUrl}/auth/me`, {
+      const closedSessionResponse = await apiFetch(`${baseUrl}/auth/me`, {
         headers: { Cookie: secondSessionCookie },
       });
       expect(closedSessionResponse.status).toBe(401);
 
-      const logoutResponse = await fetch(`${baseUrl}/auth/logout`, {
+      const logoutResponse = await apiFetch(`${baseUrl}/auth/logout`, {
         method: 'POST',
         headers: {
           Origin: origin,
@@ -295,7 +312,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       expect(logoutResponse.status).toBe(200);
       await expect(logoutResponse.json()).resolves.toEqual({ success: true });
 
-      const afterLogout = await fetch(`${baseUrl}/auth/me`, {
+      const afterLogout = await apiFetch(`${baseUrl}/auth/me`, {
         headers: { Cookie: sessionCookie },
       });
       expect(afterLogout.status).toBe(401);
@@ -346,13 +363,13 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       let targetSession: Awaited<ReturnType<SessionService['create']>> | undefined;
       try {
         targetSession = await sessions.create(target.id);
-        const csrfResponse = await fetch(`${baseUrl}/auth/csrf`);
+        const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
         const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
         const preAuthCookie = cookiePair(
           csrfResponse.headers.getSetCookie(),
           'juntosefaz_csrf',
         );
-        const loginResponse = await fetch(`${baseUrl}/auth/login`, {
+        const loginResponse = await apiFetch(`${baseUrl}/auth/login`, {
           method: 'POST',
           headers: {
             Origin: origin,
@@ -372,7 +389,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
         const csrfToken = cookieValue(csrfCookie);
 
-        const blockResponse = await fetch(
+        const blockResponse = await apiFetch(
           `${baseUrl}/admin/accounts/${target.id}/block`,
           {
             method: 'POST',
@@ -394,7 +411,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           sessions.validateAndTouch(targetSession.cookieValue),
         ).resolves.toBeNull();
 
-        const blockedLogin = await fetch(`${baseUrl}/auth/login`, {
+        const blockedLogin = await apiFetch(`${baseUrl}/auth/login`, {
           method: 'POST',
           headers: {
             Origin: origin,
@@ -409,7 +426,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         });
         expect(blockedLogin.status).toBe(401);
 
-        const unblockResponse = await fetch(
+        const unblockResponse = await apiFetch(
           `${baseUrl}/admin/accounts/${target.id}/unblock`,
           {
             method: 'POST',
@@ -431,7 +448,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           sessions.validateAndTouch(targetSession.cookieValue),
         ).resolves.toBeNull();
 
-        const superAdminLogin = await fetch(`${baseUrl}/auth/login`, {
+        const superAdminLogin = await apiFetch(`${baseUrl}/auth/login`, {
           method: 'POST',
           headers: {
             Origin: origin,
@@ -457,7 +474,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         const superAdminCookie = `${superAdminSessionCookie}; ${superAdminCsrfCookie}`;
         const superAdminCsrf = cookieValue(superAdminCsrfCookie);
 
-        const superAdminBlock = await fetch(
+        const superAdminBlock = await apiFetch(
           `${baseUrl}/admin/accounts/${target.id}/block`,
           {
             method: 'POST',
@@ -472,7 +489,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         );
         expect(superAdminBlock.status).toBe(200);
 
-        const superAdminUnblock = await fetch(
+        const superAdminUnblock = await apiFetch(
           `${baseUrl}/admin/accounts/${target.id}/unblock`,
           {
             method: 'POST',
@@ -511,7 +528,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           otherAdmin.id,
         ]);
 
-        const cannotBlockAdmin = await fetch(
+        const cannotBlockAdmin = await apiFetch(
           `${baseUrl}/admin/accounts/${otherAdmin.id}/block`,
           {
             method: 'POST',
@@ -548,7 +565,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
   it(
     'rejects state-changing requests without an allowed Origin and CSRF token',
     async () => {
-      const response = await fetch(`${baseUrl}/auth/logout`, {
+      const response = await apiFetch(`${baseUrl}/auth/logout`, {
         method: 'POST',
         headers: {
           Origin: 'https://attacker.example',
@@ -557,7 +574,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       });
       expect(response.status).toBe(403);
 
-      const mismatchedCsrfResponse = await fetch(
+      const mismatchedCsrfResponse = await apiFetch(
         `${baseUrl}/auth/logout`,
         {
           method: 'POST',
