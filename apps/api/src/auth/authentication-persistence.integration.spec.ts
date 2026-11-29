@@ -295,6 +295,63 @@ describe.skipIf(!testDatabaseUrl)(
       expect(persistedEvents).toHaveLength(12);
     });
 
+
+    it('serializes concurrent failures against the same account and IP state', async () => {
+      if (!prisma || !attemptStateService) {
+        throw new Error('Integration setup did not run.');
+      }
+
+      const identities = [
+        {
+          identifierType: 'ACCOUNT' as const,
+          candidates: {
+            active: { version: 'v-concurrent', digest: '3'.repeat(64) },
+          },
+        },
+        {
+          identifierType: 'IP' as const,
+          candidates: {
+            active: { version: 'v-concurrent', digest: '4'.repeat(64) },
+          },
+        },
+      ];
+      const now = new Date();
+      const results = await Promise.all(
+        Array.from({ length: 5 }, () =>
+          attemptStateService.recordInvalidAttempt(
+            identities,
+            randomUUID(),
+            now,
+          ),
+        ),
+      );
+
+      expect(results.filter((result) => result.penaltyActive)).toHaveLength(1);
+
+      const states = await prisma.authAttemptState.findMany({
+        where: {
+          identifierVersion: 'v-concurrent',
+          identifierDigest: { in: ['3'.repeat(64), '4'.repeat(64)] },
+        },
+      });
+      stateIds.push(...states.map((state) => state.id));
+      const events = await prisma.authAttemptEvent.findMany({
+        where: { stateId: { in: states.map((state) => state.id) } },
+      });
+      eventIds.push(...events.map((event) => event.id));
+      const alerts = await prisma.securityAlert.findMany({
+        where: {
+          identifierVersion: 'v-concurrent',
+          identifierDigest: { in: ['3'.repeat(64), '4'.repeat(64)] },
+        },
+      });
+      alertIds.push(...alerts.map((alert) => alert.id));
+
+      expect(states).toHaveLength(2);
+      expect(events).toHaveLength(10);
+      expect(alerts).toHaveLength(2);
+    });
+
     it('makes alert creation idempotent for a triggering event and alert type', async () => {
       if (!prisma) throw new Error('Integration setup did not run.');
 
