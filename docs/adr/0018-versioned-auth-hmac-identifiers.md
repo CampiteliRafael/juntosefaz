@@ -1,0 +1,41 @@
+# ADR-0018 — Versionamento e rotação de chaves HMAC para identificadores de autenticação
+
+- **Estado:** Accepted
+- **Data:** 2026-11-29
+- **Relacionadas:** ADR-0013, ADR-0016, ADR-0017
+
+## Contexto
+
+A proteção progressiva de autenticação utiliza HMAC-SHA-256 para derivar identificadores de conta e endereço IP, sem persistir os valores originais. Como o segredo pode precisar ser substituído, os registros persistidos precisam continuar localizáveis durante a transição. Trocar a chave de forma imediata faria os mesmos identificadores produzirem digests diferentes e poderia reiniciar silenciosamente contadores, níveis de progressão ou penalidades ainda vigentes.
+
+## Decisão
+
+Adotar identificadores versionados e uma rotação com **uma chave ativa e, no máximo, uma chave anterior**:
+
+1. Cada chave possui um identificador público de versão, distinto do segredo. A versão acompanha cada digest persistido.
+2. O segredo raiz de cada versão permanece fora do banco e do repositório. A partir dele são derivadas chaves distintas por finalidade (conta e IP), com separação explícita de domínio. O digest do identificador é produzido por HMAC-SHA-256 sobre o valor canônico.
+3. A chave ativa é usada para novas gravações. Durante a janela de compatibilidade, a chave anterior é usada somente para localizar registros ainda não migrados.
+4. Para cada consulta, a aplicação deriva o identificador com a chave ativa e, se configurada, com a chave anterior. A leitura e a migração do estado anterior para o identificador ativo devem ocorrer atomicamente no PostgreSQL, sob coordenação/lock que serialize operações concorrentes para o mesmo identificador lógico.
+5. A migração deve preservar integralmente eventos, contadores, nível de progressão, última falha, penalidade ativa e qualquer estado de cadência associado. Após a migração, novas gravações ocorrem somente sob a versão ativa.
+6. Se forem encontrados registros nas duas versões, a reconciliação deverá preservar todos os eventos e o estado mais restritivo sem duplicar falhas. Se não for possível reconciliar de forma inequívoca, a operação falha de forma fechada; nunca descarta ou reinicia estado para permitir autenticação.
+7. Todas as instâncias da API devem operar com o mesmo par de versões/chaves durante uma rotação. Uma instância sem uma chave necessária não pode ignorar o estado correspondente nem gravar silenciosamente sob uma versão divergente.
+8. A chave anterior deverá permanecer disponível por **pelo menos 24 horas após a ativação da nova chave** e por mais tempo enquanto houver registros persistidos que ainda dependam dela. A remoção só é permitida após o prazo mínimo e a confirmação de que não há registros remanescentes associados à versão anterior.
+9. Não iniciar uma segunda rotação enquanto a versão anterior ainda estiver em uso. A rotação é operacionalmente coordenada; não se admite convivência de instâncias que gravem sob versões ativas divergentes.
+10. Ausência de chave necessária, configuração inconsistente, falha de consulta/migração ou indisponibilidade do PostgreSQL resultam em fail-closed, conforme ADR-0013.
+
+## Consequências
+
+- A rotação não reinicia nem enfraquece a progressão de autenticação.
+- O banco armazena apenas versão e digest HMAC, nunca o e-mail/IP original nem o segredo.
+- A migração exige transação e coordenação concorrente no PostgreSQL.
+- O período de 24 horas é um mínimo, não uma autorização para remover a chave enquanto houver registros antigos.
+- A operação de rotação precisa ser documentada e executada de forma coordenada entre todas as instâncias.
+- A implementação deverá testar concorrência, migração idempotente, coexistência de registros nas duas versões, ausência de chaves e falhas de banco.
+
+## Fora do escopo desta decisão
+
+Esta ADR não define a normalização canônica de IPv4/IPv6, a política geral de retenção/limpeza dos estados de autenticação, nem os limites específicos de verificação de e-mail e recuperação de senha. Esses itens continuam sujeitos a especificação própria. A ADR também não aprova o início do fluxo de login ou a implementação do atraso progressivo do ADR-0016.
+
+## Revisão
+
+Revisar esta decisão se a operação exigir mais de uma versão anterior simultânea, se o volume de estados tornar a migração síncrona inadequada ou se evidências de segurança/produção justificarem outro mecanismo. Qualquer mudança deverá preservar a semântica de progressão aprovada no ADR-0013.
