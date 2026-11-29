@@ -50,7 +50,7 @@ describe('createClientIpMiddleware', () => {
     expect(next).toHaveBeenCalledWith();
   });
 
-  it('fails the request with a generic 400 for malformed trusted headers', () => {
+  it('returns a generic 400 for malformed trusted headers', () => {
     const request = createRequest('10.0.0.5', {
       'x-forwarded-for': 'unknown',
     });
