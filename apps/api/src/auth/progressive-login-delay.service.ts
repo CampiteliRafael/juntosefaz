@@ -8,7 +8,8 @@ const MAX_PENDING_RESPONSES = 32;
 const MAX_DELAY_MS = 2_000;
 const MAX_WAIT_MS = 3_000;
 
-export class LoginDelayCapacityExceededError extends ServiceUnavailableException {
+export class LoginDelayCapacityExceededError extends
+  ServiceUnavailableException {
   constructor() {
     super('Authentication is temporarily unavailable.');
     this.name = 'LoginDelayCapacityExceededError';
