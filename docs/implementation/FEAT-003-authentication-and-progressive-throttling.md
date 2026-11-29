@@ -66,7 +66,8 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - Implementar e testar a migração HMAC atômica/concorrente e a permanência da chave anterior até não existirem registros dependentes dela (ADR-0018).
 - O comportamento fail-closed em indisponibilidade do PostgreSQL foi aprovado; definir e testar timeouts/latência e limpeza dos estados antigos.
 - Os limites de verificação de e-mail e recuperação de senha (3/h por conta e 10/h por IP) ficam sem endpoints consumidores enquanto os fluxos permanecerem desativados. Não criar rotas de solicitação/reenvio nesta Feature; a ativação futura exigirá aprovação.
-- Definir modelagem física, índices, migrations e estratégia de concorrência.
+- A modelagem física e migration de Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert foram adicionadas na TASK-016; validação Prisma/PostgreSQL e testes de integração ainda estão pendentes.
+- Definir/implementar coordenação transacional PostgreSQL e locks ordenados para operações concorrentes de conta/IP e migração HMAC.
 - Definir observabilidade/auditoria sem registrar credenciais ou identificadores brutos desnecessários.
 - Avaliar falsos positivos e risco de DoS contra contas e redes compartilhadas.
 
