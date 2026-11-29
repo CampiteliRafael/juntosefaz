@@ -130,3 +130,12 @@ Para cada identidade, o serviço:
 Foi adicionado cenário de integração PostgreSQL para verificar o primeiro limiar (5 falhas), a duração de 1 minuto, a não extensão da penalidade e o atraso de 250 ms somente na falha seguinte durante penalidade. O teste também verifica dois estados, dois alertas e os 12 eventos esperados. Cenários adicionais cobrem cinco falhas simultâneas serializadas pelo lock e reconciliação entre versões HMAC com estado duplicado, eventos e alertas preservados.
 
 **Limites atuais:** os testes ainda não foram executados. O serviço ainda não registra eventos SUCCESS e não está integrado ao login, Argon2id e atraso HTTP. A migração foi implementada no caminho de consulta, mas ainda precisa de testes dedicados para coexistência de versões, concorrência entre pools e falhas/rollback. A rotina de limpeza e o processo operacional de rotação da chave anterior continuam pendentes.
+
+
+## Progresso — ciclo de vida de sessões — 2026-11-29
+
+Foi criado e registrado/exportado o `SessionService`. Ele gera identificadores opacos aleatórios para cookie e CSRF, persiste somente hashes SHA-256, cria sessões com 30 minutos de inatividade e 24 horas absolutas, valida e renova a expiração ociosa sem ultrapassar o limite absoluto, verifica CSRF em tempo constante, invalida a sessão atual no logout, encerra outras sessões preservando a atual e permite revogação em lote por evento de segurança.
+
+Foram adicionados cenários de integração PostgreSQL para criação e hashes, CSRF correto/incorreto, renovação de inatividade, encerramento de outras sessões, logout e limite absoluto com revogação por expiração.
+
+**Limites:** os testes ainda não foram executados. O serviço não está conectado a endpoints HTTP, cookies, middleware de autenticação/CSRF ou aos eventos de mudança de senha/e-mail/bloqueio. Auditoria, rotação/anti-reuso e limpeza agendada permanecem pendentes.
