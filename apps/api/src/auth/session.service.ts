@@ -62,37 +62,23 @@ export class SessionService {
 
     const tokenHash = hashSecret(cookieValue);
     return this.prisma.$transaction(async (transaction) => {
-      const update = await transaction.session.updateMany({
-        where: {
-          tokenHash,
-          revokedAt: null,
-          idleExpiresAt: { gt: now },
-          absoluteExpiresAt: { gt: now },
-        },
-        data: {
-          lastSeenAt: now,
-          idleExpiresAt: new Date(
-            Math.min(
-              now.getTime() + IDLE_TIMEOUT_MS,
-              (await transaction.session.findUniqueOrThrow({
-                where: { tokenHash },
-                select: { absoluteExpiresAt: true },
-              })).absoluteExpiresAt.getTime(),
-            ),
-          ),
+      const current = await transaction.session.findUnique({
+        where: { tokenHash },
+        select: {
+          id: true,
+          absoluteExpiresAt: true,
+          idleExpiresAt: true,
+          revokedAt: true,
         },
       });
 
-      if (update.count !== 1) {
+      if (!current || current.revokedAt) return null;
+      if (
+        current.idleExpiresAt <= now ||
+        current.absoluteExpiresAt <= now
+      ) {
         await transaction.session.updateMany({
-          where: {
-            tokenHash,
-            revokedAt: null,
-            OR: [
-              { idleExpiresAt: { lte: now } },
-              { absoluteExpiresAt: { lte: now } },
-            ],
-          },
+          where: { id: current.id, revokedAt: null },
           data: {
             revokedAt: now,
             revocationReason: 'SESSION_EXPIRED',
@@ -101,9 +87,26 @@ export class SessionService {
         return null;
       }
 
+      const idleExpiresAt = new Date(
+        Math.min(
+          now.getTime() + IDLE_TIMEOUT_MS,
+          current.absoluteExpiresAt.getTime(),
+        ),
+      );
+      const update = await transaction.session.updateMany({
+        where: {
+          id: current.id,
+          revokedAt: null,
+          idleExpiresAt: { gt: now },
+          absoluteExpiresAt: { gt: now },
+        },
+        data: { lastSeenAt: now, idleExpiresAt },
+      });
+      if (update.count !== 1) return null;
+
       return transaction.session.findFirst({
         where: {
-          tokenHash,
+          id: current.id,
           revokedAt: null,
           idleExpiresAt: { gt: now },
           absoluteExpiresAt: { gt: now },
@@ -112,7 +115,11 @@ export class SessionService {
     });
   }
 
-  async verifyCsrfToken(sessionId: string, csrfToken: string): Promise<boolean> {
+  async verifyCsrfToken(
+    sessionId: string,
+    csrfToken: string,
+    now = new Date(),
+  ): Promise<boolean> {
     if (
       typeof sessionId !== 'string' ||
       sessionId.length === 0 ||
@@ -126,8 +133,8 @@ export class SessionService {
       where: {
         id: sessionId,
         revokedAt: null,
-        idleExpiresAt: { gt: new Date() },
-        absoluteExpiresAt: { gt: new Date() },
+        idleExpiresAt: { gt: now },
+        absoluteExpiresAt: { gt: now },
       },
       select: { csrfTokenHash: true },
     });
