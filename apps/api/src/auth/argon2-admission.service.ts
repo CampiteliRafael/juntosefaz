@@ -31,7 +31,7 @@ export class Argon2AdmissionUnavailableError extends Error {
 @Injectable()
 export class Argon2AdmissionService implements OnModuleDestroy {
   private readonly pool: Pool;
-  private pendingConnections = 0;
+  private checkedOutConnections = 0;
 
   constructor(pool?: Pool) {
     const connectionString = process.env.DATABASE_URL;
@@ -58,35 +58,36 @@ export class Argon2AdmissionService implements OnModuleDestroy {
     let discardClient = false;
 
     try {
-      activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS);
-      if (activeLock === undefined) {
-        queueLock = await this.tryAnyLock(client, QUEUE_LOCKS);
-        if (queueLock === undefined) {
-          throw new Argon2AdmissionUnavailableError();
-        }
-
-        const deadline = Date.now() + MAX_WAIT_MS;
-        while (Date.now() < deadline) {
-          await new Promise((resolve) =>
-            setTimeout(resolve, POLL_INTERVAL_MS),
-          );
-          activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS);
-          if (activeLock !== undefined) break;
-        }
-
+      try {
+        activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS);
         if (activeLock === undefined) {
-          throw new Argon2AdmissionUnavailableError();
-        }
+          queueLock = await this.tryAnyLock(client, QUEUE_LOCKS);
+          if (queueLock === undefined) {
+            throw new Argon2AdmissionUnavailableError();
+          }
 
-        await this.unlock(client, queueLock);
-        queueLock = undefined;
+          const deadline = Date.now() + MAX_WAIT_MS;
+          while (Date.now() < deadline) {
+            await new Promise((resolve) =>
+              setTimeout(resolve, POLL_INTERVAL_MS),
+            );
+            activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS);
+            if (activeLock !== undefined) break;
+          }
+
+          if (activeLock === undefined) {
+            throw new Argon2AdmissionUnavailableError();
+          }
+
+          await this.unlock(client, queueLock);
+          queueLock = undefined;
+        }
+      } catch {
+        discardClient = true;
+        throw new Argon2AdmissionUnavailableError();
       }
 
       return await operation();
-    } catch (error) {
-      if (error instanceof Argon2AdmissionUnavailableError) throw error;
-      if (client.connection?.stream?.destroyed) discardClient = true;
-      throw new Argon2AdmissionUnavailableError();
     } finally {
       try {
         if (queueLock !== undefined) await this.unlock(client, queueLock);
@@ -95,20 +96,20 @@ export class Argon2AdmissionService implements OnModuleDestroy {
         discardClient = true;
       }
       client.release(discardClient);
+      this.checkedOutConnections -= 1;
     }
   }
 
   private async acquireClient(): Promise<PoolClient> {
-    if (this.pendingConnections >= MAX_CONNECTIONS) {
+    if (this.checkedOutConnections >= MAX_CONNECTIONS) {
       throw new Argon2AdmissionUnavailableError();
     }
-    this.pendingConnections += 1;
+    this.checkedOutConnections += 1;
     try {
       return await this.pool.connect();
     } catch {
+      this.checkedOutConnections -= 1;
       throw new Argon2AdmissionUnavailableError();
-    } finally {
-      this.pendingConnections -= 1;
     }
   }
 
