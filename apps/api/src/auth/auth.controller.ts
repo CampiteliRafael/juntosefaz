@@ -11,7 +11,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
-import type { Request, Response } from 'express';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
 import { CSRF_COOKIE_NAME } from './auth-security.middleware.js';
@@ -19,7 +19,30 @@ import { SessionService } from './session.service.js';
 
 const SESSION_COOKIE_NAME = 'juntosefaz_session';
 
-function readCookie(request: Request, name: string): string | null {
+type AuthRequest = IncomingMessage & {
+  clientIp?: string;
+  protocol?: string;
+};
+
+type AuthResponse = ServerResponse & {
+  cookie(
+    name: string,
+    value: string,
+    options: {
+      httpOnly: boolean;
+      secure: boolean;
+      sameSite: 'lax';
+      path: string;
+      maxAge?: number;
+    },
+  ): void;
+  clearCookie(
+    name: string,
+    options: { httpOnly: boolean; secure: boolean; sameSite: 'lax'; path: string },
+  ): void;
+};
+
+function readCookie(request: AuthRequest, name: string): string | null {
   const header = request.headers.cookie;
   if (!header) return null;
   for (const item of header.split(';')) {
@@ -31,7 +54,7 @@ function readCookie(request: Request, name: string): string | null {
   return null;
 }
 
-function cookieOptions(request: Request, httpOnly: boolean) {
+function cookieOptions(request: AuthRequest, httpOnly: boolean) {
   return {
     httpOnly,
     secure: process.env.NODE_ENV === 'production' || request.protocol === 'https',
@@ -50,8 +73,8 @@ export class AuthController {
 
   @Get('csrf')
   async issueCsrfToken(
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
+    @Req() request: AuthRequest,
+    @Res({ passthrough: true }) response: AuthResponse,
   ) {
     const sessionCookie = readCookie(request, SESSION_COOKIE_NAME);
     const activeSession = sessionCookie
@@ -72,8 +95,8 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async login(
     @Body() body: { email?: unknown; password?: unknown },
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
+    @Req() request: AuthRequest,
+    @Res({ passthrough: true }) response: AuthResponse,
   ) {
     const abortController = new AbortController();
     const onClose = () => {
@@ -102,8 +125,8 @@ export class AuthController {
 
   @Get('me')
   async currentUser(
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
+    @Req() request: AuthRequest,
+    @Res({ passthrough: true }) response: AuthResponse,
   ) {
     const sessionCookie = readCookie(request, SESSION_COOKIE_NAME);
     if (!sessionCookie) throw new UnauthorizedException('Authentication required.');
@@ -131,7 +154,7 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+  async logout(@Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthResponse) {
     const session = await this.requireSession(request);
     const csrfToken = request.headers['x-csrf-token'];
     const token = Array.isArray(csrfToken) ? csrfToken[0] : csrfToken;
@@ -145,7 +168,7 @@ export class AuthController {
 
   @Post('sessions/close-others')
   @HttpCode(HttpStatus.OK)
-  async closeOtherSessions(@Req() request: Request) {
+  async closeOtherSessions(@Req() request: AuthRequest) {
     const session = await this.requireSession(request);
     const csrfToken = request.headers['x-csrf-token'];
     const token = Array.isArray(csrfToken) ? csrfToken[0] : csrfToken;
@@ -159,7 +182,7 @@ export class AuthController {
     return { closedCount };
   }
 
-  private async requireSession(request: Request) {
+  private async requireSession(request: AuthRequest) {
     const sessionCookie = readCookie(request, SESSION_COOKIE_NAME);
     if (!sessionCookie) throw new UnauthorizedException('Authentication required.');
     const session = await this.sessions.validateAndTouch(sessionCookie);
@@ -167,7 +190,7 @@ export class AuthController {
     return session;
   }
 
-  private clearCookies(request: Request, response: Response): void {
+  private clearCookies(request: AuthRequest, response: AuthResponse): void {
     response.clearCookie(SESSION_COOKIE_NAME, cookieOptions(request, true));
     response.clearCookie(CSRF_COOKIE_NAME, cookieOptions(request, false));
   }
