@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-  > **Status:** FEAT-001 concluída. FEAT-002 (fundação da persistência) com implementação e validação técnica concluídas; PR de consolidação documental em revisão. TASK-005 a TASK-008 concluídas: PostgreSQL local com volume persistente, Prisma 7.10.1, healthcheck HTTP via consulta real e integração PostgreSQL automatizada na CI. FEAT-003 permanece em andamento: TASK-009 Argon2id, TASK-010 persistência de contas/perfis e TASK-011 tokens de verificação de e-mail concluídas e validadas. CI #151 aprovou instalação frozen, migrations PostgreSQL, Prisma Client, formatação, lint, typecheck, 33 testes em 9 arquivos e builds Web/API no SHA da PR #11.
+  > **Status:** FEAT-001 e FEAT-002 concluídas; a FEAT-002 foi encerrada documentalmente após a integração da PR #12. TASK-005 a TASK-008 concluídas: PostgreSQL local com volume persistente, Prisma 7.10.1, healthcheck HTTP via consulta real e integração PostgreSQL automatizada na CI. FEAT-003 permanece em andamento: TASK-009 Argon2id, TASK-010 persistência de contas/perfis e TASK-011 tokens de verificação de e-mail concluídas e validadas. As decisões técnicas complementares de proteção de autenticação foram aprovadas em 2026-11-29 e estão documentadas nos ADRs 0013 e 0016; ainda não foram implementadas nem testadas.
 
 ## 1. Visão do produto
 
