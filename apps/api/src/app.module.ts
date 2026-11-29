@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { Argon2AdmissionService } from './auth/argon2-admission.service.js';
 import { AuthIdentifierService } from './auth/auth-identifier.service.js';
+import { AuthAttemptTransactionService } from './auth/auth-attempt-transaction.service.js';
 import { PasswordHasherService } from './auth/password-hasher.service.js';
 import { ProgressiveLoginDelayService } from './auth/progressive-login-delay.service.js';
 import { DatabaseHealthController } from './health/database-health.controller.js';
@@ -19,6 +20,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     },
     PasswordHasherService,
     AuthIdentifierService,
+    AuthAttemptTransactionService,
     ProgressiveLoginDelayService,
     UserProfileService,
     EmailVerificationService,
@@ -28,6 +30,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     Argon2AdmissionService,
     PasswordHasherService,
     AuthIdentifierService,
+    AuthAttemptTransactionService,
     ProgressiveLoginDelayService,
     UserProfileService,
     EmailVerificationService,
