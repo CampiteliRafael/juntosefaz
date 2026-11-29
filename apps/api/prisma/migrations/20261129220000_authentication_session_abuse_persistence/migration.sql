@@ -64,7 +64,7 @@ CREATE TABLE "auth_attempt_states" (
 CREATE TABLE "auth_attempt_events" (
   "id" UUID NOT NULL,
   "attempt_id" UUID NOT NULL,
-  "state_id" UUID,
+  "state_id" UUID NOT NULL,
   "outcome" "AuthAttemptOutcome" NOT NULL,
   "occurred_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "auth_attempt_events_pkey" PRIMARY KEY ("id")
@@ -143,7 +143,3 @@ ALTER TABLE "sessions"
   FOREIGN KEY ("user_id") REFERENCES "users"("id")
   ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE "auth_attempt_events"
-  ADD CONSTRAINT "auth_attempt_events_state_id_fkey"
-  FOREIGN KEY ("state_id") REFERENCES "auth_attempt_states"("id")
-  ON DELETE SET NULL ON UPDATE CASCADE;
