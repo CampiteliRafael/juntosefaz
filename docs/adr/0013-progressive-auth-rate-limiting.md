@@ -106,12 +106,12 @@ Esta exceção não se aplica a bloqueios administrativos. Bloqueio administrati
 - Não revelar se a conta existe, qual chave acionou a penalidade, o nível de progressão ou os limites internos. Manter respostas públicas genéricas e coerentes para credenciais inválidas.
 - Usar transações/atualizações atômicas no PostgreSQL para evitar que requisições concorrentes ultrapassem limiares ou apliquem progressões inconsistentes.
 - Proteger identificadores de conta e origem com HMAC ou mecanismo equivalente com segredo fora do banco; não usar hash simples de e-mail como proteção contra enumeração offline.
-- Normalizar e-mail de forma consistente antes de derivar a chave. Definir tratamento de IPv4/IPv6, incluindo eventual agrupamento de prefixos, na especificação técnica.
+- Normalizar e-mail de forma consistente antes de derivar a chave. A normalização IPv4/IPv6 aprovada está descrita no complemento técnico de 2026-11-29; não há agrupamento por prefixo.
 - Confiar em cabeçalhos Forwarded/X-Forwarded-For somente quando a requisição vier de proxy explicitamente confiável e configurado. Caso contrário, usar o endereço remoto observado pelo servidor.
 - Não registrar senhas, tokens, cookies ou valores brutos desnecessários de identificadores nos logs e eventos de auditoria.
-- Definir retenção, limpeza de estados expirados, rotação do segredo HMAC e comportamento em indisponibilidade do armazenamento antes da implementação.
-- Aplicar controles específicos também às rotas de verificação de e-mail e recuperação de senha; os limiares desses fluxos não são definidos por esta sequência de login.
-- O rate limiting geral aprovado (100 requisições/minuto/IP) permanece independente. A proteção de admissão para login e o limite de concorrência/custo Argon2id precisam ser calibrados e documentados antes da implementação.
+- A retenção/limpeza e a rotação/versionamento HMAC foram definidos nos complementos aprovados de 2026-11-29; a implementação e os testes permanecem pendentes.
+- Aplicar os limites específicos aprovados para verificação de e-mail e recuperação de senha (3/h por conta e 10/h por IP), independentes da sequência de login.
+- O rate limiting geral aprovado (100 requisições/minuto/IP) permanece independente. A admissão Argon2id inicial está definida no ADR-0017; validação de carga e calibração em runtime representativo permanecem pendentes.
 
 ### Alertas — política separada
 
