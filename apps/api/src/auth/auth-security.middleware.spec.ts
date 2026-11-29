@@ -11,7 +11,7 @@ function invoke(
     method?: string;
     origin?: string;
     cookie?: string;
-    csrfHeader?: string;
+    csrfHeader?: string | string[];
   } = {},
 ) {
   const next = vi.fn();
@@ -115,6 +115,18 @@ describe('auth security middleware', () => {
         cookie:
           'juntosefaz_csrf=first-token; juntosefaz_csrf=second-token',
         csrfHeader: 'first-token',
+      },
+    );
+    expect(next.mock.calls[0]?.[0]).toBeInstanceOf(ForbiddenException);
+  });
+
+  it('rejects duplicate CSRF header values as ambiguous', () => {
+    const next = invoke(
+      createAuthSecurityMiddleware(['https://app.example.test']),
+      {
+        origin: 'https://app.example.test',
+        cookie: 'juntosefaz_csrf=token',
+        csrfHeader: ['token', 'attacker-token'],
       },
     );
     expect(next.mock.calls[0]?.[0]).toBeInstanceOf(ForbiddenException);
