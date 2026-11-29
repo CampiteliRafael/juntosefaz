@@ -78,6 +78,7 @@ export class SessionService {
         where: { tokenHash },
         select: {
           id: true,
+          userId: true,
           absoluteExpiresAt: true,
           idleExpiresAt: true,
           revokedAt: true,
