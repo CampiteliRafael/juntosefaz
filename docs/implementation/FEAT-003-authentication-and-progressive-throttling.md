@@ -97,7 +97,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - Especificação documental consolidada em 2026-11-29.
 - Não há implementação, migration ou teste funcional nesta etapa.
 - ADR-0016 aprovada (`Accepted`) após definição da capacidade de respostas em espera, timeout, saturação, cancelamento e liberação de recursos.
-- Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, IP exato, HMAC-SHA-256 e fail-closed para PostgreSQL. ADR-0016 está Accepted; capacidade e ciclo de vida das respostas foram definidos, mas ainda não implementados nem testados. Nenhum comportamento foi implementado nesta atualização.
+- Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, capacidade de 32 respostas em atraso por instância e timeout de 3 segundos, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, normalização IPv4/IPv6, proxy confiável, HMAC-SHA-256, retenção/limpeza e limites próprios de verificação/recuperação. Nenhum desses comportamentos complementares foi implementado nesta atualização.
 
 
 ## Progresso da implementação — 2026-11-29
