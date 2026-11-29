@@ -152,6 +152,7 @@ A branch de trabalho deve ser criada a partir da referência atualizada da base.
   - [TASK-013 — Derivação HMAC versionada para identificadores de autenticação](./TASK-013-versioned-auth-hmac-identifiers.md) — IN_PROGRESS.
   - [TASK-014 — Capacidade limitada para atraso progressivo de respostas de login](./TASK-014-bounded-progressive-login-response-delay.md) — IN_PROGRESS.
   - [TASK-015 — Resolução segura do IP do cliente atrás de proxies confiáveis](./TASK-015-trusted-proxy-client-ip-resolution.md) — IN_PROGRESS.
+  - [TASK-016 — Modelagem e persistência de sessões e proteção contra abuso](./TASK-016-authentication-session-abuse-persistence.md) — IN_PROGRESS.
 
 - [FEAT-001 — Esqueleto inicial da aplicação](./FEAT-001-initial-application-skeleton.md) — DONE.
 - [FEAT-002 — Fundação da persistência](./FEAT-002-persistence-foundation.md) — DONE.
