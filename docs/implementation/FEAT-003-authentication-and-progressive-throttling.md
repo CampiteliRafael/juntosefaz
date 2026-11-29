@@ -14,7 +14,7 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
 
 ## Implementação em andamento
 
-A TASK-012 integrou à `main` o gate global de verificação Argon2id por locks consultivos de sessão PostgreSQL, com quatro slots globais e oito slots de espera. A correção final de formatação está no commit `87168926a0b385e16e59b52e38ddabd2d90bebce`; a CI da main #46307471756 passou. Teste de concorrência real entre instâncias e teste de carga permanecem pendentes; nenhum fluxo de login foi implementado.
+A TASK-012 integrou à `main` o gate global de verificação Argon2id por locks consultivos de sessão PostgreSQL, com quatro slots globais e oito slots de espera. As PRs #14–#17 foram integradas; o responsável confirmou que `pnpm check` local e a CI passaram. Uma suíte complementar de integração PostgreSQL está sendo adicionada na branch `test/TASK-012-postgres-global-admission-integration` para validar concorrência entre instâncias/pools independentes, capacidade de fila e timeout de dois segundos. O teste de carga no runtime oficial permanece pendente. Nenhum fluxo de login foi implementado.
 
 ## Decisões aprovadas relevantes
 
@@ -120,3 +120,10 @@ A TASK-010 foi integrada à `main` pelo commit `5c8b3ea3af4a315106c742da676058ef
 ## Próxima Task — TASK-011
 
 A TASK-011 implementa o ciclo de vida seguro do token de verificação de e-mail, conforme validade e uso único aprovados. A disponibilização local/restrita dos links e os limites de reenvio permanecem fora do escopo até especificação própria.
+
+
+## Continuidade após TASK-012 — 2026-11-29
+
+A validação unitária e a CI existentes passaram, e o responsável também confirmou aprovação de `pnpm check` no clone local após integrar as PRs #14–#17. Antes de considerar a TASK-012 concluída, foi criada uma suíte de integração PostgreSQL para validar os quatro slots globais, os oito slots de espera e o timeout de admissão de dois segundos usando pools independentes. A aprovação desta suíte ficará vinculada à CI do SHA da PR correspondente. O teste de carga oficial permanece uma condição pré-produção.
+
+A próxima etapa funcional da FEAT-003 deverá detalhar a persistência dos eventos/estados de falha e a derivação HMAC dos identificadores de conta/IP. A implementação desses controles permanece condicionada à especificação de rotação/versionamento e retenção/limpeza dos estados, conforme ADR-0013 e ADR-0016. O atraso progressivo também não deve ser implementado até que a capacidade máxima de respostas aguardando atraso, timeout/cancelamento e liberação de recursos estejam aprovados.
