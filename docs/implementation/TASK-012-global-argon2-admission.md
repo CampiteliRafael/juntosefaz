@@ -2,7 +2,8 @@
 
 - **Estado:** IN_REVIEW
 - **Feature:** FEAT-003 — Autenticação, sessão e proteção contra abuso
-- **Base:** e6e3a7c0193e1d63a9535e2e786e966fb30c0eca
+- **Base inicial:** e6e3a7c0193e1d63a9535e2e786e966fb30c0eca
+- **Integração:** PR #14 e correção PR #15; merge final `56dd2d54f1f7e3bf80b09b930d4326c869d73da7`
 - **Branch:** feat/TASK-012-global-argon2-admission
 - **Decisões:** ADR-0012, ADR-0013, ADR-0016 e ADR-0017
 
