@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import argon2 from 'argon2';
+import { Argon2AdmissionService } from './argon2-admission.service.js';
 import { PASSWORD_HASH_OPTIONS } from './password-hash-options.js';
 
 @Injectable()
 export class PasswordHasherService {
+  constructor(private readonly admission: Argon2AdmissionService) {}
+
   async hash(password: string): Promise<string> {
     this.assertPassword(password);
 
@@ -17,7 +20,7 @@ export class PasswordHasherService {
       throw new TypeError('A non-empty encoded password hash is required.');
     }
 
-    return argon2.verify(encodedHash, password);
+    return this.admission.run(() => argon2.verify(encodedHash, password));
   }
 
   needsRehash(encodedHash: string): boolean {
