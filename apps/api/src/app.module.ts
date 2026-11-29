@@ -13,10 +13,16 @@ import { DatabaseHealthController } from './health/database-health.controller.js
 import { PrismaService } from './prisma/prisma.service.js';
 import { UserProfileService } from './users/user-profile.service.js';
 import { AccountStatusService } from './users/account-status.service.js';
+import { AccountAdminController } from './users/account-admin.controller.js';
 import { EmailVerificationService } from './users/email-verification.service.js';
 
 @Module({
-  controllers: [AppController, DatabaseHealthController, AuthController],
+  controllers: [
+    AppController,
+    DatabaseHealthController,
+    AuthController,
+    AccountAdminController,
+  ],
   providers: [
     PrismaService,
     {
