@@ -8,7 +8,7 @@
 
 ## Objetivo
 
-Materializar no PostgreSQL a estrutura persistente necessária às sessões, tentativas inválidas de autenticação, progressão/cadência e alertas de segurança. Esta Task prepara o armazenamento para os serviços e fluxos de autenticação seguintes; não declara login, logout, penalidades ou alertas funcionais.
+Materializar no PostgreSQL a estrutura persistente necessária às sessões, tentativas de autenticação, progressão/cadência e alertas de segurança. Esta Task prepara o armazenamento para os serviços e fluxos de autenticação seguintes; não declara login, logout, penalidades ou alertas funcionais.
 
 ## Modelo técnico aprovado
 
