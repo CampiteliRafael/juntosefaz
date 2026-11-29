@@ -48,14 +48,17 @@ describe('AuthAttemptTransactionService', () => {
   it('acquires sorted transaction-scoped locks before executing the operation', async () => {
     const queries: string[] = [];
     const transaction = {
-      $queryRaw: vi.fn(async (query: TemplateStringsArray, ...values: unknown[]) => {
-        queries.push(query.join('?') + String(values[0]));
-        return [];
-      }),
+      $queryRaw: vi.fn(
+        async (query: TemplateStringsArray, ...values: unknown[]) => {
+          queries.push(query.join('?') + String(values[0]));
+          return [];
+        },
+      ),
     };
     const prisma = {
-      $transaction: vi.fn(async (callback: (tx: typeof transaction) => Promise<unknown>) =>
-        callback(transaction),
+      $transaction: vi.fn(
+        async (callback: (tx: typeof transaction) => Promise<unknown>) =>
+          callback(transaction),
       ),
     };
     const service = new AuthAttemptTransactionService(prisma as never);
