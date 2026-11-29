@@ -75,6 +75,8 @@ As ferramentas comuns estão configuradas na raiz do monorepo:
 | typescript-eslint | 8.74.0 | Regras e parser para TypeScript |
 | Vitest | 5.1.2 | Testes automatizados |
 | Vite | 6.4.6 | Peer dependency explícita do Vitest |
+| `unplugin-swc` | 2.0.0 | Transformação TypeScript com SWC nos testes NestJS |
+| `@swc/core` | 1.16.22 | Compilador SWC usado pelo plugin |
 
 Scripts disponíveis no manifesto raiz:
 
@@ -98,6 +100,61 @@ Prettier e ESLint têm responsabilidades separadas. O comando format altera arqu
 ### 6.1. Integração real com PostgreSQL
 
 Os testes de integração que dependem do PostgreSQL utilizam uma base dedicada configurada por `DATABASE_URL_TEST`, distinta da base de desenvolvimento em `DATABASE_URL`. A suíte de integração da TASK-007 inicia a API NestJS, conecta pelo Prisma e valida o endpoint técnico HTTP. Quando `DATABASE_URL_TEST` não está configurada, esse teste é explicitamente ignorado; a execução local real e a habilitação na CI devem ser registradas separadamente. A TASK-008 configura o serviço PostgreSQL e a variável correspondente no GitHub Actions.
+
+### 6.2. Metadados de decorators do NestJS no Vitest (SWC)
+
+**Sintoma observado na TASK-007:** o teste unitário do serviço Prisma conseguia conectar ao PostgreSQL e executar a consulta, mas a aplicação NestJS iniciada pelo teste HTTP respondia HTTP 503 porque a dependência injetada no controller estava indefinida. O problema não era a conexão PostgreSQL, o Prisma Client nem a URL do banco.
+
+**Causa raiz:** a transformação TypeScript padrão do Vitest/Vite (esbuild) não estava emitindo os metadados de decorators, especialmente `design:paramtypes`, que o NestJS utiliza para resolver dependências por injeção de construtor. Assim, o teste conseguia importar a aplicação, mas o container de DI não recebia os metadados esperados.
+
+**Solução adotada:** usar `unplugin-swc` com `@swc/core` na configuração raiz do Vitest. A configuração atual em `vitest.config.ts` é:
+
+```ts
+import swc from 'unplugin-swc';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  plugins: [
+    swc.vite({
+      tsconfigFile: './apps/api/tsconfig.json',
+      module: {
+        type: 'es6',
+      },
+    }),
+  ],
+  test: {
+    include: ['apps/*/src/**/*.spec.ts', 'apps/*/src/**/*.test.ts'],
+    environment: 'node',
+    clearMocks: true,
+    restoreMocks: true,
+  },
+});
+```
+
+As dependências ficam nas `devDependencies` da raiz do workspace, pois atendem à transformação executada pelo runner de testes. As versões validadas durante a correção foram `unplugin-swc@2.0.0` e `@swc/core@1.16.22`. O SWC usa o tsconfig da API para respeitar as opções TypeScript/decorator utilizadas pelo NestJS.
+
+**Metadados de reflexão:** a API depende de `reflect-metadata` (dependência de `apps/api`). No teste de integração, garanta que o módulo esteja carregado antes de criar a aplicação NestJS. Não configure `reflect-metadata` em `test.setupFiles` neste arranjo: essa tentativa fez o Vitest/Vite tentar resolver o caminho virtual `/@id/...` e falhou. A importação no próprio arquivo de integração evitou esse problema. Se a ordem dos imports for alterada, confirme que os metadados estejam disponíveis antes da avaliação dos módulos decorados e da inicialização do Nest.
+
+**Diagnóstico recomendado se o problema voltar:**
+
+1. Confirme que o teste usa a configuração raiz do Vitest e que o plugin SWC está ativo.
+2. Verifique a instalação e a resolução dos pacotes:
+   `pnpm why unplugin-swc`, `pnpm why @swc/core` e `pnpm why reflect-metadata`.
+3. Verifique a API JavaScript do SWC (não dependa da existência do executável CLI):
+   ```powershell
+   pnpm exec node -e "const swc = require('@swc/core'); const result = swc.transformSync('const value: number = 1;', { jsc: { parser: { syntax: 'typescript' } } }); console.log('SWC:', swc.version); console.log(result.code)"
+   ```
+   O resultado esperado inclui a versão do SWC e JavaScript transformado, sem a anotação TypeScript.
+4. Verifique se o plugin pode ser importado:
+   `pnpm exec node -e "import('unplugin-swc').then(() => console.log('unplugin-swc: OK')).catch(error => { console.error(error); process.exit(1) })"`.
+5. Execute primeiro o teste de integração isolado e depois toda a suíte de health:
+   ```powershell
+   pnpm exec vitest run apps/api/src/health/database-health.integration.spec.ts
+   pnpm exec vitest run apps/api/src/health
+   ```
+6. Se o endpoint continuar retornando 503, confira a resolução de dependências no `AppModule`, a disponibilidade de `reflect-metadata`, a ordem de carregamento dos módulos e se `DATABASE_URL_TEST` aponta para o banco dedicado. Não conclua que é falha do banco apenas pelo status 503: examine a causa interna sem imprimir URLs, credenciais ou outros segredos.
+
+**Evidência da correção:** após ativar SWC, a integração HTTP passou (1 teste) e a suíte `apps/api/src/health` passou com 2 arquivos e 3 testes. A correção foi registrada no commit `0cc06b1`. O teste de integração só executa quando `DATABASE_URL_TEST` está configurada; uma execução ignorada não comprova conectividade real.
 
 ## 7. Política de GitHub Actions
 
