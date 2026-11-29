@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { AuthIdentifierLookupCandidates } from './auth-identifier.service.js';
-import {
-  AuthAttemptTransactionService,
-
-} from './auth-attempt-transaction.service.js';
+import { AuthAttemptTransactionService } from './auth-attempt-transaction.service.js';
 import type { AuthAttemptLockIdentifier } from './auth-attempt-transaction.service.js';
 
 export interface AuthAttemptIdentity {
@@ -135,6 +132,17 @@ export class AuthAttemptStateService {
           identifierDigest: candidates.active.digest,
         },
       });
+      await transaction.securityAlert.updateMany({
+        where: {
+          identifierType,
+          identifierVersion: candidates.previous!.version,
+          identifierDigest: candidates.previous!.digest,
+        },
+        data: {
+          identifierVersion: candidates.active.version,
+          identifierDigest: candidates.active.digest,
+        },
+      });
     } else if (state && previous) {
       await this.mergePreviousState(transaction, state, previous);
       state = await transaction.authAttemptState.findUniqueOrThrow({
@@ -153,8 +161,10 @@ export class AuthAttemptStateService {
     const resetProgression =
       lastFailure !== null && now.getTime() - lastFailure.getTime() >= RESET_MS;
     const progressionLevel = resetProgression ? 0 : state.progressionLevel;
+    const delayLastFailure = state.delayLastFailureAt;
     const resetDelay =
-      !lastFailure || now.getTime() - lastFailure.getTime() >= DELAY_RESET_MS;
+      !delayLastFailure ||
+      now.getTime() - delayLastFailure.getTime() >= DELAY_RESET_MS;
     const delayFailureCount = penaltyWasActive
       ? (resetDelay ? 1 : state.delayFailureCount + 1)
       : state.delayFailureCount;
@@ -219,7 +229,10 @@ export class AuthAttemptStateService {
     let penaltyUntil = state.penaltyUntil;
     let nextProgressionLevel = progressionLevel;
     if (!penaltyWasActive) {
-      const rollingWindowStart = new Date(now.getTime() - WINDOW_MS);\n      const cycleStart = state.penaltyUntil && state.penaltyUntil > rollingWindowStart\n        ? state.penaltyUntil\n        : rollingWindowStart;
+      const rollingWindowStart = new Date(now.getTime() - WINDOW_MS);
+      const cycleStart = state.penaltyUntil && state.penaltyUntil > rollingWindowStart
+        ? state.penaltyUntil
+        : rollingWindowStart;
       const cycleCount = await transaction.authAttemptEvent.count({
         where: {
           stateId: state.id,
