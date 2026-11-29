@@ -256,3 +256,6 @@ Cookie de sessão: `juntosefaz_session`, HttpOnly, SameSite=Lax, Path=/, sem Dom
 
 
 **Topologia web/API:** os cookies usam `SameSite=Lax`; portanto, a aplicação web e a API devem ser implantadas no mesmo site (por exemplo, subdomínios da mesma origem registrável), ainda que possuam Origins/portas diferentes. Não implantar web e API em sites registráveis distintos esperando que cookies Lax sejam enviados em chamadas fetch. Uma topologia cross-site exigiria nova decisão explícita sobre proxy/BFF ou política de cookies; não alterar para `SameSite=None` implicitamente.
+
+
+Para desenvolvimento local, a API lê `AUTH_ALLOWED_ORIGINS` do arquivo `.env` na raiz do repositório. O Next.js lê `NEXT_PUBLIC_API_BASE_URL` a partir do diretório do app web: copie `apps/web/.env.example` para `apps/web/.env.local`. Em CI/produção, forneça essa variável no ambiente de build do Next.js, pois variáveis `NEXT_PUBLIC_*` são incorporadas ao bundle cliente.
