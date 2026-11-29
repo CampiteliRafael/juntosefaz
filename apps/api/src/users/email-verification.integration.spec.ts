@@ -51,7 +51,8 @@ describe.skipIf(!testDatabaseUrl)(
         (localHosts.has(developmentDatabase.hostname) &&
           localHosts.has(testDatabase.hostname));
       const samePort =
-        (developmentDatabase.port || '5432') === (testDatabase.port || '5432');
+        (developmentDatabase.port || '5432') ===
+        (testDatabase.port || '5432');
 
       if (
         sameHost &&
