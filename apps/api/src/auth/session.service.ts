@@ -160,7 +160,9 @@ export class SessionService {
 
     const expected = Buffer.from(session.csrfTokenHash, 'hex');
     const actual = Buffer.from(hashSecret(csrfToken), 'hex');
-    return expected.length === actual.length && timingSafeEqual(expected, actual);
+    return (
+      expected.length === actual.length && timingSafeEqual(expected, actual)
+    );
   }
 
   async logout(sessionId: string, now = new Date()): Promise<boolean> {
