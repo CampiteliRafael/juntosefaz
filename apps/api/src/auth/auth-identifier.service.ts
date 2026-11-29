@@ -189,10 +189,7 @@ export class AuthIdentifierService {
     return this.keyring;
   }
 
-  private assertInput(
-    value: string,
-    purpose: AuthIdentifierPurpose,
-  ): void {
+  private assertInput(value: string, purpose: AuthIdentifierPurpose): void {
     if (
       typeof value !== 'string' ||
       value.length === 0 ||
