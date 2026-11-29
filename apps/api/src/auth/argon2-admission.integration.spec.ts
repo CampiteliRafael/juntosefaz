@@ -83,8 +83,7 @@ describe.skipIf(!testDatabaseUrl)(
       // instances sharing only PostgreSQL as their coordination mechanism.
       services = Array.from(
         { length: 4 },
-        () =>
-          new Argon2AdmissionService(
+        () => new Argon2AdmissionService(
             new Pool({
               connectionString: testDatabaseUrl,
               max: 12,
