@@ -10,7 +10,9 @@ describe('ProgressiveLoginDelayService', () => {
     vi.useRealTimers();
   });
 
-  it('waits asynchronously for the requested delay and releases capacity', async () => {
+  it(
+    'waits asynchronously for the requested delay and releases capacity',
+    async () => {
     vi.useFakeTimers();
     const service = new ProgressiveLoginDelayService();
     const pending = service.wait(250);
@@ -23,7 +25,8 @@ describe('ProgressiveLoginDelayService', () => {
     await vi.advanceTimersByTimeAsync(1);
     await expect(pending).resolves.toBeUndefined();
     expect(service.pendingCount).toBe(0);
-  });
+    },
+  );
 
   it('rejects a 33rd pending response without queuing it', async () => {
     vi.useFakeTimers();
@@ -61,7 +64,9 @@ describe('ProgressiveLoginDelayService', () => {
     await expect(next).resolves.toBeUndefined();
   });
 
-  it('rejects an already cancelled request without reserving capacity', async () => {
+  it(
+    'rejects an already cancelled request without reserving capacity',
+    async () => {
     const service = new ProgressiveLoginDelayService();
     const controller = new AbortController();
     controller.abort();
@@ -70,7 +75,8 @@ describe('ProgressiveLoginDelayService', () => {
       service.wait(250, controller.signal),
     ).rejects.toBeInstanceOf(LoginDelayCancelledError);
     expect(service.pendingCount).toBe(0);
-  });
+    },
+  );
 
   it('rejects unsupported delay values', () => {
     const service = new ProgressiveLoginDelayService();
