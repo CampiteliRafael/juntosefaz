@@ -12,7 +12,7 @@ function createDependencies() {
     email: 'test@example.test',
     emailVerifiedAt: null,
     role: 'CLIENT',
-    status: 'ACTIVE',
+    status: 'ACTIVE' as 'ACTIVE' | 'ADMIN_BLOCKED' | 'DEACTIVATED',
     passwordHash: 'argon-hash',
   };
   const prisma = {
