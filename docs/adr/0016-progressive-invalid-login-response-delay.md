@@ -17,7 +17,7 @@ Sem um controle adicional, tentativas inválidas repetidas durante a penalidade 
 - **Atraso progressivo após confirmar credenciais inválidas:** mantém a verificação necessária à alternativa B e reduz a cadência das respostas inválidas; exige limites de concorrência e de respostas em espera.
 - **Aumentar o custo do Argon2id progressivamente:** pode elevar o custo do atacante, mas também aumenta diretamente o risco de exaustão de CPU/memória e degradação para usuários legítimos.
 
-## Decisão proposta
+## Decisão
 
 Adotar atraso progressivo de resposta **somente depois que a verificação de credenciais confirmar uma senha inválida**, quando houver penalidade automática ativa para a chave de conta ou IP aplicável.
 
@@ -60,7 +60,7 @@ Regras complementares aprovadas:
 - A espera na fila será limitada por quantidade e tempo.
 - Quando a fila estiver cheia ou a espera máxima expirar, a requisição será recusada com resposta genérica de indisponibilidade temporária, sem revelar o estado de autenticação.
 - Os valores são baseline inicial, não resultado de benchmark. Deverão ser avaliados em testes de carga no runtime oficial antes de produção.
-- A capacidade máxima de respostas que permanecem aguardando o atraso progressivo ainda precisa ser definida. Não se presume que o limite da fila de admissão cubra automaticamente esse segundo conjunto de requisições.
+- A capacidade máxima de respostas aguardando atraso foi aprovada: 32 por instância, sem fila adicional, com timeout de 3 segundos, saturação HTTP 503 e cancelamento/liberação de recursos conforme o complemento técnico ao final desta ADR.
 
 ## Identificação de conta e origem — decisões aprovadas em 2026-11-29
 
@@ -70,7 +70,7 @@ Regras complementares aprovadas:
 - Confiar em `Forwarded`/`X-Forwarded-For` somente quando a conexão vier de proxy explicitamente confiável e configurado. Caso contrário, usar o endereço remoto observado pelo servidor.
 - A normalização de e-mail deverá ser idêntica à utilizada no cadastro.
 
-A estratégia de rotação do segredo HMAC, período de compatibilidade entre versões, armazenamento da versão da chave e retenção/limpeza dos estados ainda precisam de especificação operacional.
+A estratégia de rotação HMAC, compatibilidade entre versões e retenção/limpeza dos estados está definida nas ADRs 0013 e 0018.
 
 ## Indisponibilidade do PostgreSQL — decisão aprovada em 2026-11-29
 
@@ -78,9 +78,8 @@ Adotar comportamento **fail-closed** para autenticação quando o PostgreSQL est
 
 ## Pendências antes da implementação
 
-- Implementar e testar a capacidade aprovada: 32 respostas aguardando atraso por instância, sem fila adicional, timeout de 3 segundos, saturação HTTP 503, cancelamento e liberação de recursos.
-- Especificar rotação/versionamento do segredo HMAC, compatibilidade transitória e retenção/limpeza.
-- Definir limites específicos para verificação de e-mail e recuperação de senha.
+- Implementar e testar a capacidade aprovada de respostas aguardando atraso, incluindo saturação, timeout, cancelamento e liberação de recursos.
+- Implementar e testar os limites específicos aprovados para verificação de e-mail e recuperação de senha.
 - Validar em teste de carga a capacidade Argon2id e o impacto dos limites de admissão em credenciais corretas.
 - Detalhar observabilidade/auditoria sem registrar senhas, tokens, cookies ou identificadores brutos desnecessários.
 
