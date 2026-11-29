@@ -44,6 +44,7 @@ export class Argon2AdmissionService implements OnModuleDestroy {
         connectionString,
         max: MAX_CONNECTIONS,
         connectionTimeoutMillis: MAX_WAIT_MS,
+        statement_timeout: 500,
       });
   }
 
