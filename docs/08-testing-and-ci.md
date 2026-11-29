@@ -169,6 +169,25 @@ Verificações aprovadas na mesma execução:
 
 Essa evidência comprova a validação local completa no estado executado. Ela não significa que o GitHub Actions já executa o serviço PostgreSQL: a integração PostgreSQL na CI continua no escopo da TASK-008. A regressão específica do endpoint geral também permanece pendente no check-in da TASK-007.
 
+### 6.4. Geração do Prisma Client na CI
+
+**Falha observada:** a execução do GitHub Actions no job [Quality checks](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46211826767/job/141187063804) falhou no typecheck da API porque o runner limpo não continha o diretório gerado `apps/api/src/generated/prisma`. Os erros indicavam módulo gerado ausente e métodos do Prisma Client (`$queryRaw`, `$connect` e `$disconnect`) inexistentes no tipo de `PrismaService`.
+
+**Causa raiz:** o Prisma Client é artefato gerado e não deve ser presumido como presente no checkout. O ambiente local passava porque o cliente já havia sido gerado anteriormente. O workflow instalava as dependências e iniciava o typecheck sem executar `prisma generate`.
+
+**Correção aplicada ao workflow:** adicionar a etapa `Generate Prisma Client` após a instalação frozen e antes das verificações de qualidade, executando o script já existente:
+
+```yaml
+- name: Generate Prisma Client
+  run: pnpm --filter @juntosefaz/api prisma:generate
+  env:
+    DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz?schema=public
+```
+
+A URL é fictícia e existe somente no ambiente dessa etapa. O arquivo `apps/api/prisma7.config.ts` exige `DATABASE_URL` ao carregar a configuração do Prisma, mas `prisma generate` apenas gera o cliente e não abre conexão com o PostgreSQL. Nenhum segredo, serviço de banco, modelo ou migration é necessário para essa geração.
+
+**Limite da correção:** gerar o Prisma Client não equivale a executar a integração com PostgreSQL. O teste HTTP de integração continua condicionado a `DATABASE_URL_TEST` e pode ser ignorado na CI enquanto o serviço PostgreSQL e a variável de teste não forem configurados no escopo da TASK-008. A execução da pipeline após esta alteração deve ser observada antes de registrar a correção como validada.
+
 ## 7. Política de GitHub Actions
 
 A pré-condição de instalação determinística foi atendida: em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace. O workflow está implementado em `.github/workflows/ci.yml` e sua execução foi validada no GitHub Actions.
