@@ -91,6 +91,19 @@ describe('auth security middleware', () => {
     }
   });
 
+  it('rejects duplicate CSRF cookie names as ambiguous', () => {
+    const next = invoke(
+      createAuthSecurityMiddleware(['https://app.example.test']),
+      {
+        origin: 'https://app.example.test',
+        cookie:
+          'juntosefaz_csrf=first-token; juntosefaz_csrf=second-token',
+        csrfHeader: 'first-token',
+      },
+    );
+    expect(next.mock.calls[0]?.[0]).toBeInstanceOf(ForbiddenException);
+  });
+
   it('accepts matching CSRF values from an allowed origin', () => {
     const next = invoke(
       createAuthSecurityMiddleware(['https://app.example.test']),
