@@ -33,38 +33,40 @@ describe('AuthController registration', () => {
   it(
     'creates a client account without requiring email verification',
     async () => {
-    const { controller, userProfiles, user } = createController();
-    const result = await controller.register({
-      role: 'CLIENT',
-      fullName: 'Test User',
-      email: 'test@example.test',
-      password: 'synthetic-password',
-    });
+      const { controller, userProfiles, user } = createController();
+      const result = await controller.register({
+        role: 'CLIENT',
+        fullName: 'Test User',
+        email: 'test@example.test',
+        password: 'synthetic-password',
+      });
 
-    expect(result.user).toEqual(user);
-    expect(result.user.emailVerifiedAt).toBeNull();
-    expect(userProfiles.createClient).toHaveBeenCalledOnce();
-    expect(userProfiles.createProvider).not.toHaveBeenCalled();
-  });
+      expect(result.user).toEqual(user);
+      expect(result.user.emailVerifiedAt).toBeNull();
+      expect(userProfiles.createClient).toHaveBeenCalledOnce();
+      expect(userProfiles.createProvider).not.toHaveBeenCalled();
+    },
+  );
 
   it(
     'creates a provider account with only supported service values',
     async () => {
-    const { controller, userProfiles } = createController();
-    const result = await controller.register({
-      role: 'PROVIDER',
-      fullName: 'Test Provider',
-      email: 'provider@example.test',
-      password: 'synthetic-password',
-      professionalName: 'Provider Services',
-      servicesDescription: 'Technical services',
-      serviceCategories: ['TECHNOLOGY'],
-      serviceModes: ['REMOTE'],
-    });
+      const { controller, userProfiles } = createController();
+      const result = await controller.register({
+        role: 'PROVIDER',
+        fullName: 'Test Provider',
+        email: 'provider@example.test',
+        password: 'synthetic-password',
+        professionalName: 'Provider Services',
+        servicesDescription: 'Technical services',
+        serviceCategories: ['TECHNOLOGY'],
+        serviceModes: ['REMOTE'],
+      });
 
-    expect(result.user.role).toBe('PROVIDER');
-    expect(userProfiles.createProvider).toHaveBeenCalledOnce();
-  });
+      expect(result.user.role).toBe('PROVIDER');
+      expect(userProfiles.createProvider).toHaveBeenCalledOnce();
+    },
+  );
 
   it('rejects public registration of administrative roles', async () => {
     const { controller, userProfiles } = createController();
