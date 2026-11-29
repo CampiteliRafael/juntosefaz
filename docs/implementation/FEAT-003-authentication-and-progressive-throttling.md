@@ -3,7 +3,7 @@
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016; ADR-0017; ADR-0018
-- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE; [TASK-012 — Admissão global de verificações Argon2id](./TASK-012-global-argon2-admission.md) — DONE; [TASK-013 — Derivação HMAC versionada para identificadores de autenticação](./TASK-013-versioned-auth-hmac-identifiers.md) — IN_PROGRESS; [TASK-014 — Capacidade limitada para atraso progressivo de respostas de login](./TASK-014-bounded-progressive-login-response-delay.md) — IN_PROGRESS; [TASK-015 — Resolução segura do IP do cliente atrás de proxies confiáveis](./TASK-015-trusted-proxy-client-ip-resolution.md) — IN_PROGRESS
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE; [TASK-012 — Admissão global de verificações Argon2id](./TASK-012-global-argon2-admission.md) — DONE; [TASK-013 — Derivação HMAC versionada para identificadores de autenticação](./TASK-013-versioned-auth-hmac-identifiers.md) — IN_PROGRESS; [TASK-014 — Capacidade limitada para atraso progressivo de respostas de login](./TASK-014-bounded-progressive-login-response-delay.md) — IN_PROGRESS; [TASK-015 — Resolução segura do IP do cliente atrás de proxies confiáveis](./TASK-015-trusted-proxy-client-ip-resolution.md) — IN_PROGRESS; [TASK-016 — Modelagem e persistência de sessões e proteção contra abuso](./TASK-016-authentication-session-abuse-persistence.md) — IN_PROGRESS
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); implementação e validação dos parâmetros de segurança aprovados
 
 ## Objetivo e escopo
@@ -41,6 +41,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - [ ] Nenhuma rota, guard, policy ou serviço exige e-mail verificado para login ou uso normal da plataforma.
 - [ ] Senhas protegidas por Argon2id com parâmetros revisados e documentados.
 - [ ] Sessões persistidas, protegidas, expiradas e revogadas conforme ADR-0008/0014.
+- [ ] Modelos Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert aplicados por migration PostgreSQL e validados com testes de integração.
 - [ ] Autorização aplicada no backend para todas as operações protegidas.
 - [ ] Progressão por conta e IP implementada com atualização atômica e persistência PostgreSQL.
 - [ ] Credenciais corretas autenticam durante penalidade automática, salvo restrição independente.
@@ -160,3 +161,10 @@ As propostas abaixo foram aprovadas pelo responsável e incorporadas aos ADRs 00
 - Executar testes de carga e calibração do Argon2id/admissão em runtime representativo antes de produção.
 
 Nenhuma pendência acima autoriza presumir comportamento não aprovado; decisões que alterem regras de negócio ou arquitetura devem ser submetidas ao responsável.
+
+
+## Progresso — TASK-016: modelagem e persistência — 2026-11-29
+
+A modelagem física foi aprovada e materializada na branch. O Prisma agora descreve Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert; a migration `20261129220000_authentication_session_abuse_persistence` cria as tabelas, enums, índices, constraints e relações. O modelo não persiste cookie/token CSRF original, e-mail ou IP bruto. Estados HMAC têm unicidade por tipo/versão/digest; eventos individuais sobrevivem à limpeza do estado por FK SET NULL; alertas mantêm snapshot HMAC e retenção independente de 180 dias.
+
+A TASK-016 permanece IN_PROGRESS: Prisma validate/generate, aplicação da migration em PostgreSQL real, testes de constraints/retenção e verificações de qualidade ainda não foram executados nesta sessão. Não há login, sessão funcional, contadores, penalidades, alertas ou migração HMAC integrada.
