@@ -10,7 +10,7 @@ CREATE TYPE "SessionRevocationReason" AS ENUM (
 );
 
 CREATE TYPE "AuthIdentifierType" AS ENUM ('ACCOUNT', 'IP');
-CREATE TYPE "AuthAttemptOutcome" AS ENUM ('INVALID_CREDENTIALS');
+CREATE TYPE "AuthAttemptOutcome" AS ENUM ('INVALID_CREDENTIALS', 'SUCCESS');
 
 CREATE TYPE "SecurityAlertType" AS ENUM (
   'FAILED_LOGIN_5_IN_5_MINUTES',
