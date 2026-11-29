@@ -25,7 +25,10 @@ Resolver o IP do cliente sem confiar em cabeçalhos encaminhados arbitrários, u
 
 - Criado `client-ip.ts` com normalização IPv4/IPv6, conversão de IPv4 mapeado, comparação CIDR e resolução de cadeia de proxies.
 - `AuthIdentifierService` reutiliza a normalização compartilhada.
-- Criada suíte unitária para peer confiável/não confiável, ausência de proxy, cadeia com proxies confiáveis, prevenção de spoofing, cabeçalho Forwarded com IPv6, cabeçalhos conflitantes, endereços malformados, limites de tamanho/quantidade e CIDR inválido.
+- Criado `parseTrustedProxyCidrs`, que valida a allowlist na inicialização, remove duplicatas e falha de forma fechada diante de entradas inválidas.
+- Criado `client-ip.middleware.ts` e conectado em `main.ts` antes das rotas: o IP do peer é resolvido a partir do socket, cabeçalhos só são considerados quando o peer pertence a CIDR confiável, e endereços/cabeçalhos inválidos geram resposta genérica HTTP 400.
+- A configuração é feita por `TRUSTED_PROXY_CIDRS`, lista separada por vírgulas. Ausente/vazia significa nenhum proxy confiável.
+- Criadas suítes unitárias para resolver, configuração e middleware HTTP.
 
 ## Critérios de conclusão
 
@@ -35,8 +38,8 @@ Resolver o IP do cliente sem confiar em cabeçalhos encaminhados arbitrários, u
 - [x] Percorrer cadeia da direita para a esquerda.
 - [x] Limitar cabeçalho a 4 KiB e cadeia a 10 saltos.
 - [x] Rejeitar formatos malformados e cabeçalhos conflitantes.
-- [ ] Configuração explícita de CIDRs confiáveis por ambiente na inicialização da API.
-- [ ] Integração ao adaptador HTTP e ao fluxo de autenticação.
+- [x] Configuração explícita de CIDRs confiáveis por ambiente na inicialização da API via `TRUSTED_PROXY_CIDRS`.
+- [x] Integração ao middleware HTTP global; `request.clientIp` fica disponível às rotas e serviços que receberem a requisição.
 - [ ] Testes unitários executados e aprovados.
 - [ ] Testes E2E/segurança executados no runtime real.
 - [ ] Formatação, lint, typecheck e build aprovados.
@@ -45,15 +48,16 @@ Resolver o IP do cliente sem confiar em cabeçalhos encaminhados arbitrários, u
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Cabeçalho ignorado sem proxy confiável | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
+| Cabeçalho ignorado sem proxy confiável | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts`; `client-ip.middleware.spec.ts` |
 | Peer imediato não confiável | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
 | Cadeia percorrida da direita para esquerda | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
 | Spoofing à esquerda do primeiro peer não confiável | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
 | Forwarded com IPv6 e porta | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
 | Cabeçalhos simultâneos/malformados rejeitados | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
 | Limites de 4 KiB/10 endereços | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
-| CIDR inválido rejeitado | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
+| CIDR inválido rejeitado na inicialização | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
+| Middleware HTTP popula `request.clientIp` e rejeita cabeçalho malformado | Unitário | Implementado; execução bloqueada | `client-ip.middleware.spec.ts` |
 
 ## Limitações
 
-O resolvedor está isolado e testável, mas ainda não é chamado pelo servidor HTTP. A lista de CIDRs deve ser configurada explicitamente por ambiente antes de qualquer uso; não há confiança automática em proxies. Nenhum teste foi executado nesta sessão por indisponibilidade do runtime do workspace.
+O resolvedor está integrado como middleware HTTP global. `TRUSTED_PROXY_CIDRS` permanece vazio por padrão; ambientes atrás de proxy devem configurar somente os CIDRs controlados pela infraestrutura. Nenhum teste foi executado nesta sessão por indisponibilidade do runtime do workspace. O fluxo de autenticação ainda não consome `request.clientIp`, pois login e persistência de penalidades não estão implementados.
