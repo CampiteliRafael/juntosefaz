@@ -252,6 +252,10 @@ describe.skipIf(!testDatabaseUrl)(
       const afterValidLogin = await prisma.authAttemptState.findMany({
         where: { id: { in: states.map((state) => state.id) } },
       });
+      const afterPenaltyEvents = await prisma.authAttemptEvent.findMany({
+        where: { stateId: { in: states.map((state) => state.id) } },
+      });
+      eventIds.push(...afterPenaltyEvents.map((event) => event.id));
       expect(
         afterValidLogin.every((state) => state.progressionLevel === 2),
       ).toBe(true);
