@@ -101,3 +101,10 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 ## Evidências e continuidade
 
 A implementação foi feita remotamente na branch indicada. Nenhum comando local foi executado nesta sessão. O resultado de formatação, lint, typecheck, testes, build e CI será registrado após a abertura da PR e a execução do workflow no SHA exato. Não marcar TASK-013 como DONE até essas validações e a revisão do diff serem concluídas.
+
+
+## Integração com persistência — 2026-11-29
+
+A TASK-016 agora utiliza os candidatos ativo/anterior do `AuthIdentifierService` sob advisory locks transacionais para localizar e migrar estados de autenticação sob demanda. Quando há apenas estado anterior, sua identidade é atualizada para a versão ativa; quando ambas existem, eventos são reconciliados sem duplicar a mesma tentativa/estado, snapshots de alertas são migrados e o estado mais restritivo é preservado. A remoção de chave anterior continua proibida enquanto houver qualquer registro dependente.
+
+A migração sob demanda ainda não foi executada em PostgreSQL real nem validada sob concorrência entre pools independentes. A rotação operacional, verificação de ausência de registros remanescentes e testes de rollback permanecem pendentes; portanto, a TASK-013 continua IN_PROGRESS.
