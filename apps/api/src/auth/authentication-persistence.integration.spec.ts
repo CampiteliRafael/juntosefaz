@@ -238,7 +238,16 @@ describe.skipIf(!testDatabaseUrl)(
       const created = await sessionService.create(userId, now);
       sessionIds.push(created.sessionId);
 
-      const nearAbsoluteExpiry = new Date(now.getTime() + 23 * 60 * 60_000 + 50 * 60_000);
+      const nearAbsoluteExpiry = new Date(
+        now.getTime() + 23 * 60 * 60_000 + 50 * 60_000,
+      );
+      await prisma!.session.update({
+        where: { id: created.sessionId },
+        data: {
+          lastSeenAt: new Date(nearAbsoluteExpiry.getTime() - 25 * 60_000),
+          idleExpiresAt: new Date(nearAbsoluteExpiry.getTime() + 5 * 60_000),
+        },
+      });
       const touched = await sessionService.validateAndTouch(
         created.cookieValue,
         nearAbsoluteExpiry,
