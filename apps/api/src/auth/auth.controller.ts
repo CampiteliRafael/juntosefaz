@@ -15,6 +15,10 @@ import {
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type {
+  ServiceCategory,
+  ServiceMode,
+} from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
 import { Argon2AdmissionUnavailableError } from './argon2-admission.service.js';
@@ -140,8 +144,10 @@ export class AuthController {
           servicesDescription: body.servicesDescription as string,
           city: body.city as string | null | undefined,
           state: body.state as string | null | undefined,
-          serviceCategories: body.serviceCategories as never,
-          serviceModes: body.serviceModes as never,
+          serviceCategories: body.serviceCategories as
+            | ServiceCategory[]
+            | undefined,
+          serviceModes: body.serviceModes as ServiceMode[],
         });
         return { user: result.user, profile: result.providerProfile };
       }
