@@ -50,23 +50,11 @@ export class AuthApiError extends Error {
   }
 }
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ??
-  (process.env.NODE_ENV === 'production'
-    ? ''
-    : 'http://localhost:3001/api/v1');
-
 function apiUrl(path: string): string {
-  if (!API_BASE_URL) {
-    throw new Error('NEXT_PUBLIC_API_BASE_URL must be configured.');
+  if (!path.startsWith('/') || path.startsWith('//')) {
+    throw new TypeError('Authentication API paths must be relative to this origin.');
   }
-  if (
-    process.env.NODE_ENV === 'production' &&
-    !API_BASE_URL.startsWith('https://')
-  ) {
-    throw new Error('NEXT_PUBLIC_API_BASE_URL must use HTTPS in production.');
-  }
-  return `${API_BASE_URL}${path}`;
+  return `/api${path}`;
 }
 
 async function readResponse<T>(response: Response): Promise<T> {
