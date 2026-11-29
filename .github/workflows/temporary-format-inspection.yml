@@ -24,3 +24,10 @@ jobs:
         run: |
           pnpm exec prettier --write apps/api/src/auth/auth-identifier.service.ts apps/api/src/auth/auth-identifier.service.spec.ts
           git diff -- apps/api/src/auth/auth-identifier.service.ts apps/api/src/auth/auth-identifier.service.spec.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prettier-formatted-auth-identifier-files
+          path: |
+            apps/api/src/auth/auth-identifier.service.ts
+            apps/api/src/auth/auth-identifier.service.spec.ts
+          if-no-files-found: error
