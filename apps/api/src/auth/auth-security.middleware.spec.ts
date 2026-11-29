@@ -38,6 +38,22 @@ describe('auth security middleware', () => {
     ).toEqual(['http://localhost:3000', 'https://app.example.test']);
   });
 
+  it('requires HTTPS origins in production', () => {
+    const originalNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      expect(() =>
+        parseAllowedOrigins('http://app.example.test'),
+      ).toThrow(TypeError);
+      expect(
+        parseAllowedOrigins('https://app.example.test'),
+      ).toEqual(['https://app.example.test']);
+    } finally {
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
+
   it('rejects paths, credentials, malformed and empty origin entries', () => {
     for (const value of [
       'http://localhost:3000/path',
