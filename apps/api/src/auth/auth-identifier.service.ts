@@ -145,7 +145,9 @@ export class AuthIdentifierService {
   ): VersionedAuthIdentifier {
     this.assertInput(value, purpose);
 
-    return deriveDigest(this.normalizeValue(value, purpose), purpose, this.getKeyring().active);
+    const normalizedValue = this.normalizeValue(value, purpose);
+
+    return deriveDigest(normalizedValue, purpose, this.getKeyring().active);
   }
 
   /**
@@ -200,7 +202,9 @@ export class AuthIdentifierService {
       value.length === 0 ||
       (purpose !== 'ACCOUNT' && purpose !== 'IP')
     ) {
-      throw new TypeError('A valid authentication identifier input is required.');
+      throw new TypeError(
+        'A valid authentication identifier input is required.',
+      );
     }
   }
 }
