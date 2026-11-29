@@ -1,0 +1,179 @@
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
+import type { SessionRevocationReason } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+const IDLE_TIMEOUT_MS = 30 * 60_000;
+const ABSOLUTE_TIMEOUT_MS = 24 * 60 * 60_000;
+
+function hashSecret(value: string): string {
+  return createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+export interface CreatedSession {
+  sessionId: string;
+  cookieValue: string;
+  csrfToken: string;
+  idleExpiresAt: Date;
+  absoluteExpiresAt: Date;
+}
+
+@Injectable()
+export class SessionService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(userId: string, now = new Date()): Promise<CreatedSession> {
+    if (typeof userId !== 'string' || userId.length === 0) {
+      throw new TypeError('A valid user identifier is required.');
+    }
+
+    const cookieValue = randomBytes(32).toString('base64url');
+    const csrfToken = randomBytes(32).toString('base64url');
+    const absoluteExpiresAt = new Date(now.getTime() + ABSOLUTE_TIMEOUT_MS);
+    const idleExpiresAt = new Date(
+      Math.min(now.getTime() + IDLE_TIMEOUT_MS, absoluteExpiresAt.getTime()),
+    );
+
+    const session = await this.prisma.session.create({
+      data: {
+        userId,
+        tokenHash: hashSecret(cookieValue),
+        csrfTokenHash: hashSecret(csrfToken),
+        lastSeenAt: now,
+        idleExpiresAt,
+        absoluteExpiresAt,
+      },
+      select: { id: true },
+    });
+
+    return {
+      sessionId: session.id,
+      cookieValue,
+      csrfToken,
+      idleExpiresAt,
+      absoluteExpiresAt,
+    };
+  }
+
+  async validateAndTouch(cookieValue: string, now = new Date()) {
+    if (typeof cookieValue !== 'string' || cookieValue.length === 0) {
+      return null;
+    }
+
+    const tokenHash = hashSecret(cookieValue);
+    return this.prisma.$transaction(async (transaction) => {
+      const update = await transaction.session.updateMany({
+        where: {
+          tokenHash,
+          revokedAt: null,
+          idleExpiresAt: { gt: now },
+          absoluteExpiresAt: { gt: now },
+        },
+        data: {
+          lastSeenAt: now,
+          idleExpiresAt: new Date(
+            Math.min(
+              now.getTime() + IDLE_TIMEOUT_MS,
+              (await transaction.session.findUniqueOrThrow({
+                where: { tokenHash },
+                select: { absoluteExpiresAt: true },
+              })).absoluteExpiresAt.getTime(),
+            ),
+          ),
+        },
+      });
+
+      if (update.count !== 1) {
+        await transaction.session.updateMany({
+          where: {
+            tokenHash,
+            revokedAt: null,
+            OR: [
+              { idleExpiresAt: { lte: now } },
+              { absoluteExpiresAt: { lte: now } },
+            ],
+          },
+          data: {
+            revokedAt: now,
+            revocationReason: 'SESSION_EXPIRED',
+          },
+        });
+        return null;
+      }
+
+      return transaction.session.findFirst({
+        where: {
+          tokenHash,
+          revokedAt: null,
+          idleExpiresAt: { gt: now },
+          absoluteExpiresAt: { gt: now },
+        },
+      });
+    });
+  }
+
+  async verifyCsrfToken(sessionId: string, csrfToken: string): Promise<boolean> {
+    if (
+      typeof sessionId !== 'string' ||
+      sessionId.length === 0 ||
+      typeof csrfToken !== 'string' ||
+      csrfToken.length === 0
+    ) {
+      return false;
+    }
+
+    const session = await this.prisma.session.findFirst({
+      where: {
+        id: sessionId,
+        revokedAt: null,
+        idleExpiresAt: { gt: new Date() },
+        absoluteExpiresAt: { gt: new Date() },
+      },
+      select: { csrfTokenHash: true },
+    });
+    if (!session) return false;
+
+    const expected = Buffer.from(session.csrfTokenHash, 'hex');
+    const actual = Buffer.from(hashSecret(csrfToken), 'hex');
+    return expected.length === actual.length && timingSafeEqual(expected, actual);
+  }
+
+  async logout(sessionId: string, now = new Date()): Promise<boolean> {
+    const result = await this.prisma.session.updateMany({
+      where: { id: sessionId, revokedAt: null },
+      data: { revokedAt: now, revocationReason: 'LOGOUT' },
+    });
+    return result.count === 1;
+  }
+
+  async revokeAll(
+    userId: string,
+    reason: Exclude<SessionRevocationReason, 'LOGOUT' | 'OTHER_SESSIONS_CLOSED'>,
+    now = new Date(),
+  ): Promise<number> {
+    const result = await this.prisma.session.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: now, revocationReason: reason },
+    });
+    return result.count;
+  }
+
+  async closeOtherSessions(
+    userId: string,
+    currentSessionId: string,
+    now = new Date(),
+  ): Promise<number> {
+    const result = await this.prisma.session.updateMany({
+      where: {
+        userId,
+        id: { not: currentSessionId },
+        revokedAt: null,
+      },
+      data: {
+        revokedAt: now,
+        revocationReason: 'OTHER_SESSIONS_CLOSED',
+      },
+    });
+    return result.count;
+  }
+}
