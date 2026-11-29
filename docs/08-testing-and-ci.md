@@ -256,3 +256,6 @@ A CI aplica as migrações Prisma no banco PostgreSQL dedicado de teste antes da
 
 
 A integração da TASK-010 também passou na CI #131 da `main`: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279485757, commit `5c8b3ea3af4a315106c742da676058ef334eab70`. Migração, Prisma Client, formatação, lint, typecheck, 23 testes e build concluídos com sucesso.
+
+
+A TASK-011 adiciona migração para `EmailVerificationToken` e testes de integração para emissão, substituição, expiração, uso único e concorrência. A validação da migration e da suíte será registrada após a CI remota da PR.

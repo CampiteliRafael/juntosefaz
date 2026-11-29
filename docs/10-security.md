@@ -197,3 +197,8 @@ A progressão é independente por chave de conta e IP. A penalidade ativa mais l
 Os alertas aprovados (5 tentativas negadas em 5 minutos; 10 em 15 minutos para prioridade elevada) continuam independentes dos limiares de penalidade. Os controles específicos para verificação e recuperação também permanecem separados.
 
 A política está aprovada e documentada, mas não implementada nem testada. Os parâmetros técnicos listados como pendentes no ADR-0013 precisam ser definidos antes de codificar.
+
+
+### Verificação de e-mail — TASK-011
+
+A implementação inicial gera tokens com 32 bytes criptograficamente seguros, codificação Base64URL e validade de 24 horas. Somente o hash SHA-256 é persistido; o token original não deve ser armazenado ou registrado em logs. Tokens anteriores não usados são invalidados ao emitir um novo; a confirmação é de uso único e atualiza `emailVerifiedAt` atomicamente. A disponibilização local/restrita dos links permanece pendente e não pode expor tokens em respostas públicas ou logs comuns.

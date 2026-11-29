@@ -40,6 +40,7 @@ model User {
   updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
   clientProfile    ClientProfile?
   providerProfile  ProviderProfile?
+  emailVerificationTokens EmailVerificationToken[]
 
   @@index([role, createdAt])
   @@map("users")
@@ -72,4 +73,20 @@ model ProviderProfile {
 
   @@index([city, state])
   @@map("provider_profiles")
+}
+
+
+model EmailVerificationToken {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  tokenHash     String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt        DateTime? @map("used_at") @db.Timestamptz(3)
+  invalidatedAt DateTime? @map("invalidated_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+  @@map("email_verification_tokens")
 }

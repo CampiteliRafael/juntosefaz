@@ -134,6 +134,7 @@ Links de PR, relatório ou referência da execução.
 - [FEAT-003 — Autenticação, sessão e proteção contra abuso](./FEAT-003-authentication-and-progressive-throttling.md) — IN_PROGRESS.
   - [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE.
   - [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE.
+  - [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — IN_PROGRESS.
 
 - [FEAT-001 — Esqueleto inicial da aplicação](./FEAT-001-initial-application-skeleton.md) — DONE.
 - [FEAT-002 — Fundação da persistência](./FEAT-002-persistence-foundation.md) — IN_PROGRESS.

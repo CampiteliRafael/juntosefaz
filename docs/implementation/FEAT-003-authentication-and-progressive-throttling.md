@@ -3,7 +3,7 @@
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016
-- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — IN_PROGRESS
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
 
 ## Objetivo e escopo
@@ -111,3 +111,8 @@ A TASK-010 materializa User, ClientProfile e ProviderProfile no PostgreSQL e imp
 ## Progresso — TASK-010 concluída
 
 A TASK-010 foi integrada à `main` pelo commit `5c8b3ea3af4a315106c742da676058ef334eab70`; CI #131 da main aprovada. Persistência User/ClientProfile/ProviderProfile, migração PostgreSQL, criação transacional, normalização de e-mail e testes reais de integração estão concluídos. A FEAT-003 permanece `IN_PROGRESS`.
+
+
+## Próxima Task — TASK-011
+
+A TASK-011 implementa o ciclo de vida seguro do token de verificação de e-mail, conforme validade e uso único aprovados. A disponibilização local/restrita dos links e os limites de reenvio permanecem fora do escopo até especificação própria.

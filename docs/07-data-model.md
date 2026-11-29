@@ -56,6 +56,14 @@ O campo `emailNormalized` remove espaços externos e aplica lowercase; não remo
 
 Esta etapa não define estado de bloqueio/encerramento da conta, sessões, tokens de verificação/recuperação nem ativação pública do perfil. Esses comportamentos permanecem sujeitos às decisões e Tasks próprias.
 
+### 3.2. Tokens de verificação de e-mail (TASK-011)
+
+`EmailVerificationToken` pertence a um User e armazena somente `tokenHash` SHA-256, `expiresAt`, `usedAt`, `invalidatedAt` e `createdAt`. O hash é único; índices por usuário/data e expiração apoiam o ciclo de vida. A exclusão do User é restrita enquanto existirem tokens/registros associados.
+
+O token original é gerado com 32 bytes criptograficamente seguros e codificado em Base64URL; existe apenas em memória para entrega interna futura. A validade aprovada é de 24 horas. A emissão substitui tokens anteriores não usados; a confirmação consome o token e atualiza `emailVerifiedAt` na mesma transação.
+
+A tabela não representa a entrega do link. O mecanismo local/restrito de disponibilização, sem envio real de e-mail, resposta pública ou logs comuns, permanece pendente em Task própria.
+
 ## 4. Relações conceituais
 
 ```mermaid
