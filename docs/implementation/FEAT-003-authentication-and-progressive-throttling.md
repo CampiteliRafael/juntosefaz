@@ -3,7 +3,7 @@
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016
-- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE; [TASK-012 — Admissão global de verificações Argon2id](./TASK-012-global-argon2-admission.md) — IN_REVIEW
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
 
 ## Objetivo e escopo
@@ -11,6 +11,10 @@
 Implementar cadastro, autenticação por e-mail e senha, verificação de e-mail, recuperação de senha, sessões persistidas, autorização e proteção contra abuso, respeitando as decisões aprovadas nos ADRs.
 
 A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK-009 foi concluída e integrada à `main` pelo commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`; a CI #121 da `main` passou. A Task validou instalação frozen, 9 testes Argon2id e build no runtime oficial. Nenhum mecanismo de login, contador, penalidade, sessão ou alerta descrito aqui deve ser considerado implementado.
+
+## Implementação em andamento
+
+A TASK-012 está em revisão na branch `feat/TASK-012-global-argon2-admission`. O gate de verificação Argon2id usa locks consultivos de sessão do PostgreSQL para aplicar quatro slots globais e oito slots globais de espera, com timeout de dois segundos. O gate foi conectado ao serviço de verificação de senha. A validação executável ainda depende da CI da PR; nenhum fluxo de login foi implementado.
 
 ## Decisões aprovadas relevantes
 
