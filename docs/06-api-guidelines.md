@@ -1,6 +1,6 @@
 # Padrões e Documentação da API
 
-> Status: contrato de documentação e convenções. Rotas e schemas definitivos serão registrados após a implementação da API.
+> Status: convenções da API e contratos das rotas efetivamente implementadas. O endpoint técnico de persistência está registrado na seção 2.1; rotas de domínio permanecem planejadas até sua implementação.
 
 ## 1. Objetivo
 
