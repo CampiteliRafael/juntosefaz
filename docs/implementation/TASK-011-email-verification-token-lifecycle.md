@@ -33,17 +33,17 @@ O mecanismo local de entrega dos links continua pendente de especificação téc
 
 ## Critérios de conclusão
 
-- [ ] Prisma define `EmailVerificationToken` com hash único, validade, uso, invalidação e relação com User.
-- [ ] Migração PostgreSQL cria tabela, índices e chave estrangeira.
-- [ ] Tokens usam 256 bits aleatórios e somente SHA-256 é persistido.
-- [ ] Validade de 24 horas e invalidação do token anterior são aplicadas.
-- [ ] Confirmação consome o token uma única vez e atualiza `emailVerifiedAt` atomicamente.
-- [ ] Chamadas concorrentes não conseguem consumir o mesmo token.
-- [ ] Tokens expirados, usados, invalidados ou malformados são rejeitados com erro genérico.
-- [ ] Testes de integração usam PostgreSQL real para emissão, substituição, validade, uso único e concorrência.
+- [x] Prisma define `EmailVerificationToken` com hash único, validade, uso, invalidação e relação com User.
+- [x] Migração PostgreSQL cria tabela, índices e chave estrangeira.
+- [x] Tokens usam 256 bits aleatórios e somente SHA-256 é persistido.
+- [x] Validade de 24 horas e invalidação do token anterior são aplicadas.
+- [x] Confirmação consome o token uma única vez e atualiza `emailVerifiedAt` atomicamente.
+- [x] Chamadas concorrentes não conseguem consumir o mesmo token.
+- [x] Tokens expirados, usados, invalidados ou malformados são rejeitados com erro genérico.
+- [x] Testes de integração usam PostgreSQL real para emissão, substituição, validade, uso único e concorrência.
 - [x] CI aplica migrações no banco de teste antes dos testes de integração.
 - [x] Formatação, lint, typecheck, testes e build aprovados na CI remota com instalação frozen.
-- [ ] Documentação e registro de implementação atualizados no GitHub.
+- [x] Documentação e registro de implementação atualizados no GitHub.
 
 ## Validação
 
