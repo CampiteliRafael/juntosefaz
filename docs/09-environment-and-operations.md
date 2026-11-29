@@ -24,6 +24,19 @@ O workspace centraliza a instalação e a coordenação de scripts, mas cada apl
 | Staging do gateway | Validar chamadas externas simuladas | Dados fictícios; sem dinheiro real |
 | Produção | Fora do escopo desta entrega | Não utilizar credenciais nem processar pagamentos reais |
 
+### 3.1. Ambiente canônico de desenvolvimento e validação
+
+O ambiente de referência do projeto é **Linux**, alinhado à execução da aplicação em containers Docker. O Windows pode ser utilizado como estação de trabalho, mas não é o ambiente canônico para validar dependências nativas, scripts de shell, permissões, caminhos ou comportamento dos containers.
+
+- Usar Node.js `26.13.1` e pnpm `12.18.0`, conforme os manifests do workspace.
+- Instalar dependências e gerar binários nativos dentro do ambiente Linux de validação. Não compartilhar `node_modules` entre sistemas operacionais ou arquiteturas.
+- Preferir Docker/Compose para serviços de infraestrutura e, quando disponíveis, para validar as próprias aplicações em containers.
+- Se Docker não estiver disponível, testes Linux executados diretamente no host podem servir como validação parcial; testes de container, integração dependente de serviços e smoke tests Docker devem permanecer pendentes até serem executados.
+- Mudanças em `package.json`, `pnpm-lock.yaml`, Dockerfiles, Compose, scripts ou runtime exigem reinstalação/validação reproduzível no ambiente Linux.
+- Compatibilidade com Windows deve ser verificada quando houver requisito explícito, mas não substitui a validação Linux.
+
+Para o fluxo assistido por IA com ZIP, aplicar também o procedimento normativo da seção 4.5 de [Diretrizes de Desenvolvimento](11-development-guidelines.md): manter o ZIP atualizado, validar localmente e promover ao GitHub somente o diff já validado.
+
 ## 4. Variáveis de ambiente
 
 O arquivo `.env.example` contém somente placeholders. Copie-o para `.env` e substitua a senha local antes de iniciar os serviços. O arquivo `.env` é ignorado pelo Git.
