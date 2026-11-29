@@ -62,13 +62,14 @@ function readCookie(request: AuthRequest, name: string): string | null {
   const header = Array.isArray(rawHeader)
     ? rawHeader.join(';')
     : rawHeader;
+  let cookieValue: string | null = null;
   for (const item of header.split(';')) {
     const separator = item.indexOf('=');
-    if (separator >= 0 && item.slice(0, separator).trim() === name) {
-      return item.slice(separator + 1).trim();
-    }
+    if (separator < 0 || item.slice(0, separator).trim() !== name) continue;
+    if (cookieValue !== null) return null;
+    cookieValue = item.slice(separator + 1).trim();
   }
-  return null;
+  return cookieValue;
 }
 
 function cookieOptions(request: AuthRequest, httpOnly: boolean) {
