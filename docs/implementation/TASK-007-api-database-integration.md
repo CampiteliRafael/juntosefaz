@@ -44,7 +44,7 @@ Fora do escopo:
 - [x] Teste de integração impede o uso acidental do mesmo banco de desenvolvimento.
 - [x] Nenhum modelo, tabela ou migração artificial foi criado.
 - [x] Configuração e execução dos testes estão documentadas.
-- [ ] Formatação, lint, typecheck, testes e build pertinentes foram executados e aprovados.
+- [x] Formatação, lint, typecheck, testes e build pertinentes foram executados e aprovados — `pnpm check`, exit code 0 em 2026-11-28.
 
 ## Implementação
 
