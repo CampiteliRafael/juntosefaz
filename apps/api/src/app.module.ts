@@ -5,6 +5,8 @@ import { AuthIdentifierService } from './auth/auth-identifier.service.js';
 import { AuthAttemptTransactionService } from './auth/auth-attempt-transaction.service.js';
 import { AuthAttemptStateService } from './auth/auth-attempt-state.service.js';
 import { SessionService } from './auth/session.service.js';
+import { AuthController } from './auth/auth.controller.js';
+import { AuthService } from './auth/auth.service.js';
 import { PasswordHasherService } from './auth/password-hasher.service.js';
 import { ProgressiveLoginDelayService } from './auth/progressive-login-delay.service.js';
 import { DatabaseHealthController } from './health/database-health.controller.js';
@@ -13,7 +15,7 @@ import { UserProfileService } from './users/user-profile.service.js';
 import { EmailVerificationService } from './users/email-verification.service.js';
 
 @Module({
-  controllers: [AppController, DatabaseHealthController],
+  controllers: [AppController, DatabaseHealthController, AuthController],
   providers: [
     PrismaService,
     {
@@ -25,6 +27,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     AuthAttemptTransactionService,
     AuthAttemptStateService,
     SessionService,
+    AuthService,
     ProgressiveLoginDelayService,
     UserProfileService,
     EmailVerificationService,
@@ -37,6 +40,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     AuthAttemptTransactionService,
     AuthAttemptStateService,
     SessionService,
+    AuthService,
     ProgressiveLoginDelayService,
     UserProfileService,
     EmailVerificationService,
