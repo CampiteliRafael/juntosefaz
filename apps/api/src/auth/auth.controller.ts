@@ -319,7 +319,9 @@ export class AuthController {
 
   private async requireSession(request: AuthRequest) {
     const sessionCookie = readCookie(request, SESSION_COOKIE_NAME);
-    if (!sessionCookie) throw new UnauthorizedException('Authentication required.');
+    if (!sessionCookie) {
+      throw new UnauthorizedException('Authentication required.');
+    }
     const session = await this.sessions.validateAndTouch(sessionCookie);
     if (!session) throw new UnauthorizedException('Authentication required.');
     return session;
