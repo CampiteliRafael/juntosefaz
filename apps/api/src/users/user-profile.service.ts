@@ -5,6 +5,9 @@ import type {
 } from '../generated/prisma/client.js';
 import { PasswordHasherService } from '../auth/password-hasher.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { normalizeEmailAddress } from './email-address.js';
+
+export { normalizeEmailAddress } from './email-address.js';
 
 export interface CreateClientAccountInput {
   fullName: string;
@@ -26,21 +29,6 @@ export interface CreateProviderAccountInput {
   serviceModes?: ServiceMode[];
 }
 
-export function normalizeEmailAddress(email: string): {
-  email: string;
-  emailNormalized: string;
-} {
-  if (typeof email !== 'string' || email.trim().length === 0) {
-    throw new TypeError('A non-empty email address is required.');
-  }
-
-  const trimmedEmail = email.trim();
-
-  return {
-    email: trimmedEmail,
-    emailNormalized: trimmedEmail.toLowerCase(),
-  };
-}
 
 function requireText(value: string, field: string): string {
   if (typeof value !== 'string' || value.trim().length === 0) {
