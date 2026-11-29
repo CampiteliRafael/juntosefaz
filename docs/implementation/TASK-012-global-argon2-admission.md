@@ -18,9 +18,10 @@ Aplicar o limite aprovado de quatro verificações Argon2id simultâneas, oito r
 - Liberação dos locks em finally; o PostgreSQL libera locks de sessão quando a conexão é encerrada.
 - Pool dedicado limitado a doze conexões verificadas por processo e fail-closed em erros de persistência/coordenação.
 - Integração do gate ao método de verificação de senha de PasswordHasherService.
-- Testes unitários para admissão imediata, fila, saturação, liberação após falha e encerramento do pool.
+- Testes unitários para admissão imediata, fila, saturação, liberação após falha, falha de conexão/consulta PostgreSQL e encerramento do pool.
 - Teste de integração PostgreSQL com quatro instâncias independentes do serviço e pools separados, verificando quatro slots ativos, oito slots de espera e rejeição da 13ª requisição.
 - Teste de integração para timeout da fila após dois segundos.
+- Asserções de integração para confirmar a liberação de todos os locks após conclusão das operações e liberação do slot de fila após timeout.
 
 ## Correção de compatibilidade TypeScript
 
@@ -58,7 +59,7 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - CI #171 da PR #15, SHA `b29693a536f811f9a451ceae505ab9a0dae487ca`: APROVADO. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46307138695).
 - PR #15 integrada pelo commit `56dd2d54f1f7e3bf80b09b930d4326c869d73da7`; CI da main #46307177812 APROVADA.
 - PR #16 integrada pelo commit `42fb6151ec880c6bc4d89eca33b8bc44e2343814`; a CI #46307283369 falhou somente em formatação. Correção no commit `87168926a0b385e16e59b52e38ddabd2d90bebce`; CI da main #46307471756 APROVADA.
-- Teste de integração PostgreSQL para concorrência entre instâncias/pools independentes e capacidade de fila: adicionado nesta branch; aguardando CI.
+- Testes de integração PostgreSQL para concorrência entre instâncias/pools independentes, capacidade de fila, timeout de dois segundos e liberação dos locks: implementados; nova CI após as últimas asserções aguarda execução.
 - Execução local de `pnpm check` após a integração das PRs #14–#17: APROVADA conforme informado pelo responsável; esta evidência antecede o novo teste de integração desta branch.
 - Teste de carga no runtime oficial: BLOQUEADO, obrigatório antes de produção.
 - Execução #46306892186: REPROVADA nos testes (37 aprovados, 1 falhou); correção do mock registrada na branch de follow-up.
@@ -87,3 +88,6 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - O segundo cenário mantém os quatro slots ativos ocupados e verifica a recusa de uma requisição enfileirada após o prazo de dois segundos.
 - Os testes usam exclusivamente `DATABASE_URL_TEST`, validam que ela é distinta de `DATABASE_URL` e não criam tabelas ou migrations.
 - Estado da execução: aguardando CI da branch; não declarar os cenários aprovados antes do resultado do workflow.
+
+
+- Complemento: testes unitários adicionais cobrem falha ao obter conexão PostgreSQL e erro durante aquisição do lock, verificando erro genérico e descarte da conexão.
