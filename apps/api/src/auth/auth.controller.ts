@@ -225,6 +225,14 @@ export class AuthController {
         existingCsrfToken ?? randomBytes(32).toString('base64url');
     }
 
+    if (activeSession && sessionCookie) {
+      this.setSessionCookie(
+        request,
+        response,
+        sessionCookie,
+        activeSession.idleExpiresAt,
+      );
+    }
     response.cookie(CSRF_COOKIE_NAME, csrfToken, {
       ...cookieOptions(request, false),
       maxAge: 24 * 60 * 60_000,
@@ -288,10 +296,12 @@ export class AuthController {
     });
     if (!user) throw new UnauthorizedException('Authentication required.');
 
-    response.cookie(SESSION_COOKIE_NAME, sessionCookie, {
-      ...cookieOptions(request, true),
-      maxAge: Math.max(0, session.idleExpiresAt.getTime() - Date.now()),
-    });
+    this.setSessionCookie(
+      request,
+      response,
+      sessionCookie,
+      session.idleExpiresAt,
+    );
     return { user };
   }
 
@@ -314,7 +324,10 @@ export class AuthController {
 
   @Post('sessions/close-others')
   @HttpCode(HttpStatus.OK)
-  async closeOtherSessions(@Req() request: AuthRequest) {
+  async closeOtherSessions(
+    @Req() request: AuthRequest,
+    @Res({ passthrough: true }) response: AuthResponse,
+  ) {
     const session = await this.requireSession(request);
     const csrfToken = request.headers['x-csrf-token'];
     const token = Array.isArray(csrfToken) ? csrfToken[0] : csrfToken;
@@ -325,6 +338,15 @@ export class AuthController {
       session.userId,
       session.id,
     );
+    const sessionCookie = readCookie(request, SESSION_COOKIE_NAME);
+    if (sessionCookie) {
+      this.setSessionCookie(
+        request,
+        response,
+        sessionCookie,
+        session.idleExpiresAt,
+      );
+    }
     return { closedCount };
   }
 
@@ -336,6 +358,19 @@ export class AuthController {
     const session = await this.sessions.validateAndTouch(sessionCookie);
     if (!session) throw new UnauthorizedException('Authentication required.');
     return session;
+  }
+
+
+  private setSessionCookie(
+    request: AuthRequest,
+    response: AuthResponse,
+    sessionCookie: string,
+    idleExpiresAt: Date,
+  ): void {
+    response.cookie(SESSION_COOKIE_NAME, sessionCookie, {
+      ...cookieOptions(request, true),
+      maxAge: Math.max(0, idleExpiresAt.getTime() - Date.now()),
+    });
   }
 
   private clearCookies(request: AuthRequest, response: AuthResponse): void {
