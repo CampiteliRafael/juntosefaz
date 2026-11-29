@@ -129,19 +129,49 @@ export class Argon2AdmissionService implements OnModuleDestroy {
     queryTimeoutMs = MAX_WAIT_MS,
   ): Promise<bigint | undefined> {
     for (const key of keys) {
-      const result = await client.query<{ locked: boolean }>({
-        text: 'SELECT pg_try_advisory_lock($1::bigint) AS locked',
-        values: [key.toString()],
-        query_timeout: queryTimeoutMs,
-      });
+      const result = await this.queryWithTimeout(
+        client,
+        () =>
+          client.query<{ locked: boolean }>(
+            'SELECT pg_try_advisory_lock($1::bigint) AS locked',
+            [key.toString()],
+          ),
+        queryTimeoutMs,
+      );
       if (result.rows[0]?.locked) return key;
     }
     return undefined;
   }
 
   private async unlock(client: PoolClient, key: bigint): Promise<void> {
-    await client.query('SELECT pg_advisory_unlock($1::bigint)', [
-      key.toString(),
-    ]);
+    await this.queryWithTimeout(
+      client,
+      () =>
+        client.query('SELECT pg_advisory_unlock($1::bigint)', [
+          key.toString(),
+        ]),
+      MAX_WAIT_MS,
+    );
+  }
+
+  private async queryWithTimeout<T>(
+    client: PoolClient,
+    query: () => Promise<T>,
+    timeoutMs: number,
+  ): Promise<T> {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        query(),
+        new Promise<never>((_, reject) => {
+          timeout = setTimeout(
+            () => reject(new Error('PostgreSQL query timed out.')),
+            timeoutMs,
+          );
+        }),
+      ]);
+    } finally {
+      if (timeout !== undefined) clearTimeout(timeout);
+    }
   }
 }
