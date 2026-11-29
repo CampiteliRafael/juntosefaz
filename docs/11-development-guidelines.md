@@ -118,6 +118,23 @@ Na dúvida, trate a alteração como potencialmente impactante e pergunte antes.
 
 Incluem-se, entre outros, estados e transições, permissões, elegibilidade, cálculos, valores, pagamentos, aceite, cancelamento, prazos, notificações que alterem fluxos e critérios de conclusão.
 
+### 4.5. Fluxo de implementação local em ZIP e publicação remota
+
+Quando o responsável pelo projeto solicitar que a implementação seja conduzida primeiro em um ZIP local, este será o fluxo obrigatório para o trabalho assistido por IA:
+
+1. **Sincronização inicial:** consultar a versão atual deste guia, o `README.md`, os documentos específicos e o estado da branch remota de destino. Registrar o commit-base e identificar diferenças entre o repositório remoto, o ZIP recebido e a cópia de trabalho. Não sobrescrever alterações locais sem compará-las.
+2. **ZIP preservado:** manter o ZIP de trabalho disponível durante todo o projeto, atualizando-o após cada etapa relevante e ao final de cada fluxo validado. Não descartar o ZIP até o responsável confirmar o encerramento do projeto.
+3. **Área de trabalho:** extrair o ZIP para um diretório de trabalho Linux e realizar nele as análises, alterações de código, testes e documentação. O diretório extraído é a cópia editável; o ZIP é o pacote de continuidade e recuperação. Registrar claramente qual ZIP e qual diretório representam a versão corrente.
+4. **Higiene do pacote:** não incluir `.git`, `node_modules`, `.pnpm-store`, artefatos de build, caches, logs, relatórios temporários, arquivos `.env` reais, tokens, credenciais ou dados pessoais. Incluir manifests, lockfile, código, testes e documentação necessários para reproduzir a instalação. Nunca abrir, copiar ou expor segredos encontrados no pacote.
+5. **Ambiente de referência:** usar Linux como ambiente canônico de desenvolvimento e validação, alinhado à execução containerizada prevista. Respeitar exatamente as versões de Node.js e pnpm declaradas pelo projeto. Instalar dependências dentro do próprio ambiente Linux; nunca reutilizar `node_modules` ou binários nativos gerados em Windows/macOS.
+6. **Docker:** quando Docker/Compose estiver disponível, executar os serviços de infraestrutura e as validações de integração no ambiente definido pelo projeto. À medida que Dockerfiles/serviços de aplicação existirem, validar também a imagem/container real. Se o runtime Linux ou Docker não estiver disponível, registrar cada verificação bloqueada e seu risco; não substituir silenciosamente uma validação Linux por execução Windows nem declarar equivalência não demonstrada.
+7. **Validação antes da publicação:** executar os scripts oficiais e os testes pertinentes no ZIP/cópia Linux: instalação frozen, formatação, lint, typecheck, testes unitários, integração/E2E aplicáveis, build e smoke tests. Verificar também lockfile, migrações, configuração Docker e documentação. Corrigir falhas e repetir as verificações afetadas.
+8. **Revisão do pacote:** revisar `git diff` equivalente, arquivos incluídos, ausência de segredos e consistência entre código, testes, documentação e registro da Feature/Task. Atualizar o ZIP com o resultado validado e registrar hash SHA-256 do pacote e do commit-base.
+9. **Promoção ao GitHub:** somente depois das validações aplicáveis passarem, obter/atualizar uma cópia Git limpa da branch remota de destino, aplicar nela exatamente o diff validado, conferir que não há diferenças não testadas e executar novamente as verificações relevantes. Então criar commits e enviar ao remoto, conforme a autorização concedida pelo responsável. Não fazer deploy. Se o remoto tiver avançado ou houver conflito, interromper a promoção, reconciliar as mudanças e revalidar.
+10. **Pós-publicação:** confirmar SHA do commit, branch, arquivos alterados e estado do CI no GitHub. Se CI divergir do ambiente local, a entrega não está concluída: investigar, corrigir no ZIP, revalidar e só então atualizar o remoto. Manter o ZIP final correspondente ao conteúdo publicado.
+
+**Regra de promoção:** o ZIP é a área de implementação e validação inicial; o GitHub é atualizado somente com o conteúdo que passou pelas verificações aplicáveis. Nunca editar o remoto primeiro e tentar reproduzir as alterações no ZIP depois. A autorização para publicar não dispensa aprovação específica de mudanças em regras de negócio, decisões arquiteturais ou operações de deploy.
+
 ## 5. Documentação junto com o código
 
 Toda alteração relevante deve incluir uma revisão da documentação correspondente.
