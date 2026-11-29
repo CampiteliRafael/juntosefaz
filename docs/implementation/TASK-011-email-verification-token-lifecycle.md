@@ -1,7 +1,7 @@
 # TASK-011 — Ciclo de vida do token de verificação de e-mail
 
 - **Feature:** FEAT-003 — Autenticação, sessão e proteção contra abuso
-- **Estado:** IN_PROGRESS
+- **Estado:** IN_REVIEW
 - **Data:** 2026-11-29
 - **Requisitos relacionados:** seção 5.6 de `docs/02-functional-requirements.md`; DEC-006; modelo em `docs/07-data-model.md`
 - **Dependências:** TASK-010 — Persistência de contas e perfis de usuário
@@ -43,11 +43,29 @@ O mecanismo local de entrega dos links continua pendente de especificação téc
 - [ ] Testes de integração usam PostgreSQL real para emissão, substituição, validade, uso único e concorrência.
 - [ ] CI aplica migrações no banco de teste antes dos testes de integração.
 - [ ] Formatação, lint, typecheck, testes e build aprovados na CI remota com instalação frozen.
-- [ ] Documentação e ZIP atualizados.
+- [ ] Documentação e registro de implementação atualizados no GitHub.
 
 ## Validação
 
-O ambiente local não possui Node.js 26.13.1, pnpm 12.18.0 ou Docker e não resolve o registry npm. Executar verificações estáticas locais possíveis e usar a CI Linux oficial como alternativa controlada, conforme a seção 4.5.1 de `docs/11-development-guidelines.md`. A aprovação deve estar vinculada ao commit final, com instalação frozen e migração aplicada no PostgreSQL de teste. Categorias não executadas devem permanecer `BLOQUEADO` ou `N/A`.
+### Evidências locais informadas pelo responsável
+
+Em 2026-11-29, o responsável executou no Windows/PowerShell, a partir do clone local, a sequência `pnpm check`, após validar/gerar o Prisma Client e aplicar as migrations no banco PostgreSQL dedicado de teste.
+
+Resultado informado:
+- Prettier: aprovado.
+- ESLint: aprovado.
+- Typecheck Web e API: aprovado.
+- Vitest: 9 arquivos aprovados; 33 testes aprovados, sem falhas.
+- Build Next.js/Web: aprovado.
+- Build NestJS/API: comando `nest build` concluído e retornou ao prompt sem erro.
+
+Essas evidências são resultados reportados pelo responsável e não uma execução realizada pelo assistente. A validação local foi executada em Windows; não comprova por si só testes Docker/Compose ou equivalência com Linux.
+
+### Validação remota
+
+A CI deve ser consultada no SHA atual da PR/branch integrada. Na última consulta documentada, o commit `80768124f06d97028a19114148abda7e94a187ba` não apresentou status checks associados na consulta realizada. Portanto, a aprovação da CI remota permanece pendente de evidência. Não marcar a Task como `DONE` até verificar a execução correspondente ao código final e revisar os critérios restantes.
+
+O procedimento atual é GitHub-first, conforme a seção 4.5 de `docs/11-development-guidelines.md`; ZIP não é mais requisito de implementação ou continuidade.
 
 ## Arquivos e implementação inicial
 
@@ -61,5 +79,6 @@ O ambiente local não possui Node.js 26.13.1, pnpm 12.18.0 ou Docker e não reso
 ## Progresso e evidências
 
 - TASK-009 concluída; TASK-010 concluída e integrada à `main` pelo commit `5c8b3ea3af4a315106c742da676058ef334eab70`, CI #131 aprovada.
-- A implementação inicial da TASK-011 está no ZIP. Prisma validate/generate, migration, typecheck, lint, testes e build ainda aguardam execução na CI remota.
+- A implementação da TASK-011 foi integrada à `main` pela PR #10 (merge commit `fedabecd6fa8b6934e50cc4448a94b699c6fd9aa`); o commit `80768124f06d97028a19114148abda7e94a187ba` contém ajuste posterior de formatação.
+- As verificações locais reportadas pelo responsável passaram: 33/33 testes, typecheck, lint, formatação e builds Web/API. A CI remota correspondente ainda precisa ser confirmada.
 - O mecanismo local de entrega dos links permanece fora desta Task e não será improvisado.
