@@ -72,7 +72,8 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - [x] No máximo oito requisições aguardando admissão global (CI #185).
 - [x] Espera máxima de dois segundos, validada com PostgreSQL real (CI #185).
 - [x] Saturação/erro do PostgreSQL falha de forma fechada e genérica (testes unitários da PR #19 e CI #189).
-- [x] Locks são liberados após sucesso, erro e encerramento da conexão (testes unitários e de integração da PR #19, CI #189).
+- [x] Locks ativos e de fila são liberados nos caminhos normais de sucesso, erro da operação e timeout (testes unitários e de integração, CI #185/#189).
+- [x] Conexões com falha de comunicação são descartadas; o PostgreSQL libera automaticamente locks de sessão ao encerrar a conexão. A liberação automática é uma garantia do mecanismo PostgreSQL documentada no ADR-0017, não um teste de queda abrupta de conexão nesta Task.
 - [x] Typecheck, testes, build e CI aprovados no SHA final da PR #19; responsável confirmou revisão/aprovação e validação local.
 
 ## Histórico
