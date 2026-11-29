@@ -189,6 +189,10 @@ describe.skipIf(!testDatabaseUrl)(
       }
 
       await expect(Promise.all(pending)).resolves.toHaveLength(12);
+      await expect(waitForSlotCounts(0, 0)).resolves.toEqual({
+        active: 0,
+        queued: 0,
+      });
       expect(activeOperations).toBe(0);
       expect(maximumActiveOperations).toBeLessThanOrEqual(4);
     }, 20_000);
@@ -215,6 +219,7 @@ describe.skipIf(!testDatabaseUrl)(
         ).rejects.toBeInstanceOf(Argon2AdmissionUnavailableError);
         const elapsedMs = Date.now() - startedAt;
 
+        expect(await readSlotCounts()).toEqual({ active: 4, queued: 0 });
         expect(elapsedMs).toBeGreaterThanOrEqual(1_900);
         expect(elapsedMs).toBeLessThan(3_000);
       } finally {
