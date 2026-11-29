@@ -43,8 +43,11 @@ type AuthResponse = ServerResponse & {
 };
 
 function readCookie(request: AuthRequest, name: string): string | null {
-  const header = request.headers.cookie;
-  if (!header) return null;
+  const rawHeader = request.headers.cookie;
+  if (!rawHeader) return null;
+  const header = Array.isArray(rawHeader)
+    ? rawHeader.join(';')
+    : rawHeader;
   for (const item of header.split(';')) {
     const separator = item.indexOf('=');
     if (separator >= 0 && item.slice(0, separator).trim() === name) {
@@ -80,9 +83,16 @@ export class AuthController {
     const activeSession = sessionCookie
       ? await this.sessions.validateAndTouch(sessionCookie)
       : null;
+    const existingCsrfToken = readCookie(request, CSRF_COOKIE_NAME);
     const csrfToken = activeSession
-      ? await this.sessions.rotateCsrfToken(activeSession.id)
-      : randomBytes(32).toString('base64url');
+      ? existingCsrfToken &&
+        (await this.sessions.verifyCsrfToken(
+          activeSession.id,
+          existingCsrfToken,
+        ))
+        ? existingCsrfToken
+        : await this.sessions.rotateCsrfToken(activeSession.id)
+      : existingCsrfToken ?? randomBytes(32).toString('base64url');
 
     response.cookie(CSRF_COOKIE_NAME, csrfToken, {
       ...cookieOptions(request, false),
