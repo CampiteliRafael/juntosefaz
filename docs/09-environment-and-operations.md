@@ -245,6 +245,7 @@ Configure `AUTH_ALLOWED_ORIGINS` no ambiente da API com uma lista separada por v
 A API habilita CORS com credenciais somente para essas origens. Requisições `POST`, `PUT`, `PATCH` e `DELETE` precisam apresentar um cabeçalho `Origin` permitido, cookie `juntosefaz_csrf` e cabeçalho `X-CSRF-Token` com valores correspondentes. Para rotas autenticadas, o token também é verificado contra o hash vinculado à sessão no PostgreSQL.
 
 Endpoints disponíveis sob o prefixo `/api/v1`:
+- `POST /auth/register`: cadastra conta CLIENT ou PROVIDER; não cria sessão automaticamente.
 - `GET /auth/csrf`: emite/renova token CSRF e cookie legível pelo frontend.
 - `POST /auth/login`: recebe e-mail/senha, cria sessão e cookies.
 - `GET /auth/me`: valida sessão e retorna o usuário atual.
