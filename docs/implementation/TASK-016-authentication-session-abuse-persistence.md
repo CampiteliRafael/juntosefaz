@@ -34,7 +34,8 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 
 ### AuthAttemptEvent
 
-- Evento imutável de credencial inválida, com UUID de correlação comum entre a identidade de conta e a identidade IP da mesma tentativa.
+- Evento imutável de autenticação com resultado INVALID_CREDENTIALS ou SUCCESS, com UUID de correlação comum entre a identidade de conta e a identidade IP da mesma tentativa.
+- Somente INVALID_CREDENTIALS participa da contagem móvel, progressão e alertas; SUCCESS é retido para rastreabilidade e não zera a progressão.
 - Relação opcional com AuthAttemptState, instante e tipo de resultado.
 - Unicidade por tentativa + estado evita duplicar o evento de uma identidade na mesma tentativa.
 - FK usa `ON DELETE SET NULL`: o estado pode ser limpo após 48 horas sem falha e sem penalidade ativa, enquanto os eventos permanecem por 90 dias.
