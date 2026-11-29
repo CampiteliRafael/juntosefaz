@@ -68,8 +68,8 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 
 ## Fora do escopo desta Task
 
-- Endpoints ou serviços de login/logout e criação/renovação de sessão.
-- Integração do serviço persistente ao fluxo HTTP de login, registro de sucessos e limpeza agendada.
+- Interface HTTP de autenticação e integração frontend (entregues na camada da FEAT-003; não fazem parte da persistência desta Task).
+- Limpeza agendada dos estados/eventos/alertas e integração dos serviços a fluxos de alteração de credenciais/estado administrativo.
 - Rotina de limpeza agendada.
 - Rotação do token de sessão e estratégia anti-reuso.
 - Definição de Origins, CORS, nome de cabeçalho CSRF e endpoint de obtenção do token.
@@ -131,7 +131,7 @@ Para cada identidade, o serviço:
 
 Foi adicionado cenário de integração PostgreSQL para verificar o primeiro limiar (5 falhas), a duração de 1 minuto, a não extensão da penalidade e o atraso de 250 ms somente na falha seguinte durante penalidade. O teste também verifica dois estados, dois alertas e os 12 eventos esperados. Cenários adicionais cobrem cinco falhas simultâneas serializadas pelo lock e reconciliação entre versões HMAC com estado duplicado, eventos e alertas preservados.
 
-**Limites atuais:** os testes ainda não foram executados. O serviço ainda não registra eventos SUCCESS e não está integrado ao login, Argon2id e atraso HTTP. A migração foi implementada no caminho de consulta, mas ainda precisa de testes dedicados para coexistência de versões, concorrência entre pools e falhas/rollback. A rotina de limpeza e o processo operacional de rotação da chave anterior continuam pendentes.
+**Limites atuais:** os testes ainda não foram executados. O serviço está integrado ao login, Argon2id, atraso HTTP e registro de eventos SUCCESS; a migração foi implementada no caminho de consulta, mas ainda precisa de testes dedicados para coexistência de versões, concorrência entre pools e falhas/rollback. A rotina de limpeza, auditoria e o processo operacional de rotação da chave anterior continuam pendentes.
 
 
 ## Progresso — ciclo de vida de sessões — 2026-11-29
@@ -141,3 +141,7 @@ Foi criado e registrado/exportado o `SessionService`. Ele gera identificadores o
 Foram adicionados cenários de integração PostgreSQL para criação e hashes, CSRF correto/incorreto, renovação de inatividade, encerramento de outras sessões, logout e limite absoluto com revogação por expiração.
 
 **Limites:** os testes ainda não foram executados. O serviço não está conectado a endpoints HTTP, cookies, middleware de autenticação/CSRF ou aos eventos de mudança de senha/e-mail/bloqueio. Auditoria, rotação/anti-reuso e limpeza agendada permanecem pendentes.
+
+## Integração HTTP — 2026-11-29
+
+Os endpoints de autenticação da FEAT-003 usam `SessionService` para criar, validar, renovar, revogar e encerrar sessões. `AuthAttemptStateService` é chamado pelo `AuthService` para persistir tentativas inválidas e sucessos, com HMAC versionado de conta/IP e locks transacionais. A implementação e os testes foram adicionados, mas nenhuma suíte foi executada nesta sessão.
