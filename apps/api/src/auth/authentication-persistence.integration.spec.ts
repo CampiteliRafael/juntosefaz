@@ -4,14 +4,18 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { AuthAttemptTransactionService } from './auth-attempt-transaction.service.js';
+import {
+  AuthAttemptTransactionService,
+} from './auth-attempt-transaction.service.js';
 import { AuthAttemptStateService } from './auth-attempt-state.service.js';
 import { SessionService } from './session.service.js';
 import { Argon2AdmissionService } from './argon2-admission.service.js';
 import { AuthIdentifierService } from './auth-identifier.service.js';
 import { AuthService } from './auth.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
-import { ProgressiveLoginDelayService } from './progressive-login-delay.service.js';
+import {
+  ProgressiveLoginDelayService,
+} from './progressive-login-delay.service.js';
 import 'reflect-metadata';
 
 const envPath = resolve(
@@ -163,7 +167,6 @@ describe.skipIf(!testDatabaseUrl)(
       }
     });
 
-
     it(
       'authenticates an unverified user and persists successful and invalid attempts',
       async () => {
@@ -211,8 +214,12 @@ describe.skipIf(!testDatabaseUrl)(
         });
         eventIds.push(...firstEvents.map((event) => event.id));
         expect(firstEvents).toHaveLength(2);
-        expect(firstEvents.every((event) => event.outcome === 'SUCCESS')).toBe(true);
-        expect(states.every((state) => state.progressionLevel === 0)).toBe(true);
+        expect(
+          firstEvents.every((event) => event.outcome === 'SUCCESS'),
+        ).toBe(true);
+        expect(
+          states.every((state) => state.progressionLevel === 0),
+        ).toBe(true);
 
         await expect(
           authService.login(
@@ -225,14 +232,18 @@ describe.skipIf(!testDatabaseUrl)(
           where: { stateId: { in: states.map((state) => state.id) } },
         });
         eventIds.push(...allEvents.map((event) => event.id));
-        expect(allEvents.filter((event) => event.outcome === 'SUCCESS')).toHaveLength(2);
+        expect(
+          allEvents.filter((event) => event.outcome === 'SUCCESS'),
+        ).toHaveLength(2);
         expect(
           allEvents.filter((event) => event.outcome === 'INVALID_CREDENTIALS'),
         ).toHaveLength(2);
         const refreshedStates = await prisma.authAttemptState.findMany({
           where: { id: { in: states.map((state) => state.id) } },
         });
-        expect(refreshedStates.every((state) => state.progressionLevel === 0)).toBe(
+        expect(
+          refreshedStates.every((state) => state.progressionLevel === 0),
+        ).toBe(
           true,
         );
         expect(
@@ -306,7 +317,6 @@ describe.skipIf(!testDatabaseUrl)(
       ).rejects.toThrow();
     });
 
-
     it(
       'creates, validates, touches, protects and revokes persisted sessions',
       async () => {
@@ -323,10 +333,18 @@ describe.skipIf(!testDatabaseUrl)(
         });
         expect(stored.tokenHash).not.toBe(created.cookieValue);
         expect(stored.csrfTokenHash).not.toBe(created.csrfToken);
-        expect(stored.idleExpiresAt.getTime()).toBe(now.getTime() + 30 * 60_000);
-        expect(stored.absoluteExpiresAt.getTime()).toBe(now.getTime() + 24 * 60 * 60_000);
+        expect(stored.idleExpiresAt.getTime()).toBe(
+          now.getTime() + 30 * 60_000,
+        );
+        expect(stored.absoluteExpiresAt.getTime()).toBe(
+          now.getTime() + 24 * 60 * 60_000,
+        );
         await expect(
-          sessionService.verifyCsrfToken(created.sessionId, created.csrfToken, now),
+          sessionService.verifyCsrfToken(
+            created.sessionId,
+            created.csrfToken,
+            now,
+          ),
         ).resolves.toBe(true);
         await expect(
           sessionService.verifyCsrfToken(created.sessionId, 'wrong-token', now),
@@ -356,7 +374,9 @@ describe.skipIf(!testDatabaseUrl)(
           created.cookieValue,
           new Date(now.getTime() + 5 * 60_000),
         );
-        expect(touched?.lastSeenAt).toEqual(new Date(now.getTime() + 5 * 60_000));
+        expect(touched?.lastSeenAt).toEqual(
+          new Date(now.getTime() + 5 * 60_000),
+        );
         expect(touched?.idleExpiresAt).toEqual(
           new Date(now.getTime() + 35 * 60_000),
         );
@@ -445,7 +465,9 @@ describe.skipIf(!testDatabaseUrl)(
     it(
       'rejects a session whose idle expiry exceeds absolute expiry',
       async () => {
-        if (!prisma || !userId) throw new Error('Integration setup did not run.');
+        if (!prisma || !userId) {
+          throw new Error('Integration setup did not run.');
+        }
 
         const now = new Date();
         await expect(
@@ -515,7 +537,6 @@ describe.skipIf(!testDatabaseUrl)(
         expect(retainedEvent.stateId).toBe(state.id);
       },
     );
-
 
     it(
       'applies the first progressive penalty atomically and delays only later invalid attempts',
@@ -653,7 +674,6 @@ describe.skipIf(!testDatabaseUrl)(
       },
     );
 
-
     it(
       'reconciles previous and active HMAC states without losing events or alerts',
       async () => {
@@ -790,14 +810,21 @@ describe.skipIf(!testDatabaseUrl)(
         const remainingStates = await prisma.authAttemptState.findMany({
           where: {
             identifierDigest: {
-              in: ['5'.repeat(64), '6'.repeat(64), '7'.repeat(64), '8'.repeat(64)],
+              in: [
+                '5'.repeat(64),
+                '6'.repeat(64),
+                '7'.repeat(64),
+                '8'.repeat(64),
+              ],
             },
           },
         });
         stateIds.push(...remainingStates.map((state) => state.id));
         expect(remainingStates).toHaveLength(2);
         expect(
-          remainingStates.every((state) => state.identifierVersion === 'v-active'),
+          remainingStates.every(
+            (state) => state.identifierVersion === 'v-active',
+          ),
         ).toBe(true);
         expect(
           remainingStates.find((state) => state.identifierType === 'ACCOUNT')
