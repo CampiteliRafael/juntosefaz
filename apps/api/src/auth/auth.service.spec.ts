@@ -12,6 +12,7 @@ function createDependencies() {
     email: 'test@example.test',
     emailVerifiedAt: null,
     role: 'CLIENT',
+    status: 'ACTIVE',
     passwordHash: 'argon-hash',
   };
   const prisma = {
@@ -86,6 +87,7 @@ describe('AuthService', () => {
 
       expect(result.user.emailVerifiedAt).toBeNull();
       expect(result.user.role).toBe('CLIENT');
+      expect(result.user.status).toBe('ACTIVE');
       expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
         'correct-password',
         'argon-hash',
@@ -147,6 +149,27 @@ describe('AuthService', () => {
         '203.0.113.10',
       );
       expect(result.session.sessionId).toBe('session-id');
+      expect(deps.loginDelay.wait).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['ADMIN_BLOCKED', 'DEACTIVATED'] as const)(
+    'rejects valid credentials for an account in %s status',
+    async (status) => {
+      const deps = createDependencies();
+      deps.user.status = status;
+
+      await expect(
+        deps.service.login(
+          { email: 'test@example.test', password: 'correct-password' },
+          '203.0.113.10',
+        ),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+
+      expect(deps.passwordHasher.verify).toHaveBeenCalledOnce();
+      expect(deps.attempts.recordSuccessfulAttempt).not.toHaveBeenCalled();
+      expect(deps.attempts.recordInvalidAttempt).not.toHaveBeenCalled();
+      expect(deps.sessions.create).not.toHaveBeenCalled();
       expect(deps.loginDelay.wait).not.toHaveBeenCalled();
     },
   );
