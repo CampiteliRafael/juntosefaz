@@ -41,6 +41,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - [ ] Nenhuma rota, guard, policy ou serviço exige e-mail verificado para login ou uso normal da plataforma.
 - [ ] Senhas protegidas por Argon2id com parâmetros revisados e documentados.
 - [ ] Sessões persistidas, protegidas, expiradas e revogadas conforme ADR-0008/0014.
+- [x] Estados administrativos ACTIVE/ADMIN_BLOCKED/DEACTIVATED impedem autenticação indevida e revogam sessões; endpoints administrativos/auditoria ainda pendentes.
 - [ ] Modelos Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert aplicados por migration PostgreSQL e validados com testes de integração.
 - [ ] Autorização aplicada no backend para todas as operações protegidas.
 - [ ] Progressão por conta e IP implementada com atualização atômica e persistência PostgreSQL.
@@ -87,7 +88,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 | Concorrência não ultrapassa limiares | ADR-0013 | Integração | Pendente | Não implementado |
 | IPv4/IPv6 e proxy não confiável/confiável | ADR-0013 | Unitário | Implementado; execução bloqueada | TASK-013 e TASK-015; testes não executados |
 | Respostas não permitem enumeração | ADR-0008/0013 | Integração/E2E | Parcial; execução pendente | `auth.service.spec.ts`; `authentication-http.integration.spec.ts` |
-| Bloqueio administrativo invalida sessões | ADR-0014 | Integração/E2E | Pendente | Não implementado |
+| Bloqueio/desativação impede login e revoga sessões; desbloqueio não restaura sessões antigas | ADR-0014 | Integração/PostgreSQL | Implementado; execução pendente | `account-status.service.ts`; `session.service.ts`; `authentication-persistence.integration.spec.ts` |
 | Alertas separados dos bloqueios | ADR-0013 | Integração | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
 
 ## Verificações da Feature
