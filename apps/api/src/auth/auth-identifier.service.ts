@@ -166,11 +166,7 @@ export class AuthIdentifierService {
       active: deriveDigest(normalizedValue, purpose, keyring.active),
       ...(keyring.previous
         ? {
-            previous: deriveDigest(
-              normalizedValue,
-              purpose,
-              keyring.previous,
-            ),
+            previous: deriveDigest(normalizedValue, purpose, keyring.previous),
           }
         : {}),
     };
