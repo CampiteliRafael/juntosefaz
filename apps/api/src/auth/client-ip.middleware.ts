@@ -1,5 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+
+declare module 'node:http' {
+  interface IncomingMessage {
+    clientIp?: string;
+  }
+}
 import {
   resolveClientIp,
   type ForwardedIpHeaders,
