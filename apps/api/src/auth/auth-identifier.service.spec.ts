@@ -36,6 +36,18 @@ describe('AuthIdentifierService', () => {
     expect(first.digest).toMatch(/^[a-f0-9]{64}$/);
   });
 
+  it('normalizes account email before deriving its identifier', () => {
+    configureActiveKey();
+
+    const service = new AuthIdentifierService();
+
+    expect(
+      service.deriveForWrite('  User.Name+tag@Example.COM ', 'ACCOUNT'),
+    ).toEqual(
+      service.deriveForWrite('user.name+tag@example.com', 'ACCOUNT'),
+    );
+  });
+
   it('separates account and IP identifiers cryptographically', () => {
     configureActiveKey();
 
