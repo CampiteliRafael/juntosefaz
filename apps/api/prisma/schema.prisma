@@ -71,22 +71,22 @@ enum SecurityAlertPriority {
 }
 
 model User {
-  id               String          @id @default(uuid()) @db.Uuid
-  fullName         String          @map("full_name") @db.Text
-  email            String          @db.VarChar(320)
-  emailNormalized String          @unique @map("email_normalized") @db.VarChar(320)
-  passwordHash     String          @map("password_hash") @db.Text
-  role             UserRole
-  status           AccountStatus    @default(ACTIVE)
-  emailVerifiedAt  DateTime?       @map("email_verified_at") @db.Timestamptz(3)
-  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                      String                  @id @default(uuid()) @db.Uuid
+  fullName                String                  @map("full_name") @db.Text
+  email                   String                  @db.VarChar(320)
+  emailNormalized         String                  @unique @map("email_normalized") @db.VarChar(320)
+  passwordHash            String                  @map("password_hash") @db.Text
+  role                    UserRole
+  status                  AccountStatus           @default(ACTIVE)
+  emailVerifiedAt         DateTime?               @map("email_verified_at") @db.Timestamptz(3)
+  createdAt               DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
   clientProfile           ClientProfile?
   providerProfile         ProviderProfile?
   emailVerificationTokens EmailVerificationToken[]
   sessions                Session[]
-  accountAdminActions     AccountAdminAudit[] @relation("AccountAdminActor")
-  accountAdminHistory     AccountAdminAudit[] @relation("AccountAdminTarget")
+  accountAdminActions     AccountAdminAudit[]     @relation("AccountAdminActor")
+  accountAdminHistory     AccountAdminAudit[]     @relation("AccountAdminTarget")
 
   @@index([role, createdAt])
   @@index([status, role])
@@ -144,8 +144,20 @@ model AccountAdminAudit {
   action       AccountAdminAuditAction
   reason       String                  @db.VarChar(1000)
   createdAt    DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
-  actor        User                    @relation("AccountAdminActor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  target       User                    @relation("AccountAdminTarget", fields: [targetUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  actor        User                    @relation(
+    "AccountAdminActor",
+    fields: [actorId],
+    references: [id],
+    onDelete: Restrict,
+    onUpdate: Cascade
+  )
+  target       User                    @relation(
+    "AccountAdminTarget",
+    fields: [targetUserId],
+    references: [id],
+    onDelete: Restrict,
+    onUpdate: Cascade
+  )
 
   @@index([targetUserId, createdAt])
   @@index([actorId, createdAt])
