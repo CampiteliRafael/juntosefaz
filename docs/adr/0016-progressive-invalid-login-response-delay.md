@@ -78,13 +78,13 @@ Adotar comportamento **fail-closed** para autenticação quando o PostgreSQL est
 
 ## Pendências antes da implementação
 
-- Definir a capacidade máxima de respostas aguardando atraso, política de timeout/cancelamento e liberação de recursos associados.
+- Implementar e testar a capacidade aprovada: 32 respostas aguardando atraso por instância, sem fila adicional, timeout de 3 segundos, saturação HTTP 503, cancelamento e liberação de recursos.
 - Especificar rotação/versionamento do segredo HMAC, compatibilidade transitória e retenção/limpeza.
 - Definir limites específicos para verificação de e-mail e recuperação de senha.
 - Validar em teste de carga a capacidade Argon2id e o impacto dos limites de admissão em credenciais corretas.
 - Detalhar observabilidade/auditoria sem registrar senhas, tokens, cookies ou identificadores brutos desnecessários.
 
-Esta ADR permanece **Proposed** porque a capacidade de respostas aguardando atraso e detalhes operacionais necessários ainda não foram definidos. Os parâmetros explicitamente aprovados neste documento não autorizam a implementação de itens pendentes nem alteram as regras já aceitas no ADR-0013.
+Esta ADR está **Accepted** após a aprovação da capacidade de respostas aguardando atraso e dos detalhes operacionais. A decisão é documental; implementação, testes e calibração de carga permanecem pendentes.
 
 ## Consequências
 
@@ -99,7 +99,7 @@ Esta ADR permanece **Proposed** porque a capacidade de respostas aguardando atra
 ### Custos, riscos e cuidados
 
 - A verificação Argon2id continua necessária antes de identificar uma senha inválida e, portanto, continua consumindo CPU/memória.
-- Uma resposta postergada mantém recursos associados à requisição/conexão até sua conclusão; o limite específico de respostas em espera continua pendente.
+- Uma resposta postergada mantém recursos associados à requisição/conexão até sua conclusão; o limite aprovado é 32 respostas aguardando atraso por instância, com cancelamento e liberação imediata.
 - Limites de admissão muito restritivos podem afetar usuários legítimos, inclusive aqueles com credenciais corretas. A calibração deve considerar esse impacto e não pode ser confundida com a penalidade automática.
 - O estado adicional de cadência precisa de proteção contra enumeração, abuso distribuído, concorrência e crescimento indefinido.
 - Não registrar senhas, cookies, tokens ou identificadores brutos desnecessários em logs.
