@@ -29,7 +29,6 @@ export interface CreateProviderAccountInput {
   serviceModes?: ServiceMode[];
 }
 
-
 function requireText(value: string, field: string): string {
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw new TypeError(`${field} is required.`);
