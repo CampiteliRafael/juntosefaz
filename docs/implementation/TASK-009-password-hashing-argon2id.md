@@ -61,6 +61,7 @@ A implementação foi realizada primeiro no ZIP. A validação local completa n�
 - Commit-base remoto confirmado: `9a07e59f7352d18d980ac6e87611b29723abe199`.
 - CI baseline #110: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46272425076), conclusão `success`. Os passos Install dependencies (frozen), Generate Prisma Client, Check formatting, Lint, Typecheck, Test e Build passaram no HEAD anterior à inclusão da TASK-009. Portanto, essa execução valida a baseline do repositório, não esta Task.
 - CI específica #116: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277385754), commit `d96be4af6b011423eb4ab2dc5782154498186739`, conclusão `success`. Instalação frozen, build nativo do argon2, Prisma Client, formatação, lint, typecheck, testes e build passaram.
+- Commit de atualização documental para a revisão: `bf49948bda34ada7f10e6bbb035d636b098c836a`.
 - A CI usa Node.js 26.13.1, pnpm 12.18.0 e PostgreSQL 17 no runner Ubuntu; será a fonte de validação remota para este fluxo.
 
 ## Próximos passos
