@@ -16,6 +16,14 @@ export interface ClientRegistration {
   phone?: string | null;
 }
 
+export type ProviderServiceCategory =
+  | 'TECHNOLOGY'
+  | 'HOME_REPAIRS'
+  | 'CLEANING_MAINTENANCE'
+  | 'DESIGN_COMMUNICATION'
+  | 'LESSONS_CONSULTING'
+  | 'OTHER';
+
 export interface ProviderRegistration {
   role: 'PROVIDER';
   fullName: string;
@@ -26,7 +34,7 @@ export interface ProviderRegistration {
   phone?: string | null;
   city?: string | null;
   state?: string | null;
-  serviceCategories?: string[];
+  serviceCategories?: ProviderServiceCategory[];
   serviceModes?: Array<'IN_PERSON' | 'REMOTE'>;
 }
 
