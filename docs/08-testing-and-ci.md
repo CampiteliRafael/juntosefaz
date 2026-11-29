@@ -91,7 +91,7 @@ Scripts disponíveis no manifesto raiz:
 | `pnpm build` | Gerar os builds web e API |
 | `pnpm check` | Executar format:check, lint, typecheck, test e build em sequência |
 
-A configuração do Vitest está na raiz e procura testes em apps/*/src com sufixos .spec.ts ou .test.ts. Os testes iniciais são executados em ambiente Node, sem banco de dados, Redis ou rede externa. Em 2026-11-28, `pnpm test` passou: 1 arquivo e 1 teste aprovados.
+A configuração do Vitest está na raiz e procura testes em `apps/*/src` com sufixos `.spec.ts` ou `.test.ts`. Os testes unitários são executados em ambiente Node; testes de integração podem utilizar infraestrutura local explicitamente configurada, como o PostgreSQL dedicado da TASK-007. Em 2026-11-28, após a remoção do teste temporário de diagnóstico, a suíte completa passou com 4 arquivos e 6 testes.
 
 A aplicação web atual contém somente uma página placeholder estática. Testes unitários de UI permanecem N/A até existir comportamento isolado relevante. A API possui um teste unitário do retorno técnico do AppController.
 
@@ -155,6 +155,19 @@ As dependências ficam nas `devDependencies` da raiz do workspace, pois atendem 
 6. Se o endpoint continuar retornando 503, confira a resolução de dependências no `AppModule`, a disponibilidade de `reflect-metadata`, a ordem de carregamento dos módulos e se `DATABASE_URL_TEST` aponta para o banco dedicado. Não conclua que é falha do banco apenas pelo status 503: examine a causa interna sem imprimir URLs, credenciais ou outros segredos.
 
 **Evidência da correção:** após ativar SWC, a integração HTTP passou (1 teste) e a suíte `apps/api/src/health` passou com 2 arquivos e 3 testes. A correção foi registrada no commit `0cc06b1`. O teste de integração só executa quando `DATABASE_URL_TEST` está configurada; uma execução ignorada não comprova conectividade real.
+
+### 6.3. Validação completa local da TASK-007 (2026-11-28)
+
+Após remover o arquivo temporário `apps/api/src/prisma/prisma-vitest-diagnostic.spec.ts` (usado apenas para isolar a conectividade Prisma no Vitest), foi executado `pnpm check` na raiz do monorepo. Resultado observado no PowerShell: `Exit code: 0`.
+
+Verificações aprovadas na mesma execução:
+- `pnpm format:check` (Prettier).
+- `pnpm lint` (ESLint).
+- `pnpm typecheck` (typecheck de Web e API).
+- `pnpm test`: 4 arquivos e 6 testes aprovados, incluindo o teste HTTP de integração NestJS + Prisma + PostgreSQL via `DATABASE_URL_TEST`.
+- `pnpm build`: build Next.js e `nest build` concluídos sem erro.
+
+Essa evidência comprova a validação local completa no estado executado. Ela não significa que o GitHub Actions já executa o serviço PostgreSQL: a integração PostgreSQL na CI continua no escopo da TASK-008. A regressão específica do endpoint geral também permanece pendente no check-in da TASK-007.
 
 ## 7. Política de GitHub Actions
 
