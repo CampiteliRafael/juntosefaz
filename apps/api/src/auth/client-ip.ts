@@ -1,13 +1,13 @@
 import { isIP } from 'node:net';
 
-export class InvalidClientIpError extends Error {
+export class InvalidClientIpError extends TypeError {
   constructor() {
     super('A valid client IP address is required.');
     this.name = 'InvalidClientIpError';
   }
 }
 
-export class InvalidForwardedHeaderError extends Error {
+export class InvalidForwardedHeaderError extends TypeError {
   constructor() {
     super('The forwarded client IP header is invalid.');
     this.name = 'InvalidForwardedHeaderError';
