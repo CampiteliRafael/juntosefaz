@@ -124,9 +124,9 @@ Os limiares de alerta não são limiares de bloqueio.
 
 ### Estado da implementação
 
-As decisões sobre efeito da penalidade, atraso progressivo, admissão Argon2id, normalização IPv4/IPv6, proxy confiável, HMAC/rotação, retenção/limpeza e limites específicos de verificação/recuperação foram aprovadas e consolidadas nesta ADR e nas ADRs relacionadas. Permanecem pendentes a implementação, os testes, a definição dos parâmetros operacionais de timeout/latência do PostgreSQL e o detalhamento de observabilidade/auditoria.
+As decisões sobre efeito da penalidade, atraso progressivo, admissão Argon2id, normalização IPv4/IPv6, proxy confiável, HMAC/rotação, retenção/limpeza e limites específicos de verificação/recuperação foram aprovadas e consolidadas nesta ADR e nas ADRs relacionadas. A normalização IPv4/IPv6, derivação HMAC e resolução de IP via middleware HTTP estão parcialmente implementadas na branch da FEAT-003; contadores, eventos, penalidades, alertas e integração ao login ainda não foram implementados. Testes da branch, parâmetros operacionais de timeout/latência do PostgreSQL e observabilidade/auditoria permanecem pendentes.
 
-Esta política foi aprovada documentalmente; **não está implementada nem testada**.
+A política progressiva completa foi aprovada documentalmente; **ainda não está implementada nem testada de ponta a ponta**.
 
 
 ## Complemento técnico aprovado — 2026-11-29
