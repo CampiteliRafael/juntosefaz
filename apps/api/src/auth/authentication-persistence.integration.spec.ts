@@ -352,6 +352,172 @@ describe.skipIf(!testDatabaseUrl)(
       expect(alerts).toHaveLength(2);
     });
 
+
+    it('reconciles previous and active HMAC states without losing events or alerts', async () => {
+      if (!prisma || !attemptStateService) {
+        throw new Error('Integration setup did not run.');
+      }
+
+      const now = new Date();
+      const accountActive = await prisma.authAttemptState.create({
+        data: {
+          identifierType: 'ACCOUNT',
+          identifierVersion: 'v-active',
+          identifierDigest: '5'.repeat(64),
+          progressionLevel: 1,
+          lastFailureAt: new Date(now.getTime() - 10 * 60_000),
+          penaltyUntil: new Date(now.getTime() + 5 * 60_000),
+          delayFailureCount: 2,
+          delayLastFailureAt: new Date(now.getTime() - 20 * 60_000),
+        },
+      });
+      const accountPrevious = await prisma.authAttemptState.create({
+        data: {
+          identifierType: 'ACCOUNT',
+          identifierVersion: 'v-previous',
+          identifierDigest: '6'.repeat(64),
+          progressionLevel: 2,
+          lastFailureAt: new Date(now.getTime() - 5 * 60_000),
+          penaltyUntil: new Date(now.getTime() + 60_000),
+        },
+      });
+      const ipPrevious = await prisma.authAttemptState.create({
+        data: {
+          identifierType: 'IP',
+          identifierVersion: 'v-previous',
+          identifierDigest: '7'.repeat(64),
+        },
+      });
+      stateIds.push(accountActive.id, accountPrevious.id, ipPrevious.id);
+
+      const duplicateAttemptId = randomUUID();
+      const activeEvent = await prisma.authAttemptEvent.create({
+        data: {
+          attemptId: duplicateAttemptId,
+          stateId: accountActive.id,
+          outcome: 'INVALID_CREDENTIALS',
+          occurredAt: new Date(now.getTime() - 10 * 60_000),
+        },
+      });
+      const duplicatePreviousEvent = await prisma.authAttemptEvent.create({
+        data: {
+          attemptId: duplicateAttemptId,
+          stateId: accountPrevious.id,
+          outcome: 'INVALID_CREDENTIALS',
+          occurredAt: new Date(now.getTime() - 10 * 60_000),
+        },
+      });
+      const uniquePreviousEvent = await prisma.authAttemptEvent.create({
+        data: {
+          attemptId: randomUUID(),
+          stateId: accountPrevious.id,
+          outcome: 'INVALID_CREDENTIALS',
+          occurredAt: new Date(now.getTime() - 5 * 60_000),
+        },
+      });
+      const ipPreviousEvent = await prisma.authAttemptEvent.create({
+        data: {
+          attemptId: randomUUID(),
+          stateId: ipPrevious.id,
+          outcome: 'INVALID_CREDENTIALS',
+          occurredAt: new Date(now.getTime() - 5 * 60_000),
+        },
+      });
+      eventIds.push(
+        activeEvent.id,
+        duplicatePreviousEvent.id,
+        uniquePreviousEvent.id,
+        ipPreviousEvent.id,
+      );
+
+      const accountAlert = await prisma.securityAlert.create({
+        data: {
+          identifierType: 'ACCOUNT',
+          identifierVersion: 'v-previous',
+          identifierDigest: '6'.repeat(64),
+          alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
+          priority: 'STANDARD',
+          triggerEventId: uniquePreviousEvent.id,
+          windowStartedAt: new Date(now.getTime() - 5 * 60_000),
+          windowEndedAt: now,
+          failedAttemptCount: 5,
+          triggeredAt: now,
+        },
+      });
+      const ipAlert = await prisma.securityAlert.create({
+        data: {
+          identifierType: 'IP',
+          identifierVersion: 'v-previous',
+          identifierDigest: '7'.repeat(64),
+          alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
+          priority: 'HIGH',
+          triggerEventId: ipPreviousEvent.id,
+          windowStartedAt: new Date(now.getTime() - 15 * 60_000),
+          windowEndedAt: now,
+          failedAttemptCount: 10,
+          triggeredAt: now,
+        },
+      });
+      alertIds.push(accountAlert.id, ipAlert.id);
+
+      const result = await attemptStateService.recordInvalidAttempt(
+        [
+          {
+            identifierType: 'ACCOUNT',
+            candidates: {
+              active: { version: 'v-active', digest: '5'.repeat(64) },
+              previous: { version: 'v-previous', digest: '6'.repeat(64) },
+            },
+          },
+          {
+            identifierType: 'IP',
+            candidates: {
+              active: { version: 'v-active', digest: '8'.repeat(64) },
+              previous: { version: 'v-previous', digest: '7'.repeat(64) },
+            },
+          },
+        ],
+        randomUUID(),
+        now,
+      );
+
+      expect(result.penaltyActive).toBe(true);
+      expect(result.delayMs).toBe(250);
+
+      const remainingStates = await prisma.authAttemptState.findMany({
+        where: {
+          identifierDigest: {
+            in: ['5'.repeat(64), '6'.repeat(64), '7'.repeat(64), '8'.repeat(64)],
+          },
+        },
+      });
+      stateIds.push(...remainingStates.map((state) => state.id));
+      expect(remainingStates).toHaveLength(2);
+      expect(
+        remainingStates.every((state) => state.identifierVersion === 'v-active'),
+      ).toBe(true);
+      expect(
+        remainingStates.find((state) => state.identifierType === 'ACCOUNT')
+          ?.progressionLevel,
+      ).toBe(2);
+
+      const migratedEvents = await prisma.authAttemptEvent.findMany({
+        where: { stateId: { in: remainingStates.map((state) => state.id) } },
+      });
+      eventIds.push(...migratedEvents.map((event) => event.id));
+      expect(migratedEvents).toHaveLength(5);
+
+      const migratedAlerts = await prisma.securityAlert.findMany({
+        where: {
+          triggerEventId: { in: [uniquePreviousEvent.id, ipPreviousEvent.id] },
+        },
+      });
+      expect(migratedAlerts).toHaveLength(2);
+      expect(
+        migratedAlerts.every((alert) => alert.identifierVersion === 'v-active'),
+      ).toBe(true);
+    });
+
     it('makes alert creation idempotent for a triggering event and alert type', async () => {
       if (!prisma) throw new Error('Integration setup did not run.');
 
