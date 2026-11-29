@@ -7,7 +7,7 @@ afterEach(() => {
 
 describe('authentication API client', () => {
   it(
-    'obtains CSRF before login and sends credentials with the token header',
+    'uses the same-origin BFF for CSRF and login with the token header',
     async () => {
       const fetchMock = vi
         .fn()
@@ -43,6 +43,8 @@ describe('authentication API client', () => {
 
       expect(result.user.emailVerifiedAt).toBeNull();
       expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/auth/csrf');
+      expect(fetchMock.mock.calls[1]?.[0]).toBe('/api/auth/login');
       expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
         method: 'GET',
         credentials: 'include',
