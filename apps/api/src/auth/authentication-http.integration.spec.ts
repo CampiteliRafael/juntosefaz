@@ -199,6 +199,22 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       ).not.toContain('HttpOnly');
 
       const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
+      const secondLoginResponse = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: authenticatedCookie,
+          'X-CSRF-Token': cookieValue(csrfCookie),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password: 'synthetic-http-password' }),
+      });
+      expect(secondLoginResponse.status).toBe(200);
+      const secondSessionCookie = cookiePair(
+        secondLoginResponse.headers.getSetCookie(),
+        'juntosefaz_session',
+      );
+
       const meResponse = await fetch(`${baseUrl}/auth/me`, {
         headers: { Cookie: authenticatedCookie },
       });
@@ -210,6 +226,27 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         id: registration.user.id,
         email,
       });
+
+      const closeOthersResponse = await fetch(
+        `${baseUrl}/auth/sessions/close-others`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: authenticatedCookie,
+            'X-CSRF-Token': cookieValue(csrfCookie),
+          },
+        },
+      );
+      expect(closeOthersResponse.status).toBe(200);
+      await expect(closeOthersResponse.json()).resolves.toEqual({
+        closedCount: 1,
+      });
+
+      const closedSessionResponse = await fetch(`${baseUrl}/auth/me`, {
+        headers: { Cookie: secondSessionCookie },
+      });
+      expect(closedSessionResponse.status).toBe(401);
 
       const logoutResponse = await fetch(`${baseUrl}/auth/logout`, {
         method: 'POST',
