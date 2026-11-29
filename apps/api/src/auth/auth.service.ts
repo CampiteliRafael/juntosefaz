@@ -10,7 +10,9 @@ import { Argon2AdmissionUnavailableError } from './argon2-admission.service.js';
 import { AuthAttemptStateService } from './auth-attempt-state.service.js';
 import { AuthIdentifierService } from './auth-identifier.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
-import { ProgressiveLoginDelayService } from './progressive-login-delay.service.js';
+import {
+  ProgressiveLoginDelayService,
+} from './progressive-login-delay.service.js';
 import { SessionService } from './session.service.js';
 
 export interface LoginInput {
