@@ -22,7 +22,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - `POST /api/v1/auth/login`: valida credenciais com Argon2id e admissão global; grava eventos SUCCESS/INVALID_CREDENTIALS; aplica penalidade e atraso aprovados; cria sessão persistida.
 - `GET /api/v1/auth/me`: valida sessão, renova expiração ociosa e retorna usuário.
 - `POST /api/v1/auth/logout`: valida CSRF vinculado à sessão, revoga a sessão atual e limpa cookies.
-- `POST /api/v1/auth/sessions/close-others`: encerra outras sessões preservando a atual.
+- `POST /api/v1/auth/sessions/close-others`: encerra outras sessões preservando a atual.\n- `POST /api/v1/admin/accounts/:userId/block` e `/unblock`: exigem sessão ativa, CSRF vinculado à sessão e justificativa; somente ADMIN/SUPER_ADMIN podem agir sobre CLIENT/PROVIDER.
 - Middleware global exige Origin exato permitido e double-submit CSRF em POST/PUT/PATCH/DELETE. Rotas autenticadas verificam também o hash CSRF persistido.
 - CORS com credenciais usa a mesma allowlist `AUTH_ALLOWED_ORIGINS`.
 
@@ -45,7 +45,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - [x] Origin allowlist e CORS configuráveis por ambiente.
 - [x] CSRF double-submit e verificação do hash vinculado à sessão.
 - [x] Cliente web, provider de sessão, páginas e formulários implementados.
-- [x] Interface permite logout e encerrar outras sessões.
+- [x] Interface permite logout e encerrar outras sessões.\n- [x] Endpoints administrativos de bloqueio/desbloqueio com autorização por papel, justificativa obrigatória e auditoria transacional.
 - [ ] Testes unitários executados e aprovados.
 - [ ] Testes PostgreSQL de integração executados e aprovados.
 - [ ] E2E HTTP executado e aprovado.
@@ -56,7 +56,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Login de conta não verificada | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
+| Login de conta não verificada | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |\n| Endpoints administrativos exigem sessão, CSRF e justificativa | Unitário | Implementado; execução pendente | `account-admin.controller.spec.ts` |\n| ADMIN bloqueia/desbloqueia CLIENT/PROVIDER com auditoria e revogação | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
 | Login de conta bloqueada/desativada é negado mesmo com senha correta | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Transições de estado revogam sessões e não restauram sessões no desbloqueio | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
 | Conta inexistente usa Argon2 e resposta genérica | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
@@ -74,7 +74,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - Nenhum teste foi executado nesta sessão por ausência do runtime do workspace; resultados permanecem pendentes.
 - A estratégia de comunicação Next.js ↔ NestJS está implementada atualmente como chamadas diretas do browser para a API com CORS/credentials. Confirmar se essa topologia é a desejada antes de fechar o ADR-0008; cookies SameSite=Lax exigem implantação same-site.
 - Não há estado/campo de bloqueio administrativo na entidade User nesta modelagem; integração de bloqueio exige decisão e implementação próprias.
-- Auditoria, retenção/limpeza agendada, rotação/anti-reuso de sessão, invalidação após mudança de senha/e-mail e testes de carga continuam pendentes.
+- A rotina de retenção/limpeza da auditoria, rotação/anti-reuso de sessão, invalidação após mudança de senha/e-mail e testes de carga continuam pendentes.
 - A interface atual cobre a jornada inicial de autenticação; autorização/guards de operações de domínio devem ser integrados conforme os módulos protegidos forem implementados.
 - Não existem endpoints reais de verificação de e-mail ou recuperação de senha.
 
