@@ -59,13 +59,13 @@ describe('AuthIdentifierService', () => {
   it(
     'normalizes equivalent IPv6 representations before deriving identifiers',
     () => {
-    configureActiveKey();
+      configureActiveKey();
 
-    const service = new AuthIdentifierService();
+      const service = new AuthIdentifierService();
 
-    expect(service.deriveForWrite('2001:0DB8:0:0:0:0:0:1', 'IP')).toEqual(
-      service.deriveForWrite('2001:db8::1', 'IP'),
-    );
+      expect(service.deriveForWrite('2001:0DB8:0:0:0:0:0:1', 'IP')).toEqual(
+        service.deriveForWrite('2001:db8::1', 'IP'),
+      );
     },
   );
 
@@ -89,9 +89,7 @@ describe('AuthIdentifierService', () => {
 
       expect(
         () => new AuthIdentifierService().deriveForWrite(ip, 'IP'),
-      ).toThrow(
-        TypeError,
-      );
+      ).toThrow(TypeError);
     },
   );
 
