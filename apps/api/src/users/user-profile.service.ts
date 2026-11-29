@@ -7,7 +7,7 @@ import { PasswordHasherService } from '../auth/password-hasher.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { normalizeEmailAddress } from './email-address.js';
 
-export { normalizeEmailAddress } from './email-address.js';
+export { normalizeEmailAddress };
 
 export interface CreateClientAccountInput {
   fullName: string;
