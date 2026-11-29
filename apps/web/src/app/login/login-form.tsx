@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { getCurrentUser, login, type AuthUser } from '@/lib/auth-client';
+import { login, logout, type AuthUser } from '@/lib/auth-client';
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
@@ -40,14 +40,22 @@ export function LoginForm() {
             : 'A verificação de e-mail está desativada nesta versão. Você pode usar a plataforma normalmente.'}
         </p>
         <button
-          className="auth-button"
+          className="auth-button auth-button-secondary"
           type="button"
           onClick={async () => {
-            const currentUser = await getCurrentUser();
-            setUser(currentUser);
+            try {
+              await logout();
+              setUser(null);
+            } catch (cause) {
+              setError(
+                cause instanceof Error
+                  ? cause.message
+                  : 'Não foi possível encerrar a sessão.',
+              );
+            }
           }}
         >
-          Atualizar sessão
+          Sair
         </button>
       </div>
     );
