@@ -66,6 +66,32 @@ Para cada camada não aplicável, registrar N/A e a justificativa no check-in. T
 
 ## 6. Qualidade local
 
+### 6.0.1. Padrões de formatação e análise estática
+
+As configurações versionadas na raiz são a fonte de verdade:
+
+- **Prettier 3.10.1** (`.prettierrc.json`): `singleQuote: true`, `semi: true`, `trailingComma: "all"` e `printWidth: 80`. As opções não declaradas permanecem nos padrões da versão instalada.
+- **ESLint 10.16.0** (`eslint.config.mjs`): configuração flat composta pelo preset `typescript-eslint.configs.recommended`, usando `typescript-eslint` 8.74.0. Não há regras ou overrides adicionais definidos atualmente.
+- O ESLint ignora `**/.next/**`, `**/dist/**`, `**/coverage/**`, `**/node_modules/**` e `**/src/generated/**`.
+- O Prettier ignora os caminhos listados em `.prettierignore`, incluindo `README.md` e `docs/`. Assim, os documentos Markdown não são cobertos pelo `pnpm format:check` atual e precisam de revisão manual.
+
+Para arquivos de código novos ou alterados, aplique e confira a formatação antes de executar o conjunto de qualidade:
+
+```bash
+pnpm exec prettier --write apps/api/src/caminho/arquivo.ts
+pnpm exec prettier --check apps/api/src/caminho/arquivo.ts
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+Substitua o caminho de exemplo pelos arquivos efetivamente alterados. `pnpm exec prettier --write` deve ser aplicado somente aos arquivos necessários; revise o diff após a formatação. Não desabilite regras ESLint nem altere `.prettierignore` para contornar falhas. O comando `pnpm check` executa as cinco verificações globais (`format:check`, `lint`, `typecheck`, `test` e `build`) na sequência definida no manifesto raiz.
+
+Na CI, a instalação frozen, as migrações e a geração do Prisma Client precedem as verificações de qualidade. A ordem do job é formatação, lint, typecheck, testes e build. Se uma etapa falhar, as seguintes serão ignoradas; `skipped` não significa aprovação.
+
+
 As ferramentas comuns estão configuradas na raiz do monorepo:
 
 | Ferramenta | Versão | Responsabilidade |
@@ -256,6 +282,3 @@ A CI aplica as migrações Prisma no banco PostgreSQL dedicado de teste antes da
 
 
 A integração da TASK-010 também passou na CI #131 da `main`: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279485757, commit `5c8b3ea3af4a315106c742da676058ef334eab70`. Migração, Prisma Client, formatação, lint, typecheck, 23 testes e build concluídos com sucesso.
-
-
-A TASK-011 adiciona migração para `EmailVerificationToken` e testes de integração para emissão, substituição, expiração, uso único e concorrência. A validação da migration e da suíte será registrada após a CI remota da PR.
