@@ -257,13 +257,34 @@ export class AuthAttemptStateService {
 
   private async mergePreviousState(
     transaction: Prisma.TransactionClient,
-    active: { id: string; progressionLevel: number; lastFailureAt: Date | null; penaltyUntil: Date | null; delayFailureCount: number; delayLastFailureAt: Date | null },
-    previous: { id: string; progressionLevel: number; lastFailureAt: Date | null; penaltyUntil: Date | null; delayFailureCount: number; delayLastFailureAt: Date | null },
+    active: {
+      id: string;
+      identifierType: 'ACCOUNT' | 'IP';
+      identifierVersion: string;
+      identifierDigest: string;
+      progressionLevel: number;
+      lastFailureAt: Date | null;
+      penaltyUntil: Date | null;
+      delayFailureCount: number;
+      delayLastFailureAt: Date | null;
+    },
+    previous: {
+      id: string;
+      identifierType: 'ACCOUNT' | 'IP';
+      identifierVersion: string;
+      identifierDigest: string;
+      progressionLevel: number;
+      lastFailureAt: Date | null;
+      penaltyUntil: Date | null;
+      delayFailureCount: number;
+      delayLastFailureAt: Date | null;
+    },
   ): Promise<void> {
     const previousEvents = await transaction.authAttemptEvent.findMany({
       where: { stateId: previous.id },
       select: { id: true, attemptId: true },
     });
+
     for (const event of previousEvents) {
       const duplicate = await transaction.authAttemptEvent.findFirst({
         where: { stateId: active.id, attemptId: event.attemptId },
@@ -281,37 +302,44 @@ export class AuthAttemptStateService {
 
     const previousAlerts = await transaction.securityAlert.findMany({
       where: {
-        identifierType: previous.id ? undefined : undefined,
-        triggerEventId: { in: previousEvents.map((event) => event.id) },
+        identifierType: previous.identifierType,
+        identifierVersion: previous.identifierVersion,
+        identifierDigest: previous.identifierDigest,
       },
       select: { id: true, triggerEventId: true, alertType: true },
     });
+
     for (const alert of previousAlerts) {
       const duplicate = await transaction.securityAlert.findFirst({
         where: {
+          identifierType: active.identifierType,
+          identifierVersion: active.identifierVersion,
+          identifierDigest: active.identifierDigest,
           triggerEventId: alert.triggerEventId,
           alertType: alert.alertType,
-          id: { not: alert.id },
         },
         select: { id: true },
       });
       if (duplicate) {
         await transaction.securityAlert.delete({ where: { id: alert.id } });
+      } else {
+        await transaction.securityAlert.update({
+          where: { id: alert.id },
+          data: {
+            identifierVersion: active.identifierVersion,
+            identifierDigest: active.identifierDigest,
+          },
+        });
       }
     }
-
-    await transaction.securityAlert.updateMany({
-      where: {
-        identifierVersion: { not: '' },
-        triggerEventId: { in: previousEvents.map((event) => event.id) },
-      },
-      data: {},
-    });
 
     await transaction.authAttemptState.update({
       where: { id: active.id },
       data: {
-        progressionLevel: Math.max(active.progressionLevel, previous.progressionLevel),
+        progressionLevel: Math.max(
+          active.progressionLevel,
+          previous.progressionLevel,
+        ),
         lastFailureAt:
           active.lastFailureAt && previous.lastFailureAt
             ? active.lastFailureAt > previous.lastFailureAt
@@ -324,7 +352,10 @@ export class AuthAttemptStateService {
               ? active.penaltyUntil
               : previous.penaltyUntil
             : active.penaltyUntil ?? previous.penaltyUntil,
-        delayFailureCount: Math.max(active.delayFailureCount, previous.delayFailureCount),
+        delayFailureCount: Math.max(
+          active.delayFailureCount,
+          previous.delayFailureCount,
+        ),
         delayLastFailureAt:
           active.delayLastFailureAt && previous.delayLastFailureAt
             ? active.delayLastFailureAt > previous.delayLastFailureAt
