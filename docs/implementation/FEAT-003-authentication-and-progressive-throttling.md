@@ -132,3 +132,26 @@ A TASK-013 está em implementação para derivar identificadores HMAC versionado
 ## Encerramento da TASK-012 — 2026-11-29
 
 A TASK-012 está `DONE` após integração da PR #19 e aprovação da CI #189 da PR e #190 da main, além da confirmação do responsável de que `pnpm check` local passou. A evidência e a limitação pré-produção estão registradas no [check-in da TASK-012](./TASK-012-global-argon2-admission.md). O teste de carga continua pendente antes de produção.
+
+
+## Decisões técnicas complementares aprovadas — 2026-11-29
+
+As propostas abaixo foram aprovadas pelo responsável e incorporadas aos ADRs 0013, 0014, 0016 e 0018:
+
+- Normalização IPv4/IPv6 canônica, conversão de IPv4 mapeado, rejeição de endereços ambíguos e confiança em proxies explicitamente configurados, com cadeia limitada a 10 endereços e cabeçalho de até 4 KiB.
+- Atraso progressivo com capacidade máxima de 32 respostas em espera por instância, sem fila adicional, timeout de 3 segundos, saturação genérica HTTP 503 e cancelamento/liberação imediata.
+- Retenção de estado de penalidade (48h sem falha e sem penalidade ativa), eventos de autenticação (90 dias), alertas (180 dias), sessões expiradas/revogadas (30 dias), tokens usados/expirados (7 dias) e auditoria (180 dias).
+- Limites independentes para solicitação/reenvio de verificação de e-mail (3/h por conta e 10/h por IP) e recuperação de senha (3/h por conta e 10/h por IP).
+
+**Importante:** esta atualização é documental. Nenhum endpoint, middleware, contador, job de limpeza, política de proxy, controle de atraso, rate limit auxiliar ou migração HMAC foi implementado por ela. Os critérios de aceite e cenários de teste permanecem pendentes até implementação e evidência real.
+
+## Pendências técnicas remanescentes
+
+- Definir/validar timeouts e limites de latência do PostgreSQL nos fluxos obrigatórios.
+- Definir a estratégia física de modelagem, índices, migrations e coordenação concorrente para os estados de autenticação e sessões.
+- Definir o mecanismo operacional restrito de disponibilização local dos links de verificação e recuperação, sem expor tokens em respostas públicas ou logs.
+- Definir a allowlist concreta de Origins por ambiente, nome do cabeçalho CSRF e endpoint de obtenção do token, respeitando ADR-0008/DEC-008.
+- Detalhar auditoria/observabilidade e alertas sem registrar identificadores brutos ou segredos.
+- Executar testes de carga e calibração do Argon2id/admissão em runtime representativo antes de produção.
+
+Nenhuma pendência acima autoriza presumir comportamento não aprovado; decisões que alterem regras de negócio ou arquitetura devem ser submetidas ao responsável.
