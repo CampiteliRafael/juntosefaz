@@ -1,6 +1,6 @@
 # Arquitetura da Aplicação
 
-> Status: arquitetura lógica aprovada como monólito modular. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM/Prisma Migrate, persistência de sessões no PostgreSQL e BullMQ com Redis para filas foram aprovados. A base local PostgreSQL está validada; a integração inicial do Prisma 7.10.1 na API foi concluída e validada em nível de schema, geração, lifecycle unitário e qualidade; a conectividade real será validada na TASK-007.
+> Status: arquitetura lógica aprovada como monólito modular. TypeScript, Next.js, NestJS, PostgreSQL, Prisma ORM/Prisma Migrate, persistência de sessões no PostgreSQL e BullMQ com Redis para filas foram aprovados. A base local PostgreSQL está validada; a integração inicial do Prisma 7.10.1 na API foi concluída e validada em nível de schema, geração, lifecycle unitário e qualidade. A TASK-007 adicionou o endpoint técnico de verificação PostgreSQL e o teste HTTP de integração; a execução real contra o banco dedicado ainda está pendente.
 
 ## 1. Objetivo e princípios
 
