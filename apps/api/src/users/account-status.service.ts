@@ -1,84 +1,133 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { AccountStatus } from '../generated/prisma/client.js';
+import type {
+  AccountAdminAuditAction,
+  AccountStatus,
+  UserRole,
+} from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-
-const REVOCATION_REASON: Partial<
-  Record<AccountStatus, 'ADMIN_BLOCK' | 'ACCOUNT_DEACTIVATED'>
-> = {
-  ADMIN_BLOCKED: 'ADMIN_BLOCK',
-  DEACTIVATED: 'ACCOUNT_DEACTIVATED',
-};
 
 @Injectable()
 export class AccountStatusService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async transition(
-    userId: string,
-    nextStatus: AccountStatus,
+  block(
+    actorId: string,
+    targetUserId: string,
+    reason: string,
     now = new Date(),
+  ) {
+    return this.applyAdministrativeAction(
+      actorId,
+      targetUserId,
+      'ADMIN_BLOCK',
+      reason,
+      now,
+    );
+  }
+
+  unblock(
+    actorId: string,
+    targetUserId: string,
+    reason: string,
+    now = new Date(),
+  ) {
+    return this.applyAdministrativeAction(
+      actorId,
+      targetUserId,
+      'ADMIN_UNBLOCK',
+      reason,
+      now,
+    );
+  }
+
+  private async applyAdministrativeAction(
+    actorId: string,
+    targetUserId: string,
+    action: AccountAdminAuditAction,
+    reason: string,
+    now: Date,
   ): Promise<{ status: AccountStatus; revokedSessions: number }> {
     if (
-      typeof userId !== 'string' ||
-      userId.length === 0 ||
-      !['ACTIVE', 'ADMIN_BLOCKED', 'DEACTIVATED'].includes(nextStatus)
+      typeof actorId !== 'string' ||
+      actorId.length === 0 ||
+      typeof targetUserId !== 'string' ||
+      targetUserId.length === 0 ||
+      typeof reason !== 'string' ||
+      reason.trim().length === 0 ||
+      reason.trim().length > 1_000
     ) {
-      throw new TypeError('A valid account status transition is required.');
+      throw new TypeError('A valid actor, target and reason are required.');
+    }
+    if (actorId === targetUserId) {
+      throw new ForbiddenException('Administrative account action denied.');
     }
 
     return this.prisma.$transaction(async (transaction) => {
       await transaction.$queryRaw<Array<{ id: string }>>`
-        SELECT "id" FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE
+        SELECT "id"
+        FROM "users"
+        WHERE "id" IN (${actorId}::uuid, ${targetUserId}::uuid)
+        ORDER BY "id"
+        FOR UPDATE
       `;
-      const user = await transaction.user.findUnique({
-        where: { id: userId },
-        select: { status: true },
-      });
-      if (!user) throw new NotFoundException('Account not found.');
 
-      if (user.status === nextStatus) {
-        const revocationReason = REVOCATION_REASON[nextStatus];
-        const revokedSessions = revocationReason
-          ? (
-              await transaction.session.updateMany({
-                where: { userId, revokedAt: null },
-                data: { revokedAt: now, revocationReason },
-              })
-            ).count
-          : 0;
-        return { status: user.status, revokedSessions };
+      const [actor, target] = await Promise.all([
+        transaction.user.findUnique({
+          where: { id: actorId },
+          select: { role: true, status: true },
+        }),
+        transaction.user.findUnique({
+          where: { id: targetUserId },
+          select: { role: true, status: true },
+        }),
+      ]);
+
+      if (!actor || !target) throw new NotFoundException('Account not found.');
+      if (
+        actor.status !== 'ACTIVE' ||
+        (actor.role !== 'ADMIN' && actor.role !== 'SUPER_ADMIN') ||
+        (target.role !== 'CLIENT' && target.role !== 'PROVIDER')
+      ) {
+        throw new ForbiddenException('Administrative account action denied.');
       }
 
-      const allowed =
-        (user.status === 'ACTIVE' &&
-          (nextStatus === 'ADMIN_BLOCKED' || nextStatus === 'DEACTIVATED')) ||
-        (user.status === 'ADMIN_BLOCKED' &&
-          (nextStatus === 'ACTIVE' || nextStatus === 'DEACTIVATED'));
-      if (!allowed) {
+      const nextStatus: AccountStatus =
+        action === 'ADMIN_BLOCK' ? 'ADMIN_BLOCKED' : 'ACTIVE';
+      const expectedStatus: AccountStatus =
+        action === 'ADMIN_BLOCK' ? 'ACTIVE' : 'ADMIN_BLOCKED';
+      if (target.status !== expectedStatus) {
         throw new ConflictException('Account status transition is not allowed.');
       }
 
       await transaction.user.update({
-        where: { id: userId },
+        where: { id: targetUserId },
         data: { status: nextStatus },
       });
 
-      const revocationReason = REVOCATION_REASON[nextStatus];
-      const revokedSessions = revocationReason
-        ? (
-            await transaction.session.updateMany({
-              where: { userId, revokedAt: null },
-              data: {
-                revokedAt: now,
-                revocationReason,
-              },
-            })
-          ).count
-        : 0;
+      const revokedSessions =
+        action === 'ADMIN_BLOCK'
+          ? (
+              await transaction.session.updateMany({
+                where: { userId: targetUserId, revokedAt: null },
+                data: { revokedAt: now, revocationReason: 'ADMIN_BLOCK' },
+              })
+            ).count
+          : 0;
+
+      await transaction.accountAdminAudit.create({
+        data: {
+          actorId,
+          targetUserId,
+          action,
+          reason: reason.trim(),
+          createdAt: now,
+        },
+      });
 
       return { status: nextStatus, revokedSessions };
     });
