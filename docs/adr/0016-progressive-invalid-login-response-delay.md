@@ -1,6 +1,6 @@
 # ADR-0016 — Atraso progressivo para tentativas inválidas durante penalidade de autenticação
 
-- **Estado:** Proposed
+- **Estado:** Accepted
 - **Data:** 2026-11-29
 - **Relacionada:** ADR-0013 — Limitação progressiva de tentativas de autenticação
 
@@ -110,3 +110,21 @@ Esta ADR permanece **Proposed** porque a capacidade de respostas aguardando atra
 Reavaliar a decisão após testes de carga, concorrência, abuso distribuído, latência e falsos positivos. A decisão deverá ser revista se o atraso não reduzir a cadência de tentativas inválidas, se produzir diferenças exploráveis para enumeração ou se degradar de forma desproporcional a autenticação legítima.
 
 Os parâmetros aprovados são decisões documentais. Esta ADR não representa implementação nem evidência de teste funcional.
+
+
+## Complemento técnico aprovado — 2026-11-29 (capacidade e ciclo de vida das respostas)
+
+O responsável aprovou os seguintes limites operacionais para o atraso progressivo:
+
+- Máximo de 32 respostas simultaneamente aguardando atraso por instância da API.
+- Não haverá fila adicional de respostas atrasadas. Ao atingir a capacidade, novas requisições receberão indisponibilidade temporária genérica HTTP 503.
+- O atraso será implementado com temporizador assíncrono, sem bloquear o event loop.
+- Timeout máximo de 3 segundos para a etapa de atraso.
+- Cancelar o temporizador e liberar imediatamente a posição quando o cliente desconectar ou a requisição for cancelada.
+- Liberar a posição em todos os caminhos: resposta concluída, erro, timeout e cancelamento.
+- O atraso somente será aplicado depois de Argon2id confirmar senha inválida durante penalidade automática. Credenciais válidas não receberão atraso artificial.
+- A saturação não poderá revelar se o limite foi acionado por conta, IP ou estado de penalidade.
+
+O limite de 32 é um parâmetro inicial por processo, sujeito a teste de carga e calibração antes de produção. O atraso permanece conforme a progressão já aprovada: 250 ms, 500 ms, 1 s e teto de 2 s; a cadência reinicia após 15 minutos sem falhas durante a penalidade, e quando conta e IP estiverem penalizados será aplicado o maior atraso, não a soma.
+
+A ADR-0016 passa a Accepted após a aprovação dos parâmetros operacionais. Isso não representa implementação nem aprovação para produção. Testes de carga, concorrência, cancelamento e liberação de recursos são obrigatórios na entrega da FEAT-003.
