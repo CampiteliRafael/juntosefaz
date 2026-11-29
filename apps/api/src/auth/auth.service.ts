@@ -65,6 +65,7 @@ export class AuthService {
           email: true,
           emailVerifiedAt: true,
           role: true,
+          status: true,
           passwordHash: true,
         },
       });
@@ -87,6 +88,10 @@ export class AuthService {
         throw new UnauthorizedException('Invalid email or password.');
       }
 
+      if (user.status !== 'ACTIVE') {
+        throw new UnauthorizedException('Invalid email or password.');
+      }
+
       await this.attempts.recordSuccessfulAttempt(
         [
           { identifierType: 'ACCOUNT', candidates: accountCandidates },
@@ -102,6 +107,7 @@ export class AuthService {
           email: user.email,
           emailVerifiedAt: user.emailVerifiedAt,
           role: user.role,
+          status: user.status,
         },
         session,
       };
