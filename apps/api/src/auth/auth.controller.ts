@@ -142,9 +142,9 @@ export class AuthController {
           throw new BadRequestException('Invalid service categories.');
         }
         if (
-          !Array.isArray(body.serviceModes) ||
-          body.serviceModes.length === 0 ||
-          body.serviceModes.some((mode) => !modes.includes(mode as string))
+          body.serviceModes !== undefined &&
+          (!Array.isArray(body.serviceModes) ||
+            body.serviceModes.some((mode) => !modes.includes(mode as string)))
         ) {
           throw new BadRequestException('Invalid service modes.');
         }
