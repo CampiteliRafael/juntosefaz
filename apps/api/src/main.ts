@@ -4,6 +4,8 @@ import { NestFactory } from '@nestjs/core';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AppModule } from './app.module.js';
+import { parseTrustedProxyCidrs } from './auth/client-ip.js';
+import { createClientIpMiddleware } from './auth/client-ip.middleware.js';
 
 const envPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -12,8 +14,12 @@ const envPath = resolve(
 loadEnv({ path: envPath });
 
 async function bootstrap(): Promise<void> {
+  const trustedProxyCidrs = parseTrustedProxyCidrs(
+    process.env.TRUSTED_PROXY_CIDRS,
+  );
   const app = await NestFactory.create(AppModule);
 
+  app.use(createClientIpMiddleware(trustedProxyCidrs));
   app.enableShutdownHooks();
   app.setGlobalPrefix('api/v1');
 
