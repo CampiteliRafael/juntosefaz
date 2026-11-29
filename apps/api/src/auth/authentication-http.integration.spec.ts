@@ -139,7 +139,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     }
   });
 
-  it('registers, logs in, reads the session and logs out over HTTP', async () => {
+  it(
+    'registers, logs in, reads the session and logs out over HTTP',
+    async () => {
     const csrfResponse = await fetch(`${baseUrl}/auth/csrf`);
     expect(csrfResponse.status).toBe(200);
     const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
@@ -226,7 +228,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     expect(afterLogout.status).toBe(401);
   });
 
-  it('rejects state-changing requests without an allowed Origin and CSRF token', async () => {
+  it(
+    'rejects state-changing requests without an allowed Origin and CSRF token',
+    async () => {
     const response = await fetch(`${baseUrl}/auth/logout`, {
       method: 'POST',
       headers: {
