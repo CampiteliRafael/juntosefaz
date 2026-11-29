@@ -2,8 +2,8 @@
 
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
-- **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016; ADR-0017
-- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE; [TASK-012 — Admissão global de verificações Argon2id](./TASK-012-global-argon2-admission.md) — DONE
+- **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016; ADR-0017; ADR-0018
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE; [TASK-012 — Admissão global de verificações Argon2id](./TASK-012-global-argon2-admission.md) — DONE; [TASK-013 — Derivação HMAC versionada para identificadores de autenticação](./TASK-013-versioned-auth-hmac-identifiers.md) — PLANNED
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
 
 ## Objetivo e escopo
@@ -126,7 +126,7 @@ A TASK-011 implementa o ciclo de vida seguro do token de verificação de e-mail
 
 A validação unitária e a CI existentes passaram, e o responsável também confirmou aprovação de `pnpm check` no clone local após integrar as PRs #14–#17. Antes de considerar a TASK-012 concluída, foi criada uma suíte de integração PostgreSQL para validar os quatro slots globais, os oito slots de espera e o timeout de admissão de dois segundos usando pools independentes. A aprovação desta suíte ficará vinculada à CI do SHA da PR correspondente. O teste de carga oficial permanece uma condição pré-produção.
 
-A próxima etapa da FEAT-003 é especificar a persistência dos eventos/estados de falha e a derivação HMAC dos identificadores de conta/IP. Antes de implementar, ainda precisam ser aprovados os detalhes de rotação/versionamento do segredo HMAC, período de compatibilidade, retenção/limpeza e normalização canônica de e-mail/IP, conforme ADR-0013. O atraso progressivo do ADR-0016 permanece bloqueado até aprovação da capacidade máxima de respostas aguardando atraso, timeout/cancelamento e liberação de recursos. Não presumir esses detalhes nem alterar a política aprovada.
+A próxima etapa da FEAT-003 é a TASK-013, que implementará a derivação HMAC versionada dos identificadores de conta/IP conforme ADR-0018. O responsável aprovou uma chave ativa e uma anterior, leitura/migração atômica dos estados antigos, gravação somente na versão ativa e retenção da chave anterior por pelo menos 24 horas após a rotação e até não haver registros dependentes. A normalização canônica IPv4/IPv6 e a política geral de retenção/limpeza dos estados continuam pendentes e deverão ser especificadas antes da Task de persistência. A TASK-013 não implementa login, persistência de falhas ou penalidades. O atraso progressivo do ADR-0016 permanece bloqueado até aprovação da capacidade máxima de respostas aguardando atraso, timeout/cancelamento e liberação de recursos.
 
 
 ## Encerramento da TASK-012 — 2026-11-29
