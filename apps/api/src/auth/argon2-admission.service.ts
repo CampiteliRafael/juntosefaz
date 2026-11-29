@@ -96,11 +96,13 @@ export class Argon2AdmissionService implements OnModuleDestroy {
 
       return await operation();
     } finally {
-      try {
-        if (queueLock !== undefined) await this.unlock(client, queueLock);
-        if (activeLock !== undefined) await this.unlock(client, activeLock);
-      } catch {
-        discardClient = true;
+      if (!discardClient) {
+        try {
+          if (queueLock !== undefined) await this.unlock(client, queueLock);
+          if (activeLock !== undefined) await this.unlock(client, activeLock);
+        } catch {
+          discardClient = true;
+        }
       }
       client.release(discardClient);
       this.checkedOutConnections -= 1;
@@ -150,8 +152,32 @@ export class Argon2AdmissionService implements OnModuleDestroy {
   }
 
   private async unlock(client: PoolClient, key: bigint): Promise<void> {
-    await client.query('SELECT pg_advisory_unlock($1::bigint)', [
-      key.toString(),
-    ]);
+    await this.queryWithTimeout(
+      () =>
+        client.query('SELECT pg_advisory_unlock($1::bigint)', [
+          key.toString(),
+        ]),
+      MAX_WAIT_MS,
+    );
+  }
+
+  private async queryWithTimeout<T>(
+    query: () => Promise<T>,
+    timeoutMs: number,
+  ): Promise<T> {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        query(),
+        new Promise<never>((_, reject) => {
+          timeout = setTimeout(
+            () => reject(new Error('PostgreSQL query timed out.')),
+            timeoutMs,
+          );
+        }),
+      ]);
+    } finally {
+      if (timeout !== undefined) clearTimeout(timeout);
+    }
   }
 }
