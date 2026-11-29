@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   LoginDelayCancelledError,
   LoginDelayCapacityExceededError,
-  LoginDelayServiceTimeoutError,
   ProgressiveLoginDelayService,
 } from './progressive-login-delay.service.js';
 
@@ -51,7 +50,9 @@ describe('ProgressiveLoginDelayService', () => {
 
     await expect(pending).rejects.toBeInstanceOf(LoginDelayCancelledError);
     expect(service.pendingCount).toBe(0);
-    await expect(service.wait(250)).resolves.toBeUndefined();
+    const next = service.wait(250);
+    await vi.advanceTimersByTimeAsync(250);
+    await expect(next).resolves.toBeUndefined();
   });
 
   it('rejects an already cancelled request without reserving capacity', async () => {
