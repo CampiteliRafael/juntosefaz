@@ -36,8 +36,9 @@ describe('DatabaseHealthController', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(ServiceUnavailableException);
       expect((error as ServiceUnavailableException).getStatus()).toBe(503);
-      expect(JSON.stringify((error as ServiceUnavailableException).getResponse()))
-        .not.toContain('private database connection details');
+      expect(
+        JSON.stringify((error as ServiceUnavailableException).getResponse()),
+      ).not.toContain('private database connection details');
     }
   });
 });
