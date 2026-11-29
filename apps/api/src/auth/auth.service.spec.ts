@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { UnauthorizedException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 
 function createDependencies() {
@@ -12,15 +15,20 @@ function createDependencies() {
     passwordHash: 'argon-hash',
   };
   const prisma = {
-    user: { findUnique: vi.fn(async () => user) },
+    user: {
+      findUnique: vi.fn(async (): Promise<typeof user | null> => user),
+    },
   };
   const passwordHasher = {
     verify: vi.fn(async () => true),
     hash: vi.fn(async () => 'dummy-hash'),
   };
   const identifiers = {
-    deriveForLookup: vi.fn((value: string, purpose: string) => ({
-      active: { version: 'v1', digest: purpose === 'ACCOUNT' ? 'a'.repeat(64) : 'b'.repeat(64) },
+    deriveForLookup: vi.fn((_value: string, purpose: string) => ({
+      active: {
+        version: 'v1',
+        digest: purpose === 'ACCOUNT' ? 'a'.repeat(64) : 'b'.repeat(64),
+      },
     })),
   };
   const attempts = {
