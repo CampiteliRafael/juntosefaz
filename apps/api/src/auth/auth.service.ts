@@ -92,14 +92,19 @@ export class AuthService {
         throw new UnauthorizedException('Invalid email or password.');
       }
 
-      await this.attempts.recordSuccessfulAttempt(
-        [
-          { identifierType: 'ACCOUNT', candidates: accountCandidates },
-          { identifierType: 'IP', candidates: ipCandidates },
-        ],
-        randomUUID(),
-      );
       const session = await this.sessions.create(user.id);
+      try {
+        await this.attempts.recordSuccessfulAttempt(
+          [
+            { identifierType: 'ACCOUNT', candidates: accountCandidates },
+            { identifierType: 'IP', candidates: ipCandidates },
+          ],
+          randomUUID(),
+        );
+      } catch (error) {
+        await this.sessions.logout(session.sessionId).catch(() => false);
+        throw error;
+      }
       return {
         user: {
           id: user.id,
