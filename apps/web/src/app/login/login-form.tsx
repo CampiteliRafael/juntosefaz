@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { login, logout, type AuthUser } from '@/lib/auth-client';
+import { useAuth } from '@/components/auth-provider';
+import { login } from '@/lib/auth-client';
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const { user, refresh, signOut } = useAuth();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
 
@@ -15,8 +16,8 @@ export function LoginForm() {
     setError('');
     setPending(true);
     try {
-      const result = await login({ email, password });
-      setUser(result.user);
+      await login({ email, password });
+      await refresh();
       setPassword('');
     } catch (cause) {
       setError(
@@ -44,8 +45,7 @@ export function LoginForm() {
           type="button"
           onClick={async () => {
             try {
-              await logout();
-              setUser(null);
+              await signOut();
             } catch (cause) {
               setError(
                 cause instanceof Error
