@@ -36,6 +36,10 @@ export function RegisterForm() {
     event.preventDefault();
     setError('');
     setMessage('');
+    if (role === 'PROVIDER' && serviceModes.length === 0) {
+      setError('Selecione ao menos uma modalidade de atendimento.');
+      return;
+    }
     setPending(true);
 
     const common = {
