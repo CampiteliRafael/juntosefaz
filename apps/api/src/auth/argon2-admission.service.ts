@@ -154,9 +154,7 @@ export class Argon2AdmissionService implements OnModuleDestroy {
   private async unlock(client: PoolClient, key: bigint): Promise<void> {
     await this.queryWithTimeout(
       () =>
-        client.query('SELECT pg_advisory_unlock($1::bigint)', [
-          key.toString(),
-        ]),
+        client.query('SELECT pg_advisory_unlock($1::bigint)', [key.toString()]),
       MAX_WAIT_MS,
     );
   }
