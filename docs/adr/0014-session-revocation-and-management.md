@@ -130,7 +130,7 @@ Transições permitidas nesta entrega:
 
 A penalidade automática do ADR-0013 não altera o estado administrativo e não substitui bloqueio/desativação. O backend verifica o estado antes de criar sessão. A criação, validação de sessão e transição de estado são serializadas por lock transacional da linha User, evitando que uma sessão seja criada ou validada após o bloqueio/desativação ter sido confirmado.
 
-Atribuição de permissões administrativas para bloquear/desbloquear, justificativa obrigatória e registro de auditoria continuam pendentes de definição conforme os requisitos funcionais da seção 7.13; não serão presumidos nesta implementação.
+Os papéis autorizados, justificativa obrigatória e auditoria das operações foram definidos no complemento aprovado de 2026-11-29 e implementados na TASK-017.
 
 
 ## Complemento aprovado — 2026-11-29 (autorização e auditoria de bloqueio administrativo)
