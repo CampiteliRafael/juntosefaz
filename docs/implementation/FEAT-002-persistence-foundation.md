@@ -1,6 +1,6 @@
 # FEAT-002 — Fundação da persistência
 
-- **Estado:** IN_REVIEW
+- **Estado:** DONE
 - **Data:** 2026-11-28
 - **Requisitos/regras:** infraestrutura técnica de persistência; sem criação ou alteração de regras funcionais de negócio
 - **Tasks:** TASK-005 (PostgreSQL local), TASK-006 (Prisma), TASK-007 (integração API e testes), TASK-008 (CI e operação)

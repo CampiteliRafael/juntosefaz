@@ -202,3 +202,15 @@ A política está aprovada e documentada, mas não implementada nem testada. Os 
 ### Verificação de e-mail — TASK-011
 
 A implementação inicial gera tokens com 32 bytes criptograficamente seguros, codificação Base64URL e validade de 24 horas. Somente o hash SHA-256 é persistido; o token original não deve ser armazenado ou registrado em logs. Tokens anteriores não usados são invalidados ao emitir um novo; a confirmação é de uso único e atualiza `emailVerifiedAt` atomicamente. A disponibilização local/restrita dos links permanece pendente e não pode expor tokens em respostas públicas ou logs comuns.
+
+
+## Decisões técnicas complementares de autenticação — 2026-11-29
+
+O responsável aprovou, para orientar a implementação da proteção progressiva:
+
+- Atraso pós-verificação de senha inválida durante penalidade: 250 ms, 500 ms, 1 s e 2 s, com teto de 2 s; cadência independente por conta/IP, aplicando o maior atraso quando ambas estiverem penalizadas; reinício da cadência após 15 minutos sem falhas durante a penalidade.
+- Admissão Argon2id inicial: 4 verificações simultâneas, fila de até 8 requisições e espera máxima de 2 segundos. Saturação/timeout resulta em indisponibilidade temporária genérica. São parâmetros iniciais ainda sujeitos a teste de carga.
+- Identificadores protegidos com HMAC-SHA-256 e chaves derivadas separadas por finalidade; endereço IP exato IPv4/IPv6, sem agrupamento de prefixo; cabeçalhos encaminhados somente de proxies explicitamente confiáveis.
+- Fail-closed quando o PostgreSQL estiver indisponível ou não for possível aplicar os controles obrigatórios com segurança.
+
+A ADR-0016 continua Proposed até a definição da capacidade máxima de respostas aguardando atraso e dos detalhes operacionais pendentes. Rotação/versionamento do segredo HMAC, retenção/limpeza e limites específicos de verificação/recuperação também permanecem pendentes. Nenhum desses controles está implementado ou testado por este registro.

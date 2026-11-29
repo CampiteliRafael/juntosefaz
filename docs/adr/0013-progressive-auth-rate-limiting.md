@@ -133,3 +133,15 @@ Os limiares de alerta não são limiares de bloqueio.
 - Estratégia de limpeza e observabilidade sem exposição de dados sensíveis.
 
 Esta política foi aprovada documentalmente; **não está implementada nem testada**.
+
+
+## Complemento técnico aprovado — 2026-11-29
+
+O responsável aprovou, para orientar a implementação da proteção progressiva:
+
+- Derivação de identificadores de conta e IP com HMAC-SHA-256, utilizando chaves derivadas separadas por finalidade e segredo fora do banco/repositório.
+- Utilização do endereço IPv4/IPv6 exato, sem agrupamento por prefixo nesta etapa.
+- Cabeçalhos `Forwarded`/`X-Forwarded-For` somente serão confiáveis quando a conexão vier de proxy explicitamente confiável e configurado; caso contrário, utilizar o endereço remoto observado pelo servidor.
+- Em indisponibilidade do PostgreSQL ou impossibilidade de consultar/atualizar os controles obrigatórios com segurança, falhar de forma segura (fail-closed), sem autenticar ignorando a proteção e sem substituir o estado persistente por estado volátil local.
+
+Os detalhes de rotação/versionamento do segredo HMAC, período de compatibilidade, retenção/limpeza, normalização completa de IPv4/IPv6 e limites específicos de verificação/recuperação ainda exigem especificação antes de implementar os respectivos fluxos.
