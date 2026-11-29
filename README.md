@@ -48,7 +48,7 @@ O PostgreSQL local é definido em `compose.yaml`. Copie `.env.example` para `.en
 
 ### Fluxo de implementação assistida por IA
 
-O desenvolvimento assistido por IA segue o modelo **GitHub-first**: o repositório remoto é a única fonte de verdade; análise, alterações de código e documentação são realizadas diretamente em branches remotas. O fluxo não exige ZIP persistente nem cópia local mantida pelo assistente. Cada entrega deve ter diff revisado, testes pertinentes e Pull Request para a `main`, permitindo executar e acompanhar a CI oficial no SHA exato. Execuções locais informadas pelo responsável são registradas separadamente das verificações realizadas pelo assistente e da CI. O procedimento completo está em [Diretrizes de Desenvolvimento, seção 4.5](docs/11-development-guidelines.md#45-fluxo-github-first-para-implementacao-assistida-por-ia).
+O desenvolvimento assistido por IA segue o modelo **GitHub-first**: o repositório remoto é a única fonte de verdade; implementação, testes e documentação são trabalhados em branches remotas. A responsabilidade principal do assistente é entregar funcionalidades reais e corretas, acompanhadas de testes unitários, de integração e E2E pertinentes, executando e corrigindo o que for possível antes de solicitar a revisão da PR. A CI é usada para validar o SHA final e investigar falhas, sem ciclos repetitivos de acompanhamento que não avancem a implementação. O responsável revisa/aprova a PR e realiza o merge; deploy exige autorização específica. O procedimento está em [Diretrizes de Desenvolvimento](docs/11-development-guidelines.md).
 
 ## 5. Documentação do projeto
 
