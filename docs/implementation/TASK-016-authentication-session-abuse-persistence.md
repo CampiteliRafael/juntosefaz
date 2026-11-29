@@ -38,7 +38,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - Somente INVALID_CREDENTIALS participa da contagem móvel, progressão e alertas; SUCCESS é retido para rastreabilidade e não zera a progressão.
 - Relação opcional com AuthAttemptState, instante e tipo de resultado.
 - Unicidade por tentativa + estado evita duplicar o evento de uma identidade na mesma tentativa.
-- FK usa `ON DELETE SET NULL`: o estado pode ser limpo após 48 horas sem falha e sem penalidade ativa, enquanto os eventos permanecem por 90 dias.
+- `stateId` é uma referência UUID opaca sem FK: o estado pode ser limpo após 48 horas sem falha e sem penalidade ativa, enquanto os eventos permanecem por 90 dias.
 - Eventos não armazenam senha, token, e-mail ou IP bruto.
 
 ### SecurityAlert
@@ -57,7 +57,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [x] Atualizado `docs/07-data-model.md` com campos, relações, retenção e dependências HMAC.
 - [ ] Executar Prisma validate/generate.
 - [ ] Aplicar migration em PostgreSQL real e validar schema resultante.
-- [x] Criado teste de integração PostgreSQL para constraints, unicidade, relação SET NULL e idempotência de alertas.
+- [x] Criado teste de integração PostgreSQL para constraints, unicidade, referência histórica de estado e idempotência de alertas.
 - [ ] Executar os testes de integração de constraints, relações, retenção e índices.
 - [ ] Formatação, lint, typecheck, testes e build.
 - [ ] Validar compatibilidade da migration com a base atual e CI oficial.
@@ -80,7 +80,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 | Hashes e digests exigem 64 caracteres hexadecimais | Integração PostgreSQL | Bloqueado | Constraints SQL adicionadas; execução pendente |
 | Sessão respeita expiração ociosa/absoluta e consistência de revogação | Integração PostgreSQL | Bloqueado | Testes criados; execução pendente |
 | Unicidade de estado HMAC por tipo/versão/digest | Integração PostgreSQL | Bloqueado | Testes criados; execução pendente |
-| Evento sobrevive à limpeza do estado via SET NULL | Integração PostgreSQL | Bloqueado | Teste criado; execução pendente |
+| Evento sobrevive à limpeza do estado mantendo referência UUID opaca | Integração PostgreSQL | Bloqueado | Teste criado; execução pendente |
 | Idempotência de alerta por evento/tipo | Integração PostgreSQL | Bloqueado | Teste criado; execução pendente |
 | Prisma schema valida e Client gera | Prisma | Bloqueado | Ambiente Node/pnpm não disponível nesta sessão |
 | Format, lint, typecheck, testes e build | Qualidade | Bloqueado | Aguardando CI da PR final da Feature |
