@@ -44,7 +44,7 @@ describe('Argon2AdmissionService', () => {
     expect(database.release).toHaveBeenCalledOnce();
   });
 
-  it('releases the active lock when verification fails', async () => {
+  it('releases the active lock when verification throws', async () => {
     const database = createPool([true]);
     const service = new Argon2AdmissionService(database.pool);
 
@@ -52,7 +52,7 @@ describe('Argon2AdmissionService', () => {
       service.run(async () => {
         throw new Error('hash verification failed');
       }),
-    ).rejects.toBeInstanceOf(Argon2AdmissionUnavailableError);
+    ).rejects.toThrow('hash verification failed');
     expect(database.query).toHaveBeenCalledTimes(2);
   });
 
