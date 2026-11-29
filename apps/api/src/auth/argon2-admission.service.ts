@@ -82,7 +82,8 @@ export class Argon2AdmissionService implements OnModuleDestroy {
           await this.unlock(client, queueLock);
           queueLock = undefined;
         }
-      } catch {
+      } catch (error) {
+        if (error instanceof Argon2AdmissionUnavailableError) throw error;
         discardClient = true;
         throw new Argon2AdmissionUnavailableError();
       }
