@@ -82,18 +82,24 @@ export class SessionService {
           absoluteExpiresAt: true,
           idleExpiresAt: true,
           revokedAt: true,
-          user: { select: { status: true } },
         },
       });
 
       if (!current || current.revokedAt) return null;
-      if (current.user.status !== 'ACTIVE') {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "users" WHERE "id" = ${current.userId}::uuid FOR UPDATE
+      `;
+      const user = await transaction.user.findUnique({
+        where: { id: current.userId },
+        select: { status: true },
+      });
+      if (!user || user.status !== 'ACTIVE') {
         await transaction.session.updateMany({
           where: { userId: current.userId, revokedAt: null },
           data: {
             revokedAt: now,
             revocationReason:
-              current.user.status === 'ADMIN_BLOCKED'
+              user?.status === 'ADMIN_BLOCKED'
                 ? 'ADMIN_BLOCK'
                 : 'ACCOUNT_DEACTIVATED',
           },
