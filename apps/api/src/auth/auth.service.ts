@@ -34,8 +34,10 @@ export class AuthService {
       !input ||
       typeof input.email !== 'string' ||
       input.email.trim().length === 0 ||
+      input.email.length > 320 ||
       typeof input.password !== 'string' ||
-      input.password.length === 0
+      input.password.length === 0 ||
+      input.password.length > 1_024
     ) {
       throw new UnauthorizedException('Invalid email or password.');
     }
