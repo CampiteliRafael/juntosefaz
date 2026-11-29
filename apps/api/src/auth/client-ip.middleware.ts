@@ -9,7 +9,7 @@ export interface ClientIpRequest extends IncomingMessage {
   clientIp?: string;
 }
 
-export function createClientIpMiddleware(trustedProxyCidrs: string[]) {
+export function createClientIpMiddleware(trustedProxyCidrs: string[] = []) {
   return (
     request: ClientIpRequest,
     _response: ServerResponse,
