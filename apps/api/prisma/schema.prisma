@@ -28,6 +28,36 @@ enum ServiceMode {
   REMOTE
 }
 
+enum SessionRevocationReason {
+  LOGOUT
+  PASSWORD_CHANGED
+  PASSWORD_RESET
+  EMAIL_CHANGED
+  ADMIN_BLOCK
+  ACCOUNT_DEACTIVATED
+  SESSION_EXPIRED
+  OTHER_SESSIONS_CLOSED
+}
+
+enum AuthIdentifierType {
+  ACCOUNT
+  IP
+}
+
+enum AuthAttemptOutcome {
+  INVALID_CREDENTIALS
+}
+
+enum SecurityAlertType {
+  FAILED_LOGIN_5_IN_5_MINUTES
+  FAILED_LOGIN_10_IN_15_MINUTES
+}
+
+enum SecurityAlertPriority {
+  STANDARD
+  HIGH
+}
+
 model User {
   id               String          @id @default(uuid()) @db.Uuid
   fullName         String          @map("full_name") @db.Text
@@ -41,6 +71,7 @@ model User {
   clientProfile    ClientProfile?
   providerProfile  ProviderProfile?
   emailVerificationTokens EmailVerificationToken[]
+  sessions                 Session[]
 
   @@index([role, createdAt])
   @@map("users")
@@ -89,4 +120,79 @@ model EmailVerificationToken {
   @@index([userId, createdAt])
   @@index([expiresAt])
   @@map("email_verification_tokens")
+}
+
+model Session {
+  id               String                  @id @default(uuid()) @db.Uuid
+  userId           String                  @map("user_id") @db.Uuid
+  tokenHash        String                  @unique @map("token_hash") @db.Char(64)
+  csrfTokenHash    String                  @map("csrf_token_hash") @db.Char(64)
+  createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt       DateTime                @map("last_seen_at") @db.Timestamptz(3)
+  idleExpiresAt    DateTime                @map("idle_expires_at") @db.Timestamptz(3)
+  absoluteExpiresAt DateTime               @map("absolute_expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime?               @map("revoked_at") @db.Timestamptz(3)
+  revocationReason SessionRevocationReason? @map("revocation_reason")
+  user             User                    @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([idleExpiresAt])
+  @@index([absoluteExpiresAt])
+  @@index([revokedAt])
+  @@map("sessions")
+}
+
+model AuthAttemptState {
+  id                String             @id @default(uuid()) @db.Uuid
+  identifierType    AuthIdentifierType @map("identifier_type")
+  identifierVersion String             @map("identifier_version") @db.VarChar(32)
+  identifierDigest  String             @map("identifier_digest") @db.Char(64)
+  progressionLevel  Int                @default(0) @map("progression_level")
+  lastFailureAt     DateTime?          @map("last_failure_at") @db.Timestamptz(3)
+  penaltyUntil      DateTime?          @map("penalty_until") @db.Timestamptz(3)
+  delayFailureCount Int                @default(0) @map("delay_failure_count")
+  delayLastFailureAt DateTime?         @map("delay_last_failure_at") @db.Timestamptz(3)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  events            AuthAttemptEvent[]
+
+  @@unique([identifierType, identifierVersion, identifierDigest])
+  @@index([lastFailureAt])
+  @@index([penaltyUntil])
+  @@index([identifierVersion])
+  @@map("auth_attempt_states")
+}
+
+model AuthAttemptEvent {
+  id         String             @id @default(uuid()) @db.Uuid
+  attemptId  String             @map("attempt_id") @db.Uuid
+  stateId    String?            @map("state_id") @db.Uuid
+  outcome    AuthAttemptOutcome
+  occurredAt DateTime           @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  state      AuthAttemptState?  @relation(fields: [stateId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@unique([attemptId, stateId])
+  @@index([stateId, occurredAt])
+  @@index([occurredAt])
+  @@map("auth_attempt_events")
+}
+
+model SecurityAlert {
+  id                String                 @id @default(uuid()) @db.Uuid
+  identifierType    AuthIdentifierType     @map("identifier_type")
+  identifierVersion String                 @map("identifier_version") @db.VarChar(32)
+  identifierDigest  String                 @map("identifier_digest") @db.Char(64)
+  alertType         SecurityAlertType      @map("alert_type")
+  priority          SecurityAlertPriority
+  triggerEventId    String                 @map("trigger_event_id") @db.Uuid
+  windowStartedAt   DateTime               @map("window_started_at") @db.Timestamptz(3)
+  windowEndedAt     DateTime               @map("window_ended_at") @db.Timestamptz(3)
+  failedAttemptCount Int                   @map("failed_attempt_count")
+  triggeredAt       DateTime               @map("triggered_at") @db.Timestamptz(3)
+  createdAt         DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([triggerEventId, alertType])
+  @@index([triggeredAt])
+  @@index([identifierType, identifierVersion, identifierDigest, triggeredAt])
+  @@map("security_alerts")
 }
