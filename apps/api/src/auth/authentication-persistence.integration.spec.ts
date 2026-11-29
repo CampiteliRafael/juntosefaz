@@ -166,7 +166,7 @@ describe.skipIf(!testDatabaseUrl)(
       ).rejects.toThrow();
     });
 
-    it('enforces unique HMAC state and preserves events when state is cleaned', async () => {
+    it('enforces unique HMAC state and retains event references after state cleanup', async () => {
       if (!prisma) throw new Error('Integration setup did not run.');
 
       const state = await prisma.authAttemptState.create({
@@ -213,7 +213,7 @@ describe.skipIf(!testDatabaseUrl)(
         where: { id: event.id },
       });
 
-      expect(retainedEvent.stateId).toBeNull();
+      expect(retainedEvent.stateId).toBe(state.id);
     });
 
     it('makes alert creation idempotent for a triggering event and alert type', async () => {
