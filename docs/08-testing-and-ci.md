@@ -239,3 +239,10 @@ As credenciais `ci/ci` são valores locais e temporários do container efêmero 
 - A suíte registrou 5 arquivos e 15 testes aprovados, incluindo 9 testes do `PasswordHasherService`.
 
 A CI aplica as migrações Prisma no banco PostgreSQL dedicado de teste antes da geração do cliente e da execução dos testes de integração. Testes de persistência devem usar `DATABASE_URL_TEST`, nunca o banco principal.
+
+
+## Evidência de migração e persistência — TASK-010
+
+- CI #125: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279017145 — sucesso no commit `5009411861548103ef6d5a1cfb30773436eebe4e`.
+- A CI cria `juntosefaz_test`, aplica as migrations Prisma com `prisma migrate deploy` e só então gera o cliente e executa os testes.
+- A suíte aprovou 7 arquivos e 22 testes, incluindo 4 testes de integração com PostgreSQL 17 para contas CLIENT/PROVIDER, hash Argon2id, unicidade de e-mail normalizado e validação antes da persistência.
