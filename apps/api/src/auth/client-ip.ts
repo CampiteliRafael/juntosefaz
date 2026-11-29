@@ -169,10 +169,10 @@ function parseCidr(cidr: string): { ip: ParsedIp; prefix: number } {
   return { ip, prefix };
 }
 
-function isWithinCidr(address: string, cidr: string): boolean {
-  const candidate = parseIp(address);
-  const network = parseCidr(cidr);
-
+function isWithinCidr(
+  candidate: ParsedIp,
+  network: { ip: ParsedIp; prefix: number },
+): boolean {
   if (candidate.version !== network.ip.version) return false;
 
   const bits = candidate.version === 4 ? 32n : 128n;
@@ -181,7 +181,9 @@ function isWithinCidr(address: string, cidr: string): boolean {
 }
 
 function isTrustedProxy(address: string, trustedCidrs: string[]): boolean {
-  return trustedCidrs.some((cidr) => isWithinCidr(address, cidr));
+  const candidate = parseIp(address);
+  const networks = trustedCidrs.map((cidr) => parseCidr(cidr));
+  return networks.some((network) => isWithinCidr(candidate, network));
 }
 
 function parseForwardedForValue(rawValue: string): string {
@@ -257,12 +259,18 @@ export function resolveClientIp(
     return peer;
   }
 
-  if (headers.forwarded && headers.xForwardedFor) {
+  const hasForwarded = headers.forwarded !== undefined;
+  const hasXForwardedFor = headers.xForwardedFor !== undefined;
+
+  if (hasForwarded && hasXForwardedFor) {
     throw new InvalidForwardedHeaderError();
   }
 
-  const header = headers.forwarded ?? headers.xForwardedFor;
-  if (!header) return peer;
+  const header = hasForwarded
+    ? headers.forwarded
+    : headers.xForwardedFor;
+  if (header === undefined) return peer;
+  if (header.length === 0) throw new InvalidForwardedHeaderError();
 
   if (Buffer.byteLength(header, 'utf8') > MAX_FORWARDED_HEADER_BYTES) {
     throw new InvalidForwardedHeaderError();
