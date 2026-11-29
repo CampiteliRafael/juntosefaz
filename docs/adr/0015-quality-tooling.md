@@ -17,6 +17,7 @@ O monorepo contém aplicações Next.js e NestJS em TypeScript. As verificaçõe
 
 Adotar:
 - Vitest 5 como executor comum de testes automatizados.
+- SWC via `unplugin-swc` e `@swc/core` na configuração do Vitest para preservar metadados de decorators necessários à injeção de dependências do NestJS.
 - ESLint 10 com configuração flat e typescript-eslint para análise estática TypeScript.
 - Prettier 3 como ferramenta independente de formatação.
 - Configuração e dependências dessas ferramentas na raiz do workspace, com scripts comuns.
@@ -33,6 +34,8 @@ O Vitest 5 requer Node.js >=22.12.0 e Vite >=6.4.0. O Node.js 26.13.1 aprovado p
 ## Consequências
 
 - Os comandos de qualidade podem ser executados a partir da raiz.
+- O Vitest utiliza `unplugin-swc` com o tsconfig da API para transformar TypeScript/decorators do NestJS e emitir metadados de reflexão como `design:paramtypes`; sem isso, testes podem inicializar a aplicação com dependências injetadas indefinidas.
+- `reflect-metadata` deve estar carregado antes da criação da aplicação NestJS nos testes de integração; a configuração `test.setupFiles` foi evitada porque causou falha de resolução do módulo virtual no Vitest/Vite deste projeto. O procedimento de diagnóstico está em `docs/08-testing-and-ci.md`.
 - A suíte começa com testes unitários pequenos e determinísticos, sem banco de dados, Redis ou serviços externos.
 - A API possui um teste unitário inicial para seu endpoint técnico.
 - A aplicação web ainda não possui comportamento isolado que justifique um teste unitário próprio; essa camada fica N/A até surgir lógica ou componente com comportamento verificável.

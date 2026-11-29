@@ -56,28 +56,28 @@ Implementação adicionada à `main`:
 - `apps/api/src/health/database-health.integration.spec.ts`: sobe a aplicação NestJS e testa o endpoint por HTTP contra `DATABASE_URL_TEST`, validando separação em relação a `DATABASE_URL`.
 - `apps/api/src/app.module.ts`: registra o controller técnico.
 
-A execução local e as verificações de qualidade ainda precisam ser realizadas pelo responsável; nenhum teste desta Task está marcado como aprovado.
+A execução local dos testes de health foi realizada: o teste HTTP de integração passou (1 teste) e a suíte `apps/api/src/health` passou com 2 arquivos e 3 testes. A configuração SWC necessária à injeção de dependências do NestJS está registrada no ADR-0015 e em `docs/08-testing-and-ci.md`. O responsável confirmou que a pipeline está verde após o envio das alterações; a CI atual valida instalação, formatação, lint, typecheck, testes e build, mas não executa o PostgreSQL de integração, que permanece dependente da configuração da TASK-008.
 
 ## Testes da Task
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Endpoint responde após consulta bem-sucedida | Unitário | Pendente | A implementar e executar |
-| Falha de conexão é convertida em HTTP 503 sem detalhes internos | Unitário | Pendente | A implementar e executar |
-| API HTTP + Prisma + PostgreSQL real | Integração | Pendente | Requer `DATABASE_URL_TEST` e banco dedicado |
-| Isolamento do banco de testes | Configuração/Integração | Pendente | A implementar e executar |
-| Endpoint geral preservado | Regressão | Pendente | Teste existente e execução da suíte |
+| Endpoint responde após consulta bem-sucedida | Unitário | Aprovado | `pnpm exec vitest run apps/api/src/health` — 3 testes aprovados no total |
+| Falha de conexão é convertida em HTTP 503 sem detalhes internos | Unitário | Aprovado | `pnpm exec vitest run apps/api/src/health` — 3 testes aprovados no total |
+| API HTTP + Prisma + PostgreSQL real | Integração | Aprovado | `pnpm exec vitest run apps/api/src/health/database-health.integration.spec.ts` — 1 teste aprovado |
+| Isolamento do banco de testes | Configuração/Integração | Aprovado | Verificação de diferença entre `DATABASE_URL` e `DATABASE_URL_TEST` executada no setup do teste |
+| Endpoint geral preservado | Regressão | Pendente | Regressão específica ainda não registrada separadamente |
 
 ## Qualidade e documentação
 
-- [ ] Formatação e lint.
-- [ ] Typecheck e build da API.
-- [ ] Testes unitários e de integração aplicáveis executados.
-- [ ] README, padrões da API e guia de ambiente atualizados.
-- [ ] Limitações e dependência da TASK-008 registradas.
+- [ ] Formatação e lint locais registrados nesta Task.
+- [ ] Typecheck e build da API locais registrados nesta Task.
+- [x] Testes unitários e de integração da suíte health executados.
+- [x] Estratégia de testes/CI e troubleshooting SWC documentados em `docs/08-testing-and-ci.md`; decisão registrada em `docs/adr/0015-quality-tooling.md`.
+- [x] Limitações e dependência da TASK-008 registradas.
 
 ## Limitações e riscos
 
 - A integração real depende de PostgreSQL local e de um banco dedicado de testes. Não executar testes contra o banco de desenvolvimento ou produção.
-- A execução de integração na CI será configurada na TASK-008.
-- A Task permanece IN_PROGRESS até que o responsável execute os testes no ambiente local e as evidências sejam revisadas.
+- A CI atual está verde conforme confirmação do responsável, mas ainda não sobe PostgreSQL nem executa a integração real; essa automação permanece no escopo da TASK-008.
+- A execução de `pnpm check` no ambiente local e uma regressão específica do endpoint geral ainda não estão documentadas nesta Task; manter IN_PROGRESS até registrar essas evidências e concluir os itens restantes.
