@@ -36,14 +36,14 @@ Fora do escopo:
 
 ## Critérios de conclusão
 
-- [ ] Endpoint técnico executa consulta real via Prisma e retorna sucesso somente após a consulta.
-- [ ] Falhas de consulta retornam erro HTTP 503 com mensagem segura, sem detalhes internos.
+- [x] Endpoint técnico executa consulta real via Prisma e retorna sucesso somente após a consulta.
+- [x] Falhas de consulta retornam erro HTTP 503 com mensagem segura, sem detalhes internos.
 - [ ] Endpoint geral de status permanece compatível.
-- [ ] Testes unitários cobrem sucesso e indisponibilidade.
-- [ ] Teste de integração sobe a aplicação NestJS e consulta PostgreSQL real usando banco isolado.
-- [ ] Teste de integração impede o uso acidental do mesmo banco de desenvolvimento.
-- [ ] Nenhum modelo, tabela ou migração artificial foi criado.
-- [ ] Configuração e execução dos testes estão documentadas.
+- [x] Testes unitários cobrem sucesso e indisponibilidade.
+- [x] Teste de integração sobe a aplicação NestJS e consulta PostgreSQL real usando banco isolado.
+- [x] Teste de integração impede o uso acidental do mesmo banco de desenvolvimento.
+- [x] Nenhum modelo, tabela ou migração artificial foi criado.
+- [x] Configuração e execução dos testes estão documentadas.
 - [ ] Formatação, lint, typecheck, testes e build pertinentes foram executados e aprovados.
 
 ## Implementação
@@ -70,9 +70,10 @@ A execução local dos testes de health foi realizada: o teste HTTP de integraç
 
 ## Qualidade e documentação
 
-- [ ] Formatação e lint locais registrados nesta Task.
-- [ ] Typecheck e build da API locais registrados nesta Task.
+- [x] Formatação e lint locais registrados nesta Task — `pnpm check`, 2026-11-28.
+- [x] Typecheck e build da API locais registrados nesta Task — `pnpm check`, 2026-11-28.
 - [x] Testes unitários e de integração da suíte health executados.
+- [x] Suíte completa executada após remover o teste temporário de diagnóstico: `pnpm check` — exit code 0; 4 arquivos e 6 testes aprovados; Prettier, ESLint, typecheck Web/API e builds Web/API aprovados (2026-11-28).
 - [x] Estratégia de testes/CI e troubleshooting SWC documentados em `docs/08-testing-and-ci.md`; decisão registrada em `docs/adr/0015-quality-tooling.md`.
 - [x] Limitações e dependência da TASK-008 registradas.
 
@@ -80,4 +81,4 @@ A execução local dos testes de health foi realizada: o teste HTTP de integraç
 
 - A integração real depende de PostgreSQL local e de um banco dedicado de testes. Não executar testes contra o banco de desenvolvimento ou produção.
 - A CI atual está verde conforme confirmação do responsável, mas ainda não sobe PostgreSQL nem executa a integração real; essa automação permanece no escopo da TASK-008.
-- A execução de `pnpm check` no ambiente local e uma regressão específica do endpoint geral ainda não estão documentadas nesta Task; manter IN_PROGRESS até registrar essas evidências e concluir os itens restantes.
+- A execução local completa de `pnpm check` foi aprovada em 2026-11-28 (exit code 0), após remover `apps/api/src/prisma/prisma-vitest-diagnostic.spec.ts`, arquivo temporário de diagnóstico. Permanecem pendentes a regressão específica do endpoint geral e a configuração da integração PostgreSQL na CI, prevista na TASK-008; por isso, a Task continua IN_PROGRESS.
