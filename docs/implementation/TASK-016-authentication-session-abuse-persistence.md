@@ -59,7 +59,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [ ] Aplicar migration em PostgreSQL real e validar schema resultante.
 - [x] Criado teste de integração PostgreSQL para constraints, unicidade, referência histórica de estado e idempotência de alertas.
 - [ ] Executar os testes de integração de constraints, relações, retenção e índices.
-- [ ] Formatação, lint, typecheck, testes e build.
+- [x] Criado coordenador de transações com locks consultivos PostgreSQL por identidade HMAC, aquisição determinística e escopo transacional.\n- [ ] Integrar o coordenador aos serviços de contagem, progressão, alertas e migração HMAC.\n- [ ] Formatação, lint, typecheck, testes e build.
 - [ ] Validar compatibilidade da migration com a base atual e CI oficial.
 
 ## Fora do escopo desta Task
@@ -101,3 +101,12 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - `docs/07-data-model.md`
 - `docs/implementation/TASK-016-authentication-session-abuse-persistence.md`
 - `docs/implementation/FEAT-003-authentication-and-progressive-throttling.md`
+
+
+## Progresso — coordenação transacional — 2026-11-29
+
+Foi criado `AuthAttemptTransactionService`, que recebe identificadores HMAC versionados de conta/IP, deriva chaves de advisory lock com domínio separado, remove duplicatas e adquire os locks em ordem numérica determinística dentro de `PrismaService.$transaction`. O PostgreSQL libera os locks automaticamente no commit/rollback. Se a aquisição falhar, a operação de domínio não é executada e a transação falha fechada.
+
+Foram adicionados testes unitários para ordenação independente da ordem de entrada, deduplicação, separação por tipo/versão, validação de digest, execução somente após aquisição e falha fechada. O serviço foi registrado no módulo NestJS.
+
+**Limite atual:** o coordenador ainda não foi conectado aos fluxos de autenticação, atualização dos estados, criação de eventos/alertas ou migração HMAC. A suíte não foi executada; os testes de concorrência PostgreSQL real continuam pendentes. Chamadores durante rotação devem fornecer candidatos ativo e anterior para cada identidade lógica.
