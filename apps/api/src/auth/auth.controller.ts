@@ -98,10 +98,21 @@ export class AuthController {
       throw new BadRequestException('Invalid registration data.');
     }
 
+    if (
+      typeof body.email !== 'string' ||
+      body.email.trim().length === 0 ||
+      body.email.length > 320 ||
+      typeof body.password !== 'string' ||
+      body.password.length === 0 ||
+      body.password.length > 1_024
+    ) {
+      throw new BadRequestException('Invalid registration data.');
+    }
+
     const common = {
       fullName: body.fullName as string,
-      email: body.email as string,
-      password: body.password as string,
+      email: body.email,
+      password: body.password,
       phone: body.phone as string | null | undefined,
     };
 
