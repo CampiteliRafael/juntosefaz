@@ -29,9 +29,9 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 - O backend limitará tentativas de autenticação conforme a política progressiva aprovada no ADR-0013. Penalidades automáticas por falhas inválidas não rejeitam antecipadamente credenciais corretas; controles independentes de admissão e bloqueios administrativos continuam aplicáveis.
 - Os atributos `SameSite`, `HttpOnly` e `Secure` serão camadas complementares, não substitutos do token CSRF.
 - A interface não será fonte de autoridade para permissões. Toda autorização será aplicada no backend.
-- A verificação de endereço de e-mail fará parte do MVP. Após o cadastro, o backend gerará token/link de confirmação seguro, de uso único e com validade limitada; a confirmação será validada no backend antes do acesso às funcionalidades principais.
-- A recuperação de senha também fará parte do MVP, com geração local/simulada de link/token seguro, de uso único e com validade limitada.
-- Os links dos dois fluxos serão disponibilizados por mecanismo local/simulado no ambiente de desenvolvimento. O envio real de e-mails por provedor externo ficará desativado e fora do MVP, como evolução futura.
+- A verificação de endereço de e-mail não terá fluxo operacional ativo no MVP: será apresentada somente como simulação. Não enviar e-mails, não disponibilizar links/tokens ao usuário e não habilitar confirmação real do endereço nesta entrega.
+- A recuperação de senha permanecerá desativada como operação real e será apresentada somente como simulação. Não enviar e-mails, não disponibilizar links/tokens ao usuário e não permitir redefinição real por esse fluxo nesta entrega.
+- A simulação não deverá criar mecanismo local de entrega de links, endpoint de depuração, resposta pública com token ou exposição de token em logs. Integração com provedor de e-mail e ativação dos fluxos reais ficam fora desta entrega e exigirão decisão futura.
 - A política de invalidação e gerenciamento de sessões será a definida no ADR-0014: logout invalida somente a sessão atual; eventos relevantes de segurança e estado da conta invalidam todas as sessões; o usuário pode encerrar as demais sessões manualmente.
 - O identificador de sessão será novo após autenticação bem-sucedida, sem reutilização de identificadores anteriores.
 
@@ -49,7 +49,7 @@ Esta ADR não define:
 - Endpoint e formato de entrega do token CSRF, cabeçalho HTTP, ciclo de renovação e comportamento para requisições sem Origin.
 - Lista final de origens autorizadas e configuração CORS.
 - Parâmetros operacionais do Argon2id para hash de senha (algoritmo definido no ADR-0012).
-- Detalhes técnicos dos mecanismos locais/simulados de verificação e recuperação (disponibilização dos links no ambiente de desenvolvimento, validade dos tokens, limites de solicitação e proteção contra abuso).
+- Qualquer futura ativação operacional da verificação/recuperação, incluindo entrega de links, tokens, validade, endpoints e controles de abuso, dependerá de aprovação explícita.
 - Detalhes operacionais ainda pendentes da limitação progressiva: limite de admissão/concorrência do login, parâmetros Argon2id, tratamento de IPv4/IPv6, proxies confiáveis, HMAC/rotação, retenção, indisponibilidade do armazenamento e limites de verificação/recuperação (ADR-0013).
 - Política geral de invalidação e gerenciamento de sessões definida no ADR-0014; detalhes técnicos de revogação, encerramento de outras sessões, rotação do identificador e limpeza permanecem pendentes.
 - Estratégia de comunicação Next.js ↔ NestJS (proxy/BFF ou comunicação direta).
@@ -75,7 +75,7 @@ Revisar esta decisão se requisitos de segurança, implantação ou integração
 - Token de recuperação de senha válido por 30 minutos.
 - Ambos de uso único; invalidados após uso. Um novo token invalida o anterior do mesmo fluxo.
 - Armazenar somente hash/representação protegida do token.
-- Links disponibilizados somente por mecanismo restrito ao ambiente de desenvolvimento, sem exposição em respostas públicas da API ou logs comuns.
+- Nenhum link/token será disponibilizado ao usuário ou por mecanismo de desenvolvimento nesta entrega. Os fluxos são exclusivamente demonstrativos e não alteram o estado real de verificação da conta nem a senha.
 - Envio real por provedor de e-mail permanece fora do MVP.
 
 Os detalhes operacionais acima substituem as pendências correspondentes descritas anteriormente nesta ADR. Parâmetros Argon2id, limpeza/rotação técnica de sessões e limites específicos contra abuso ainda serão definidos na implementação.
