@@ -1,24 +1,39 @@
 # TASK-013 — Derivação HMAC versionada para identificadores de autenticação
 
 - **Feature:** FEAT-003 — Autenticação, sessão e proteção contra abuso
-- **Estado:** PLANNED
+- **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos relacionados:** ADR-0013, ADR-0016 e ADR-0018
 - **Dependências:** TASK-012 concluída; decisão de rotação aprovada no ADR-0018
+- **Branch:** `feat/TASK-013-versioned-auth-hmac-identifiers`
+- **SHA-base:** `632fdb466276d1a6ace0c93e38036b3ec1878842`
 
 ## Objetivo
 
 Implementar a derivação criptográfica e a configuração versionada dos identificadores de conta/IP que serão usados pela persistência de tentativas de autenticação, sem implementar login, penalidades, alertas ou endpoints.
 
-## Escopo
+## Implementação
 
-- Criar serviço isolado para derivar identificadores HMAC-SHA-256 com separação de domínio por finalidade (ACCOUNT e IP).
-- Identificar cada segredo por uma versão não secreta; suportar uma versão ativa e, opcionalmente, uma versão anterior.
-- Derivar o digest para a versão ativa e para a versão anterior, quando configurada, para permitir que a Task de persistência localize registros antigos.
-- Usar como entrada o e-mail normalizado pela função existente normalizeEmailAddress e um valor de IP já validado/canônico fornecido pelo futuro adaptador de rede. Esta Task não implementa nem altera a normalização de IP.
-- Validar configuração ausente, incompleta, versões duplicadas, segredo inválido e configuração inconsistente; falhar de forma fechada sem fallback em memória ou hash simples.
-- Não registrar segredos, e-mails, IPs, valores canônicos ou digests completos em logs.
-- Adicionar testes unitários determinísticos para separação de domínio, versões, entradas inválidas e ausência de segredo.
+- Criado `AuthIdentifierService`, registrado e exportado pelo `AppModule`.
+- Derivação em duas etapas: HKDF-SHA-256 deriva uma chave específica por versão e finalidade a partir do segredo raiz; HMAC-SHA-256 produz o digest hexadecimal do valor canônico.
+- Separação explícita de domínio entre `ACCOUNT` e `IP`, incluindo versão no contexto HKDF.
+- `deriveForWrite` retorna exclusivamente a versão ativa; `deriveForLookup` retorna a ativa e, quando configurada, a anterior.
+- E-mail de conta normalizado pela função existente. A função foi extraída para `users/email-address.ts` e continua reexportada pelo módulo anterior para preservar os imports existentes.
+- IP é recebido sem transformação, com contrato de que o futuro adaptador forneça valor já validado e canônico. Esta Task não define normalização IPv4/IPv6 nem proxy confiável.
+- Keyring carregado sob demanda e mantido em memória durante a vida da instância. Configuração ausente/inválida gera erro genérico, sem fallback; o erro não inclui segredo nem identificador bruto.
+- Segredos Base64 canônicos de pelo menos 32 bytes; versões distintas e segredos ativo/anterior distintos; variáveis anteriores devem ser fornecidas em par.
+- Nenhum segredo real foi adicionado ao repositório. `.env.example` contém somente nomes e placeholders comentados.
+
+## Configuração do backend
+
+| Variável | Obrigatória | Finalidade |
+|---|---|---|
+| `AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION` | Sim, quando o serviço for utilizado | Identificador público da versão ativa |
+| `AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64` | Sim, quando o serviço for utilizado | Segredo ativo em Base64, mínimo 256 bits |
+| `AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION` | Opcional, em par | Versão anterior durante rotação |
+| `AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64` | Opcional, em par | Segredo anterior em Base64 |
+
+Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar somente no backend/secret store; não compartilhar valores em chats, commits, logs ou evidências. O keyring é carregado na primeira derivação e mantido até o processo reiniciar; a ativação/rotação exige configuração coordenada e reinício de todas as instâncias. Seguir o período de retenção e as condições de remoção do ADR-0018.
 
 ## Fora do escopo
 
@@ -31,40 +46,54 @@ Implementar a derivação criptográfica e a configuração versionada dos ident
 
 ## Critérios de conclusão
 
-- [ ] Segredos são lidos somente de configuração segura do backend e nunca versionados.
-- [ ] O identificador persistível contém versão + digest; nunca contém o valor original.
-- [ ] Chaves derivadas para conta e IP são criptograficamente separadas.
-- [ ] A versão ativa é a única elegível para novas gravações.
-- [ ] A versão anterior pode ser derivada para leituras/migração durante compatibilidade.
-- [ ] Configuração sem chave necessária falha de forma fechada.
-- [ ] Testes provam que o mesmo valor/finalidade/versão gera digest determinístico e que finalidades/versões diferentes não colidem por reutilização de chave.
-- [ ] Não há logs de segredos ou identificadores brutos.
-- [ ] Formatação, lint, typecheck, testes e build pertinentes passam.
-- [ ] Documentação e registros da FEAT-003 são atualizados.
+- [x] Serviço isolado implementado e registrado no módulo da API.
+- [x] Segredos lidos somente da configuração do backend e nunca versionados.
+- [x] Identificador persistível contém versão + digest; nunca contém o valor original.
+- [x] Chaves derivadas para conta e IP são criptograficamente separadas.
+- [x] A versão ativa é a única elegível para novas gravações.
+- [x] A versão anterior pode ser derivada para leituras/migração durante compatibilidade.
+- [x] Configuração sem chave necessária falha de forma fechada.
+- [x] E-mail de conta utiliza a normalização compartilhada existente.
+- [ ] Testes automatizados executados e aprovados na CI do SHA final.
+- [ ] Formatação, lint, typecheck, testes e build aprovados.
+- [x] Documentação e registros da FEAT-003 atualizados.
 
-## Requisitos obrigatórios para a Task de persistência subsequente
-
-A implementação da migração deverá cumprir o ADR-0018: consultar as versões ativa/anterior, serializar operações concorrentes para o mesmo identificador lógico, migrar estado atomicamente, preservar todos os eventos e a progressão, gravar somente na versão ativa e falhar de forma fechada diante de estado ambíguo ou falha de banco. A chave anterior não poderá ser removida antes de 24 horas após a rotação nem enquanto houver registros que ainda a referenciem.
-
-A normalização canônica IPv4/IPv6 e a retenção/limpeza dos estados continuam pendentes e deverão ser especificadas antes da Task de persistência; não presumir agrupamento de prefixos, pois o ADR-0013 aprovou IP exato.
-
-## Testes previstos
+## Testes da Task
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Digest determinístico para mesma entrada, finalidade e versão | Unitário | Pendente | Não implementado |
-| Separação criptográfica entre ACCOUNT e IP | Unitário | Pendente | Não implementado |
-| Digests distintos entre versões | Unitário | Pendente | Não implementado |
-| Derivação simultânea ativa/anterior | Unitário | Pendente | Não implementado |
-| Ausência/invalidade de chave necessária | Unitário | Pendente | Não implementado |
-| Nenhum segredo ou identificador bruto em logs | Regressão | Pendente | Não implementado |
+| Digest determinístico para mesma entrada, finalidade e versão | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| E-mail de conta normalizado antes da derivação | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| Separação criptográfica entre ACCOUNT e IP | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| Digests distintos entre versões | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| Derivação ativa/anterior para lookup; ativa para write | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| Ausência de chave ativa e par anterior incompleto | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| Versões duplicadas, segredo repetido, Base64 inválido ou menor que 256 bits | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| Entrada vazia e finalidade inválida | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| Erro de configuração não revela segredo ou identificador bruto | Regressão | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| Formatação, lint, typecheck, testes e build | Qualidade/CI | Pendente | Aguardando PR |
 
-## Implementação e validação
+## Arquivos criados ou modificados
 
-Ainda não iniciadas. Esta Task está planejada; nenhuma implementação, migration ou teste funcional foi realizado nesta atualização documental.
+- `apps/api/src/auth/auth-identifier.service.ts`
+- `apps/api/src/auth/auth-identifier.service.spec.ts`
+- `apps/api/src/users/email-address.ts`
+- `apps/api/src/users/user-profile.service.ts` (extração/reexportação da normalização sem alterar o comportamento)
+- `apps/api/src/app.module.ts`
+- `.env.example`
+- `docs/09-environment-and-operations.md`
+- `README.md`
+- `docs/implementation/README.md`
+- `docs/implementation/FEAT-003-authentication-and-progressive-throttling.md`
 
 ## Limitações e riscos
 
-- A chave anterior só poderá ser removida após a janela mínima e a migração completa dos registros que a referenciam.
-- A Task não pode ser integrada como mecanismo de proteção funcional até que a persistência de estados seja implementada e validada.
+- A Task fornece os identificadores e candidatos de consulta; não implementa leitura, migração ou reconciliação dos estados persistidos.
+- A chave anterior não poderá ser removida antes de 24 horas após a rotação nem enquanto houver registros que ainda a referenciem.
+- Normalização canônica de IP, proxy confiável e retenção/limpeza dos estados precisam ser especificadas antes da Task de persistência.
+- O serviço não deve ser tratado como controle funcional completo enquanto a persistência de estados e o fluxo de autenticação não estiverem implementados.
 - Os limites de admissão Argon2id da TASK-012 continuam sujeitos a teste de carga antes de produção.
+
+## Evidências e continuidade
+
+A implementação foi feita remotamente na branch indicada. Nenhum comando local foi executado nesta sessão. O resultado de formatação, lint, typecheck, testes, build e CI será registrado após a abertura da PR e a execução do workflow no SHA exato. Não marcar TASK-013 como DONE até essas validações e a revisão do diff serem concluídas.
