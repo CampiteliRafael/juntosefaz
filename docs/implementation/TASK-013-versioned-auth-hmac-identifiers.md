@@ -108,3 +108,9 @@ A implementação foi feita remotamente na branch indicada. Nenhum comando local
 A TASK-016 agora utiliza os candidatos ativo/anterior do `AuthIdentifierService` sob advisory locks transacionais para localizar e migrar estados de autenticação sob demanda. Quando há apenas estado anterior, sua identidade é atualizada para a versão ativa; quando ambas existem, eventos são reconciliados sem duplicar a mesma tentativa/estado, snapshots de alertas são migrados e o estado mais restritivo é preservado. A remoção de chave anterior continua proibida enquanto houver qualquer registro dependente.
 
 A migração sob demanda ainda não foi executada em PostgreSQL real nem validada sob concorrência entre pools independentes. A rotação operacional, verificação de ausência de registros remanescentes e testes de rollback permanecem pendentes; portanto, a TASK-013 continua IN_PROGRESS.
+
+## Integração ao fluxo de autenticação — 2026-11-29
+
+O serviço HMAC agora é consumido pelo `AuthService`: e-mail normalizado e IP resolvido pelo middleware geram candidatos ativo/anterior para falhas e sucessos de autenticação. `AuthAttemptStateService` adquire locks para ambas as versões, migra/reconcilia estado/eventos/alertas sob demanda e grava novos eventos somente na versão ativa.
+
+A migração e o uso no login ainda não foram validados em PostgreSQL real nem sob concorrência entre pools independentes. A rotação operacional, limpeza/retention e testes de rollback permanecem pendentes. A Task segue IN_PROGRESS até Prisma/integração/CI aprovados.
