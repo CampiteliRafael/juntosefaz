@@ -69,7 +69,9 @@ function createDependencies() {
 }
 
 describe('AuthService', () => {
-  it('authenticates an unverified account and creates a persisted session', async () => {
+  it(
+    'authenticates an unverified account and creates a persisted session',
+    async () => {
     const deps = createDependencies();
     const result = await deps.service.login(
       { email: ' TEST@example.test ', password: 'correct-password' },
@@ -86,7 +88,9 @@ describe('AuthService', () => {
     expect(deps.sessions.create).toHaveBeenCalledWith('user-id');
   });
 
-  it('uses Argon2 hashing for unknown accounts and records a generic failure', async () => {
+  it(
+    'uses Argon2 hashing for unknown accounts and records a generic failure',
+    async () => {
     const deps = createDependencies();
     deps.prisma.user.findUnique.mockResolvedValueOnce(null);
 
@@ -103,7 +107,9 @@ describe('AuthService', () => {
     expect(deps.sessions.create).not.toHaveBeenCalled();
   });
 
-  it('records invalid credentials and applies the progressive delay', async () => {
+  it(
+    'records invalid credentials and applies the progressive delay',
+    async () => {
     const deps = createDependencies();
     deps.passwordHasher.verify.mockResolvedValueOnce(false);
     deps.attempts.recordInvalidAttempt.mockResolvedValueOnce({
@@ -123,7 +129,9 @@ describe('AuthService', () => {
     expect(deps.sessions.create).not.toHaveBeenCalled();
   });
 
-  it('does not delay or reject correct credentials during automatic penalty', async () => {
+  it(
+    'does not delay or reject correct credentials during automatic penalty',
+    async () => {
     const deps = createDependencies();
     const result = await deps.service.login(
       { email: 'test@example.test', password: 'correct-password' },
