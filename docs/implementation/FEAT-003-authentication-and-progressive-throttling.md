@@ -77,18 +77,18 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 |---|---|---|---|---|
 | Progressão em cada limiar e duração | ADR-0013 | Unitário/Integração | Pendente | Não implementado |
 | Reinício após 24h sem falhas; login bem-sucedido não reinicia | ADR-0013 | Unitário/Integração | Pendente | Não implementado |
-| Senha correta durante penalidade automática | ADR-0013 alternativa B | Integração/E2E | Pendente | Não implementado |
+| Senha correta durante penalidade automática | ADR-0013 alternativa B | Integração/E2E | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
 | Falhas durante penalidade não estendem prazo | ADR-0013 | Unitário/Integração | Pendente | Não implementado |
-| Senha inválida durante penalidade recebe atraso progressivo; senha válida não recebe atraso | ADR-0016 | Integração/E2E | Pendente | Login ainda não implementado |
+| Senha inválida durante penalidade recebe atraso progressivo; senha válida não recebe atraso | ADR-0016 | Integração/E2E | Implementado; execução pendente | `auth.service.spec.ts`; `authentication-persistence.integration.spec.ts` |
 | Capacidade de 32 respostas, sem fila, com cancelamento | ADR-0016 | Unitário | Implementado; execução bloqueada | TASK-014; testes não executados nesta sessão |
 | Atraso não bloqueia event loop nem acumula respostas pendentes sem limite | ADR-0016 | Integração/Carga | Pendente | Não implementado |
 | Cadência do atraso não altera níveis ou prazo da penalidade | ADR-0013/0016 | Unitário/Integração | Pendente | Não implementado |
 | Conta e IP penalizados simultaneamente | ADR-0013 | Integração | Pendente | Não implementado |
 | Concorrência não ultrapassa limiares | ADR-0013 | Integração | Pendente | Não implementado |
 | IPv4/IPv6 e proxy não confiável/confiável | ADR-0013 | Unitário | Implementado; execução bloqueada | TASK-013 e TASK-015; testes não executados |
-| Respostas não permitem enumeração | ADR-0008/0013 | Integração/E2E | Pendente | Não implementado |
+| Respostas não permitem enumeração | ADR-0008/0013 | Integração/E2E | Parcial; execução pendente | `auth.service.spec.ts`; `authentication-http.integration.spec.ts` |
 | Bloqueio administrativo invalida sessões | ADR-0014 | Integração/E2E | Pendente | Não implementado |
-| Alertas separados dos bloqueios | ADR-0013 | Integração | Pendente | Não implementado |
+| Alertas separados dos bloqueios | ADR-0013 | Integração | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
 
 ## Verificações da Feature
 
