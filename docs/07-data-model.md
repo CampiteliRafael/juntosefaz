@@ -64,7 +64,18 @@ Somente `ACTIVE` permite autenticação e criação/validação de sessões. `AD
 
 A tabela e o primitivo técnico de token foram implementados anteriormente, mas não integram a jornada desta entrega. Por decisão do responsável, a verificação permanece desativada e simulada: nenhum token é emitido em jornadas de usuário, nenhum link é disponibilizado, nenhuma mensagem é enviada e `emailVerifiedAt` não é alterado. Não criar mecanismo local/restrito de entrega ou depuração. A eventual ativação exige aprovação futura.
 
-### 3.3. Auditoria de bloqueio administrativo (TASK-017)\n\nA tabela `account_admin_audits` registra cada transição administrativa efetivada:\n\n- `actorId` e `targetUserId`: referências a contas administrativas e contas CLIENT/PROVIDER afetadas.\n- `action`: `ADMIN_BLOCK` ou `ADMIN_UNBLOCK`.\n- `reason`: justificativa obrigatória, aparada, entre 1 e 1000 caracteres.\n- `createdAt`: instante da operação.\n\nA gravação da auditoria, atualização do estado e revogação de sessões ocorre na mesma transação. As relações usam `ON DELETE RESTRICT`; os índices permitem consulta por alvo, ator e data. A retenção aprovada para auditoria é de 180 dias; rotina de limpeza ainda pendente. A tabela não armazena senha, cookie, token, e-mail ou IP.\n\n### 3.4. Sessões (TASK-016)
+### 3.3. Auditoria de bloqueio administrativo (TASK-017)
+
+A tabela `account_admin_audits` registra cada transição administrativa efetivada:
+
+- `actorId` e `targetUserId`: referências a contas administrativas e contas CLIENT/PROVIDER afetadas.
+- `action`: `ADMIN_BLOCK` ou `ADMIN_UNBLOCK`.
+- `reason`: justificativa obrigatória, aparada, entre 1 e 1000 caracteres.
+- `createdAt`: instante da operação.
+
+A gravação da auditoria, atualização do estado e revogação de sessões ocorre na mesma transação. As relações usam `ON DELETE RESTRICT`; os índices permitem consulta por alvo, ator e data. A retenção aprovada para auditoria é de 180 dias; rotina de limpeza ainda pendente. A tabela não armazena senha, cookie, token, e-mail ou IP.
+
+### 3.4. Sessões (TASK-016)
 
 A tabela física `sessions` persiste uma sessão por autenticação bem-sucedida:
 
