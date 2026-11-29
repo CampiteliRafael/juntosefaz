@@ -1,0 +1,67 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { Pool, PoolClient } from 'pg';
+import {
+  Argon2AdmissionService,
+  Argon2AdmissionUnavailableError,
+} from './argon2-admission.service.js';
+
+function createPool(locks: boolean[]) {
+  const query = vi.fn(async () => ({
+    rows: [{ locked: locks.shift() ?? false }],
+  }));
+  const release = vi.fn();
+  const client = { query, release } as unknown as PoolClient;
+  const connect = vi.fn(async () => client);
+  const end = vi.fn(async () => undefined);
+  return {
+    pool: { connect, end } as unknown as Pool,
+    query,
+    release,
+    connect,
+    end,
+  };
+}
+
+describe('Argon2AdmissionService', () => {
+  it('runs the operation while holding one global active lock', async () => {
+    const database = createPool([true]);
+    const service = new Argon2AdmissionService(database.pool);
+    const operation = vi.fn(async () => 'verified');
+
+    await expect(service.run(operation)).resolves.toBe('verified');
+    expect(operation).toHaveBeenCalledOnce();
+    expect(database.query).toHaveBeenCalledTimes(2);
+    expect(database.release).toHaveBeenCalledWith(false);
+  });
+
+  it('rejects when all active and queue locks are occupied', async () => {
+    const database = createPool(Array(12).fill(false));
+    const service = new Argon2AdmissionService(database.pool);
+
+    await expect(service.run(async () => true)).rejects.toBeInstanceOf(
+      Argon2AdmissionUnavailableError,
+    );
+    expect(database.release).toHaveBeenCalledOnce();
+  });
+
+  it('releases the active lock when verification fails', async () => {
+    const database = createPool([true]);
+    const service = new Argon2AdmissionService(database.pool);
+
+    await expect(
+      service.run(async () => {
+        throw new Error('hash verification failed');
+      }),
+    ).rejects.toBeInstanceOf(Argon2AdmissionUnavailableError);
+    expect(database.query).toHaveBeenCalledTimes(2);
+  });
+
+  it('closes its PostgreSQL pool on module shutdown', async () => {
+    const database = createPool([]);
+    const service = new Argon2AdmissionService(database.pool);
+
+    await service.onModuleDestroy();
+
+    expect(database.end).toHaveBeenCalledOnce();
+  });
+});
