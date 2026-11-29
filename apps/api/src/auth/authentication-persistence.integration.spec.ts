@@ -181,6 +181,26 @@ describe.skipIf(!testDatabaseUrl)(
         sessionService.verifyCsrfToken(created.sessionId, 'wrong-token', now),
       ).resolves.toBe(false);
 
+      const rotatedCsrfToken = await sessionService.rotateCsrfToken(
+        created.sessionId,
+        now,
+      );
+      expect(rotatedCsrfToken).not.toBe(created.csrfToken);
+      await expect(
+        sessionService.verifyCsrfToken(
+          created.sessionId,
+          created.csrfToken,
+          now,
+        ),
+      ).resolves.toBe(false);
+      await expect(
+        sessionService.verifyCsrfToken(
+          created.sessionId,
+          rotatedCsrfToken,
+          now,
+        ),
+      ).resolves.toBe(true);
+
       const touched = await sessionService.validateAndTouch(
         created.cookieValue,
         new Date(now.getTime() + 5 * 60_000),
