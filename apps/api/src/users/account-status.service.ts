@@ -41,7 +41,16 @@ export class AccountStatusService {
       if (!user) throw new NotFoundException('Account not found.');
 
       if (user.status === nextStatus) {
-        return { status: user.status, revokedSessions: 0 };
+        const revocationReason = REVOCATION_REASON[nextStatus];
+        const revokedSessions = revocationReason
+          ? (
+              await transaction.session.updateMany({
+                where: { userId, revokedAt: null },
+                data: { revokedAt: now, revocationReason },
+              })
+            ).count
+          : 0;
+        return { status: user.status, revokedSessions };
       }
 
       const allowed =
