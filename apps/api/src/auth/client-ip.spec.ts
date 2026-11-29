@@ -116,7 +116,7 @@ describe('resolveClientIp', () => {
     ).toThrow(InvalidForwardedHeaderError);
   });
 
-  it('validates every configured CIDR even after finding a trusted match', () => {
+  it('validates all configured CIDRs after a trusted match', () => {
     expect(() =>
       resolveClientIp(
         '10.0.0.5',
