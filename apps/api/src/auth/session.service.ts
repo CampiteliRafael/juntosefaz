@@ -155,7 +155,10 @@ export class SessionService {
 
   async revokeAll(
     userId: string,
-    reason: Exclude<SessionRevocationReason, 'LOGOUT' | 'OTHER_SESSIONS_CLOSED'>,
+    reason: Exclude<
+      SessionRevocationReason,
+      'LOGOUT' | 'OTHER_SESSIONS_CLOSED' | 'SESSION_EXPIRED'
+    >,
     now = new Date(),
   ): Promise<number> {
     const result = await this.prisma.session.updateMany({
