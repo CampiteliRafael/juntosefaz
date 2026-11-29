@@ -78,7 +78,7 @@ Adotar comportamento **fail-closed** para autenticação quando o PostgreSQL est
 
 ## Pendências antes da implementação
 
-- Implementar e testar a capacidade aprovada de respostas aguardando atraso, incluindo saturação, timeout, cancelamento e liberação de recursos.
+- Concluir a integração do mecanismo de atraso ao fluxo de login e testar saturação HTTP 503, timeout, cancelamento e liberação de recursos.
 - Implementar e testar os limites específicos aprovados para verificação de e-mail e recuperação de senha.
 - Validar em teste de carga a capacidade Argon2id e o impacto dos limites de admissão em credenciais corretas.
 - Detalhar observabilidade/auditoria sem registrar senhas, tokens, cookies ou identificadores brutos desnecessários.
