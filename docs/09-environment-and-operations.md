@@ -217,7 +217,7 @@ As seguintes configurações foram aprovadas para orientar a implementação:
 - Allowlist de `Origin` explícita por ambiente; não usar curingas.
 - O BFF deverá preservar os cabeçalhos/cookies necessários ao contrato de sessão e CSRF e remover cabeçalhos hop-by-hop ou não confiáveis.
 - Rate limiting geral: 100 requisições por minuto por IP; controles específicos de autenticação e tokens são independentes.
-- Os links locais de verificação de e-mail e recuperação de senha deverão ser disponibilizados somente por mecanismo restrito ao ambiente de desenvolvimento, sem respostas públicas da API ou logs comuns.
+- Verificação de e-mail e recuperação de senha permanecem desativadas e somente simuladas. Não criar mecanismos locais de disponibilização de links/tokens, endpoints de depuração ou envio de e-mails.
 
 Os nomes finais das variáveis, portas, topologia de rede, configuração de proxy confiável e comandos serão definidos quando a infraestrutura for criada. Nenhum serviço ou variável é considerado implementado nesta fase.
 
