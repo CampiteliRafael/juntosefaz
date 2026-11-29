@@ -76,7 +76,11 @@ export class Argon2AdmissionService implements OnModuleDestroy {
               ),
             );
             if (Date.now() >= deadline) break;
-            activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS, deadline);
+            activeLock = await this.tryAnyLock(
+              client,
+              ACTIVE_LOCKS,
+              deadline,
+            );
             if (activeLock !== undefined) break;
           }
 
