@@ -110,6 +110,22 @@ describe('resolveClientIp', () => {
     ).toThrow(InvalidForwardedHeaderError);
   });
 
+  it('rejects an empty forwarded header from a trusted proxy', () => {
+    expect(() =>
+      resolveClientIp('10.0.0.5', { xForwardedFor: '' }, ['10.0.0.0/8']),
+    ).toThrow(InvalidForwardedHeaderError);
+  });
+
+  it('validates every configured CIDR even after finding a trusted match', () => {
+    expect(() =>
+      resolveClientIp(
+        '10.0.0.5',
+        { xForwardedFor: '203.0.113.10' },
+        ['10.0.0.0/8', 'invalid-cidr'],
+      ),
+    ).toThrow(TypeError);
+  });
+
   it('rejects invalid trusted proxy CIDR configuration', () => {
     expect(() =>
       resolveClientIp(
