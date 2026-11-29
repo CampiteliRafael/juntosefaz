@@ -61,7 +61,9 @@ function tokensMatch(
   return timingSafeEqual(cookieDigest, headerDigest);
 }
 
-export function createAuthSecurityMiddleware(allowedOrigins: readonly string[]) {
+export function createAuthSecurityMiddleware(
+  allowedOrigins: readonly string[],
+) {
   const allowed = new Set(allowedOrigins);
   return (
     request: IncomingMessage,
