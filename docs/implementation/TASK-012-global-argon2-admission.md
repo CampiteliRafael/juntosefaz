@@ -4,7 +4,7 @@
 - **Feature:** FEAT-003 — Autenticação, sessão e proteção contra abuso
 - **Base da implementação:** e6e3a7c0193e1d63a9535e2e786e966fb30c0eca
 - **Branch de implementação:** feat/TASK-012-global-argon2-admission
-- **Branch de correção:** fix/TASK-012-pg-query-typing-timeout
+- **Branches de correção:** fix/TASK-012-post-merge-typecheck; fix/TASK-012-final-prettier
 - **Decisões:** ADR-0012, ADR-0013, ADR-0016 e ADR-0017
 
 ## Objetivo
@@ -49,7 +49,10 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 
 - Inspeção remota do código e das dependências: realizada.
 - Typecheck local pelo responsável: REPROVADO antes da correção, com erros TS2769 e TS2339 relatados nesta tarefa.
-- Formatação, lint, typecheck, testes e build da correção: aguardando CI da PR.
+- CI #167 da PR #15, SHA `4c0003e435c96fbfc78e6d4862d29981d90f62c1`: APROVADO — instalação frozen, migrations, geração Prisma, formatação, lint, typecheck, 38 testes em 10 arquivos e build. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46307018482).
+- CI #171 da PR #15, SHA `b29693a536f811f9a451ceae505ab9a0dae487ca`: APROVADO. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46307138695).
+- PR #15 integrada pelo commit `56dd2d54f1f7e3bf80b09b930d4326c869d73da7`; CI da main #46307177812 APROVADA.
+- PR #16 integrada pelo commit `42fb6151ec880c6bc4d89eca33b8bc44e2343814`; CI da main #46307283369 REPROVADA em `format:check`, apontando `argon2-admission.service.ts`. Ajuste de formatação preparado na branch `fix/TASK-012-final-prettier`; CI ainda pendente.
 - Teste de concorrência real com PostgreSQL: BLOQUEADO até execução em ambiente com banco.
 - Teste de carga no runtime oficial: BLOQUEADO, obrigatório antes de produção.
 - Execução #46306892186: REPROVADA nos testes (37 aprovados, 1 falhou); correção do mock registrada na branch de follow-up.
@@ -67,5 +70,5 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 
 - 2026-11-29: responsável aprovou a topologia global coordenada por PostgreSQL (opção 1).
 - 2026-11-29: PR #14 integrada pelo commit `c0844e61c4124326d1e898a9cd2a02b34c632c00`. A CI da PR e da main falhou no typecheck porque `query_timeout` não existe no tipo QueryConfig da versão instalada de pg; formatação e lint passaram.
-- 2026-11-29: correção do timeout baseada em `statement_timeout` do PostgreSQL preparada na branch `fix/TASK-012-post-merge-typecheck`. A primeira CI da correção aprovou formatação, lint e typecheck, mas falhou em um teste unitário porque o mock não distinguia a consulta `set_config` das tentativas de lock. O mock foi corrigido; CI #167 da PR #15 passou.
+- 2026-11-29: correção do timeout e tratamento de encerramento de consulta preparados nas PRs #15 e #16. PR #15 integrada em `56dd2d54f1f7e3bf80b09b930d4326c869d73da7`; PR #16 integrada em `42fb6151ec880c6bc4d89eca33b8bc44e2343814`. CI #167 e #171 da PR #15 passaram; a CI pós-merge da PR #16 falhou somente em formatação, agora corrigida na branch `fix/TASK-012-final-prettier`.
 - O teste de concorrência real e o teste de carga continuam pendentes.
