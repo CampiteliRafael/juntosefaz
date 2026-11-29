@@ -4,6 +4,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { AuthAttemptTransactionService } from './auth-attempt-transaction.service.js';
+import { AuthAttemptStateService } from './auth-attempt-state.service.js';
 import 'reflect-metadata';
 
 const envPath = resolve(
@@ -20,6 +22,7 @@ describe.skipIf(!testDatabaseUrl)(
   'authentication persistence integration',
   () => {
     let prisma: PrismaService | undefined;
+    let attemptStateService: AuthAttemptStateService | undefined;
     let originalDatabaseUrl: string | undefined;
     let userId: string | undefined;
     const stateIds: string[] = [];
@@ -59,6 +62,9 @@ describe.skipIf(!testDatabaseUrl)(
       process.env.DATABASE_URL = testDatabaseUrl;
       prisma = new PrismaService();
       await prisma.$connect();
+      attemptStateService = new AuthAttemptStateService(
+        new AuthAttemptTransactionService(prisma),
+      );
 
       const user = await prisma.user.create({
         data: {
@@ -214,6 +220,79 @@ describe.skipIf(!testDatabaseUrl)(
       });
 
       expect(retainedEvent.stateId).toBe(state.id);
+    });
+
+
+    it('applies the first progressive penalty atomically and delays only later invalid attempts', async () => {
+      if (!prisma || !attemptStateService) {
+        throw new Error('Integration setup did not run.');
+      }
+
+      const identities = [
+        {
+          identifierType: 'ACCOUNT' as const,
+          candidates: {
+            active: { version: 'v-test', digest: '1'.repeat(64) },
+          },
+        },
+        {
+          identifierType: 'IP' as const,
+          candidates: {
+            active: { version: 'v-test', digest: '2'.repeat(64) },
+          },
+        },
+      ];
+      const start = new Date();
+      let fifthAttemptResult: Awaited<
+        ReturnType<AuthAttemptStateService['recordInvalidAttempt']>
+      > | undefined;
+
+      for (let index = 0; index < 5; index += 1) {
+        const result = await attemptStateService.recordInvalidAttempt(
+          identities,
+          randomUUID(),
+          new Date(start.getTime() + index * 1_000),
+        );
+        if (index === 4) fifthAttemptResult = result;
+      }
+
+      expect(fifthAttemptResult?.penaltyActive).toBe(true);
+      expect(fifthAttemptResult?.penaltyUntil?.getTime()).toBe(
+        start.getTime() + 4_000 + 60_000,
+      );
+      expect(fifthAttemptResult?.delayMs).toBe(0);
+
+      const sixthAttempt = await attemptStateService.recordInvalidAttempt(
+        identities,
+        randomUUID(),
+        new Date(start.getTime() + 5_000),
+      );
+      expect(sixthAttempt.penaltyActive).toBe(true);
+      expect(sixthAttempt.penaltyUntil).toEqual(fifthAttemptResult?.penaltyUntil);
+      expect(sixthAttempt.delayMs).toBe(250);
+
+      const persistedStates = await prisma.authAttemptState.findMany({
+        where: {
+          identifierVersion: 'v-test',
+          identifierDigest: { in: ['1'.repeat(64), '2'.repeat(64)] },
+        },
+      });
+      stateIds.push(...persistedStates.map((state) => state.id));
+      const persistedAlerts = await prisma.securityAlert.findMany({
+        where: {
+          identifierVersion: 'v-test',
+          identifierDigest: { in: ['1'.repeat(64), '2'.repeat(64)] },
+        },
+      });
+      alertIds.push(...persistedAlerts.map((alert) => alert.id));
+      const persistedEvents = await prisma.authAttemptEvent.findMany({
+        where: { stateId: { in: persistedStates.map((state) => state.id) } },
+      });
+      eventIds.push(...persistedEvents.map((event) => event.id));
+
+      expect(persistedStates).toHaveLength(2);
+      expect(persistedAlerts).toHaveLength(2);
+      expect(persistedEvents).toHaveLength(12);
     });
 
     it('makes alert creation idempotent for a triggering event and alert type', async () => {
