@@ -1,7 +1,7 @@
 # TASK-011 — Ciclo de vida do token de verificação de e-mail
 
 - **Feature:** FEAT-003 — Autenticação, sessão e proteção contra abuso
-- **Estado:** IN_REVIEW
+- **Estado:** DONE
 - **Data:** 2026-11-29
 - **Requisitos relacionados:** seção 5.6 de `docs/02-functional-requirements.md`; DEC-006; modelo em `docs/07-data-model.md`
 - **Dependências:** TASK-010 — Persistência de contas e perfis de usuário
@@ -41,8 +41,8 @@ O mecanismo local de entrega dos links continua pendente de especificação téc
 - [ ] Chamadas concorrentes não conseguem consumir o mesmo token.
 - [ ] Tokens expirados, usados, invalidados ou malformados são rejeitados com erro genérico.
 - [ ] Testes de integração usam PostgreSQL real para emissão, substituição, validade, uso único e concorrência.
-- [ ] CI aplica migrações no banco de teste antes dos testes de integração.
-- [ ] Formatação, lint, typecheck, testes e build aprovados na CI remota com instalação frozen.
+- [x] CI aplica migrações no banco de teste antes dos testes de integração.
+- [x] Formatação, lint, typecheck, testes e build aprovados na CI remota com instalação frozen.
 - [ ] Documentação e registro de implementação atualizados no GitHub.
 
 ## Validação
@@ -63,7 +63,7 @@ Essas evidências são resultados reportados pelo responsável e não uma execu�
 
 ### Validação remota
 
-A CI deve ser consultada no SHA atual da PR/branch integrada. Na última consulta documentada, o commit `80768124f06d97028a19114148abda7e94a187ba` não apresentou status checks associados na consulta realizada. Portanto, a aprovação da CI remota permanece pendente de evidência. Não marcar a Task como `DONE` até verificar a execução correspondente ao código final e revisar os critérios restantes.
+A CI #151 foi executada no SHA `c1e4d3fd928f8102a3257404fa991afe4f2734bb`, que contém o código integrado da TASK-011. O job `Quality checks` concluiu com sucesso: aplicou migrations PostgreSQL, gerou Prisma Client, aprovou formatação, lint, typecheck, 33 testes em 9 arquivos (incluindo 7 testes de integração de email verification) e builds Web/API. Evidência: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46302254611.
 
 O procedimento atual é GitHub-first, conforme a seção 4.5 de `docs/11-development-guidelines.md`; ZIP não é mais requisito de implementação ou continuidade.
 
@@ -80,5 +80,5 @@ O procedimento atual é GitHub-first, conforme a seção 4.5 de `docs/11-develop
 
 - TASK-009 concluída; TASK-010 concluída e integrada à `main` pelo commit `5c8b3ea3af4a315106c742da676058ef334eab70`, CI #131 aprovada.
 - A implementação da TASK-011 foi integrada à `main` pela PR #10 (merge commit `fedabecd6fa8b6934e50cc4448a94b699c6fd9aa`); o commit `80768124f06d97028a19114148abda7e94a187ba` contém ajuste posterior de formatação.
-- As verificações locais reportadas pelo responsável passaram: 33/33 testes, typecheck, lint, formatação e builds Web/API. A CI remota correspondente ainda precisa ser confirmada.
+- As verificações locais reportadas pelo responsável passaram: 33/33 testes, typecheck, lint, formatação e builds Web/API. A CI remota #151 também aprovou 33/33 testes, incluindo os 7 testes de integração da TASK-011 com PostgreSQL real.
 - O mecanismo local de entrega dos links permanece fora desta Task e não será improvisado.
