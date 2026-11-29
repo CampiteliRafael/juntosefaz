@@ -52,6 +52,12 @@ function apiUrl(path: string): string {
   if (!API_BASE_URL) {
     throw new Error('NEXT_PUBLIC_API_BASE_URL must be configured.');
   }
+  if (
+    process.env.NODE_ENV === 'production' &&
+    !API_BASE_URL.startsWith('https://')
+  ) {
+    throw new Error('NEXT_PUBLIC_API_BASE_URL must use HTTPS in production.');
+  }
   return `${API_BASE_URL}${path}`;
 }
 
