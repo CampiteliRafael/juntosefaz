@@ -295,7 +295,8 @@ O teste `apps/api/src/auth/argon2-admission.integration.spec.ts` valida a coorde
 - Rejeição genérica de uma 13ª requisição quando todos os slots estão ocupados.
 - Limite máximo de quatro operações dentro da seção protegida.
 - Recusa de uma requisição enfileirada quando o prazo de admissão de dois segundos expira.
+- Liberação dos locks ativos após a conclusão das operações e liberação do slot de fila após timeout.
 
 O teste consulta `pg_locks` para observar os slots reservados, sem criar tabelas auxiliares. Usa exclusivamente `DATABASE_URL_TEST`, exige que ela seja diferente de `DATABASE_URL` e é explicitamente ignorado quando a URL de teste não está configurada. Uma execução ignorada não comprova concorrência PostgreSQL.
 
-Esses testes verificam coordenação entre conexões/pools independentes no PostgreSQL, mas não substituem o teste de carga no runtime oficial nem medem capacidade/latência sob carga de produção. O teste de carga continua obrigatório antes de produção.
+A suíte foi aprovada na CI #185 da PR #18, SHA `ef34b11933e007557132e3d482ab8af66d8e39dc`, com 40 testes em 11 arquivos; a CI da main #186, SHA `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`, também passou. A suíte adicional de regressão para falha de conexão/consulta e liberação explícita dos locks está em revisão na PR #19. Esses testes verificam coordenação entre conexões/pools independentes no PostgreSQL, mas não substituem o teste de carga no runtime oficial nem medem capacidade/latência sob carga de produção. O teste de carga continua obrigatório antes de produção.

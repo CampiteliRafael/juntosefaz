@@ -14,7 +14,7 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
 
 ## Implementação em andamento
 
-A TASK-012 integrou à `main` o gate global de verificação Argon2id por locks consultivos de sessão PostgreSQL, com quatro slots globais e oito slots de espera. As PRs #14–#17 foram integradas; o responsável confirmou que `pnpm check` local e a CI passaram. Uma suíte complementar de integração PostgreSQL está sendo adicionada na branch `test/TASK-012-postgres-global-admission-integration` para validar concorrência entre instâncias/pools independentes, capacidade de fila e timeout de dois segundos. O teste de carga no runtime oficial permanece pendente. Nenhum fluxo de login foi implementado.
+A TASK-012 integrou à `main` o gate global de verificação Argon2id por locks consultivos de sessão PostgreSQL, com quatro slots globais e oito slots de espera. As PRs #14–#17 foram integradas; o responsável confirmou que `pnpm check` local e a CI passaram. A suíte de integração PostgreSQL foi integrada pela PR #18 e aprovada na CI #185 (40 testes em 11 arquivos), validando concorrência entre quatro instâncias/pools independentes, oito posições de espera, rejeição da 13ª requisição e timeout de dois segundos. A CI da main #186 também passou. O teste de carga no runtime oficial permanece pendente. Nenhum fluxo de login foi implementado.
 
 ## Decisões aprovadas relevantes
 

@@ -18,9 +18,10 @@ Aplicar o limite aprovado de quatro verificações Argon2id simultâneas, oito r
 - Liberação dos locks em finally; o PostgreSQL libera locks de sessão quando a conexão é encerrada.
 - Pool dedicado limitado a doze conexões verificadas por processo e fail-closed em erros de persistência/coordenação.
 - Integração do gate ao método de verificação de senha de PasswordHasherService.
-- Testes unitários para admissão imediata, fila, saturação, liberação após falha e encerramento do pool.
+- Testes unitários para admissão imediata, fila, saturação, liberação após falha, falha de conexão/consulta PostgreSQL e encerramento do pool.
 - Teste de integração PostgreSQL com quatro instâncias independentes do serviço e pools separados, verificando quatro slots ativos, oito slots de espera e rejeição da 13ª requisição.
 - Teste de integração para timeout da fila após dois segundos.
+- Asserções de integração para confirmar a liberação de todos os locks após conclusão das operações e liberação do slot de fila após timeout.
 
 ## Correção de compatibilidade TypeScript
 
@@ -58,26 +59,30 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - CI #171 da PR #15, SHA `b29693a536f811f9a451ceae505ab9a0dae487ca`: APROVADO. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46307138695).
 - PR #15 integrada pelo commit `56dd2d54f1f7e3bf80b09b930d4326c869d73da7`; CI da main #46307177812 APROVADA.
 - PR #16 integrada pelo commit `42fb6151ec880c6bc4d89eca33b8bc44e2343814`; a CI #46307283369 falhou somente em formatação. Correção no commit `87168926a0b385e16e59b52e38ddabd2d90bebce`; CI da main #46307471756 APROVADA.
-- Teste de integração PostgreSQL para concorrência entre instâncias/pools independentes e capacidade de fila: adicionado nesta branch; aguardando CI.
+- Testes de integração PostgreSQL para concorrência entre instâncias/pools independentes, capacidade de fila, timeout de dois segundos e liberação dos locks: implementados; nova CI após as últimas asserções aguarda execução.
 - Execução local de `pnpm check` após a integração das PRs #14–#17: APROVADA conforme informado pelo responsável; esta evidência antecede o novo teste de integração desta branch.
+- CI da main #186, SHA `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`: APROVADA após merge da PR #18.
+- PR #18 integrada pelo commit `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`.
 - Teste de carga no runtime oficial: BLOQUEADO, obrigatório antes de produção.
 - Execução #46306892186: REPROVADA nos testes (37 aprovados, 1 falhou); correção do mock registrada na branch de follow-up.
 
 ## Critérios de aceite
 
-- [ ] No máximo quatro operações Argon2id verificadoras simultâneas entre instâncias independentes.
-- [ ] No máximo oito requisições aguardando admissão global.
-- [ ] Espera máxima de dois segundos, validada com PostgreSQL real.
-- [ ] Saturação/erro do PostgreSQL falha de forma fechada e genérica.
-- [ ] Locks são liberados após sucesso, erro e encerramento da conexão.
-- [ ] Typecheck, testes, build, CI e revisão do diff aprovados.
+- [x] No máximo quatro operações Argon2id verificadoras simultâneas entre instâncias/pools independentes (CI #185).
+- [x] No máximo oito requisições aguardando admissão global (CI #185).
+- [x] Espera máxima de dois segundos, validada com PostgreSQL real (CI #185).
+- [ ] Saturação/erro do PostgreSQL falha de forma fechada e genérica (testes adicionais de regressão em PR #19).
+- [ ] Locks são liberados após sucesso, erro e encerramento da conexão (asserções adicionais em PR #19).
+- [ ] Typecheck, testes, build e CI aprovados no SHA final da PR #19; revisão do diff pelo responsável pendente.
 
 ## Histórico
 
 - 2026-11-29: responsável aprovou a topologia global coordenada por PostgreSQL (opção 1).
 - 2026-11-29: PR #14 integrada pelo commit `c0844e61c4124326d1e898a9cd2a02b34c632c00`. A CI da PR e da main falhou no typecheck porque `query_timeout` não existe no tipo QueryConfig da versão instalada de pg; formatação e lint passaram.
 - 2026-11-29: correções de tipagem, timeout, liberação de locks e formatação integradas pelas PRs #15/#16 e commit `87168926a0b385e16e59b52e38ddabd2d90bebce`. CI #167/#171 da PR #15 e CI da main #46307471756 passaram.
-- O teste de integração PostgreSQL para slots globais e timeout da fila foi adicionado na branch `test/TASK-012-postgres-global-admission-integration`; o resultado depende da CI desta PR. O teste de carga no runtime oficial continua pendente e obrigatório antes de produção.
+- PR #18 integrada pelo commit `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`; CI #185 da PR e CI #186 da main aprovadas. Os cenários de slots globais, fila, rejeição da 13ª requisição e timeout de dois segundos passaram.
+- Follow-up PR #19: adiciona testes fail-closed para falha de conexão/consulta PostgreSQL e asserções de liberação dos locks; aguarda CI e revisão do responsável.
+- O teste de carga no runtime oficial continua pendente e obrigatório antes de produção.
 
 
 ## Complemento de validação — integração PostgreSQL
@@ -86,4 +91,16 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - O primeiro cenário mantém quatro operações ativas, aguarda a ocupação dos oito slots de fila, confirma a rejeição genérica de uma 13ª requisição e verifica o limite máximo de quatro operações em execução.
 - O segundo cenário mantém os quatro slots ativos ocupados e verifica a recusa de uma requisição enfileirada após o prazo de dois segundos.
 - Os testes usam exclusivamente `DATABASE_URL_TEST`, validam que ela é distinta de `DATABASE_URL` e não criam tabelas ou migrations.
-- Estado da execução: aguardando CI da branch; não declarar os cenários aprovados antes do resultado do workflow.
+- CI #185 da PR #18 aprovou os dois cenários PostgreSQL com banco real e quatro instâncias/pools independentes. CI #186 da main também passou. A PR #19 amplia os testes para falhas de conexão/consulta e liberação explícita dos locks.
+
+
+- Complemento: testes unitários adicionais cobrem falha ao obter conexão PostgreSQL e erro durante aquisição do lock, verificando erro genérico e descarte da conexão.
+
+
+## Follow-up de regressão — PR #19
+
+- Branch: `test/TASK-012-fail-closed-lock-release`.
+- Adiciona testes unitários para falha ao obter conexão PostgreSQL e erro durante aquisição do lock, garantindo erro genérico e descarte da conexão.
+- Adiciona asserções de integração para confirmar liberação de todos os locks após conclusão e liberação do slot de fila após timeout.
+- Documentação sincronizada com a CI #185 da PR #18 e a CI #186 da main.
+- Estado: IN_REVIEW; aguarda CI no SHA final e revisão do responsável.

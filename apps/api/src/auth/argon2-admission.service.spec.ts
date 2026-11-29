@@ -74,6 +74,38 @@ describe('Argon2AdmissionService', () => {
     expect(database.query).toHaveBeenCalledTimes(2);
   });
 
+  it('fails closed when PostgreSQL cannot provide a client', async () => {
+    const pool = {
+      connect: vi.fn().mockRejectedValue(new Error('database unavailable')),
+      end: vi.fn(async () => undefined),
+    } as unknown as Pool;
+    const service = new Argon2AdmissionService(pool);
+    const operation = vi.fn(async () => true);
+
+    await expect(service.run(operation)).rejects.toBeInstanceOf(
+      Argon2AdmissionUnavailableError,
+    );
+    expect(operation).not.toHaveBeenCalled();
+  });
+
+  it('discards a connection when lock acquisition fails', async () => {
+    const query = vi.fn().mockRejectedValue(new Error('database unavailable'));
+    const release = vi.fn();
+    const client = { query, release } as unknown as PoolClient;
+    const pool = {
+      connect: vi.fn(async () => client),
+      end: vi.fn(async () => undefined),
+    } as unknown as Pool;
+    const service = new Argon2AdmissionService(pool);
+    const operation = vi.fn(async () => true);
+
+    await expect(service.run(operation)).rejects.toBeInstanceOf(
+      Argon2AdmissionUnavailableError,
+    );
+    expect(operation).not.toHaveBeenCalled();
+    expect(release).toHaveBeenCalledWith(true);
+  });
+
   it('closes its PostgreSQL pool on module shutdown', async () => {
     const database = createPool([]);
     const service = new Argon2AdmissionService(database.pool);
