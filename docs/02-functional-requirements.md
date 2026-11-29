@@ -424,8 +424,8 @@ Os requisitos desta seção fazem parte do **MVP**, pois cadastro, identidade, a
 |---|---|---|
 | Cadastro de clientes e prestadores | MVP | Cadastro público com escolha de um único papel. |
 | Autenticação e segurança de sessão | MVP | Inclui logout, expiração, renovação segura e limitação de tentativas. |
-| Verificação de e-mail | MVP | Fluxo funcional com mecanismo local/simulado; sem envio real. |
-| Recuperação de senha | MVP | Fluxo funcional com mecanismo local/simulado; sem envio real. |
+| Verificação de e-mail | MVP (simulação) | Fluxo demonstrativo desativado: sem envio, sem links/tokens disponibilizados e sem alteração real do estado de verificação. |
+| Recuperação de senha | MVP (simulação) | Fluxo demonstrativo desativado: sem envio, sem links/tokens disponibilizados e sem redefinição real de senha. |
 | Perfil do prestador e edição | MVP | Inclui ativação e desativação do perfil público. |
 | Busca e consulta de prestadores | MVP | Necessária para o cliente localizar prestadores. |
 | Encerramento de conta e tratamento de dados | MVP | Respeita obrigações em andamento, retenção necessária e privacidade. |
@@ -434,7 +434,7 @@ Os requisitos desta seção fazem parte do **MVP**, pois cadastro, identidade, a
 
 **Regra de cadastro administrativo:** não haverá cadastro público de contas ADMIN ou SUPER_ADMIN. A primeira conta SUPER_ADMIN deverá ser provisionada por procedimento seguro no ambiente de implantação; novas contas administrativas serão criadas somente por um SUPER_ADMIN autorizado, conforme as regras de administração já aprovadas.
 
-Os fluxos locais/simulados de verificação de e-mail e recuperação de senha deverão ser testáveis e não poderão ser confundidos com envio real de mensagens.
+Os fluxos de verificação de e-mail e recuperação de senha serão somente demonstrativos nesta entrega. Não poderão emitir ou disponibilizar links/tokens, enviar mensagens, confirmar e-mail ou redefinir senha. A interface deverá identificá-los como simulação/desativados e não poderá sugerir que a operação foi concluída.
 
 
 ### 5.1. Tipos de conta
@@ -499,15 +499,15 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O sistema deverá enviar um link de redefinição com token seguro, de uso único e validade limitada.
 - Após a redefinição bem-sucedida, o token deverá ser invalidado e a nova senha passará a ser utilizada para autenticação.
 - A resposta à solicitação não deverá revelar se determinado endereço de e-mail possui uma conta cadastrada.
-- No MVP, o fluxo de recuperação deverá gerar o link de redefinição por meio de um mecanismo simulado/local de desenvolvimento, sem integração real com provedor de envio de e-mails. A integração com um serviço externo ficará como evolução futura.
+- No MVP, a recuperação de senha será apenas uma simulação desativada. Não deverá gerar ou disponibilizar link/token nem alterar a senha. A ativação de recuperação real dependerá de decisão futura.
 - O prazo de validade do link, os limites de solicitação e os detalhes de implementação segura serão definidos na especificação técnica.
 
 ### 5.6. Verificação de endereço de e-mail
 
-- Após o cadastro, o sistema deverá gerar um link para confirmação do endereço de e-mail informado. No MVP, o link deverá ser disponibilizado por um mecanismo simulado/local de desenvolvimento, sem integração real com provedor de envio de e-mails.
+- A verificação de e-mail será apresentada somente como simulação desativada. Não deverá gerar ou disponibilizar link/token nem atualizar o estado real de verificação da conta.
 - O usuário deverá confirmar o endereço antes de acessar as funcionalidades principais da plataforma.
 - O link deverá utilizar token seguro, de uso único e validade limitada.
-- O sistema deverá permitir solicitar a geração de um novo link de confirmação, respeitando limites para evitar abuso. No ambiente de desenvolvimento, o link será disponibilizado sem envio real de e-mail.
+- Não haverá solicitação ou reenvio operacional de links nesta entrega. Limites de abuso para esses endpoints serão aplicados somente quando a operação real for aprovada e implementada.
 - O sistema não deverá considerar o endereço confirmado apenas porque o usuário acessou uma rota ou alterou dados no front-end; a confirmação deverá ser validada no back-end.
 - A validade do token e os limites de reenvio serão definidos na especificação técnica.
 
