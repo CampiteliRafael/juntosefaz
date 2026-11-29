@@ -131,3 +131,18 @@ Transições permitidas nesta entrega:
 A penalidade automática do ADR-0013 não altera o estado administrativo e não substitui bloqueio/desativação. O backend verifica o estado antes de criar sessão. A criação, validação de sessão e transição de estado são serializadas por lock transacional da linha User, evitando que uma sessão seja criada ou validada após o bloqueio/desativação ter sido confirmado.
 
 Atribuição de permissões administrativas para bloquear/desbloquear, justificativa obrigatória e registro de auditoria continuam pendentes de definição conforme os requisitos funcionais da seção 7.13; não serão presumidos nesta implementação.
+
+
+## Complemento aprovado — 2026-11-29 (autorização e auditoria de bloqueio administrativo)
+
+- Somente contas ativas com papel `ADMIN` ou `SUPER_ADMIN` podem bloquear/desbloquear contas `CLIENT` e `PROVIDER`.
+- Contas administrativas não podem ser alvo dos endpoints de bloqueio/desbloqueio nesta entrega.
+- Cada bloqueio/desbloqueio exige justificativa obrigatória, aparada, de 1 a 1000 caracteres.
+- O bloqueio não expira automaticamente; permanece até desbloqueio explícito.
+- O desbloqueio só é permitido a partir de `ADMIN_BLOCKED`; contas `DEACTIVATED` não podem ser reativadas nesta entrega.
+- Atualização do estado, revogação de todas as sessões e registro de auditoria são atômicos na mesma transação. O desbloqueio não restaura sessões anteriores.
+- A auditoria registra ator, alvo, ação, justificativa e data/hora; retenção aprovada de 180 dias. Não registra cookies, tokens, senha, e-mail ou IP bruto.
+- O bloqueio não altera nem exclui solicitações, propostas, contratações, pagamentos, ocorrências ou obrigações existentes.
+- A revisão/contestação de bloqueios não integra esta entrega.
+
+Essas regras não definem o procedimento de provisionamento de contas administrativas nem autorizam cadastro público de ADMIN/SUPER_ADMIN.
