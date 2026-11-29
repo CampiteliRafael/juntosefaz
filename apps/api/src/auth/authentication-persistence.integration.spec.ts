@@ -286,29 +286,46 @@ describe.skipIf(!testDatabaseUrl)(
 
 
     it(
-      'blocks, unblocks and deactivates accounts while revoking every session',
+      'blocks and unblocks client accounts with atomic audit and session revocation',
       async () => {
         if (!prisma || !sessionService || !accountStatusService) {
           throw new Error('Integration setup did not run.');
         }
 
-        const email = `${testPrefix}-status@example.test`;
-        const user = await prisma.user.create({
-          data: {
-            fullName: 'Account Status Integration',
-            email,
-            emailNormalized: email,
-            passwordHash: '$argon2id$synthetic-integration-hash',
-            role: 'CLIENT',
-          },
-        });
+        const suffix = randomUUID();
+        const adminEmail = `${testPrefix}-admin-${suffix}@example.test`;
+        const targetEmail = `${testPrefix}-target-${suffix}@example.test`;
+        const [admin, user] = await Promise.all([
+          prisma.user.create({
+            data: {
+              fullName: 'Account Status Admin',
+              email: adminEmail,
+              emailNormalized: adminEmail,
+              passwordHash: '$argon2id$synthetic-integration-hash',
+              role: 'ADMIN',
+            },
+          }),
+          prisma.user.create({
+            data: {
+              fullName: 'Account Status Integration',
+              email: targetEmail,
+              emailNormalized: targetEmail,
+              passwordHash: '$argon2id$synthetic-integration-hash',
+              role: 'CLIENT',
+            },
+          }),
+        ]);
         const createdSessions: string[] = [];
         try {
           const first = await sessionService.create(user.id);
           createdSessions.push(first.sessionId);
 
           await expect(
-            accountStatusService.transition(user.id, 'ADMIN_BLOCKED'),
+            accountStatusService.block(
+              admin.id,
+              user.id,
+              'Integration test block reason',
+            ),
           ).resolves.toMatchObject({
             status: 'ADMIN_BLOCKED',
             revokedSessions: 1,
@@ -328,7 +345,11 @@ describe.skipIf(!testDatabaseUrl)(
           });
 
           await expect(
-            accountStatusService.transition(user.id, 'ACTIVE'),
+            accountStatusService.unblock(
+              admin.id,
+              user.id,
+              'Integration test unblock reason',
+            ),
           ).resolves.toMatchObject({
             status: 'ACTIVE',
             revokedSessions: 0,
@@ -337,32 +358,42 @@ describe.skipIf(!testDatabaseUrl)(
             sessionService.validateAndTouch(first.cookieValue),
           ).resolves.toBeNull();
 
-          const second = await sessionService.create(user.id);
-          createdSessions.push(second.sessionId);
-          await expect(
-            accountStatusService.transition(user.id, 'DEACTIVATED'),
-          ).resolves.toMatchObject({
-            status: 'DEACTIVATED',
-            revokedSessions: 1,
+          const audit = await prisma.accountAdminAudit.findMany({
+            where: { targetUserId: user.id },
+            orderBy: { createdAt: 'asc' },
           });
+          expect(audit.map((entry) => entry.action)).toEqual([
+            'ADMIN_BLOCK',
+            'ADMIN_UNBLOCK',
+          ]);
+          expect(audit.every((entry) => entry.actorId === admin.id)).toBe(true);
+          expect(audit.map((entry) => entry.reason)).toEqual([
+            'Integration test block reason',
+            'Integration test unblock reason',
+          ]);
+
           await expect(
-            sessionService.validateAndTouch(second.cookieValue),
-          ).resolves.toBeNull();
-          await expect(
-            prisma.session.findUniqueOrThrow({
-              where: { id: second.sessionId },
-            }),
-          ).resolves.toMatchObject({
-            revocationReason: 'ACCOUNT_DEACTIVATED',
-          });
-          await expect(
-            accountStatusService.transition(user.id, 'ACTIVE'),
-          ).rejects.toMatchObject({ status: 409 });
+            accountStatusService.block(
+              admin.id,
+              admin.id,
+              'Cannot target an administrative account',
+            ),
+          ).rejects.toMatchObject({ status: 403 });
         } finally {
+          await prisma.accountAdminAudit.deleteMany({
+            where: {
+              OR: [
+                { actorId: { in: [admin.id, user.id] } },
+                { targetUserId: { in: [admin.id, user.id] } },
+              ],
+            },
+          });
           await prisma.session.deleteMany({
             where: { id: { in: createdSessions } },
           });
-          await prisma.user.delete({ where: { id: user.id } });
+          await prisma.user.deleteMany({
+            where: { id: { in: [admin.id, user.id] } },
+          });
         }
       },
     );
