@@ -60,9 +60,7 @@ Esta etapa não define estado de bloqueio/encerramento da conta, sessões, token
 
 `EmailVerificationToken` pertence a um User e armazena somente `tokenHash` SHA-256, `expiresAt`, `usedAt`, `invalidatedAt` e `createdAt`. O hash é único; índices por usuário/data e expiração apoiam o ciclo de vida. A exclusão do User é restrita enquanto existirem tokens/registros associados.
 
-O token original é gerado com 32 bytes criptograficamente seguros e codificado em Base64URL; existe apenas em memória para entrega interna futura. A validade aprovada é de 24 horas. A emissão substitui tokens anteriores não usados; a confirmação consome o token e atualiza `emailVerifiedAt` na mesma transação.
-
-A tabela não representa a entrega do link. O mecanismo local/restrito de disponibilização, sem envio real de e-mail, resposta pública ou logs comuns, permanece pendente em Task própria.
+A tabela e o primitivo técnico de token foram implementados anteriormente, mas não integram a jornada desta entrega. Por decisão do responsável, a verificação permanece desativada e simulada: nenhum token é emitido em jornadas de usuário, nenhum link é disponibilizado, nenhuma mensagem é enviada e `emailVerifiedAt` não é alterado. Não criar mecanismo local/restrito de entrega ou depuração. A eventual ativação exige aprovação futura.
 
 ## 4. Relações conceituais
 
