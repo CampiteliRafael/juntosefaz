@@ -3,7 +3,7 @@
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016; ADR-0017
-- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE; [TASK-012 — Admissão global de verificações Argon2id](./TASK-012-global-argon2-admission.md) — IN_REVIEW
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE; [TASK-012 — Admissão global de verificações Argon2id](./TASK-012-global-argon2-admission.md) — DONE
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
 
 ## Objetivo e escopo
@@ -14,7 +14,7 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
 
 ## Implementação em andamento
 
-A TASK-012 integrou à `main` o gate global de verificação Argon2id por locks consultivos de sessão PostgreSQL, com quatro slots globais e oito slots de espera. As PRs #14–#17 foram integradas; o responsável confirmou que `pnpm check` local e a CI passaram. A suíte de integração PostgreSQL foi integrada pela PR #18 e aprovada na CI #185 (40 testes em 11 arquivos), validando concorrência entre quatro instâncias/pools independentes, oito posições de espera, rejeição da 13ª requisição e timeout de dois segundos. A CI da main #186 também passou. O teste de carga no runtime oficial permanece pendente. Nenhum fluxo de login foi implementado.
+A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate global usa locks consultivos de sessão PostgreSQL para quatro slots de execução e oito slots de espera, com espera máxima de dois segundos e comportamento fail-closed. A PR #18 validou concorrência entre quatro instâncias/pools independentes, ocupação dos oito slots, rejeição da 13ª requisição e timeout; CI #185 passou com 40 testes em 11 arquivos. A PR #19 ampliou a regressão para falhas de conexão/consulta e liberação de locks; CI #189 passou. A CI da main #190, no SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`, também passou. O responsável confirmou `pnpm check` local aprovado após atualizar o projeto. Teste de carga e calibração no runtime oficial permanecem pendentes antes de produção. Nenhum fluxo de login foi implementado.
 
 ## Decisões aprovadas relevantes
 
@@ -126,4 +126,9 @@ A TASK-011 implementa o ciclo de vida seguro do token de verificação de e-mail
 
 A validação unitária e a CI existentes passaram, e o responsável também confirmou aprovação de `pnpm check` no clone local após integrar as PRs #14–#17. Antes de considerar a TASK-012 concluída, foi criada uma suíte de integração PostgreSQL para validar os quatro slots globais, os oito slots de espera e o timeout de admissão de dois segundos usando pools independentes. A aprovação desta suíte ficará vinculada à CI do SHA da PR correspondente. O teste de carga oficial permanece uma condição pré-produção.
 
-A próxima etapa funcional da FEAT-003 deverá detalhar a persistência dos eventos/estados de falha e a derivação HMAC dos identificadores de conta/IP. A implementação desses controles permanece condicionada à especificação de rotação/versionamento e retenção/limpeza dos estados, conforme ADR-0013 e ADR-0016. O atraso progressivo também não deve ser implementado até que a capacidade máxima de respostas aguardando atraso, timeout/cancelamento e liberação de recursos estejam aprovados.
+A próxima etapa da FEAT-003 é especificar a persistência dos eventos/estados de falha e a derivação HMAC dos identificadores de conta/IP. Antes de implementar, ainda precisam ser aprovados os detalhes de rotação/versionamento do segredo HMAC, período de compatibilidade, retenção/limpeza e normalização canônica de e-mail/IP, conforme ADR-0013. O atraso progressivo do ADR-0016 permanece bloqueado até aprovação da capacidade máxima de respostas aguardando atraso, timeout/cancelamento e liberação de recursos. Não presumir esses detalhes nem alterar a política aprovada.
+
+
+## Encerramento da TASK-012 — 2026-11-29
+
+A TASK-012 está `DONE` após integração da PR #19 e aprovação da CI #189 da PR e #190 da main, além da confirmação do responsável de que `pnpm check` local passou. A evidência e a limitação pré-produção estão registradas no [check-in da TASK-012](./TASK-012-global-argon2-admission.md). O teste de carga continua pendente antes de produção.
