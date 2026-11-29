@@ -230,3 +230,10 @@ O job define:
 O teste `apps/api/src/health/database-health.integration.spec.ts` deve executar contra a segunda URL e validar que ela é diferente da primeira. O Prisma Client continua sendo gerado antes das verificações. A consulta `SELECT 1` não exige migration. Não adicione tabelas artificiais nem execute `migrate dev` na CI para fabricar um schema de teste.
 
 As credenciais `ci/ci` são valores locais e temporários do container efêmero do workflow, não credenciais de ambiente compartilhado. Não as reutilize em staging ou produção.
+
+
+## Evidência de validação — TASK-009 Argon2id
+
+- CI #116: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277385754), commit `d96be4af6b011423eb4ab2dc5782154498186739`, conclusão `success`.
+- Instalação frozen com pnpm 12.18.0, instalação do módulo nativo Argon2, geração do Prisma Client, formatação, lint, typecheck, testes e build aprovados.
+- A suíte registrou 5 arquivos e 15 testes aprovados, incluindo 9 testes do `PasswordHasherService`.

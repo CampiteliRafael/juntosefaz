@@ -52,3 +52,10 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
 - TASK-009 contém o serviço e os testes unitários iniciais. A instalação frozen, execução de testes Argon2id e CI específica da alteração ainda precisam ser confirmadas.
 - Não há fluxo de cadastro/login, migration ou persistência de usuários implementado.
 - Próxima etapa: validar TASK-009 na CI com Node.js 26.13.1, pnpm 12.18.0 e instalação frozen; corrigir falhas antes de concluir a Task.
+
+
+## Progresso da implementação — 2026-11-29
+
+- TASK-009 implementou o serviço Argon2id, a configuração centralizada e 9 testes unitários.
+- CI #116 passou no commit `d96be4af6b011423eb4ab2dc5782154498186739`, com instalação frozen, geração do Prisma Client, formatação, lint, typecheck, 15 testes em 5 arquivos e build. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277385754).
+- A implementação de cadastro/login, usuários, sessões, penalidade progressiva, atraso, alertas e endpoints permanece fora desta Task e ainda não foi realizada.

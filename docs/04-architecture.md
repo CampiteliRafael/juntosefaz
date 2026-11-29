@@ -143,7 +143,7 @@ As decisões abaixo permanecem para a implementação e não devem ser presumida
 - Escolha entre Route Handlers e rewrites no BFF, URL interna concreta da API, topologia de rede, configuração de proxy confiável/identificação de IP e CORS conforme os ambientes.
 - Endpoint de obtenção do token CSRF, nome do cabeçalho próprio e allowlist concreta de Origins por ambiente.
 - Detalhes técnicos para revogação imediata transacional, endpoint para encerrar outras sessões, rotação/anti-reuso do identificador e limpeza de sessões expiradas ou revogadas.
-- Parâmetros operacionais do Argon2id e mecanismo local restrito para disponibilizar links de verificação e recuperação; limites específicos contra abuso desses fluxos.
+- Medição do custo operacional do baseline Argon2id (implementação validada na TASK-009/CI #116), controles de admissão/concorrência do login e mecanismo local restrito para disponibilizar links de verificação e recuperação; limites específicos contra abuso desses fluxos.
 - Valores numéricos da progressão de bloqueios temporários de autenticação, distintos dos limiares de alerta já aprovados.
 - Topologia de execução dos workers, políticas de retry/backoff, retenção de jobs, monitoramento e eventual uso de outbox.
 - Estratégia de hospedagem e deploy, ferramentas de testes unitários/integração/E2E e versões específicas das dependências.
@@ -174,4 +174,4 @@ A arquitetura deve refletir o código existente. Propostas futuras devem estar i
 - API REST/JSON versionada em `/api/v1`, com contrato documentado em Swagger/OpenAPI.
 - Rate limiting geral inicial: 100 requisições/minuto/IP; paginação padrão de 20 e máximo de 100 registros por página.
 
-Estes parâmetros registram decisões aprovadas, não implementação concluída. Permanecem para implementação os detalhes de Route Handlers versus rewrites, configuração concreta da rede/proxy confiável, CORS conforme a topologia, limites específicos de anexos, parâmetros de Argon2id e demais itens operacionais não decididos.
+Estes parâmetros registram decisões aprovadas, não implementação concluída. Permanecem para implementação os detalhes de Route Handlers versus rewrites, configuração concreta da rede/proxy confiável, CORS conforme a topologia, limites específicos de anexos, medição de custo e controles de admissão/concorrência do Argon2id, além dos demais itens operacionais não decididos.
