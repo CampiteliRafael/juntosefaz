@@ -49,7 +49,10 @@ Variáveis:
 - `DATABASE_URL`: conexão do Prisma com PostgreSQL, carregada pela API a partir do arquivo `.env` na raiz do monorepo.
 - `DATABASE_URL_TEST`: conexão opcional para os testes de integração PostgreSQL, obrigatoriamente apontando para um banco dedicado diferente de `DATABASE_URL`.
 - `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer do Staging, somente no backend.
-- `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.\n- `AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION` e `AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64`: versão pública e segredo Base64 da chave HMAC ativa para identificadores de autenticação.\n- `AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION` e `AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64`: par opcional da chave anterior, usado somente durante a compatibilidade de rotação. Configure as duas variáveis juntas ou nenhuma.
+- `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.
+- `AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION` e `AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64`: versão pública e segredo Base64 da chave HMAC ativa para identificadores de autenticação.
+- `AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION` e `AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64`: par opcional da chave anterior, usado somente durante a compatibilidade de rotação. Configure as duas variáveis juntas ou nenhuma.
+- `TRUSTED_PROXY_CIDRS`: lista opcional, separada por vírgulas, de CIDRs dos proxies reversos explicitamente confiáveis. Ausente/vazia significa não confiar em nenhum proxy e ignorar cabeçalhos encaminhados.
 
 Não exponha URLs de conexão nem tokens em variáveis públicas do frontend, logs, commits ou evidências.
 
@@ -219,7 +222,7 @@ As seguintes configurações foram aprovadas para orientar a implementação:
 - Rate limiting geral: 100 requisições por minuto por IP; controles específicos de autenticação e tokens são independentes.
 - Verificação de e-mail e recuperação de senha permanecem desativadas e somente simuladas. Não criar mecanismos locais de disponibilização de links/tokens, endpoints de depuração ou envio de e-mails.
 
-Os nomes finais das variáveis, portas, topologia de rede, configuração de proxy confiável e comandos serão definidos quando a infraestrutura for criada. Nenhum serviço ou variável é considerado implementado nesta fase.
+A configuração `TRUSTED_PROXY_CIDRS` é lida no startup da API e validada; CIDR inválido impede a inicialização. O middleware HTTP usa o endereço do socket e só considera `Forwarded`/`X-Forwarded-For` quando o peer imediato pertence à allowlist. Não configure redes amplas sem confirmar que todos os hosts do intervalo são proxies sob controle operacional.
 
 
 ### PostgreSQL no GitHub Actions
