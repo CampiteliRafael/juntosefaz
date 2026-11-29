@@ -1,6 +1,6 @@
 # TASK-012 — Admissão global de verificações Argon2id
 
-- **Estado:** IN_REVIEW
+- **Estado:** DONE
 - **Feature:** FEAT-003 — Autenticação, sessão e proteção contra abuso
 - **Base da implementação:** e6e3a7c0193e1d63a9535e2e786e966fb30c0eca
 - **Branch de implementação:** feat/TASK-012-global-argon2-admission
@@ -59,11 +59,11 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - CI #171 da PR #15, SHA `b29693a536f811f9a451ceae505ab9a0dae487ca`: APROVADO. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46307138695).
 - PR #15 integrada pelo commit `56dd2d54f1f7e3bf80b09b930d4326c869d73da7`; CI da main #46307177812 APROVADA.
 - PR #16 integrada pelo commit `42fb6151ec880c6bc4d89eca33b8bc44e2343814`; a CI #46307283369 falhou somente em formatação. Correção no commit `87168926a0b385e16e59b52e38ddabd2d90bebce`; CI da main #46307471756 APROVADA.
-- Testes de integração PostgreSQL para concorrência entre instâncias/pools independentes, capacidade de fila, timeout de dois segundos e liberação dos locks: implementados; nova CI após as últimas asserções aguarda execução.
-- Execução local de `pnpm check` após a integração das PRs #14–#17: APROVADA conforme informado pelo responsável; esta evidência antecede o novo teste de integração desta branch.
+- Testes de integração PostgreSQL para concorrência entre instâncias/pools independentes, capacidade de fila, timeout de dois segundos e liberação dos locks: APROVADOS nas CI #185 (PR #18) e #189 (PR #19).
+- Execução local de `pnpm check` após integrar as PRs #14–#19: APROVADA conforme informado pelo responsável em 2026-11-29; o responsável confirmou que todas as verificações locais passaram.
 - CI da main #186, SHA `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`: APROVADA após merge da PR #18.
 - PR #18 integrada pelo commit `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`.
-- Teste de carga no runtime oficial: BLOQUEADO, obrigatório antes de produção.
+- Teste de carga no runtime oficial: BLOQUEADO, permanece obrigatório antes de produção; não impede a conclusão desta Task de implementação e integração.
 - Execução #46306892186: REPROVADA nos testes (37 aprovados, 1 falhou); correção do mock registrada na branch de follow-up.
 
 ## Critérios de aceite
@@ -71,9 +71,9 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - [x] No máximo quatro operações Argon2id verificadoras simultâneas entre instâncias/pools independentes (CI #185).
 - [x] No máximo oito requisições aguardando admissão global (CI #185).
 - [x] Espera máxima de dois segundos, validada com PostgreSQL real (CI #185).
-- [ ] Saturação/erro do PostgreSQL falha de forma fechada e genérica (testes adicionais de regressão em PR #19).
-- [ ] Locks são liberados após sucesso, erro e encerramento da conexão (asserções adicionais em PR #19).
-- [ ] Typecheck, testes, build e CI aprovados no SHA final da PR #19; revisão do diff pelo responsável pendente.
+- [x] Saturação/erro do PostgreSQL falha de forma fechada e genérica (testes unitários da PR #19 e CI #189).
+- [x] Locks são liberados após sucesso, erro e encerramento da conexão (testes unitários e de integração da PR #19, CI #189).
+- [x] Typecheck, testes, build e CI aprovados no SHA final da PR #19; responsável confirmou revisão/aprovação e validação local.
 
 ## Histórico
 
@@ -81,7 +81,7 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - 2026-11-29: PR #14 integrada pelo commit `c0844e61c4124326d1e898a9cd2a02b34c632c00`. A CI da PR e da main falhou no typecheck porque `query_timeout` não existe no tipo QueryConfig da versão instalada de pg; formatação e lint passaram.
 - 2026-11-29: correções de tipagem, timeout, liberação de locks e formatação integradas pelas PRs #15/#16 e commit `87168926a0b385e16e59b52e38ddabd2d90bebce`. CI #167/#171 da PR #15 e CI da main #46307471756 passaram.
 - PR #18 integrada pelo commit `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`; CI #185 da PR e CI #186 da main aprovadas. Os cenários de slots globais, fila, rejeição da 13ª requisição e timeout de dois segundos passaram.
-- Follow-up PR #19: adiciona testes fail-closed para falha de conexão/consulta PostgreSQL e asserções de liberação dos locks; aguarda CI e revisão do responsável.
+- PR #19 integrada pelo commit `6594e29e48325501f59d6a28538afe3bd983ecf0`; CI #189 da PR no SHA `9249bcdfcb06fe830ebb1efa4f0149d96073a0b8` e CI #190 da main no SHA `6594e29e48325501f59d6a28538afe3bd983ecf0` APROVADAS. O responsável confirmou `pnpm check` local aprovado após integrar as PRs.
 - O teste de carga no runtime oficial continua pendente e obrigatório antes de produção.
 
 
@@ -103,4 +103,13 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - Adiciona testes unitários para falha ao obter conexão PostgreSQL e erro durante aquisição do lock, garantindo erro genérico e descarte da conexão.
 - Adiciona asserções de integração para confirmar liberação de todos os locks após conclusão e liberação do slot de fila após timeout.
 - Documentação sincronizada com a CI #185 da PR #18 e a CI #186 da main.
-- Estado: IN_REVIEW; aguarda CI no SHA final e revisão do responsável.
+- Estado: DONE; PR #19 integrada, CI da PR e da main aprovadas, e validação local confirmada pelo responsável.
+
+
+## Encerramento — 2026-11-29
+
+- PR #19: [test(auth): strengthen Argon2 admission fail-closed coverage](https://github.com/CampiteliRafael/juntosefaz/pull/19), merge commit `6594e29e48325501f59d6a28538afe3bd983ecf0`.
+- CI da PR #19: [execução #189](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46309457884), SHA `9249bcdfcb06fe830ebb1efa4f0149d96073a0b8`, APROVADA.
+- CI da main: [execução #190](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46309503128), SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`, APROVADA; instalação frozen, migrations, Prisma Client, formatação, lint, typecheck, testes e build concluídos.
+- Validação local completa `pnpm check`: APROVADA conforme confirmação do responsável após atualização do projeto local.
+- A TASK-012 está concluída para o escopo de implementação e testes automatizados. Teste de carga, benchmark de memória/CPU e calibração no runtime oficial continuam como requisito pré-produção e não são declarados concluídos.
