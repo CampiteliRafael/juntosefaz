@@ -129,12 +129,25 @@ Links de PR, relatório ou referência da execução.
 - Feature `DONE` exige todas as Tasks vinculadas em `DONE`, critérios de aceite atendidos no conjunto integrado e validações/documentação aplicáveis concluídas.
 - Marque itens não aplicáveis como N/A e explique o motivo. Se uma verificação necessária estiver indisponível, mantenha a entrega parcial ou bloqueada.
 
+## Fluxo de continuidade GitHub-first
+
+O GitHub é a fonte de verdade para código, documentação, branches, commits, Pull Requests e evidências de CI. O assistente deve retomar o trabalho consultando o estado remoto atual e os registros desta pasta; não deve exigir ZIP, clone ou diretório temporário persistente.
+
+Para cada Task, manter neste registro ou no arquivo específico:
+- branch e SHA-base;
+- PR e SHA(s) avaliados;
+- commits de implementação e merge;
+- workflows/jobs e resultado da CI;
+- verificações locais executadas pelo responsável, identificadas como evidência externa ao assistente;
+- verificações não cobertas pela CI, limitações, riscos e próximo passo.
+
+A branch de trabalho deve ser criada a partir da referência atualizada da base. O merge só ocorre após a revisão do diff e a validação oficial aplicável. O estado remoto deve ser consultado novamente no início de cada nova etapa ou conversa.
 ## Features em andamento
 
 - [FEAT-003 — Autenticação, sessão e proteção contra abuso](./FEAT-003-authentication-and-progressive-throttling.md) — IN_PROGRESS.
   - [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE.
   - [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE.
-  - [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — IN_PROGRESS.
+  - [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — IN_REVIEW.
 
 - [FEAT-001 — Esqueleto inicial da aplicação](./FEAT-001-initial-application-skeleton.md) — DONE.
 - [FEAT-002 — Fundação da persistência](./FEAT-002-persistence-foundation.md) — IN_PROGRESS.

@@ -35,7 +35,7 @@ O ambiente de referência do projeto é **Linux**, alinhado à execução da apl
 - Mudanças em `package.json`, `pnpm-lock.yaml`, Dockerfiles, Compose, scripts ou runtime exigem reinstalação/validação reproduzível no ambiente Linux.
 - Compatibilidade com Windows deve ser verificada quando houver requisito explícito, mas não substitui a validação Linux.
 
-Para o fluxo assistido por IA com ZIP, aplicar também o procedimento normativo da seção 4.5 de [Diretrizes de Desenvolvimento](11-development-guidelines.md): manter o ZIP atualizado, validar localmente e promover ao GitHub somente o diff já validado.
+Para o fluxo assistido por IA, aplicar o procedimento GitHub-first da seção 4.5 de [Diretrizes de Desenvolvimento](11-development-guidelines.md): o GitHub é a fonte de verdade, as alterações são feitas em branches remotas e a CI oficial valida o commit da Pull Request. O ambiente Linux descrito nesta seção continua sendo a referência para desenvolvimento local realizado pelo responsável ou por colaboradores; ele não cria uma obrigação de ZIP ou clone local para o assistente.
 
 ## 4. Variáveis de ambiente
 
