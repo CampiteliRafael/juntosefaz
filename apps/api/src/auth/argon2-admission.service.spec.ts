@@ -6,9 +6,13 @@ import {
 } from './argon2-admission.service.js';
 
 function createPool(locks: boolean[]) {
-  const query = vi.fn(async () => ({
-    rows: [{ locked: locks.shift() ?? false }],
-  }));
+  const query = vi.fn(async (statement: string | { text?: string }) => {
+    const text = typeof statement === 'string' ? statement : statement.text;
+    if (text?.includes('pg_try_advisory_lock')) {
+      return { rows: [{ locked: locks.shift() ?? false }] };
+    }
+    return { rows: [] };
+  });
   const release = vi.fn();
   const client = { query, release } as unknown as PoolClient;
   const connect = vi.fn(async () => client);
@@ -44,7 +48,7 @@ describe('Argon2AdmissionService', () => {
     const service = new Argon2AdmissionService(database.pool);
 
     await expect(service.run(async () => 'queued')).resolves.toBe('queued');
-    expect(database.query).toHaveBeenCalledTimes(8);
+    expect(database.query).toHaveBeenCalledTimes(10);
     expect(database.release).toHaveBeenCalledWith(false);
   });
 
