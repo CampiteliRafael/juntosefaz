@@ -14,7 +14,7 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 ## Decisões aplicadas
 
 - Máximo de 32 respostas simultaneamente aguardando atraso por instância.
-- Sem fila adicional: saturação deve ser convertida pelo adaptador HTTP em indisponibilidade genérica HTTP 503.
+- Sem fila adicional: saturação lança `ServiceUnavailableException` com mensagem genérica, resultando em HTTP 503 sem revelar o motivo interno.
 - Atraso aceito entre 1 e 2.000 ms; a política de cadência escolhe 250, 500, 1.000 ou 2.000 ms.
 - Timeout de segurança de 3 segundos.
 - Cancelamento por `AbortSignal` libera imediatamente timers e capacidade.
@@ -36,7 +36,8 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 - [x] Serviço registrado no módulo NestJS.
 - [ ] Testes unitários executados e aprovados.
 - [ ] Formatação, lint, typecheck e build aprovados.
-- [ ] Integração ao fluxo de login real e mapeamento de saturação para HTTP 503.
+- [x] Saturação mapeada para HTTP 503 genérico pelo NestJS.
+- [ ] Integração ao fluxo de login real.
 - [ ] Testes de concorrência, desconexão HTTP e carga executados no runtime representativo.
 
 ## Testes
@@ -44,7 +45,7 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
 | Atraso assíncrono e liberação da posição | Unitário | Implementado; execução bloqueada | `progressive-login-delay.service.spec.ts` |
-| 33ª resposta rejeitada sem fila | Unitário | Implementado; execução bloqueada | `progressive-login-delay.service.spec.ts` |
+| 33ª resposta rejeitada sem fila e status HTTP 503 | Unitário | Implementado; execução bloqueada | `progressive-login-delay.service.spec.ts` |
 | Cancelamento libera capacidade imediatamente | Unitário | Implementado; execução bloqueada | `progressive-login-delay.service.spec.ts` |
 | Sinal já cancelado não reserva capacidade | Unitário | Implementado; execução bloqueada | `progressive-login-delay.service.spec.ts` |
 | Intervalos inválidos rejeitados | Unitário | Implementado; execução bloqueada | `progressive-login-delay.service.spec.ts` |
