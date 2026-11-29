@@ -75,10 +75,8 @@ export class Argon2AdmissionService implements OnModuleDestroy {
                 Math.min(POLL_INTERVAL_MS, deadline - Date.now()),
               ),
             );
-            const remainingMs = deadline - Date.now();
-            if (remainingMs <= 0) break;
-            await this.setStatementTimeout(client, remainingMs);
-            activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS);
+            if (Date.now() >= deadline) break;
+            activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS, deadline);
             if (activeLock !== undefined) break;
           }
 
@@ -125,8 +123,14 @@ export class Argon2AdmissionService implements OnModuleDestroy {
   private async tryAnyLock(
     client: PoolClient,
     keys: readonly bigint[],
+    deadline?: number,
   ): Promise<bigint | undefined> {
     for (const key of keys) {
+      if (deadline !== undefined) {
+        const remainingMs = deadline - Date.now();
+        if (remainingMs <= 0) return undefined;
+        await this.setStatementTimeout(client, remainingMs);
+      }
       const result = await client.query<{ locked: boolean }>(
         'SELECT pg_try_advisory_lock($1::bigint) AS locked',
         [key.toString()],
