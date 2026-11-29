@@ -144,7 +144,7 @@ O responsável aprovou, para orientar a implementação da proteção progressiv
 - Cabeçalhos `Forwarded`/`X-Forwarded-For` somente serão confiáveis quando a conexão vier de proxy explicitamente confiável e configurado; caso contrário, utilizar o endereço remoto observado pelo servidor.
 - Em indisponibilidade do PostgreSQL ou impossibilidade de consultar/atualizar os controles obrigatórios com segurança, falhar de forma segura (fail-closed), sem autenticar ignorando a proteção e sem substituir o estado persistente por estado volátil local.
 
-Os detalhes de rotação/versionamento do segredo HMAC, período de compatibilidade, retenção/limpeza, normalização completa de IPv4/IPv6 e limites específicos de verificação/recuperação ainda exigem especificação antes de implementar os respectivos fluxos.
+Os detalhes de rotação/versionamento do segredo HMAC, período de compatibilidade, retenção/limpeza, normalização IPv4/IPv6 e limites específicos de verificação/recuperação foram aprovados nos complementos técnicos de 2026-11-29. A implementação e validação permanecem pendentes.
 
 
 ## Complemento técnico aprovado — 2026-11-29 (normalização, retenção e limites auxiliares)
