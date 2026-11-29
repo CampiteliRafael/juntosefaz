@@ -32,11 +32,17 @@ function createDependencies() {
     })),
   };
   const attempts = {
-    recordInvalidAttempt: vi.fn(async () => ({
-      penaltyActive: false,
-      penaltyUntil: null,
-      delayMs: 0,
-    })),
+    recordInvalidAttempt: vi.fn(
+      async (): Promise<{
+        penaltyActive: boolean;
+        penaltyUntil: Date | null;
+        delayMs: number;
+      }> => ({
+        penaltyActive: false,
+        penaltyUntil: null,
+        delayMs: 0,
+      }),
+    ),
     recordSuccessfulAttempt: vi.fn(async () => undefined),
   };
   const sessions = {
