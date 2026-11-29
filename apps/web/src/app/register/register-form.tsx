@@ -17,7 +17,9 @@ export function RegisterForm() {
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [serviceCategory, setServiceCategory] = useState('TECHNOLOGY');
-  const [serviceModes, setServiceModes] = useState<Array<'IN_PERSON' | 'REMOTE'>>([
+  const [serviceModes, setServiceModes] = useState<
+    Array<'IN_PERSON' | 'REMOTE'>
+  >([
     'REMOTE',
   ]);
   const [message, setMessage] = useState('');
@@ -143,7 +145,9 @@ export function RegisterForm() {
 
       {role === 'PROVIDER' ? (
         <>
-          <label htmlFor="professionalName">Nome profissional ou comercial</label>
+          <label htmlFor="professionalName">
+            Nome profissional ou comercial
+          </label>
           <input
             id="professionalName"
             onChange={(event) => setProfessionalName(event.target.value)}
