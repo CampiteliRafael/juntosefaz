@@ -31,9 +31,15 @@ describe('ProgressiveLoginDelayService', () => {
     const pending = Array.from({ length: 32 }, () => service.wait(2_000));
 
     expect(service.pendingCount).toBe(32);
-    expect(() => service.wait(250)).toThrow(
-      LoginDelayCapacityExceededError,
-    );
+    try {
+      service.wait(250);
+      throw new Error('Expected capacity rejection.');
+    } catch (error) {
+      expect(error).toBeInstanceOf(LoginDelayCapacityExceededError);
+      expect(
+        (error as LoginDelayCapacityExceededError).getStatus(),
+      ).toBe(503);
+    }
 
     await vi.advanceTimersByTimeAsync(2_000);
     await Promise.all(pending);
