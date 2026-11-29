@@ -131,7 +131,7 @@ A política progressiva completa foi aprovada documentalmente; **ainda não est�
 
 ## Registro de implementação da persistência — TASK-016
 
-O schema Prisma e a migration `20261129220000_authentication_session_abuse_persistence` materializam `AuthAttemptState`, `AuthAttemptEvent` e `SecurityAlert`. O estado armazena somente tipo/versão/digest HMAC e os campos de progressão/cadência; eventos individuais registram falhas de credenciais inválidas e alertas preservam snapshots HMAC. A janela móvel deverá ser calculada pelos eventos. A aplicação da migration e os testes PostgreSQL ainda estão pendentes; contadores, transações, locks, penalidades, alertas e limpeza não estão funcionais.
+O schema Prisma e a migration `20261129220000_authentication_session_abuse_persistence` materializam `AuthAttemptState`, `AuthAttemptEvent` e `SecurityAlert`. O estado armazena somente tipo/versão/digest HMAC e os campos de progressão/cadência; eventos individuais registram resultados SUCCESS e INVALID_CREDENTIALS (somente falhas inválidas entram nas contagens) e alertas preservam snapshots HMAC. A janela móvel deverá ser calculada pelos eventos. A aplicação da migration e os testes PostgreSQL ainda estão pendentes; contadores, transações, locks, penalidades, alertas e limpeza não estão funcionais.
 
 
 ## Complemento técnico aprovado — 2026-11-29
