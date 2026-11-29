@@ -14,6 +14,12 @@ enum UserRole {
   SUPER_ADMIN
 }
 
+enum AccountStatus {
+  ACTIVE
+  ADMIN_BLOCKED
+  DEACTIVATED
+}
+
 enum ServiceCategory {
   TECHNOLOGY
   HOME_REPAIRS
@@ -66,6 +72,7 @@ model User {
   emailNormalized String          @unique @map("email_normalized") @db.VarChar(320)
   passwordHash     String          @map("password_hash") @db.Text
   role             UserRole
+  status           AccountStatus    @default(ACTIVE)
   emailVerifiedAt  DateTime?       @map("email_verified_at") @db.Timestamptz(3)
   createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -75,6 +82,7 @@ model User {
   sessions                Session[]
 
   @@index([role, createdAt])
+  @@index([status, role])
   @@map("users")
 }
 
