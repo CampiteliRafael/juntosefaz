@@ -20,7 +20,9 @@ function toAdvisoryLockKey(
     !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(identifier.version) ||
     !/^[0-9a-f]{64}$/.test(identifier.digest)
   ) {
-    throw new TypeError('A valid versioned authentication identifier is required.');
+    throw new TypeError(
+      'A valid versioned authentication identifier is required.',
+    );
   }
 
   const material = [
@@ -30,7 +32,10 @@ function toAdvisoryLockKey(
     identifier.digest,
   ].join(':');
 
-  return createHash('sha256').update(material, 'utf8').digest().readBigInt64BE();
+  return createHash('sha256')
+    .update(material, 'utf8')
+    .digest()
+    .readBigInt64BE();
 }
 
 export function getAuthAttemptAdvisoryLockKeys(
