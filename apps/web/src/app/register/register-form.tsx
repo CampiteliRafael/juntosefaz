@@ -19,9 +19,7 @@ export function RegisterForm() {
   const [serviceCategory, setServiceCategory] = useState('TECHNOLOGY');
   const [serviceModes, setServiceModes] = useState<
     Array<'IN_PERSON' | 'REMOTE'>
-  >([
-    'REMOTE',
-  ]);
+  >([]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -38,10 +36,6 @@ export function RegisterForm() {
     event.preventDefault();
     setError('');
     setMessage('');
-    if (role === 'PROVIDER' && serviceModes.length === 0) {
-      setError('Selecione ao menos uma modalidade de atendimento.');
-      return;
-    }
     setPending(true);
 
     const common = {
