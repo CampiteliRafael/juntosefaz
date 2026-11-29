@@ -431,20 +431,85 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           sessions.validateAndTouch(targetSession.cookieValue),
         ).resolves.toBeNull();
 
+        const superAdminLogin = await fetch(`${baseUrl}/auth/login`, {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: preAuthCookie,
+            'X-CSRF-Token': csrfPayload.csrfToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: otherAdminEmail,
+            password: 'synthetic-admin-password',
+          }),
+        });
+        expect(superAdminLogin.status).toBe(200);
+        const superAdminCookies = superAdminLogin.headers.getSetCookie();
+        const superAdminSessionCookie = cookiePair(
+          superAdminCookies,
+          'juntosefaz_session',
+        );
+        const superAdminCsrfCookie = cookiePair(
+          superAdminCookies,
+          'juntosefaz_csrf',
+        );
+        const superAdminCookie = `${superAdminSessionCookie}; ${superAdminCsrfCookie}`;
+        const superAdminCsrf = cookieValue(superAdminCsrfCookie);
+
+        const superAdminBlock = await fetch(
+          `${baseUrl}/admin/accounts/${target.id}/block`,
+          {
+            method: 'POST',
+            headers: {
+              Origin: origin,
+              Cookie: superAdminCookie,
+              'X-CSRF-Token': superAdminCsrf,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ reason: 'Super admin security review' }),
+          },
+        );
+        expect(superAdminBlock.status).toBe(200);
+
+        const superAdminUnblock = await fetch(
+          `${baseUrl}/admin/accounts/${target.id}/unblock`,
+          {
+            method: 'POST',
+            headers: {
+              Origin: origin,
+              Cookie: superAdminCookie,
+              'X-CSRF-Token': superAdminCsrf,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ reason: 'Super admin review completed' }),
+          },
+        );
+        expect(superAdminUnblock.status).toBe(200);
+
         const audit = await prisma.accountAdminAudit.findMany({
           where: { targetUserId: target.id },
           orderBy: { createdAt: 'asc' },
         });
-        expect(audit).toHaveLength(2);
+        expect(audit).toHaveLength(4);
         expect(audit.map((entry) => entry.action)).toEqual([
+          'ADMIN_BLOCK',
+          'ADMIN_UNBLOCK',
           'ADMIN_BLOCK',
           'ADMIN_UNBLOCK',
         ]);
         expect(audit.map((entry) => entry.reason)).toEqual([
           'Confirmed policy violation',
           'Appeal reviewed and accepted',
+          'Super admin security review',
+          'Super admin review completed',
         ]);
-        expect(audit.every((entry) => entry.actorId === admin.id)).toBe(true);
+        expect(audit.map((entry) => entry.actorId)).toEqual([
+          admin.id,
+          admin.id,
+          otherAdmin.id,
+          otherAdmin.id,
+        ]);
 
         const cannotBlockAdmin = await fetch(
           `${baseUrl}/admin/accounts/${otherAdmin.id}/block`,
