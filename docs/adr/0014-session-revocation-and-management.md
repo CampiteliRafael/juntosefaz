@@ -83,3 +83,14 @@ A penalidade automática:
 - não reinicia a progressão após login bem-sucedido: o reinício ocorre somente após 24 horas sem novas falhas, conforme ADR-0013.
 
 O complemento esclarece a distinção entre penalidade automática de tentativas inválidas e bloqueio administrativo; não modifica os demais eventos de invalidação de sessão.
+
+
+## Complemento técnico aprovado — 2026-11-29 (retenção de sessões)
+
+- Sessões expiradas ou revogadas serão mantidas por 30 dias após o instante de expiração/revogação e então elegíveis à limpeza.
+- A limpeza será agendada, em lotes limitados, sem interferir na validação ou revogação de sessões ativas.
+- A falha da rotina de limpeza não poderá restaurar nem revalidar sessões revogadas.
+- A auditoria de segurança relacionada à criação, renovação, revogação e encerramento de sessões terá retenção de 180 dias, sem registrar identificadores de sessão brutos ou cookies.
+- A implementação técnica da revogação transacional/imediata, endpoint de encerramento das outras sessões e proteção anti-reuso continua pendente; esta definição de retenção não substitui esses requisitos.
+
+Os períodos foram aprovados; não constituem evidência de implementação.
