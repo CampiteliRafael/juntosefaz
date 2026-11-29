@@ -178,7 +178,9 @@ describe.skipIf(!testDatabaseUrl)('UserProfileService integration', () => {
   it(
     'rolls back user creation when provider profile persistence fails',
     async () => {
-      if (!service || !prisma) throw new Error('Integration setup did not run.');
+      if (!service || !prisma) {
+        throw new Error('Integration setup did not run.');
+      }
 
       const email = `${emailPrefix}rollback@example.test`;
       await expect(
