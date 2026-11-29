@@ -72,74 +72,78 @@ describe('AuthService', () => {
   it(
     'authenticates an unverified account and creates a persisted session',
     async () => {
-    const deps = createDependencies();
-    const result = await deps.service.login(
-      { email: ' TEST@example.test ', password: 'correct-password' },
-      '203.0.113.10',
-    );
+      const deps = createDependencies();
+      const result = await deps.service.login(
+        { email: ' TEST@example.test ', password: 'correct-password' },
+        '203.0.113.10',
+      );
 
-    expect(result.user.emailVerifiedAt).toBeNull();
-    expect(result.user.role).toBe('CLIENT');
-    expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
-      'correct-password',
-      'argon-hash',
-    );
-    expect(deps.attempts.recordSuccessfulAttempt).toHaveBeenCalledOnce();
-    expect(deps.sessions.create).toHaveBeenCalledWith('user-id');
-  });
+      expect(result.user.emailVerifiedAt).toBeNull();
+      expect(result.user.role).toBe('CLIENT');
+      expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
+        'correct-password',
+        'argon-hash',
+      );
+      expect(deps.attempts.recordSuccessfulAttempt).toHaveBeenCalledOnce();
+      expect(deps.sessions.create).toHaveBeenCalledWith('user-id');
+    },
+  );
 
   it(
     'uses Argon2 hashing for unknown accounts and records a generic failure',
     async () => {
-    const deps = createDependencies();
-    deps.prisma.user.findUnique.mockResolvedValueOnce(null);
+      const deps = createDependencies();
+      deps.prisma.user.findUnique.mockResolvedValueOnce(null);
 
-    await expect(
-      deps.service.login(
-        { email: 'missing@example.test', password: 'some-password' },
-        '203.0.113.10',
-      ),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
+      await expect(
+        deps.service.login(
+          { email: 'missing@example.test', password: 'some-password' },
+          '203.0.113.10',
+        ),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
 
-    expect(deps.passwordHasher.hash).toHaveBeenCalledWith('some-password');
-    expect(deps.passwordHasher.verify).not.toHaveBeenCalled();
-    expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
-    expect(deps.sessions.create).not.toHaveBeenCalled();
-  });
+      expect(deps.passwordHasher.hash).toHaveBeenCalledWith('some-password');
+      expect(deps.passwordHasher.verify).not.toHaveBeenCalled();
+      expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
+      expect(deps.sessions.create).not.toHaveBeenCalled();
+    },
+  );
 
   it(
     'records invalid credentials and applies the progressive delay',
     async () => {
-    const deps = createDependencies();
-    deps.passwordHasher.verify.mockResolvedValueOnce(false);
-    deps.attempts.recordInvalidAttempt.mockResolvedValueOnce({
-      penaltyActive: true,
-      penaltyUntil: new Date(Date.now() + 60_000),
-      delayMs: 250,
-    });
+      const deps = createDependencies();
+      deps.passwordHasher.verify.mockResolvedValueOnce(false);
+      deps.attempts.recordInvalidAttempt.mockResolvedValueOnce({
+        penaltyActive: true,
+        penaltyUntil: new Date(Date.now() + 60_000),
+        delayMs: 250,
+      });
 
-    await expect(
-      deps.service.login(
-        { email: 'test@example.test', password: 'wrong-password' },
-        '203.0.113.10',
-      ),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
+      await expect(
+        deps.service.login(
+          { email: 'test@example.test', password: 'wrong-password' },
+          '203.0.113.10',
+        ),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
 
-    expect(deps.loginDelay.wait).toHaveBeenCalledWith(250, undefined);
-    expect(deps.sessions.create).not.toHaveBeenCalled();
-  });
+      expect(deps.loginDelay.wait).toHaveBeenCalledWith(250, undefined);
+      expect(deps.sessions.create).not.toHaveBeenCalled();
+    },
+  );
 
   it(
     'does not delay or reject correct credentials during automatic penalty',
     async () => {
-    const deps = createDependencies();
-    const result = await deps.service.login(
-      { email: 'test@example.test', password: 'correct-password' },
-      '203.0.113.10',
-    );
-    expect(result.session.sessionId).toBe('session-id');
-    expect(deps.loginDelay.wait).not.toHaveBeenCalled();
-  });
+      const deps = createDependencies();
+      const result = await deps.service.login(
+        { email: 'test@example.test', password: 'correct-password' },
+        '203.0.113.10',
+      );
+      expect(result.session.sessionId).toBe('session-id');
+      expect(deps.loginDelay.wait).not.toHaveBeenCalled();
+    },
+  );
 
   it('fails closed when the client IP is unavailable', async () => {
     const deps = createDependencies();
