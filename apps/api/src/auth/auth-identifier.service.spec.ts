@@ -169,7 +169,10 @@ describe('AuthIdentifierService', () => {
     vi.stubEnv('AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64', ACTIVE_SECRET);
 
     expect(() =>
-      new AuthIdentifierService().deriveForLookup('user@example.com', 'ACCOUNT'),
+      new AuthIdentifierService().deriveForLookup(
+        'user@example.com',
+        'ACCOUNT',
+      ),
     ).toThrow(AuthIdentifierConfigurationError);
   });
 
