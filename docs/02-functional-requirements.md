@@ -494,22 +494,18 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 
 ### 5.5. Recuperação de senha
 
-- Clientes, prestadores e administradores deverão poder solicitar a redefinição de senha por e-mail.
-- O usuário deverá informar o endereço de e-mail associado à sua conta para iniciar o processo.
-- O sistema deverá enviar um link de redefinição com token seguro, de uso único e validade limitada.
-- Após a redefinição bem-sucedida, o token deverá ser invalidado e a nova senha passará a ser utilizada para autenticação.
-- A resposta à solicitação não deverá revelar se determinado endereço de e-mail possui uma conta cadastrada.
-- No MVP, a recuperação de senha será apenas uma simulação desativada. Não deverá gerar ou disponibilizar link/token nem alterar a senha. A ativação de recuperação real dependerá de decisão futura.
-- O prazo de validade do link, os limites de solicitação e os detalhes de implementação segura serão definidos na especificação técnica.
+- A interface poderá apresentar a opção de recuperação de senha somente como simulação desativada.
+- A simulação não deverá solicitar dados para iniciar um fluxo real, gerar ou disponibilizar links/tokens, enviar mensagens, alterar a senha ou sugerir que a recuperação foi concluída.
+- Não haverá endpoint de solicitação, emissão, reenvio ou consumo de token de recuperação nesta entrega.
+- A ativação de recuperação real dependerá de decisão futura e de implementação própria, incluindo controles de abuso e invalidação de sessões.
 
 ### 5.6. Verificação de endereço de e-mail
 
-- A verificação de e-mail será apresentada somente como simulação desativada. Não deverá gerar ou disponibilizar link/token nem atualizar o estado real de verificação da conta.
-- O usuário deverá confirmar o endereço antes de acessar as funcionalidades principais da plataforma.
-- O link deverá utilizar token seguro, de uso único e validade limitada.
-- Não haverá solicitação ou reenvio operacional de links nesta entrega. Limites de abuso para esses endpoints serão aplicados somente quando a operação real for aprovada e implementada.
-- O sistema não deverá considerar o endereço confirmado apenas porque o usuário acessou uma rota ou alterou dados no front-end; a confirmação deverá ser validada no back-end.
-- A validade do token e os limites de reenvio serão definidos na especificação técnica.
+- A interface poderá apresentar o estado de verificação somente como simulação desativada.
+- A simulação não deverá gerar ou disponibilizar links/tokens, enviar mensagens, confirmar o e-mail ou alterar `emailVerifiedAt`.
+- Não haverá endpoint de emissão, reenvio ou confirmação de token nesta entrega.
+- A conta não poderá ser considerada verificada por ação exclusiva do front-end. A política de acesso de contas não verificadas deverá respeitar o estado real mantido pelo backend; a simulação não o altera.
+- A ativação futura da verificação real dependerá de decisão explícita e de implementação própria.
 
 ### 5.7. Encerramento de conta e dados pessoais
 
