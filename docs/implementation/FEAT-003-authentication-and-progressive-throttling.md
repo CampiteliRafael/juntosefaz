@@ -1,0 +1,84 @@
+# FEAT-003 — Autenticação, sessão e proteção contra abuso
+
+- **Estado:** PLANNED
+- **Data:** 2026-11-29
+- **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014
+- **Tasks:** ainda não dividida
+- **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
+
+## Objetivo e escopo
+
+Implementar cadastro, autenticação por e-mail e senha, verificação de e-mail, recuperação de senha, sessões persistidas, autorização e proteção contra abuso, respeitando as decisões aprovadas nos ADRs.
+
+Esta Feature está apenas planejada. A política progressiva de autenticação foi consolidada documentalmente, mas nenhum mecanismo de login, contador, penalidade, sessão ou alerta descrito aqui deve ser considerado implementado.
+
+## Decisões aprovadas relevantes
+
+- Autenticação por e-mail e senha; hash de senha Argon2id no backend.
+- Sessão persistida no PostgreSQL, cookie HttpOnly, SameSite=Lax, Path=/, sem Domain; Secure em HTTPS/produção.
+- Sessão com 30 minutos de inatividade e duração absoluta de 24 horas.
+- Bloqueio administrativo impede autenticação e revoga todas as sessões, conforme ADR-0014.
+- Penalidade automática progressiva por falhas inválidas conforme ADR-0013:
+  - contadores independentes por chave de conta e IP, avaliados em conjunto;
+  - janela móvel de 15 minutos;
+  - limiares/durações: 5/1 min, 7/5 min, 10/15 min, 12/30 min, 15/60 min e, nos ciclos seguintes, 15/120 min;
+  - progressão reinicia após 24 horas sem falhas; login bem-sucedido não reinicia;
+  - falhas durante penalidade não prolongam nem avançam a penalidade ativa;
+  - alternativa B: credenciais corretas continuam elegíveis à autenticação durante penalidade automática, desde que não exista restrição independente.
+- Alertas de 5 falhas em 5 minutos e 10 falhas em 15 minutos permanecem separados dos limiares de penalidade.
+
+## Critérios de aceite
+
+- [ ] Cadastro, verificação, login, logout e recuperação de senha implementados conforme requisitos e ADRs.
+- [ ] Senhas protegidas por Argon2id com parâmetros revisados e documentados.
+- [ ] Sessões persistidas, protegidas, expiradas e revogadas conforme ADR-0008/0014.
+- [ ] Autorização aplicada no backend para todas as operações protegidas.
+- [ ] Progressão por conta e IP implementada com atualização atômica e persistência PostgreSQL.
+- [ ] Credenciais corretas autenticam durante penalidade automática, salvo restrição independente.
+- [ ] Falhas durante penalidade não prolongam o prazo ativo; reset ocorre somente após 24h sem falhas.
+- [ ] Controles de admissão/concorrência protegem o custo Argon2id sem contradizer a alternativa B.
+- [ ] Respostas genéricas não permitem enumeração de contas ou identificação da chave penalizada.
+- [ ] Alertas são persistidos e consultáveis separadamente das penalidades.
+- [ ] Controles específicos de verificação e recuperação de senha implementados.
+- [ ] Testes de unidade, integração, concorrência, segurança e jornada executados.
+- [ ] Documentação e registros de implementação atualizados com evidências.
+
+## Pendências técnicas e riscos antes da implementação
+
+- Definir limite de admissão e concorrência do login, compatível com parâmetros Argon2id e a alternativa B.
+- Definir normalização de e-mail e derivação de chaves por HMAC, gestão/rotação do segredo e retenção.
+- Definir tratamento de IPv4/IPv6, prefixos, redes compartilhadas e proxies confiáveis.
+- Definir comportamento seguro em indisponibilidade/latência do PostgreSQL e limpeza de estados antigos.
+- Definir limites próprios para verificação de e-mail e recuperação de senha.
+- Definir modelagem física, índices, migrations e estratégia de concorrência.
+- Definir observabilidade/auditoria sem registrar credenciais ou identificadores brutos desnecessários.
+- Avaliar falsos positivos e risco de DoS contra contas e redes compartilhadas.
+
+## Cenários de validação integrada
+
+| Cenário | Requisito | Tipo | Resultado | Evidência |
+|---|---|---|---|---|
+| Progressão em cada limiar e duração | ADR-0013 | Unitário/Integração | Pendente | Não implementado |
+| Reinício após 24h sem falhas; login bem-sucedido não reinicia | ADR-0013 | Unitário/Integração | Pendente | Não implementado |
+| Senha correta durante penalidade automática | ADR-0013 alternativa B | Integração/E2E | Pendente | Não implementado |
+| Falhas durante penalidade não estendem prazo | ADR-0013 | Unitário/Integração | Pendente | Não implementado |
+| Conta e IP penalizados simultaneamente | ADR-0013 | Integração | Pendente | Não implementado |
+| Concorrência não ultrapassa limiares | ADR-0013 | Integração | Pendente | Não implementado |
+| IPv4/IPv6 e proxy não confiável/confiável | ADR-0013 | Integração/Segurança | Pendente | Não implementado |
+| Respostas não permitem enumeração | ADR-0008/0013 | Integração/E2E | Pendente | Não implementado |
+| Bloqueio administrativo invalida sessões | ADR-0014 | Integração/E2E | Pendente | Não implementado |
+| Alertas separados dos bloqueios | ADR-0013 | Integração | Pendente | Não implementado |
+
+## Verificações da Feature
+
+- [ ] Tasks concluídas, quando criadas.
+- [ ] Critérios de aceite validados no conjunto integrado.
+- [ ] Testes de integração/E2E/regressão aplicáveis executados.
+- [ ] Documentação revisada e atualizada.
+- [ ] Limitações, riscos e itens N/A registrados.
+
+## Evidências e pendências
+
+- Especificação documental consolidada em 2026-11-29.
+- Não há implementação, migration ou teste funcional nesta etapa.
+- Próxima etapa: resolver as pendências técnicas de segurança, detalhar Tasks e só então iniciar a implementação.
