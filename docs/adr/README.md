@@ -52,4 +52,5 @@ Decisões devem ser pequenas, explícitas e atualizadas quando substituídas. Um
 - [ADR-0013 — Limitação progressiva de tentativas de autenticação](./0013-progressive-auth-rate-limiting.md) — Accepted.
 - [ADR-0014 — Invalidação e gerenciamento de sessões](./0014-session-revocation-and-management.md) — Accepted.
 - [ADR-0015 — Ferramentas de qualidade e testes automatizados](./0015-quality-tooling.md) — Accepted.
-- [ADR-0016 — Atraso progressivo para tentativas inválidas durante penalidade de autenticação](./0016-progressive-invalid-login-response-delay.md) — Proposed (parâmetros iniciais aprovados; capacidade de respostas em atraso pendente).\n- [ADR-0017 — Admissão global de verificações Argon2id](./0017-global-argon2id-admission.md) — Accepted.
+- [ADR-0016 — Atraso progressivo para tentativas inválidas durante penalidade de autenticação](./0016-progressive-invalid-login-response-delay.md) — Proposed (parâmetros iniciais aprovados; capacidade de respostas em atraso pendente).
+- [ADR-0017 — Admissão global de verificações Argon2id](./0017-global-argon2id-admission.md) — Accepted.
