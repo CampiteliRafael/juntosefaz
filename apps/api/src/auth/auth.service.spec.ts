@@ -1,0 +1,146 @@
+import { describe, expect, it, vi } from 'vitest';
+import { UnauthorizedException, ServiceUnavailableException } from '@nestjs/common';
+import { AuthService } from './auth.service.js';
+
+function createDependencies() {
+  const user = {
+    id: 'user-id',
+    fullName: 'Test User',
+    email: 'test@example.test',
+    emailVerifiedAt: null,
+    role: 'CLIENT',
+    passwordHash: 'argon-hash',
+  };
+  const prisma = {
+    user: { findUnique: vi.fn(async () => user) },
+  };
+  const passwordHasher = {
+    verify: vi.fn(async () => true),
+    hash: vi.fn(async () => 'dummy-hash'),
+  };
+  const identifiers = {
+    deriveForLookup: vi.fn((value: string, purpose: string) => ({
+      active: { version: 'v1', digest: purpose === 'ACCOUNT' ? 'a'.repeat(64) : 'b'.repeat(64) },
+    })),
+  };
+  const attempts = {
+    recordInvalidAttempt: vi.fn(async () => ({
+      penaltyActive: false,
+      penaltyUntil: null,
+      delayMs: 0,
+    })),
+    recordSuccessfulAttempt: vi.fn(async () => undefined),
+  };
+  const sessions = {
+    create: vi.fn(async () => ({
+      sessionId: 'session-id',
+      cookieValue: 'session-cookie',
+      csrfToken: 'csrf-token',
+      idleExpiresAt: new Date(Date.now() + 30 * 60_000),
+      absoluteExpiresAt: new Date(Date.now() + 24 * 60 * 60_000),
+    })),
+  };
+  const loginDelay = { wait: vi.fn(async () => undefined) };
+  return {
+    service: new AuthService(
+      prisma as never,
+      passwordHasher as never,
+      identifiers as never,
+      attempts as never,
+      sessions as never,
+      loginDelay as never,
+    ),
+    user,
+    prisma,
+    passwordHasher,
+    identifiers,
+    attempts,
+    sessions,
+    loginDelay,
+  };
+}
+
+describe('AuthService', () => {
+  it('authenticates an unverified account and creates a persisted session', async () => {
+    const deps = createDependencies();
+    const result = await deps.service.login(
+      { email: ' TEST@example.test ', password: 'correct-password' },
+      '203.0.113.10',
+    );
+
+    expect(result.user.emailVerifiedAt).toBeNull();
+    expect(result.user.role).toBe('CLIENT');
+    expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
+      'correct-password',
+      'argon-hash',
+    );
+    expect(deps.attempts.recordSuccessfulAttempt).toHaveBeenCalledOnce();
+    expect(deps.sessions.create).toHaveBeenCalledWith('user-id');
+  });
+
+  it('uses Argon2 hashing for unknown accounts and records a generic failure', async () => {
+    const deps = createDependencies();
+    deps.prisma.user.findUnique.mockResolvedValueOnce(null);
+
+    await expect(
+      deps.service.login(
+        { email: 'missing@example.test', password: 'some-password' },
+        '203.0.113.10',
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+
+    expect(deps.passwordHasher.hash).toHaveBeenCalledWith('some-password');
+    expect(deps.passwordHasher.verify).not.toHaveBeenCalled();
+    expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
+    expect(deps.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it('records invalid credentials and applies the progressive delay', async () => {
+    const deps = createDependencies();
+    deps.passwordHasher.verify.mockResolvedValueOnce(false);
+    deps.attempts.recordInvalidAttempt.mockResolvedValueOnce({
+      penaltyActive: true,
+      penaltyUntil: new Date(Date.now() + 60_000),
+      delayMs: 250,
+    });
+
+    await expect(
+      deps.service.login(
+        { email: 'test@example.test', password: 'wrong-password' },
+        '203.0.113.10',
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+
+    expect(deps.loginDelay.wait).toHaveBeenCalledWith(250, undefined);
+    expect(deps.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it('does not delay or reject correct credentials during automatic penalty', async () => {
+    const deps = createDependencies();
+    const result = await deps.service.login(
+      { email: 'test@example.test', password: 'correct-password' },
+      '203.0.113.10',
+    );
+    expect(result.session.sessionId).toBe('session-id');
+    expect(deps.loginDelay.wait).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when the client IP is unavailable', async () => {
+    const deps = createDependencies();
+    await expect(
+      deps.service.login(
+        { email: 'test@example.test', password: 'correct-password' },
+        '',
+      ),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(deps.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects malformed credentials before database work', async () => {
+    const deps = createDependencies();
+    await expect(
+      deps.service.login({ email: '', password: '' }, '203.0.113.10'),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(deps.prisma.user.findUnique).not.toHaveBeenCalled();
+  });
+});
