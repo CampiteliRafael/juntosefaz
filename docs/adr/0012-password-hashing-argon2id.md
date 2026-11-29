@@ -22,9 +22,10 @@ Adotar **Argon2id** para gerar os hashes das senhas no backend NestJS.
 - Senhas nunca serão armazenadas em texto puro.
 - O processamento do hash e a verificação de senha ocorrerão exclusivamente no backend.
 - O hash persistido deverá incluir os metadados necessários para identificar algoritmo e parâmetros usados, conforme o formato suportado pela biblioteca escolhida.
-- Os parâmetros de memória, iterações e paralelismo não são fixados nesta ADR. Serão definidos durante a implementação, considerando recomendações de segurança vigentes, capacidade do ambiente e testes de desempenho.
-- A implementação deverá permitir verificar hashes existentes e planejar atualização de parâmetros quando necessário, sem expor senhas ou hashes em logs e respostas.
-- A escolha da biblioteca deverá considerar manutenção ativa, compatibilidade com Node.js e suporte confiável a Argon2id.
+- Biblioteca aprovada para a implementação: pacote externo `argon2` (node-argon2), versão exata `0.44.0`, executado exclusivamente no backend.
+- Parâmetros baseline aprovados em 2026-11-29: memória de 19 MiB (19.456 KiB), 2 iterações e paralelismo 1. A configuração deverá permanecer centralizada para permitir revisão controlada.
+- A implementação deverá permitir verificar hashes existentes e identificar hashes que precisem ser recalculados com parâmetros futuros, sem expor senhas ou hashes em logs e respostas.
+- A compatibilidade da dependência nativa com o runtime, a instalação determinística e o custo operacional ainda precisam ser validados no ambiente oficial do projeto.
 
 ## Consequências
 
@@ -52,4 +53,4 @@ Esses assuntos permanecem sujeitos às decisões e requisitos próprios, sem alt
 
 Revisar se recomendações de segurança reconhecidas mudarem, se a biblioteca escolhida deixar de ser mantida ou se medições demonstrarem que os parâmetros adotados são inadequados.
 
-Esta ADR registra uma decisão técnica. Argon2id ainda não foi implementado, configurado ou testado na aplicação.
+A decisão de biblioteca e os parâmetros baseline foram aprovados em 2026-11-29. O serviço inicial foi iniciado na TASK-009, mas ainda depende da atualização do lockfile, instalação no runtime oficial e execução dos testes antes de ser considerado validado.

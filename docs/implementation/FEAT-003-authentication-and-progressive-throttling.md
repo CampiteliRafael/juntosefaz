@@ -1,16 +1,16 @@
 # FEAT-003 — Autenticação, sessão e proteção contra abuso
 
-- **Estado:** PLANNED
+- **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016
-- **Tasks:** ainda não dividida
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — IN_REVIEW
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
 
 ## Objetivo e escopo
 
 Implementar cadastro, autenticação por e-mail e senha, verificação de e-mail, recuperação de senha, sessões persistidas, autorização e proteção contra abuso, respeitando as decisões aprovadas nos ADRs.
 
-Esta Feature está apenas planejada. A política progressiva de autenticação foi consolidada documentalmente, mas nenhum mecanismo de login, contador, penalidade, sessão ou alerta descrito aqui deve ser considerado implementado.
+A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK-009 está em revisão após aprovação da CI #116, que validou instalação frozen, 9 testes Argon2id e build no runtime oficial. Nenhum mecanismo de login, contador, penalidade, sessão ou alerta descrito aqui deve ser considerado implementado.
 
 ## Decisões aprovadas relevantes
 
@@ -93,3 +93,11 @@ Esta Feature está apenas planejada. A política progressiva de autenticação f
 - Não há implementação, migration ou teste funcional nesta etapa.
 - ADR-0016 criada como `Proposed` para registrar o atraso progressivo após confirmação de credenciais inválidas durante penalidade; a proposta não altera o estado `Accepted` da ADR-0013.
 - Próxima etapa: calibrar e aprovar os parâmetros pendentes da ADR-0016 e dos controles de admissão/Argon2id, detalhar Tasks e só então iniciar a implementação.
+
+
+## Progresso da implementação — 2026-11-29
+
+- TASK-009 implementou o serviço Argon2id, a configuração centralizada e 9 testes unitários.
+- CI #116 passou no commit `d96be4af6b011423eb4ab2dc5782154498186739`, com instalação frozen, geração do Prisma Client, formatação, lint, typecheck, 15 testes em 5 arquivos e build. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277385754).
+- A validação documental e a CI #118 também passaram; a PR #6 aguarda integração.
+- A implementação de cadastro/login, usuários, sessões, penalidade progressiva, atraso, alertas e endpoints permanece fora desta Task e ainda não foi realizada.

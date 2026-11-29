@@ -225,3 +225,8 @@ Os nomes finais das variáveis, portas, topologia de rede, configuração de pro
 ### PostgreSQL no GitHub Actions
 
 A TASK-008 adiciona um serviço `postgres:17-alpine` ao job de qualidade. O workflow aguarda o healthcheck, cria o banco `juntosefaz_test` além do banco `juntosefaz` e configura `DATABASE_URL` e `DATABASE_URL_TEST` no ambiente do job. As credenciais são temporárias e restritas ao container efêmero do runner. O teste HTTP de integração deve executar contra o banco dedicado e não pode aparecer como ignorado.
+
+
+## Dependência nativa Argon2id — TASK-009
+
+A API utiliza `argon2@0.44.0` para gerar e verificar hashes Argon2id, com baseline aprovado de 19 MiB (19.456 KiB), 2 iterações e paralelismo 1 (ADR-0012). O lockfile foi atualizado com pnpm 12.18.0 e a instalação frozen, o build nativo e os testes foram aprovados na CI #116. O workspace autoriza explicitamente somente o script nativo do pacote `argon2` por meio de `allowBuilds.argon2: true`; a política global de bloqueio de scripts permanece ativa. A medição de custo operacional e os controles de admissão/concorrência continuam pendentes.
