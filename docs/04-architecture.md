@@ -117,9 +117,9 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 
 ## 8. Tecnologias aprovadas e decisões pendentes
 
-### 8.0. Admissão global Argon2id (TASK-012 em revisão)
+### 8.0. Admissão global Argon2id (TASK-012 integrada)
 
-A implementação em revisão utiliza locks consultivos de sessão do PostgreSQL como semáforo compartilhado entre instâncias: quatro slots globais de execução, oito slots globais de espera e prazo máximo de dois segundos. A operação de verificação mantém a conexão/lock durante o Argon2id e libera em `finally`; a desconexão libera locks automaticamente. A validação por CI e teste de carga ainda está pendente. Consulte ADR-0017.
+A implementação integrada utiliza locks consultivos de sessão do PostgreSQL como semáforo compartilhado entre instâncias: quatro slots globais de execução, oito slots globais de espera e prazo máximo de dois segundos. A operação de verificação mantém a conexão/lock durante o Argon2id e libera em `finally`; a desconexão libera locks automaticamente. A CI da main #46307177812 passou; o teste de concorrência real entre instâncias e o teste de carga permanecem pendentes. Consulte ADR-0017.
 
 ### 8.1. Aprovadas
 
