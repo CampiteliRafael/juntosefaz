@@ -109,7 +109,7 @@ A integração HTTP, auditoria, rotação/anti-reuso, limpeza agendada e valida�
 
 ## Estado da implementação HTTP — 2026-11-29
 
-O endpoint `POST /api/v1/auth/sessions/close-others` foi implementado e exige sessão ativa e CSRF vinculado à sessão. `POST /api/v1/auth/logout` revoga a sessão atual. A validação/renovação de sessão é utilizada por `GET /api/v1/auth/me`. A integração de invalidação em eventos de mudança de senha/e-mail permanece pendente. Os estados administrativos e a revogação de sessões por bloqueio/desativação foram implementados no serviço de domínio; os endpoints e a autorização administrativa específica ainda aguardam definição. Auditoria, rotação/anti-reuso e limpeza agendada também continuam pendentes; testes ainda não executados.
+O endpoint `POST /api/v1/auth/sessions/close-others` foi implementado e exige sessão ativa e CSRF vinculado à sessão. `POST /api/v1/auth/logout` revoga a sessão atual. A validação/renovação de sessão é utilizada por `GET /api/v1/auth/me`. A integração de invalidação em eventos de mudança de senha/e-mail permanece pendente. Os endpoints `POST /api/v1/admin/accounts/:userId/block` e `/unblock` aplicam autorização ADMIN/SUPER_ADMIN a contas CLIENT/PROVIDER, exigem justificativa e persistem auditoria na mesma transação da mudança de estado e revogação das sessões. A limpeza agendada de auditoria, rotação/anti-reuso de sessão e testes executados continuam pendentes.
 
 
 ## Complemento aprovado — 2026-11-29 (estados administrativos da conta)
