@@ -1,0 +1,100 @@
+# TASK-016 — Modelagem e persistência de sessões e proteção contra abuso
+
+- **Feature:** FEAT-003 — Autenticação, sessão e proteção contra abuso
+- **Estado:** IN_PROGRESS
+- **Data:** 2026-11-29
+- **Requisitos relacionados:** seção 5 de `docs/02-functional-requirements.md`; `docs/07-data-model.md`; ADR-0008; ADR-0013; ADR-0014; ADR-0016; ADR-0018
+- **Dependências:** PostgreSQL/Prisma (FEAT-002); cadastro e contas (TASK-010); derivação HMAC (TASK-013)
+
+## Objetivo
+
+Materializar no PostgreSQL a estrutura persistente necessária às sessões, tentativas inválidas de autenticação, progressão/cadência e alertas de segurança. Esta Task prepara o armazenamento para os serviços e fluxos de autenticação seguintes; não declara login, logout, penalidades ou alertas funcionais.
+
+## Modelo técnico aprovado
+
+### Session
+
+- UUID interno e relação obrigatória com User.
+- Hash SHA-256 do identificador opaco do cookie e hash SHA-256 do token CSRF associado à sessão. Valores originais não são persistidos.
+- Criação, última atividade, expiração ociosa e expiração absoluta.
+- Revogação e motivo conforme os eventos aprovados no ADR-0014.
+- Índices para lookup por hash, sessões do usuário, expiração e revogação.
+- Constraints para impedir expiração ociosa posterior à absoluta e estado inconsistente de revogação.
+- Sessões expiradas/revogadas elegíveis à limpeza após 30 dias, sem restaurar sessões.
+
+A rotação do identificador, proteção anti-reuso e transação de revogação imediata permanecem pendentes conforme ADR-0014. O schema não antecipa um protocolo de rotação ainda não aprovado.
+
+### AuthAttemptState
+
+- Uma linha por identidade ACCOUNT/IP, versão pública HMAC e digest HMAC-SHA-256.
+- Unicidade composta por tipo + versão + digest.
+- Nível de progressão, última falha, fim de penalidade, contador e instante da cadência de atraso.
+- Nenhum e-mail/IP bruto é armazenado.
+- A janela móvel de 15 minutos é calculada a partir dos eventos individuais; não se utiliza um contador agregado que perca a precisão da janela.
+
+### AuthAttemptEvent
+
+- Evento imutável de credencial inválida, com UUID de correlação comum entre a identidade de conta e a identidade IP da mesma tentativa.
+- Relação opcional com AuthAttemptState, instante e tipo de resultado.
+- Unicidade por tentativa + estado evita duplicar o evento de uma identidade na mesma tentativa.
+- FK usa `ON DELETE SET NULL`: o estado pode ser limpo após 48 horas sem falha e sem penalidade ativa, enquanto os eventos permanecem por 90 dias.
+- Eventos não armazenam senha, token, e-mail ou IP bruto.
+
+### SecurityAlert
+
+- Snapshot de identidade HMAC, tipo de limiar, prioridade, UUID do evento disparador, contagem e janela observada.
+- 5 falhas em 5 minutos geram tipo STANDARD; 10 falhas em 15 minutos geram tipo HIGH, conforme ADR-0013.
+- Idempotência por evento disparador + tipo de alerta.
+- Sem FK para estado/evento, pois retenção de alerta (180 dias) excede retenção de estado (48h após inatividade) e evento (90 dias).
+- Sem acknowledgement ou notificação externa nesta Task; consulta administrativa permanece conforme ADR-0013.
+
+## Implementação
+
+- [x] Adicionados enums e modelos Prisma para Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert.
+- [x] Adicionada migration PostgreSQL `20261129220000_authentication_session_abuse_persistence`.
+- [x] Constraints e índices para unicidade, integridade, lookup e retenção.
+- [x] Atualizado `docs/07-data-model.md` com campos, relações, retenção e dependências HMAC.
+- [ ] Executar Prisma validate/generate.
+- [ ] Aplicar migration em PostgreSQL real e validar schema resultante.
+- [ ] Testes de integração de constraints, relações, retenção e índices.
+- [ ] Formatação, lint, typecheck, testes e build.
+- [ ] Validar compatibilidade da migration com a base atual e CI oficial.
+
+## Fora do escopo desta Task
+
+- Endpoints ou serviços de login/logout e criação/renovação de sessão.
+- Implementação de progressão, cadência, alertas, locks ou migração HMAC.
+- Rotina de limpeza agendada.
+- Rotação do token de sessão e estratégia anti-reuso.
+- Definição de Origins, CORS, nome de cabeçalho CSRF e endpoint de obtenção do token.
+- Estados/transições de bloqueio administrativo ou desativação de conta ainda não materializados.
+- Verificação real de e-mail ou recuperação real de senha; permanecem desativadas e simuladas.
+
+## Cenários de validação
+
+| Cenário | Tipo | Resultado | Evidência |
+|---|---|---|---|
+| Migration cria quatro tabelas e enums sem alterar dados existentes | Integração PostgreSQL | Bloqueado | Runtime PostgreSQL não executado nesta sessão |
+| Hashes e digests exigem 64 caracteres hexadecimais | Integração PostgreSQL | Bloqueado | Constraints SQL adicionadas; execução pendente |
+| Sessão respeita expiração ociosa/absoluta e consistência de revogação | Integração PostgreSQL | Bloqueado | Constraints SQL adicionadas; execução pendente |
+| Unicidade de estado HMAC por tipo/versão/digest | Integração PostgreSQL | Bloqueado | Índice único adicionado; execução pendente |
+| Evento sobrevive à limpeza do estado via SET NULL | Integração PostgreSQL | Bloqueado | FK adicionada; execução pendente |
+| Idempotência de alerta por evento/tipo | Integração PostgreSQL | Bloqueado | Índice único adicionado; execução pendente |
+| Prisma schema valida e Client gera | Prisma | Bloqueado | Ambiente Node/pnpm não disponível nesta sessão |
+| Format, lint, typecheck, testes e build | Qualidade | Bloqueado | Aguardando CI da PR final da Feature |
+
+## Limitações e riscos
+
+- O schema/migration foi escrito via GitHub e não foi executado localmente nesta sessão; não declarar validação de Prisma ou PostgreSQL.
+- A migration deverá ser validada em PostgreSQL 17 pela CI antes de marcar a Task como DONE.
+- A migração HMAC deverá incluir os snapshots de SecurityAlert, além de estados e eventos, antes de remover uma chave anterior.
+- O estado de conta para bloqueio administrativo/desativação ainda precisa de modelagem específica aprovada antes da implementação desses comportamentos.
+- A Task não habilita qualquer fluxo de autenticação em produção.
+
+## Arquivos
+
+- `apps/api/prisma/schema.prisma`
+- `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql`
+- `docs/07-data-model.md`
+- `docs/implementation/TASK-016-authentication-session-abuse-persistence.md`
+- `docs/implementation/FEAT-003-authentication-and-progressive-throttling.md`
