@@ -31,6 +31,11 @@ describe('Argon2AdmissionService', () => {
     await expect(service.run(operation)).resolves.toBe('verified');
     expect(operation).toHaveBeenCalledOnce();
     expect(database.query).toHaveBeenCalledTimes(2);
+    expect(database.query).toHaveBeenNthCalledWith(
+      1,
+      'SELECT pg_try_advisory_lock($1::bigint) AS locked',
+      ['2026112901001'],
+    );
     expect(database.release).toHaveBeenCalledWith(false);
   });
 
