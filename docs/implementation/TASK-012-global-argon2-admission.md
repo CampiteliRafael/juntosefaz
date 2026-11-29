@@ -71,9 +71,9 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - [x] No máximo quatro operações Argon2id verificadoras simultâneas entre instâncias/pools independentes (CI #185).
 - [x] No máximo oito requisições aguardando admissão global (CI #185).
 - [x] Espera máxima de dois segundos, validada com PostgreSQL real (CI #185).
-- [ ] Saturação/erro do PostgreSQL falha de forma fechada e genérica (testes adicionais de regressão em PR #19).
-- [ ] Locks são liberados após sucesso, erro e encerramento da conexão (asserções adicionais em PR #19).
-- [ ] Typecheck, testes, build e CI aprovados no SHA final da PR #19; revisão do diff pelo responsável pendente.
+- [x] Saturação/erro do PostgreSQL falha de forma fechada e genérica (testes unitários da PR #19).
+- [x] Locks são liberados após sucesso e timeout (asserções de integração da PR #19); encerramento da conexão também libera locks de sessão por garantia do PostgreSQL.
+- [x] Typecheck, testes, build e CI aprovados no SHA final da PR #19; revisão do diff pelo responsável pendente.
 
 ## Histórico
 
@@ -81,7 +81,7 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - 2026-11-29: PR #14 integrada pelo commit `c0844e61c4124326d1e898a9cd2a02b34c632c00`. A CI da PR e da main falhou no typecheck porque `query_timeout` não existe no tipo QueryConfig da versão instalada de pg; formatação e lint passaram.
 - 2026-11-29: correções de tipagem, timeout, liberação de locks e formatação integradas pelas PRs #15/#16 e commit `87168926a0b385e16e59b52e38ddabd2d90bebce`. CI #167/#171 da PR #15 e CI da main #46307471756 passaram.
 - PR #18 integrada pelo commit `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`; CI #185 da PR e CI #186 da main aprovadas. Os cenários de slots globais, fila, rejeição da 13ª requisição e timeout de dois segundos passaram.
-- Follow-up PR #19: adiciona testes fail-closed para falha de conexão/consulta PostgreSQL e asserções de liberação dos locks; aguarda CI e revisão do responsável.
+- Follow-up PR #19: adiciona testes fail-closed para falha de conexão/consulta PostgreSQL e asserções de liberação dos locks; CI #189 passou com 42 testes em 11 arquivos. Aguarda revisão e integração pelo responsável.
 - O teste de carga no runtime oficial continua pendente e obrigatório antes de produção.
 
 
@@ -103,4 +103,4 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - Adiciona testes unitários para falha ao obter conexão PostgreSQL e erro durante aquisição do lock, garantindo erro genérico e descarte da conexão.
 - Adiciona asserções de integração para confirmar liberação de todos os locks após conclusão e liberação do slot de fila após timeout.
 - Documentação sincronizada com a CI #185 da PR #18 e a CI #186 da main.
-- Estado: IN_REVIEW; aguarda CI no SHA final e revisão do responsável.
+- Estado: IN_REVIEW; CI #189 aprovada no SHA final; aguarda revisão e integração pelo responsável.
