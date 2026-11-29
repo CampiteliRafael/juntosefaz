@@ -47,12 +47,12 @@ export class EmailVerificationService {
     const expiresAt = new Date(now.getTime() + EMAIL_VERIFICATION_TTL_MS);
 
     return this.prisma.$transaction(async (transaction) => {
-      await transaction.$queryRaw\`
+      await transaction.$queryRaw`
         SELECT "id"
         FROM "users"
-        WHERE "id" = \${userId}::uuid
+        WHERE "id" = ${userId}::uuid
         FOR UPDATE
-      \`;
+      `;
 
       const user = await transaction.user.findUnique({
         where: { id: userId },
@@ -98,12 +98,12 @@ export class EmailVerificationService {
 
       if (!candidate) throw new InvalidEmailVerificationTokenError();
 
-      await transaction.$queryRaw\`
+      await transaction.$queryRaw`
         SELECT "id"
         FROM "users"
-        WHERE "id" = \${candidate.userId}::uuid
+        WHERE "id" = ${candidate.userId}::uuid
         FOR UPDATE
-      \`;
+      `;
 
       const consumed = await transaction.emailVerificationToken.updateMany({
         where: {
