@@ -2,7 +2,7 @@
 
 - **Estado:** PLANNED
 - **Data:** 2026-11-29
-- **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014
+- **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016
 - **Tasks:** ainda não dividida
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
 
@@ -26,6 +26,8 @@ Esta Feature está apenas planejada. A política progressiva de autenticação f
   - falhas durante penalidade não prolongam nem avançam a penalidade ativa;
   - alternativa B: credenciais corretas continuam elegíveis à autenticação durante penalidade automática, desde que não exista restrição independente.
 - Alertas de 5 falhas em 5 minutos e 10 falhas em 15 minutos permanecem separados dos limiares de penalidade.
+- A proposta do ADR-0016 prevê atraso progressivo somente após confirmar senha inválida durante penalidade automática; credenciais válidas não recebem esse atraso. O estado de cadência é independente da progressão de penalidade do ADR-0013 e não altera seu prazo.
+- O ADR-0016 está `Proposed`: valores do atraso, progressão, teto, expiração do estado, limites de admissão/concorrência, capacidade de respostas em espera e comportamento de saturação ainda precisam ser definidos e aprovados antes da implementação.
 
 ## Critérios de aceite
 
@@ -37,6 +39,9 @@ Esta Feature está apenas planejada. A política progressiva de autenticação f
 - [ ] Credenciais corretas autenticam durante penalidade automática, salvo restrição independente.
 - [ ] Falhas durante penalidade não prolongam o prazo ativo; reset ocorre somente após 24h sem falhas.
 - [ ] Controles de admissão/concorrência protegem o custo Argon2id sem contradizer a alternativa B.
+- [ ] Atraso progressivo é aplicado somente a credenciais inválidas confirmadas durante penalidade automática, sem atrasar credenciais válidas.
+- [ ] O atraso é assíncrono, limitado e não permite acúmulo ilimitado de requisições/respostas pendentes.
+- [ ] O estado de cadência não prolonga nem avança a penalidade do ADR-0013 e não permite enumeração de contas.
 - [ ] Respostas genéricas não permitem enumeração de contas ou identificação da chave penalizada.
 - [ ] Alertas são persistidos e consultáveis separadamente das penalidades.
 - [ ] Controles específicos de verificação e recuperação de senha implementados.
@@ -45,7 +50,8 @@ Esta Feature está apenas planejada. A política progressiva de autenticação f
 
 ## Pendências técnicas e riscos antes da implementação
 
-- Definir efeito operacional eficaz para tentativas inválidas durante penalidade (cadência/resposta), sem bloquear credenciais válidas nem expor o estado da chave.
+- Definir e aprovar os valores e a função de progressão do atraso, teto, janela/expiração do estado de cadência e critérios para aplicá-lo às falhas confirmadas durante penalidade (ADR-0016).
+- Definir e aprovar limite de admissão antes do Argon2id, concorrência máxima de hashes, capacidade máxima de respostas aguardando atraso, timeouts e comportamento de saturação; avaliar impacto em credenciais válidas.
 - Definir limite de admissão e concorrência do login, compatível com parâmetros Argon2id e a alternativa B.
 - Definir normalização de e-mail e derivação de chaves por HMAC, gestão/rotação do segredo e retenção.
 - Definir tratamento de IPv4/IPv6, prefixos, redes compartilhadas e proxies confiáveis.
@@ -63,6 +69,9 @@ Esta Feature está apenas planejada. A política progressiva de autenticação f
 | Reinício após 24h sem falhas; login bem-sucedido não reinicia | ADR-0013 | Unitário/Integração | Pendente | Não implementado |
 | Senha correta durante penalidade automática | ADR-0013 alternativa B | Integração/E2E | Pendente | Não implementado |
 | Falhas durante penalidade não estendem prazo | ADR-0013 | Unitário/Integração | Pendente | Não implementado |
+| Senha inválida durante penalidade recebe atraso progressivo; senha válida não recebe atraso | ADR-0016 | Integração/E2E | Pendente | Não implementado |
+| Atraso não bloqueia event loop nem acumula respostas pendentes sem limite | ADR-0016 | Integração/Carga | Pendente | Não implementado |
+| Cadência do atraso não altera níveis ou prazo da penalidade | ADR-0013/0016 | Unitário/Integração | Pendente | Não implementado |
 | Conta e IP penalizados simultaneamente | ADR-0013 | Integração | Pendente | Não implementado |
 | Concorrência não ultrapassa limiares | ADR-0013 | Integração | Pendente | Não implementado |
 | IPv4/IPv6 e proxy não confiável/confiável | ADR-0013 | Integração/Segurança | Pendente | Não implementado |
@@ -82,4 +91,5 @@ Esta Feature está apenas planejada. A política progressiva de autenticação f
 
 - Especificação documental consolidada em 2026-11-29.
 - Não há implementação, migration ou teste funcional nesta etapa.
-- Próxima etapa: resolver as pendências técnicas de segurança, detalhar Tasks e só então iniciar a implementação.
+- ADR-0016 criada como `Proposed` para registrar o atraso progressivo após confirmação de credenciais inválidas durante penalidade; a proposta não altera o estado `Accepted` da ADR-0013.
+- Próxima etapa: calibrar e aprovar os parâmetros pendentes da ADR-0016 e dos controles de admissão/Argon2id, detalhar Tasks e só então iniciar a implementação.
