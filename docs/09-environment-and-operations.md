@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: FEAT-001 e FEAT-002 concluídas; TASK-005 a TASK-008 concluídas. PostgreSQL local, volume persistente, Prisma 7.10.1, healthcheck HTTP e teste de integração PostgreSQL dedicado foram validados. A FEAT-003 permanece em andamento; decisões complementares de segurança foram documentadas, mas ainda não implementadas. A CI #151 aplicou migrations, executou a integração real e aprovou formatação, lint, typecheck, 33 testes e builds.
+ > Status: FEAT-001 e FEAT-002 concluídas; TASK-005 a TASK-008 concluídas. PostgreSQL local, volume persistente, Prisma 7.10.1, healthcheck HTTP e teste de integração PostgreSQL dedicado foram validados. A FEAT-003 permanece em andamento: HMAC de identificadores, normalização/resolução de IP via middleware e infraestrutura limitada de atraso estão parcialmente implementados nesta branch; login, sessões e persistência de penalidades ainda não. A CI #151 aplicou migrations, executou a integração real e aprovou formatação, lint, typecheck, 33 testes e builds.
 
 ## 1. Objetivo
 
