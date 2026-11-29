@@ -1,0 +1,150 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { proxyToApi } from './api-proxy.js';
+
+const internalSecret = 'internal-api-secret-for-tests-1234567890';
+
+beforeEach(() => {
+  vi.stubEnv('API_INTERNAL_URL', 'http://api.internal:3001');
+  vi.stubEnv('API_INTERNAL_SHARED_SECRET', internalSecret);
+  vi.stubEnv('NODE_ENV', 'test');
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe('Next.js API BFF proxy', () => {
+  it('forwards only approved headers and preserves cookies, Origin, CSRF and query', async () => {
+    const upstream = new Response(JSON.stringify({ success: true }), {
+      status: 201,
+      headers: { 'Content-Type': 'application/json' },
+    });
+    upstream.headers.append(
+      'Set-Cookie',
+      'juntosefaz_session=opaque; HttpOnly; SameSite=Lax; Path=/',
+    );
+    upstream.headers.append(
+      'Set-Cookie',
+      'juntosefaz_csrf=csrf; SameSite=Lax; Path=/',
+    );
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) => upstream,
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const request = new Request(
+      'https://web.example.test/api/auth/login?source=form',
+      {
+        method: 'POST',
+        headers: {
+          Origin: 'https://web.example.test',
+          Cookie: 'juntosefaz_session=opaque; juntosefaz_csrf=csrf',
+          'X-CSRF-Token': 'csrf',
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer untrusted-browser-token',
+          Connection: 'close',
+        },
+        body: JSON.stringify({
+          email: 'client@example.test',
+          password: 'synthetic-password',
+        }),
+      },
+    );
+
+    const response = await proxyToApi(request, ['auth', 'login']);
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toEqual({ success: true });
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(String(url)).toBe(
+      'http://api.internal:3001/api/v1/auth/login?source=form',
+    );
+    const headers = new Headers(init?.headers);
+    expect(headers.get('x-internal-api-key')).toBe(internalSecret);
+    expect(headers.get('origin')).toBe('https://web.example.test');
+    expect(headers.get('cookie')).toContain('juntosefaz_session=opaque');
+    expect(headers.get('x-csrf-token')).toBe('csrf');
+    expect(headers.has('authorization')).toBe(false);
+    expect(headers.has('connection')).toBe(false);
+    expect(init?.cache).toBe('no-store');
+    expect(init?.redirect).toBe('manual');
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+
+    const forwardedCookies = response.headers.getSetCookie();
+    expect(forwardedCookies).toHaveLength(2);
+    expect(forwardedCookies[0]).toContain('HttpOnly');
+    expect(forwardedCookies[1]).toContain('juntosefaz_csrf=csrf');
+  });
+
+  it('enforces the 1 MB request body limit before calling the API', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const request = new Request('https://web.example.test/api/auth/register', {
+      method: 'POST',
+      body: 'x'.repeat(1_048_577),
+    });
+
+    const response = await proxyToApi(request, ['auth', 'register']);
+    expect(response.status).toBe(413);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid path segments and unsupported methods', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const request = new Request('https://web.example.test/api/auth/me');
+
+    await expect(
+      (await proxyToApi(request, ['auth', '..'])).status,
+    ).toBe(400);
+    await expect(
+      (
+        await proxyToApi(
+          new Request('https://web.example.test/api/auth/me', {
+            method: 'OPTIONS',
+          }),
+          ['auth', 'me'],
+        )
+      ).status,
+    ).toBe(405);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when the internal credential or API URL is invalid', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubEnv('API_INTERNAL_SHARED_SECRET', 'short');
+    const missingSecret = await proxyToApi(
+      new Request('https://web.example.test/api/auth/me'),
+      ['auth', 'me'],
+    );
+    expect(missingSecret.status).toBe(503);
+
+    vi.stubEnv('API_INTERNAL_SHARED_SECRET', internalSecret);
+    vi.stubEnv('API_INTERNAL_URL', 'https://user:password@api.internal/path');
+    const invalidUrl = await proxyToApi(
+      new Request('https://web.example.test/api/auth/me'),
+      ['auth', 'me'],
+    );
+    expect(invalidUrl.status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('maps upstream timeout to a generic gateway timeout without retry', async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new DOMException('upstream timeout', 'TimeoutError');
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await proxyToApi(
+      new Request('https://web.example.test/api/auth/me'),
+      ['auth', 'me'],
+    );
+    expect(response.status).toBe(504);
+    await expect(response.json()).resolves.toEqual({
+      message: 'The API did not respond within the allowed time.',
+    });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+});
