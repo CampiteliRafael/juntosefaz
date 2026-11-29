@@ -150,7 +150,7 @@ A branch de trabalho deve ser criada a partir da referência atualizada da base.
   - [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE.
 
 - [FEAT-001 — Esqueleto inicial da aplicação](./FEAT-001-initial-application-skeleton.md) — DONE.
-- [FEAT-002 — Fundação da persistência](./FEAT-002-persistence-foundation.md) — IN_REVIEW.
+- [FEAT-002 — Fundação da persistência](./FEAT-002-persistence-foundation.md) — DONE.
   - [TASK-007 — Integração da API e testes PostgreSQL](./TASK-007-api-database-integration.md) — DONE.
   - [TASK-008 — CI e operação de migrações](./TASK-008-ci-and-migrations.md) — DONE.
 
@@ -158,8 +158,8 @@ A branch de trabalho deve ser criada a partir da referência atualizada da base.
 
 - [TASK-005 — PostgreSQL local com Docker Compose](./TASK-005-local-postgresql.md) — DONE.
 - [TASK-006 — Integração do Prisma](./TASK-006-prisma-integration.md) — DONE.
-- [TASK-007 — Integração da API e testes PostgreSQL](./TASK-007-api-database-integration.md) — IN_PROGRESS.
-- [TASK-008 — CI e operação de migrações](./TASK-008-ci-and-migrations.md) — IN_PROGRESS.
+- [TASK-007 — Integração da API e testes PostgreSQL](./TASK-007-api-database-integration.md) — DONE.
+- [TASK-008 — CI e operação de migrações](./TASK-008-ci-and-migrations.md) — DONE.
 
 ## Registros existentes
 
