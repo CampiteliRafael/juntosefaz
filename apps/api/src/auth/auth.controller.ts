@@ -192,15 +192,17 @@ export class AuthController {
     const existingCsrfToken = readCookie(request, CSRF_COOKIE_NAME);
     let csrfToken: string;
     if (activeSession) {
-      const existingTokenIsValid =
-        existingCsrfToken !== null &&
+      if (
+        existingCsrfToken &&
         (await this.sessions.verifyCsrfToken(
           activeSession.id,
           existingCsrfToken,
-        ));
-      csrfToken = existingTokenIsValid
-        ? existingCsrfToken
-        : await this.sessions.rotateCsrfToken(activeSession.id);
+        ))
+      ) {
+        csrfToken = existingCsrfToken;
+      } else {
+        csrfToken = await this.sessions.rotateCsrfToken(activeSession.id);
+      }
     } else {
       csrfToken =
         existingCsrfToken ?? randomBytes(32).toString('base64url');
