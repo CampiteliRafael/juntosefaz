@@ -99,3 +99,10 @@ Os períodos foram aprovados; não constituem evidência de implementação.
 ## Registro de implementação da persistência — TASK-016
 
 O schema Prisma e a migration `20261129220000_authentication_session_abuse_persistence` materializam a tabela `sessions` com hash do identificador do cookie, hash do token CSRF, timestamps de atividade/expiração e motivo de revogação. A relação com User é restrita; constraints garantem a ordem dos prazos e a consistência entre instante e motivo de revogação. Os testes de integração e a aplicação da migration em PostgreSQL ainda estão pendentes. Rotação do identificador, anti-reuso, revogação transacional/imediata e endpoint de encerramento das demais sessões permanecem não implementados.
+
+
+## Registro de implementação parcial — TASK-016 — 2026-11-29
+
+O `SessionService` foi criado na branch FEAT-003 para criação de sessões persistidas com hashes de cookie/CSRF, validação com renovação de inatividade limitada pelo prazo absoluto, verificação CSRF em tempo constante, logout, revogação em lote e encerramento das demais sessões preservando a atual. Testes de integração PostgreSQL foram adicionados, mas ainda não executados.
+
+A integração HTTP, auditoria, rotação/anti-reuso, limpeza agendada e validação em PostgreSQL real continuam pendentes. Este registro não marca a política de sessões como funcionalmente concluída.
