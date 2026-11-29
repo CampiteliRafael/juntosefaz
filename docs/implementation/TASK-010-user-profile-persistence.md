@@ -1,7 +1,7 @@
 # TASK-010 — Persistência de contas e perfis de usuário
 
 - **Feature:** FEAT-003 — Autenticação, sessão e proteção contra abuso
-- **Estado:** IN_REVIEW
+- **Estado:** DONE
 - **Data:** 2026-11-29
 - **Requisitos relacionados:** seção 5 de `docs/02-functional-requirements.md`; modelo conceitual em `docs/07-data-model.md`; ADR-0008; ADR-0012
 - **Dependências:** PostgreSQL/Prisma (FEAT-002); `PasswordHasherService` (TASK-009)
@@ -85,3 +85,11 @@ O ambiente local desta sessão não possui Node.js 26.13.1, pnpm 12.18.0 ou Dock
 - O teste de rollback provoca falha na persistência do perfil após a criação do User dentro da transação e confirma que nenhum User órfão permanece.
 - A execução #124 falhou apenas na formatação do import de tipos; corrigida antes da #125. A execução #127 valida também o teste de rollback.
 - Task em `IN_REVIEW`, aguardando integração na `main` e aprovação da CI da branch principal.
+
+
+## Evidência pós-merge — 2026-11-29
+
+- PR #8 integrada por squash: https://github.com/CampiteliRafael/juntosefaz/pull/8.
+- Commit da `main`: `5c8b3ea3af4a315106c742da676058ef334eab70`.
+- CI #131 da `main`: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279485757 — `success`. Migração PostgreSQL, Prisma Client, formatação, lint, typecheck, 23 testes e build aprovados.
+- TASK-010 concluída. Estados de conta, sessões, tokens, endpoints HTTP, ativação pública de perfil, rate limiting específico e provisionamento administrativo permanecem fora desta Task.
