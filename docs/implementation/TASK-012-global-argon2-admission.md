@@ -46,7 +46,8 @@ Aplicar o limite aprovado de quatro verificações Argon2id simultâneas, oito r
 ## Validação
 
 - Inspeção remota do diff: realizada; sem arquivos fora do escopo ou segredos identificados.
-- CI da PR no SHA `8a23b34b2e32fbbc3181ce271a7962ea5662f612`: REPROVADO na etapa `format:check`, apontando somente `argon2-admission.service.spec.ts`; demais etapas ficaram skipped. Formatação corrigida na branch.\n- CI do SHA atual: aguardando execução. Lint, typecheck, testes e build ainda não possuem resultado aprovado para o SHA final.
+- CI da PR no SHA `8a23b34b2e32fbbc3181ce271a7962ea5662f612`: REPROVADO na etapa `format:check`, apontando somente `argon2-admission.service.spec.ts`; demais etapas ficaram skipped. Formatação corrigida na branch.
+- CI do SHA atual: aguardando execução. Lint, typecheck, testes e build ainda não possuem resultado aprovado para o SHA final.
 - Teste de concorrência real com PostgreSQL: BLOQUEADO até execução em ambiente com banco.
 - Teste de carga no runtime oficial: BLOQUEADO, obrigatório antes de produção.
 
