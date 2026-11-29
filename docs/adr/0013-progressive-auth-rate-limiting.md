@@ -145,3 +145,41 @@ O responsável aprovou, para orientar a implementação da proteção progressiv
 - Em indisponibilidade do PostgreSQL ou impossibilidade de consultar/atualizar os controles obrigatórios com segurança, falhar de forma segura (fail-closed), sem autenticar ignorando a proteção e sem substituir o estado persistente por estado volátil local.
 
 Os detalhes de rotação/versionamento do segredo HMAC, período de compatibilidade, retenção/limpeza, normalização completa de IPv4/IPv6 e limites específicos de verificação/recuperação ainda exigem especificação antes de implementar os respectivos fluxos.
+
+
+## Complemento técnico aprovado — 2026-11-29 (normalização, retenção e limites auxiliares)
+
+### Identificação e normalização de IP
+
+- Validar endereços com as APIs padrão de rede do Node.js (node:net), rejeitando valores inválidos, identificadores de zona IPv6 e representações ambíguas.
+- Persistir IPv4 em representação decimal canônica.
+- Persistir IPv6 em representação comprimida e em letras minúsculas.
+- Converter endereços IPv4 mapeados em IPv6 (::ffff:x.x.x.x) para a identidade IPv4 correspondente.
+- Utilizar o endereço exato, sem agrupamento por prefixo.
+- Sem proxy confiável configurado, utilizar exclusivamente o endereço remoto observado na conexão.
+- Confiar em Forwarded/X-Forwarded-For somente quando o peer imediato pertencer a uma lista explícita de proxies/CIDRs confiáveis. Percorrer a cadeia da direita para a esquerda, descartando proxies confiáveis até encontrar o primeiro endereço não confiável.
+- Rejeitar cadeias malformadas; limitar o cabeçalho encaminhado a 4 KiB e a cadeia a 10 endereços. Não habilitar confiança indiscriminada em proxies.
+
+### Retenção e limpeza
+
+| Estado/dado | Retenção aprovada |
+|---|---|
+| Estado de penalidade por conta/IP | Até não existir penalidade ativa e decorrerem 48 horas desde a última falha |
+| Eventos individuais de autenticação | 90 dias |
+| Alertas de segurança | 180 dias |
+| Sessões expiradas ou revogadas | 30 dias após expiração/revogação |
+| Tokens de verificação/recuperação utilizados ou expirados | 7 dias após utilização/expiração |
+| Auditoria de segurança | 180 dias |
+
+A limpeza será agendada, executada em lotes limitados e sem bloquear autenticação. Estados com penalidade ativa não poderão ser removidos. Falhas de limpeza não podem antecipar exclusões. A retenção deve preservar a janela móvel de 15 minutos, a progressão de 24 horas e a migração HMAC. A chave HMAC anterior permanece disponível até não haver registros dependentes dela, respeitando o mínimo de 24 horas definido no ADR-0018. Logs e auditoria não armazenarão senhas, tokens originais, e-mails ou IPs brutos.
+
+### Limites específicos de verificação e recuperação
+
+| Operação | Limite por conta/endereço | Limite por IP |
+|---|---:|---:|
+| Solicitar/reemitir verificação de e-mail | 3 por hora | 10 por hora |
+| Solicitar recuperação de senha | 3 por hora | 10 por hora |
+
+Os limites são independentes da penalidade de login. Contadores serão persistidos no PostgreSQL e associados a identificadores HMAC. Respostas serão genéricas e não revelarão a existência, estado de verificação ou elegibilidade da conta. A emissão de token continuará invalidando o token anterior do mesmo fluxo. Falha em controles obrigatórios ou indisponibilidade do PostgreSQL resulta em fail-closed.
+
+Essas decisões são aprovadas documentalmente, mas ainda não implementadas nem testadas.
