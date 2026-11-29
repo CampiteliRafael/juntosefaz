@@ -115,7 +115,7 @@ O Staging não é fonte de reconciliação financeira real. Não implementar um 
 - Auditoria para decisões administrativas e alterações críticas.
 - Testes de autorização, isolamento entre usuários e rejeição de requisições CSRF inválidas.
 
-## 8. Tecnologias aprovadas e decisões pendentes
+## 8. Tecnologias aprovadas e decisões pendentes\n\n### 8.0. Admissão global Argon2id (TASK-012 em revisão)\n\nA implementação em revisão utiliza locks consultivos de sessão do PostgreSQL como semáforo compartilhado entre instâncias: quatro slots globais de execução, oito slots globais de espera e prazo máximo de dois segundos. A operação de verificação mantém a conexão/lock durante o Argon2id e libera em `finally`; a desconexão libera locks automaticamente. A validação por CI e teste de carga ainda está pendente. Consulte ADR-0017.
 
 ### 8.1. Aprovadas
 
