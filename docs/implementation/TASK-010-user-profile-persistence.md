@@ -34,16 +34,16 @@ Esses itens permanecem sujeitos aos respectivos requisitos, ADRs e Tasks. Não c
 
 ## Critérios de conclusão
 
-- [ ] Prisma define User, ClientProfile e ProviderProfile com relações e constraints adequadas.
-- [ ] Migração SQL cria tabelas, enums, índices e chaves estrangeiras.
-- [ ] E-mail normalizado é único; e-mail original aparado é preservado.
-- [ ] Serviço cria cliente e prestador atomicamente e usa `PasswordHasherService`.
-- [ ] Apenas hash Argon2id é persistido; `emailVerifiedAt` permanece nulo na criação.
-- [ ] Operações públicas não permitem criar papéis administrativos.
-- [ ] Testes de integração usam PostgreSQL real para criação, relações, unicidade e rollback/ausência de órfãos.
-- [ ] CI aplica migrações no banco de teste antes dos testes de integração.
-- [ ] Formatação, lint, typecheck, testes e build aprovados na CI remota com instalação frozen.
-- [ ] Documentação e ZIP atualizados.
+- [x] Prisma define User, ClientProfile e ProviderProfile com relações e constraints adequadas.
+- [x] Migração SQL cria tabelas, enums, índices e chaves estrangeiras.
+- [x] E-mail normalizado é único; e-mail original aparado é preservado.
+- [x] Serviço cria cliente e prestador atomicamente e usa `PasswordHasherService`.
+- [x] Apenas hash Argon2id é persistido; `emailVerifiedAt` permanece nulo na criação.
+- [x] Operações públicas não permitem criar papéis administrativos.
+- [x] Testes de integração usam PostgreSQL real para criação, relações, unicidade e rollback/ausência de órfãos.
+- [x] CI aplica migrações no banco de teste antes dos testes de integração.
+- [x] Formatação, lint, typecheck, testes e build aprovados na CI remota com instalação frozen.
+- [x] Documentação e ZIP atualizados.
 
 ## Validação
 
@@ -64,4 +64,14 @@ O ambiente local desta sessão não possui Node.js 26.13.1, pnpm 12.18.0 ou Dock
 
 - JSON/YAML e verificações estáticas de documentação podem ser executados no ambiente atual.
 - Prisma validate/generate, typecheck oficial, lint, testes e build ainda não foram executados localmente: Node.js disponível é 22.16.0, pnpm 12.18.0 e Docker estão ausentes e não há DNS para o registry.
-- A validação de schema/migration, testes de integração e build será feita pela CI remota oficial após a publicação da PR, com instalação frozen e PostgreSQL 17.
+- A CI #125 da PR executou com Node.js 26.13.1, pnpm 12.18.0 e PostgreSQL 17; migração aplicada, Prisma Client gerado, formatação, lint, typecheck, testes e build passaram. A validação local oficial permanece bloqueada neste ambiente.
+
+
+## Evidência CI — 2026-11-29
+
+- CI #125: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279017145 — `success`, commit `5009411861548103ef6d5a1cfb30773436eebe4e`.
+- A migration `20261129193000_user_profile_persistence` foi aplicada com sucesso no PostgreSQL 17 dedicado de teste.
+- Prisma Client gerado; formatação, lint, typecheck e build aprovados.
+- Testes: 7 arquivos e 22 testes aprovados, incluindo 4 testes de integração do `UserProfileService` executados contra PostgreSQL real.
+- A execução inicial #124 falhou somente no Prettier para o import de tipos do serviço; a formatação foi corrigida no ZIP e a execução #125 passou.
+- A Task permanece `IN_REVIEW` até integração na `main` e aprovação da CI correspondente da branch principal.
