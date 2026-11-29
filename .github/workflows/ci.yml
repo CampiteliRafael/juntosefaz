@@ -64,9 +64,6 @@ jobs:
       - name: Generate Prisma Client
         run: pnpm --filter @juntosefaz/api prisma:generate
 
-      - name: Print Prettier formatted email verification integration spec
-        run: pnpm exec prettier apps/api/src/users/email-verification.integration.spec.ts
-
       - name: Check formatting
         run: pnpm format:check
 
