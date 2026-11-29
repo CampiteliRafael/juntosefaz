@@ -169,3 +169,8 @@ Nenhuma pendência acima autoriza presumir comportamento não aprovado; decisõe
 A modelagem física foi aprovada e materializada na branch. O Prisma agora descreve Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert; a migration `20261129220000_authentication_session_abuse_persistence` cria as tabelas, enums, índices, constraints e relações. O modelo não persiste cookie/token CSRF original, e-mail ou IP bruto. Estados HMAC têm unicidade por tipo/versão/digest; eventos individuais sobrevivem à limpeza do estado por referência UUID opaca sem FK; alertas mantêm snapshot HMAC e retenção independente de 180 dias. Foi criada a suíte `apps/api/src/auth/authentication-persistence.integration.spec.ts` para validar constraints, unicidade, preservação de eventos e idempotência de alertas.
 
 A TASK-016 permanece IN_PROGRESS: Prisma validate/generate, aplicação da migration em PostgreSQL real, testes de integração e verificações de qualidade ainda não foram executados nesta sessão. Não há login, sessão funcional, contadores, penalidades, alertas ou migração HMAC integrada.
+
+
+## Progresso — coordenação de identidades — 2026-11-29
+
+Criado e registrado no módulo NestJS o `AuthAttemptTransactionService`, com locks consultivos transacionais por identidade HMAC e aquisição em ordem numérica determinística. Testes unitários cobrem ordenação, deduplicação, isolamento por tipo/versão e falha fechada. A integração com os serviços de autenticação, migração HMAC e testes reais de concorrência PostgreSQL permanece pendente. A suíte não foi executada nesta sessão.
