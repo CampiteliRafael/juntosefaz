@@ -127,7 +127,9 @@ describe.skipIf(!testDatabaseUrl)(
       return result.rows[0] ?? { active: 0, queued: 0 };
     }
 
-    async function waitForAllSlots(
+    async function waitForSlotCounts(
+      expectedActive: number,
+      expectedQueued: number,
       timeoutMs = 10_000,
     ): Promise<AdmissionSlotCounts> {
       const deadline = Date.now() + timeoutMs;
@@ -135,7 +137,12 @@ describe.skipIf(!testDatabaseUrl)(
 
       while (Date.now() < deadline) {
         counts = await readSlotCounts();
-        if (counts.active === 4 && counts.queued === 8) return counts;
+        if (
+          counts.active === expectedActive &&
+          counts.queued === expectedQueued
+        ) {
+          return counts;
+        }
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
 
@@ -173,7 +180,7 @@ describe.skipIf(!testDatabaseUrl)(
         );
 
         try {
-          const counts = await waitForAllSlots();
+          const counts = await waitForSlotCounts(4, 8);
 
           expect(counts).toEqual({ active: 4, queued: 8 });
           expect(activeOperations).toBe(4);
@@ -192,6 +199,40 @@ describe.skipIf(!testDatabaseUrl)(
         expect(maximumActiveOperations).toBeLessThanOrEqual(4);
       },
       20_000,
+    );
+
+    it(
+      'rejects a queued request when the two-second admission deadline expires',
+      async () => {
+        let releaseOperations!: () => void;
+        const holdOperations = new Promise<void>((resolve) => {
+          releaseOperations = resolve;
+        });
+
+        const active = Array.from({ length: 4 }, () =>
+          services[0].run(async () => {
+            await holdOperations;
+          }),
+        );
+
+        try {
+          const counts = await waitForSlotCounts(4, 0);
+          expect(counts).toEqual({ active: 4, queued: 0 });
+
+          const startedAt = Date.now();
+          await expect(
+            services[1].run(async () => 'must-not-run'),
+          ).rejects.toBeInstanceOf(Argon2AdmissionUnavailableError);
+          const elapsedMs = Date.now() - startedAt;
+
+          expect(elapsedMs).toBeGreaterThanOrEqual(1_900);
+          expect(elapsedMs).toBeLessThan(3_000);
+        } finally {
+          releaseOperations();
+          await Promise.allSettled(active);
+        }
+      },
+      15_000,
     );
   },
 );
