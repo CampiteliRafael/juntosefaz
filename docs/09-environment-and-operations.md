@@ -49,7 +49,7 @@ Variáveis:
 - `DATABASE_URL`: conexão do Prisma com PostgreSQL, carregada pela API a partir do arquivo `.env` na raiz do monorepo.
 - `DATABASE_URL_TEST`: conexão opcional para os testes de integração PostgreSQL, obrigatoriamente apontando para um banco dedicado diferente de `DATABASE_URL`.
 - `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer do Staging, somente no backend.
-- `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.
+- `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.\n- `AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION` e `AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64`: versão pública e segredo Base64 da chave HMAC ativa para identificadores de autenticação.\n- `AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION` e `AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64`: par opcional da chave anterior, usado somente durante a compatibilidade de rotação. Configure as duas variáveis juntas ou nenhuma.
 
 Não exponha URLs de conexão nem tokens em variáveis públicas do frontend, logs, commits ou evidências.
 
@@ -230,3 +230,6 @@ A TASK-008 adiciona um serviço `postgres:17-alpine` ao job de qualidade. O work
 ## Dependência nativa Argon2id — TASK-009
 
 A API utiliza `argon2@0.44.0` para gerar e verificar hashes Argon2id, com baseline aprovado de 19 MiB (19.456 KiB), 2 iterações e paralelismo 1 (ADR-0012). O lockfile foi atualizado com pnpm 12.18.0 e a instalação frozen, o build nativo e os testes foram aprovados na CI #121 da main. O workspace autoriza explicitamente somente o script nativo do pacote `argon2` por meio de `allowBuilds.argon2: true`; a política global de bloqueio de scripts permanece ativa. A medição de custo operacional e os controles de admissão/concorrência continuam pendentes.
+
+ 
+As chaves HMAC devem ser geradas independentemente com pelo menos 32 bytes aleatórios (por exemplo, `openssl rand -base64 32`) e fornecidas somente ao backend por configuração segura. Não copie valores reais para `.env.example`, documentação, logs ou Git. A API carrega e valida o keyring na primeira derivação; configuração ausente/inválida falha de forma fechada quando o serviço é utilizado. A versão ativa é a única retornada para gravação; a versão anterior aparece somente nos candidatos de consulta. A rotação deve seguir o [ADR-0018](adr/0018-versioned-auth-hmac-identifiers.md), incluindo retenção mínima de 24 horas e até a migração de todos os registros antigos.
