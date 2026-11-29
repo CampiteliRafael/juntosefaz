@@ -58,7 +58,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [ ] Executar Prisma validate/generate.
 - [ ] Aplicar migration em PostgreSQL real e validar schema resultante.
 - [x] Criado teste de integração PostgreSQL para constraints, unicidade, referência histórica de estado e idempotência de alertas.
-- [ ] Executar os testes de integração de constraints, relações, retenção e índices.
+- [ ] Executar os testes de integração de constraints, relações, retenção, índices, progressão, concorrência e reconciliação HMAC.
 - [x] Criado coordenador de transações com locks consultivos PostgreSQL por identidade HMAC, aquisição determinística e escopo transacional.
 - [x] Integrado o coordenador ao serviço persistente de tentativas, progressão, alertas e migração sob demanda.
 - [ ] Formatação, lint, typecheck, testes e build.
@@ -127,6 +127,6 @@ Para cada identidade, o serviço:
 - registra alertas de 5/5 min e 10/15 min independentemente da progressão;
 - mantém cadência de atraso separada e retorna o maior atraso entre conta/IP, limitado a 2 segundos.
 
-Foi adicionado cenário de integração PostgreSQL para verificar o primeiro limiar (5 falhas), a duração de 1 minuto, a não extensão da penalidade e o atraso de 250 ms somente na falha seguinte durante penalidade. O teste também verifica dois estados, dois alertas e os 12 eventos esperados.
+Foi adicionado cenário de integração PostgreSQL para verificar o primeiro limiar (5 falhas), a duração de 1 minuto, a não extensão da penalidade e o atraso de 250 ms somente na falha seguinte durante penalidade. O teste também verifica dois estados, dois alertas e os 12 eventos esperados. Cenários adicionais cobrem cinco falhas simultâneas serializadas pelo lock e reconciliação entre versões HMAC com estado duplicado, eventos e alertas preservados.
 
 **Limites atuais:** os testes ainda não foram executados. O serviço ainda não registra eventos SUCCESS e não está integrado ao login, Argon2id e atraso HTTP. A migração foi implementada no caminho de consulta, mas ainda precisa de testes dedicados para coexistência de versões, concorrência entre pools e falhas/rollback. A rotina de limpeza e o processo operacional de rotação da chave anterior continuam pendentes.
