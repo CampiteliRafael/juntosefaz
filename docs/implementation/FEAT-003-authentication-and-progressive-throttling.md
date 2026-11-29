@@ -8,7 +8,7 @@
 
 ## Objetivo e escopo
 
-Implementar cadastro, autenticação por e-mail e senha, verificação de e-mail, recuperação de senha, sessões persistidas, autorização e proteção contra abuso, respeitando as decisões aprovadas nos ADRs.
+Implementar cadastro, autenticação por e-mail e senha, sessões persistidas, autorização e proteção contra abuso. Verificação de e-mail e recuperação de senha ficam desativadas e somente simuladas nesta entrega: sem envio, links/tokens disponibilizados ou alteração real do estado da conta/senha.
 
 A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK-009 foi concluída e integrada à `main` pelo commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`; a CI #121 da `main` passou. A Task validou instalação frozen, 9 testes Argon2id e build no runtime oficial. Nenhum mecanismo de login, contador, penalidade, sessão ou alerta descrito aqui deve ser considerado implementado.
 
@@ -35,7 +35,8 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 
 ## Critérios de aceite
 
-- [ ] Cadastro, verificação, login, logout e recuperação de senha implementados conforme requisitos e ADRs.
+- [ ] Cadastro, login e logout implementados conforme requisitos e ADRs.
+- [ ] Verificação de e-mail e recuperação de senha exibidas apenas como simulações desativadas, sem gerar/disponibilizar tokens, links, enviar mensagens ou alterar estado real.
 - [ ] Senhas protegidas por Argon2id com parâmetros revisados e documentados.
 - [ ] Sessões persistidas, protegidas, expiradas e revogadas conforme ADR-0008/0014.
 - [ ] Autorização aplicada no backend para todas as operações protegidas.
@@ -48,7 +49,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - [ ] O estado de cadência não prolonga nem avança a penalidade do ADR-0013 e não permite enumeração de contas.
 - [ ] Respostas genéricas não permitem enumeração de contas ou identificação da chave penalizada.
 - [ ] Alertas são persistidos e consultáveis separadamente das penalidades.
-- [ ] Controles específicos de verificação e recuperação de senha implementados.
+- [ ] Nenhum endpoint de verificação/recuperação ativo; a interface apenas identifica as operações como simulações desativadas.
 - [ ] Testes de unidade, integração, concorrência, segurança e jornada executados.
 - [ ] Documentação e registros de implementação atualizados com evidências.
 
@@ -61,7 +62,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - Implementar a retenção e limpeza agendada dos estados, eventos, alertas, sessões, tokens e auditoria conforme ADRs 0013/0014, preservando estados ativos e migração HMAC.
 - Implementar e testar a migração HMAC atômica/concorrente e a permanência da chave anterior até não existirem registros dependentes dela (ADR-0018).
 - O comportamento fail-closed em indisponibilidade do PostgreSQL foi aprovado; definir e testar timeouts/latência e limpeza dos estados antigos.
-- Implementar e testar os limites próprios de verificação de e-mail (3/h por conta e 10/h por IP) e recuperação de senha (3/h por conta e 10/h por IP).
+- Os limites de verificação de e-mail e recuperação de senha (3/h por conta e 10/h por IP) ficam sem endpoints consumidores enquanto os fluxos permanecerem desativados. Não criar rotas de solicitação/reenvio nesta Feature; a ativação futura exigirá aprovação.
 - Definir modelagem física, índices, migrations e estratégia de concorrência.
 - Definir observabilidade/auditoria sem registrar credenciais ou identificadores brutos desnecessários.
 - Avaliar falsos positivos e risco de DoS contra contas e redes compartilhadas.
@@ -120,14 +121,14 @@ A TASK-010 foi integrada à `main` pelo commit `5c8b3ea3af4a315106c742da676058ef
 
 ## Próxima Task — TASK-011
 
-A TASK-011 implementa o ciclo de vida seguro do token de verificação de e-mail, conforme validade e uso único aprovados. A disponibilização local/restrita dos links e os limites de reenvio permanecem fora do escopo até especificação própria.
+A TASK-011 implementa somente o primitivo interno de ciclo de vida do token, sem endpoints ou entrega. Por decisão posterior, verificação de e-mail permanece desativada e simulada; o primitivo não será chamado por jornadas reais nem disponibilizado ao usuário.
 
 
 ## Continuidade após TASK-012 — 2026-11-29
 
 A validação unitária e a CI existentes passaram, e o responsável também confirmou aprovação de `pnpm check` no clone local após integrar as PRs #14–#17. Antes de considerar a TASK-012 concluída, foi criada uma suíte de integração PostgreSQL para validar os quatro slots globais, os oito slots de espera e o timeout de admissão de dois segundos usando pools independentes. A aprovação desta suíte ficará vinculada à CI do SHA da PR correspondente. O teste de carga oficial permanece uma condição pré-produção.
 
-A TASK-013 está em implementação para derivar identificadores HMAC versionados de conta/IP conforme ADR-0018. O serviço usa uma chave ativa para gravações e disponibiliza a chave anterior somente para consultas de compatibilidade; as chaves derivadas são separadas por finalidade e o e-mail de conta passa pela função compartilhada de normalização existente. A configuração utiliza segredos Base64 de pelo menos 256 bits, fornecidos somente ao backend. A persistência/migração atômica dos estados, a normalização canônica IPv4/IPv6 e a política geral de retenção/limpeza estão especificadas nos ADRs; a implementação continua pendente. A TASK-013 não implementa login, persistência de falhas ou penalidades. O atraso progressivo do ADR-0016 está aprovado documentalmente; sua implementação e validação de capacidade, timeout/cancelamento e liberação de recursos continuam pendentes.
+A TASK-013 está em implementação para derivar identificadores HMAC versionados de conta/IP conforme ADR-0018. O serviço usa uma chave ativa para gravações e disponibiliza a chave anterior somente para consultas de compatibilidade; as chaves derivadas são separadas por finalidade. O e-mail de conta usa normalização compartilhada e o IP agora é validado/normalizado com `node:net`, incluindo IPv4, IPv6 comprimido e IPv4 mapeado. Foram adicionados testes unitários para esses casos, ainda sem execução nesta sessão. A persistência/migração atômica dos estados, resolução de proxy confiável e política geral de retenção/limpeza permanecem pendentes. A TASK-013 não implementa login, persistência de falhas ou penalidades. O atraso progressivo do ADR-0016 está aprovado documentalmente; sua implementação e validação de capacidade, timeout/cancelamento e liberação de recursos continuam pendentes.
 
 
 ## Encerramento da TASK-012 — 2026-11-29
@@ -150,7 +151,7 @@ As propostas abaixo foram aprovadas pelo responsável e incorporadas aos ADRs 00
 
 - Definir/validar timeouts e limites de latência do PostgreSQL nos fluxos obrigatórios.
 - Definir a estratégia física de modelagem, índices, migrations e coordenação concorrente para os estados de autenticação e sessões.
-- Definir o mecanismo operacional restrito de disponibilização local dos links de verificação e recuperação, sem expor tokens em respostas públicas ou logs.
+- Não implementar mecanismo local de disponibilização de links/tokens nem envio de e-mails. Verificação e recuperação são apenas simulações desativadas conforme decisão do responsável; qualquer ativação real depende de aprovação futura.
 - Definir a allowlist concreta de Origins por ambiente, nome do cabeçalho CSRF e endpoint de obtenção do token, respeitando ADR-0008/DEC-008.
 - Detalhar auditoria/observabilidade e alertas sem registrar identificadores brutos ou segredos.
 - Executar testes de carga e calibração do Argon2id/admissão em runtime representativo antes de produção.
