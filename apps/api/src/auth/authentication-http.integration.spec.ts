@@ -142,102 +142,104 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
   it(
     'registers, logs in, reads the session and logs out over HTTP',
     async () => {
-    const csrfResponse = await fetch(`${baseUrl}/auth/csrf`);
-    expect(csrfResponse.status).toBe(200);
-    const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
-    const preAuthCookie = cookiePair(
-      csrfResponse.headers.getSetCookie(),
-      'juntosefaz_csrf',
-    );
+      const csrfResponse = await fetch(`${baseUrl}/auth/csrf`);
+      expect(csrfResponse.status).toBe(200);
+      const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
+      const preAuthCookie = cookiePair(
+        csrfResponse.headers.getSetCookie(),
+        'juntosefaz_csrf',
+      );
 
-    const registrationResponse = await fetch(`${baseUrl}/auth/register`, {
-      method: 'POST',
-      headers: {
-        Origin: origin,
-        Cookie: preAuthCookie,
-        'X-CSRF-Token': csrfPayload.csrfToken,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        role: 'CLIENT',
-        fullName: 'HTTP Integration Client',
+      const registrationResponse = await fetch(`${baseUrl}/auth/register`, {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: preAuthCookie,
+          'X-CSRF-Token': csrfPayload.csrfToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          role: 'CLIENT',
+          fullName: 'HTTP Integration Client',
+          email,
+          password: 'synthetic-http-password',
+        }),
+      });
+      expect(registrationResponse.status).toBe(201);
+      const registration = (await registrationResponse.json()) as {
+        user: { id: string; emailVerifiedAt: string | null };
+      };
+      expect(registration.user.emailVerifiedAt).toBeNull();
+
+      const loginResponse = await fetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: preAuthCookie,
+          'X-CSRF-Token': csrfPayload.csrfToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password: 'synthetic-http-password' }),
+      });
+      expect(loginResponse.status).toBe(200);
+      const loginPayload = (await loginResponse.json()) as {
+        user: { id: string; emailVerifiedAt: string | null };
+      };
+      expect(loginPayload.user.id).toBe(registration.user.id);
+      expect(loginPayload.user.emailVerifiedAt).toBeNull();
+
+      const setCookies = loginResponse.headers.getSetCookie();
+      const sessionCookie = cookiePair(setCookies, 'juntosefaz_session');
+      const csrfCookie = cookiePair(setCookies, 'juntosefaz_csrf');
+      expect(
+        setCookies.find((value) => value.startsWith('juntosefaz_session=')),
+      ).toContain('HttpOnly');
+      expect(
+        setCookies.find((value) => value.startsWith('juntosefaz_csrf=')),
+      ).not.toContain('HttpOnly');
+
+      const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
+      const meResponse = await fetch(`${baseUrl}/auth/me`, {
+        headers: { Cookie: authenticatedCookie },
+      });
+      expect(meResponse.status).toBe(200);
+      const mePayload = (await meResponse.json()) as {
+        user: { id: string; email: string };
+      };
+      expect(mePayload.user).toMatchObject({
+        id: registration.user.id,
         email,
-        password: 'synthetic-http-password',
-      }),
-    });
-    expect(registrationResponse.status).toBe(201);
-    const registration = (await registrationResponse.json()) as {
-      user: { id: string; emailVerifiedAt: string | null };
-    };
-    expect(registration.user.emailVerifiedAt).toBeNull();
+      });
 
-    const loginResponse = await fetch(`${baseUrl}/auth/login`, {
-      method: 'POST',
-      headers: {
-        Origin: origin,
-        Cookie: preAuthCookie,
-        'X-CSRF-Token': csrfPayload.csrfToken,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email, password: 'synthetic-http-password' }),
-    });
-    expect(loginResponse.status).toBe(200);
-    const loginPayload = (await loginResponse.json()) as {
-      user: { id: string; emailVerifiedAt: string | null };
-    };
-    expect(loginPayload.user.id).toBe(registration.user.id);
-    expect(loginPayload.user.emailVerifiedAt).toBeNull();
+      const logoutResponse = await fetch(`${baseUrl}/auth/logout`, {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: authenticatedCookie,
+          'X-CSRF-Token': cookieValue(csrfCookie),
+        },
+      });
+      expect(logoutResponse.status).toBe(200);
+      await expect(logoutResponse.json()).resolves.toEqual({ success: true });
 
-    const setCookies = loginResponse.headers.getSetCookie();
-    const sessionCookie = cookiePair(setCookies, 'juntosefaz_session');
-    const csrfCookie = cookiePair(setCookies, 'juntosefaz_csrf');
-    expect(
-      setCookies.find((value) => value.startsWith('juntosefaz_session=')),
-    ).toContain('HttpOnly');
-    expect(
-      setCookies.find((value) => value.startsWith('juntosefaz_csrf=')),
-    ).not.toContain('HttpOnly');
-
-    const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
-    const meResponse = await fetch(`${baseUrl}/auth/me`, {
-      headers: { Cookie: authenticatedCookie },
-    });
-    expect(meResponse.status).toBe(200);
-    const mePayload = (await meResponse.json()) as {
-      user: { id: string; email: string };
-    };
-    expect(mePayload.user).toMatchObject({
-      id: registration.user.id,
-      email,
-    });
-
-    const logoutResponse = await fetch(`${baseUrl}/auth/logout`, {
-      method: 'POST',
-      headers: {
-        Origin: origin,
-        Cookie: authenticatedCookie,
-        'X-CSRF-Token': cookieValue(csrfCookie),
-      },
-    });
-    expect(logoutResponse.status).toBe(200);
-    await expect(logoutResponse.json()).resolves.toEqual({ success: true });
-
-    const afterLogout = await fetch(`${baseUrl}/auth/me`, {
-      headers: { Cookie: sessionCookie },
-    });
-    expect(afterLogout.status).toBe(401);
-  });
+      const afterLogout = await fetch(`${baseUrl}/auth/me`, {
+        headers: { Cookie: sessionCookie },
+      });
+      expect(afterLogout.status).toBe(401);
+    },
+  );
 
   it(
     'rejects state-changing requests without an allowed Origin and CSRF token',
     async () => {
-    const response = await fetch(`${baseUrl}/auth/logout`, {
-      method: 'POST',
-      headers: {
-        Origin: 'https://attacker.example',
-        'Content-Type': 'application/json',
-      },
-    });
-    expect(response.status).toBe(403);
-  });
+      const response = await fetch(`${baseUrl}/auth/logout`, {
+        method: 'POST',
+        headers: {
+          Origin: 'https://attacker.example',
+          'Content-Type': 'application/json',
+        },
+      });
+      expect(response.status).toBe(403);
+    },
+  );
 });
