@@ -43,7 +43,7 @@ Como a autenticação utiliza cookies enviados automaticamente pelo navegador, a
 
 O token CSRF permanecerá válido durante a sessão; uma nova sessão receberá token novo e logout ou revogação invalidará o token anterior. O endpoint de obtenção do token, o nome do cabeçalho próprio e a allowlist concreta de origens por ambiente serão definidos durante a implementação. A estratégia está aprovada documentalmente, mas ainda não está implementada nem testada.
 
-A política de invalidação e gerenciamento de sessões está definida no ADR-0014. Permanecem pendentes a implementação técnica da revogação imediata transacional, a operação para encerrar outras sessões, a rotação/anti-reuso do identificador e a limpeza de sessões expiradas/revogadas. Também permanecem pendentes os parâmetros operacionais do Argon2id, os detalhes técnicos do mecanismo local restrito para disponibilizar links de verificação e recuperação, os limites específicos contra abuso desses fluxos, o endpoint/nome do cabeçalho CSRF, a allowlist concreta de Origins por ambiente, os detalhes finais de CORS/proxy e os valores numéricos da progressão de bloqueios de autenticação. O algoritmo Argon2id foi aprovado para hash de senhas (ADR-0012), mas seus parâmetros ainda serão definidos durante a implementação. Não tratar esses controles como implementados até que sejam definidos, codificados e testados.
+A política de invalidação e gerenciamento de sessões está definida no ADR-0014. Permanecem pendentes a implementação técnica da revogação imediata transacional, a operação para encerrar outras sessões, a rotação/anti-reuso do identificador e a limpeza de sessões expiradas/revogadas. Também permanecem pendentes os parâmetros operacionais do Argon2id, os detalhes técnicos do mecanismo local restrito para disponibilizar links de verificação e recuperação, os limites específicos contra abuso desses fluxos, o endpoint/nome do cabeçalho CSRF, a allowlist concreta de Origins por ambiente, os detalhes finais de CORS/proxy e os detalhes operacionais complementares da progressão de bloqueios de autenticação. O algoritmo Argon2id foi aprovado para hash de senhas (ADR-0012), mas seus parâmetros ainda serão definidos durante a implementação. Não tratar esses controles como implementados até que sejam definidos, codificados e testados.
 
 - Armazenar senhas somente como hashes Argon2id, gerados no backend; definir parâmetros de memória, iterações e paralelismo com base nas recomendações vigentes e nas condições de execução, registrando a configuração adotada. Nunca armazenar senhas em texto puro.
 - Proteger sessões e tokens contra exposição.
@@ -53,7 +53,11 @@ A política de invalidação e gerenciamento de sessões está definida no ADR-0
 - Verificar propriedade e participação em cada recurso.
 - Proteger operações administrativas com permissões específicas.
 - Aplicar rate limiting geral de 100 requisições por minuto por IP, retornando HTTP 429 ao exceder. Rotas de autenticação, verificação e recuperação possuem controles específicos.
-- Aplicar bloqueio temporário progressivo para tentativas excessivas de autenticação, sem bloqueio permanente automático exclusivamente por falhas de login. A sequência numérica, janelas, durações e escopo de contagem dos bloqueios ainda precisam ser consolidados antes da implementação; não confundir esses parâmetros com os limiares de alerta definidos neste documento.
+- Aplicar penalidade temporária progressiva para falhas inválidas conforme ADR-0013: chaves independentes por conta e IP, janela móvel de 15 minutos, limiares 5/7/10/12/15 e durações 1/5/15/30/60 minutos; ciclos seguintes de 15 falhas aplicam 120 minutos. A progressão reinicia após 24 horas sem falhas, não após login bem-sucedido. Não há bloqueio permanente automático por falhas.
+- Conforme alternativa B, penalidades automáticas não rejeitam antecipadamente credenciais corretas: o backend verifica a senha e permite autenticação válida se não houver restrição independente. Falhas adicionais durante a penalidade não prolongam o prazo. Bloqueio administrativo por comprometimento continua impedindo autenticação e revogando sessões.
+- A alternativa B aumenta o risco de consumo de CPU por tentativas durante a penalidade. Antes da implementação, calibrar controles independentes de admissão e concorrência do login compatíveis com Argon2id, sem converter a penalidade progressiva em bloqueio absoluto.
+- Derivar chaves de conta/IP com HMAC ou proteção equivalente, manter o segredo fora do banco e logs, atualizar contadores atomicamente no PostgreSQL e usar somente IP obtido de conexão confiável ou proxy explicitamente configurado. Definir IPv4/IPv6, redes compartilhadas, rotação/retention HMAC e comportamento em indisponibilidade do banco antes de codificar.
+- Os controles de login não substituem limites próprios para verificação de e-mail e recuperação de senha. Não confundir limiares de bloqueio com alertas de segurança.
 - Não revelar detalhes operacionais que facilitem contornar os controles.
 - Invalidar somente a sessão atual no logout; invalidar todas as sessões após alteração de senha, recuperação de senha concluída, alteração de e-mail confirmada, bloqueio administrativo ou encerramento/desativação da conta.
 - Permitir ao usuário encerrar todas as outras sessões, preservando a sessão atual; não exigir painel completo de dispositivos no MVP.
@@ -158,3 +162,34 @@ Este documento não representa certificação ou auditoria formal de segurança.
 - A política progressiva de bloqueio temporário permanece definida no ADR-0013; parâmetros numéricos de progressão que não estejam expressos nesta documentação não devem ser presumidos.
 
 Os parâmetros acima são decisões aprovadas, não evidência de implementação ou auditoria concluída.
+
+
+## 10. Política progressiva de autenticação aprovada — 2026-11-29
+
+A política normativa, incluindo a alternativa B, está registrada no [ADR-0013](./adr/0013-progressive-auth-rate-limiting.md). Seus parâmetros são:
+
+| Nível | Falhas no ciclo de 15 minutos | Penalidade |
+|---|---:|---:|
+| 1 | 5 | 1 minuto |
+| 2 | 7 | 5 minutos |
+| 3 | 10 | 15 minutos |
+| 4 | 12 | 30 minutos |
+| 5 | 15 | 60 minutos |
+| 6 e seguintes | 15 por ciclo | 120 minutos |
+
+A progressão é independente por chave de conta e IP. A penalidade ativa mais longa é considerada. A progressão só reinicia após 24 horas sem falhas; login bem-sucedido não zera o histórico. Credenciais corretas continuam elegíveis à autenticação durante penalidade automática, enquanto falhas adicionais não ampliam o prazo em andamento.
+
+### Riscos e controles obrigatórios
+
+- **Negação de serviço contra contas:** não rejeitar antecipadamente uma tentativa por penalidade automática de conta; verificar credenciais e permitir acesso válido, salvo restrição independente.
+- **Redes compartilhadas/NAT:** penalidade de IP não deve se tornar bloqueio permanente; avaliar falsos positivos e definir escopo IPv4/IPv6 antes da implementação.
+- **Ataques distribuídos:** manter controle por conta além do IP; não confiar exclusivamente em endereços de origem.
+- **Falsificação de IP:** confiar em cabeçalhos Forwarded/X-Forwarded-For somente de proxies conhecidos e configurados.
+- **Enumeração e vazamento:** respostas genéricas; chaves derivadas por HMAC ou mecanismo equivalente; não registrar e-mails/IPs brutos sem necessidade.
+- **Concorrência:** transações/atualizações atômicas no PostgreSQL e testes sob requisições simultâneas.
+- **Consumo de CPU:** dimensionar limite de admissão/concorrência para login e Argon2id independentemente da penalidade, preservando a alternativa B.
+- **Falha de infraestrutura:** definir comportamento em indisponibilidade do PostgreSQL, latência e limpeza/retention antes da implementação.
+
+Os alertas aprovados (5 tentativas negadas em 5 minutos; 10 em 15 minutos para prioridade elevada) continuam independentes dos limiares de penalidade. Os controles específicos para verificação e recuperação também permanecem separados.
+
+A política está aprovada e documentada, mas não implementada nem testada. Os parâmetros técnicos listados como pendentes no ADR-0013 precisam ser definidos antes de codificar.
