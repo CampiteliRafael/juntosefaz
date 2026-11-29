@@ -1,0 +1,120 @@
+export type AuthUserRole = 'CLIENT' | 'PROVIDER' | 'ADMIN' | 'SUPER_ADMIN';
+
+export interface AuthUser {
+  id: string;
+  fullName: string;
+  email: string;
+  emailVerifiedAt: string | null;
+  role: AuthUserRole;
+}
+
+export interface ClientRegistration {
+  role: 'CLIENT';
+  fullName: string;
+  email: string;
+  password: string;
+  phone?: string | null;
+}
+
+export interface ProviderRegistration {
+  role: 'PROVIDER';
+  fullName: string;
+  email: string;
+  password: string;
+  professionalName: string;
+  servicesDescription: string;
+  phone?: string | null;
+  city?: string | null;
+  state?: string | null;
+  serviceCategories?: string[];
+  serviceModes?: Array<'IN_PERSON' | 'REMOTE'>;
+}
+
+export type RegistrationInput = ClientRegistration | ProviderRegistration;
+
+export class AuthApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'AuthApiError';
+  }
+}
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001/api/v1';
+
+async function readResponse<T>(response: Response): Promise<T> {
+  const payload = (await response.json().catch(() => null)) as
+    | { message?: string | string[] }
+    | null;
+  if (!response.ok) {
+    const message = Array.isArray(payload?.message)
+      ? payload.message.join(', ')
+      : payload?.message;
+    throw new AuthApiError(
+      message ?? 'A solicitação não pôde ser concluída.',
+      response.status,
+    );
+  }
+  return payload as T;
+}
+
+async function getCsrfToken(): Promise<string> {
+  const response = await fetch(`${API_BASE_URL}/auth/csrf`, {
+    method: 'GET',
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  const payload = await readResponse<{ csrfToken: string }>(response);
+  return payload.csrfToken;
+}
+
+async function mutate<T>(
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  const csrfToken = await getCsrfToken();
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    cache: 'no-store',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': csrfToken,
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  return readResponse<T>(response);
+}
+
+export async function registerAccount(input: RegistrationInput) {
+  return mutate<{ user: AuthUser; profile: unknown }>('/auth/register', input);
+}
+
+export async function login(input: { email: string; password: string }) {
+  return mutate<{ user: AuthUser }>('/auth/login', input);
+}
+
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  const response = await fetch(`${API_BASE_URL}/auth/me`, {
+    method: 'GET',
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (response.status === 401) return null;
+  const payload = await readResponse<{ user: AuthUser }>(response);
+  return payload.user;
+}
+
+export async function logout(): Promise<void> {
+  await mutate<{ success: true }>('/auth/logout');
+}
+
+export async function closeOtherSessions(): Promise<number> {
+  const payload = await mutate<{ closedCount: number }>(
+    '/auth/sessions/close-others',
+  );
+  return payload.closedCount;
+}
