@@ -170,17 +170,31 @@ export class SessionService {
     currentSessionId: string,
     now = new Date(),
   ): Promise<number> {
-    const result = await this.prisma.session.updateMany({
-      where: {
-        userId,
-        id: { not: currentSessionId },
-        revokedAt: null,
-      },
-      data: {
-        revokedAt: now,
-        revocationReason: 'OTHER_SESSIONS_CLOSED',
-      },
+    return this.prisma.$transaction(async (transaction) => {
+      const current = await transaction.session.findFirst({
+        where: {
+          id: currentSessionId,
+          userId,
+          revokedAt: null,
+          idleExpiresAt: { gt: now },
+          absoluteExpiresAt: { gt: now },
+        },
+        select: { id: true },
+      });
+      if (!current) return 0;
+
+      const result = await transaction.session.updateMany({
+        where: {
+          userId,
+          id: { not: current.id },
+          revokedAt: null,
+        },
+        data: {
+          revokedAt: now,
+          revocationReason: 'OTHER_SESSIONS_CLOSED',
+        },
+      });
+      return result.count;
     });
-    return result.count;
   }
 }
