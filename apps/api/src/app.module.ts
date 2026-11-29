@@ -12,6 +12,7 @@ import { ProgressiveLoginDelayService } from './auth/progressive-login-delay.ser
 import { DatabaseHealthController } from './health/database-health.controller.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { UserProfileService } from './users/user-profile.service.js';
+import { AccountStatusService } from './users/account-status.service.js';
 import { EmailVerificationService } from './users/email-verification.service.js';
 
 @Module({
@@ -30,6 +31,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     AuthService,
     ProgressiveLoginDelayService,
     UserProfileService,
+    AccountStatusService,
     EmailVerificationService,
   ],
   exports: [
@@ -43,6 +45,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     AuthService,
     ProgressiveLoginDelayService,
     UserProfileService,
+    AccountStatusService,
     EmailVerificationService,
   ],
 })
