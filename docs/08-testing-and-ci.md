@@ -237,3 +237,5 @@ As credenciais `ci/ci` são valores locais e temporários do container efêmero 
 - CI #121: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277832280), commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`, conclusão `success`.
 - Instalação frozen com pnpm 12.18.0, instalação do módulo nativo Argon2, geração do Prisma Client, formatação, lint, typecheck, testes e build aprovados.
 - A suíte registrou 5 arquivos e 15 testes aprovados, incluindo 9 testes do `PasswordHasherService`.
+
+A CI aplica as migrações Prisma no banco PostgreSQL dedicado de teste antes da geração do cliente e da execução dos testes de integração. Testes de persistência devem usar `DATABASE_URL_TEST`, nunca o banco principal.

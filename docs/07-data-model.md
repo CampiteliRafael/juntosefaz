@@ -42,6 +42,20 @@ Os registros de sessão serão persistidos no PostgreSQL. A modelagem física de
 | Notification | Notificação interna e seu ciclo de leitura/expiração/exclusão |
 | AuditEvent | Registro de ação relevante e ator responsável |
 
+### 3.1. Modelo físico inicial de contas e perfis (TASK-010)
+
+A primeira implementação física materializa as entidades conceituais abaixo, sem antecipar estados de conta ainda não especificados:
+
+- **User:** `id` UUID, `fullName`, `email` aparado para exibição/contato, `emailNormalized` (trim + lowercase) com unicidade, `passwordHash` Argon2id, `role` (`CLIENT`, `PROVIDER`, `ADMIN`, `SUPER_ADMIN`), `emailVerifiedAt` nullable, `createdAt` e `updatedAt`.
+- **ClientProfile:** relação 1:1 com User e telefone opcional.
+- **ProviderProfile:** relação 1:1 com User, nome profissional/comercial, descrição dos serviços, telefone, cidade/estado opcionais, categorias (`ServiceCategory[]`) e modalidades (`ServiceMode[]`).
+
+As operações públicas de criação aceitam somente `CLIENT` e `PROVIDER`; contas administrativas exigem provisionamento próprio e não são criadas por cadastro público. User e perfil são gravados na mesma transação. A criação deixa `emailVerifiedAt` nulo e persiste somente o hash da senha.
+
+O campo `emailNormalized` remove espaços externos e aplica lowercase; não remove pontos nem sufixos `+` e não aplica regras específicas de provedores. O valor original aparado permanece em `email`. Essa normalização é uma convenção técnica para unicidade e busca, não uma regra de equivalência específica de provedor.
+
+Esta etapa não define estado de bloqueio/encerramento da conta, sessões, tokens de verificação/recuperação nem ativação pública do perfil. Esses comportamentos permanecem sujeitos às decisões e Tasks próprias.
+
 ## 4. Relações conceituais
 
 ```mermaid

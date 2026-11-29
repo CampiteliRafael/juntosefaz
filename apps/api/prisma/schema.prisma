@@ -6,3 +6,70 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  CLIENT
+  PROVIDER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum ServiceCategory {
+  TECHNOLOGY
+  HOME_REPAIRS
+  CLEANING_MAINTENANCE
+  DESIGN_COMMUNICATION
+  LESSONS_CONSULTING
+  OTHER
+}
+
+enum ServiceMode {
+  IN_PERSON
+  REMOTE
+}
+
+model User {
+  id               String          @id @default(uuid()) @db.Uuid
+  fullName         String          @map("full_name") @db.Text
+  email            String          @db.VarChar(320)
+  emailNormalized String          @unique @map("email_normalized") @db.VarChar(320)
+  passwordHash     String          @map("password_hash") @db.Text
+  role             UserRole
+  emailVerifiedAt  DateTime?       @map("email_verified_at") @db.Timestamptz(3)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  clientProfile    ClientProfile?
+  providerProfile  ProviderProfile?
+
+  @@index([role, createdAt])
+  @@map("users")
+}
+
+model ClientProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  phone     String?  @db.VarChar(32)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("client_profiles")
+}
+
+model ProviderProfile {
+  id                  String            @id @default(uuid()) @db.Uuid
+  userId              String            @unique @map("user_id") @db.Uuid
+  professionalName    String            @map("professional_name") @db.Text
+  servicesDescription String            @map("services_description") @db.Text
+  phone               String?           @db.VarChar(32)
+  city                String?           @db.Text
+  state               String?           @db.Text
+  serviceCategories   ServiceCategory[] @default([]) @map("service_categories")
+  serviceModes        ServiceMode[]     @default([]) @map("service_modes")
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user                User              @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([city, state])
+  @@map("provider_profiles")
+}
