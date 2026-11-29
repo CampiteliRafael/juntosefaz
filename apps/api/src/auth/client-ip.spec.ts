@@ -28,39 +28,42 @@ describe('resolveClientIp', () => {
   it(
     'walks the X-Forwarded-For chain right to left through trusted proxies',
     () => {
-    expect(
-      resolveClientIp(
-        '10.0.0.5',
-        { xForwardedFor: '203.0.113.10, 10.0.0.2' },
-        ['10.0.0.0/8'],
-      ),
-    ).toBe('203.0.113.10');
+      expect(
+        resolveClientIp(
+          '10.0.0.5',
+          { xForwardedFor: '203.0.113.10, 10.0.0.2' },
+          ['10.0.0.0/8'],
+        ),
+      ).toBe('203.0.113.10');
     },
   );
 
   it(
     'stops at the first untrusted address and ignores spoofed entries to its left',
     () => {
-    expect(
-      resolveClientIp(
-        '10.0.0.5',
-        { xForwardedFor: '192.0.2.200, 198.51.100.7, 10.0.0.2' },
-        ['10.0.0.0/8'],
-      ),
-    ).toBe('198.51.100.7');
+      expect(
+        resolveClientIp(
+          '10.0.0.5',
+          { xForwardedFor: '192.0.2.200, 198.51.100.7, 10.0.0.2' },
+          ['10.0.0.0/8'],
+        ),
+      ).toBe('198.51.100.7');
     },
   );
 
   it(
     'supports the standardized Forwarded header with bracketed IPv6 and port',
     () => {
-    expect(
-      resolveClientIp(
-        '2001:db8:ffff::2',
-        { forwarded: 'for="[2001:db8::10]:4711", for="[2001:db8:ffff::1]"' },
-        ['2001:db8:ffff::/48'],
-      ),
-    ).toBe('2001:db8::10');
+      expect(
+        resolveClientIp(
+          '2001:db8:ffff::2',
+          {
+            forwarded:
+              'for="[2001:db8::10]:4711", for="[2001:db8:ffff::1]"',
+          },
+          ['2001:db8:ffff::/48'],
+        ),
+      ).toBe('2001:db8::10');
     },
   );
 
