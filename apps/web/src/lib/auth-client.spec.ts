@@ -9,54 +9,55 @@ describe('authentication API client', () => {
   it(
     'obtains CSRF before login and sends credentials with the token header',
     async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ csrfToken: 'csrf-value' }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            user: {
-              id: 'user-id',
-              fullName: 'Client',
-              email: 'client@example.test',
-              emailVerifiedAt: null,
-              role: 'CLIENT',
-            },
-          }),
-          {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ csrfToken: 'csrf-value' }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      );
-    vi.stubGlobal('fetch', fetchMock);
+          }),
+        )
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              user: {
+                id: 'user-id',
+                fullName: 'Client',
+                email: 'client@example.test',
+                emailVerifiedAt: null,
+                role: 'CLIENT',
+              },
+            }),
+            {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            },
+          ),
+        );
+      vi.stubGlobal('fetch', fetchMock);
 
-    const result = await login({
-      email: 'client@example.test',
-      password: 'synthetic-password',
-    });
+      const result = await login({
+        email: 'client@example.test',
+        password: 'synthetic-password',
+      });
 
-    expect(result.user.emailVerifiedAt).toBeNull();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
-      method: 'GET',
-      credentials: 'include',
-      cache: 'no-store',
-    });
-    expect(fetchMock.mock.calls[1]?.[1]).toMatchObject({
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-Token': 'csrf-value',
-      },
-    });
-  });
+      expect(result.user.emailVerifiedAt).toBeNull();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      expect(fetchMock.mock.calls[1]?.[1]).toMatchObject({
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': 'csrf-value',
+        },
+      });
+    },
+  );
 
   it('returns null when there is no authenticated session', async () => {
     vi.stubGlobal(
