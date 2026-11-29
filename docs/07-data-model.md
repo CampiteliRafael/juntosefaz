@@ -28,6 +28,8 @@ Os registros de sessão serão persistidos no PostgreSQL. A modelagem física de
 |---|---|
 | User | Identidade, credenciais protegidas, estado da conta e papel |
 | Session | Sessão autenticada do usuário, identificador protegido, validade e encerramento |
+| AuthAttemptState | Estado agregado de falhas, nível progressivo, janela e penalidade por chave derivada de conta ou IP |
+| SecurityAlert | Alerta de segurança por limiares de tentativas negadas, com escopo e prioridade |
 | ClientProfile | Informações específicas do cliente |
 | ProviderProfile | Informações específicas do prestador e disponibilidade |
 | ServiceRequest | Solicitação publicada pelo cliente |
@@ -61,7 +63,28 @@ erDiagram
 
 O diagrama é conceitual e não substitui as regras de cardinalidade e integridade que serão definidas nas migrações.
 
-## 5. Pagamentos
+## 5. Controle de tentativas de autenticação
+
+A política progressiva aprovada no ADR-0013 requer persistência no PostgreSQL do estado de contagem por chave de conta e por IP, de forma independente. A modelagem física ainda será definida na implementação; não há migration nem tabela implementada nesta etapa.
+
+Campos conceituais a avaliar para AuthAttemptState:
+- Identificador interno e tipo da chave (ACCOUNT ou IP).
+- Identificador derivado protegido (HMAC ou mecanismo equivalente), nunca e-mail ou IP bruto como chave persistida sem proteção.
+- Início/fim da janela de contagem e contador do ciclo atual.
+- Nível atual da progressão.
+- Instante da última falha e instante final da penalidade ativa.
+- Datas de criação e atualização.
+
+Restrições conceituais:
+- Unicidade por tipo de chave e identificador derivado.
+- Atualização atômica/transacional para suportar tentativas concorrentes.
+- Reinício do nível após 24 horas sem falhas; login bem-sucedido não zera a progressão.
+- A expiração da penalidade não apaga o nível; a limpeza de registros inativos depende de política de retenção a definir.
+- Não armazenar senhas, cookies, tokens de sessão ou valores brutos de identificadores em logs.
+
+Os alertas de segurança permanecem uma responsabilidade distinta e poderão exigir entidade/estrutura própria para prioridade, chave de agregação, janela e estado de tratamento. A estrutura física deverá evitar duplicar ou confundir alertas com penalidades.
+
+## 6. Pagamentos
 
 Uma contratação possui duas etapas independentes:
 - `INITIAL`: metade inicial do valor.
@@ -90,7 +113,7 @@ Campos conceituais de PaymentAttempt:
 
 Não armazenar token Bearer, dados completos de cartão, código de segurança ou segredos em payloads persistidos.
 
-## 6. Integridade e consistência
+## 7. Integridade e consistência
 
 - Uma contratação não pode ter mais de um pagamento ativo por etapa, conforme política de tentativas definida.
 - A soma das etapas deve corresponder exatamente ao valor contratado.
@@ -100,15 +123,17 @@ Não armazenar token Bearer, dados completos de cartão, código de segurança o
 - Exclusões devem respeitar dependências, auditoria e políticas de retenção.
 - A API Staging não é fonte de persistência: o histórico pertence ao banco local.
 
-## 7. Índices e restrições a avaliar
+## 8. Índices e restrições a avaliar
 
 Na implementação, avaliar:
 - Índices para chaves estrangeiras e consultas frequentes.
 - Unicidade de referências internas e chaves de idempotência.
 - Restrições para valores positivos e enums válidos.
 - Índices compostos para listagens por proprietário, estado e data.
+- Índices únicos por tipo de chave e identificador HMAC para estado de autenticação.
+- Índices por instante final de penalidade/última falha para avaliação e limpeza de estados expirados.
 - Transações para aceite de proposta, criação de contratação e alterações financeiras.
 
-## 8. Evolução
+## 9. Evolução
 
 Atualizar este documento quando houver alteração de entidade, relacionamento, restrição, estado ou política de retenção. Toda alteração estrutural deve possuir migração e testes correspondentes.
