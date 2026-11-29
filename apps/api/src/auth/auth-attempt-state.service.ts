@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../generated/prisma/client.js';
-import { AuthIdentifierLookupCandidates } from './auth-identifier.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import type { AuthIdentifierLookupCandidates } from './auth-identifier.service.js';
 import {
-  AuthAttemptLockIdentifier,
   AuthAttemptTransactionService,
+
 } from './auth-attempt-transaction.service.js';
+import type { AuthAttemptLockIdentifier } from './auth-attempt-transaction.service.js';
 
 export interface AuthAttemptIdentity {
   identifierType: 'ACCOUNT' | 'IP';
