@@ -6,7 +6,9 @@ afterEach(() => {
 });
 
 describe('authentication API client', () => {
-  it('obtains CSRF before login and sends credentials with the token header', async () => {
+  it(
+    'obtains CSRF before login and sends credentials with the token header',
+    async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
