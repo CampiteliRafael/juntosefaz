@@ -1,0 +1,134 @@
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Pool, type PoolClient } from 'pg';
+
+const ACTIVE_LOCKS = [
+  2026112901001n,
+  2026112901002n,
+  2026112901003n,
+  2026112901004n,
+] as const;
+const QUEUE_LOCKS = [
+  2026112902001n,
+  2026112902002n,
+  2026112902003n,
+  2026112902004n,
+  2026112902005n,
+  2026112902006n,
+  2026112902007n,
+  2026112902008n,
+] as const;
+const MAX_WAIT_MS = 2_000;
+const POLL_INTERVAL_MS = 25;
+const MAX_CONNECTIONS = ACTIVE_LOCKS.length + QUEUE_LOCKS.length;
+
+export class Argon2AdmissionUnavailableError extends Error {
+  constructor() {
+    super('Authentication is temporarily unavailable.');
+    this.name = 'Argon2AdmissionUnavailableError';
+  }
+}
+
+@Injectable()
+export class Argon2AdmissionService implements OnModuleDestroy {
+  private readonly pool: Pool;
+  private pendingConnections = 0;
+
+  constructor(pool?: Pool) {
+    const connectionString = process.env.DATABASE_URL;
+    if (!pool && !connectionString) {
+      throw new Error('DATABASE_URL is required for Argon2 admission.');
+    }
+    this.pool =
+      pool ??
+      new Pool({
+        connectionString,
+        max: MAX_CONNECTIONS,
+        connectionTimeoutMillis: MAX_WAIT_MS,
+      });
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    await this.pool.end();
+  }
+
+  async run<T>(operation: () => Promise<T>): Promise<T> {
+    const client = await this.acquireClient();
+    let activeLock: bigint | undefined;
+    let queueLock: bigint | undefined;
+    let discardClient = false;
+
+    try {
+      activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS);
+      if (activeLock === undefined) {
+        queueLock = await this.tryAnyLock(client, QUEUE_LOCKS);
+        if (queueLock === undefined) {
+          throw new Argon2AdmissionUnavailableError();
+        }
+
+        const deadline = Date.now() + MAX_WAIT_MS;
+        while (Date.now() < deadline) {
+          await new Promise((resolve) =>
+            setTimeout(resolve, POLL_INTERVAL_MS),
+          );
+          activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS);
+          if (activeLock !== undefined) break;
+        }
+
+        if (activeLock === undefined) {
+          throw new Argon2AdmissionUnavailableError();
+        }
+
+        await this.unlock(client, queueLock);
+        queueLock = undefined;
+      }
+
+      return await operation();
+    } catch (error) {
+      if (error instanceof Argon2AdmissionUnavailableError) throw error;
+      if (client.connection?.stream?.destroyed) discardClient = true;
+      throw new Argon2AdmissionUnavailableError();
+    } finally {
+      try {
+        if (queueLock !== undefined) await this.unlock(client, queueLock);
+        if (activeLock !== undefined) await this.unlock(client, activeLock);
+      } catch {
+        discardClient = true;
+      }
+      client.release(discardClient);
+    }
+  }
+
+  private async acquireClient(): Promise<PoolClient> {
+    if (this.pendingConnections >= MAX_CONNECTIONS) {
+      throw new Argon2AdmissionUnavailableError();
+    }
+    this.pendingConnections += 1;
+    try {
+      return await this.pool.connect();
+    } catch {
+      throw new Argon2AdmissionUnavailableError();
+    } finally {
+      this.pendingConnections -= 1;
+    }
+  }
+
+  private async tryAnyLock(
+    client: PoolClient,
+    keys: readonly bigint[],
+  ): Promise<bigint | undefined> {
+    for (const key of keys) {
+      const result = await client.query<{ locked: boolean }>(
+        'SELECT pg_try_advisory_lock($1::bigint) AS locked',
+        [key.toString()],
+      );
+      if (result.rows[0]?.locked) return key;
+    }
+    return undefined;
+  }
+
+  private async unlock(client: PoolClient, key: bigint): Promise<void> {
+    await client.query('SELECT pg_advisory_unlock($1::bigint)', [
+      key.toString(),
+    ]);
+  }
+}
