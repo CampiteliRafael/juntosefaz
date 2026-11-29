@@ -33,8 +33,18 @@ describe.skipIf(!testDatabaseUrl)('Database health integration', () => {
     const developmentDatabase = new URL(developmentDatabaseUrl);
     const testDatabase = new URL(testDatabaseUrl);
 
+    const localHosts = new Set(['localhost', '127.0.0.1', '::1']);
+    const sameHost =
+      developmentDatabase.hostname === testDatabase.hostname ||
+      (localHosts.has(developmentDatabase.hostname) &&
+        localHosts.has(testDatabase.hostname));
+    const samePort =
+      (developmentDatabase.port || '5432') ===
+      (testDatabase.port || '5432');
+
     if (
-      developmentDatabase.host === testDatabase.host &&
+      sameHost &&
+      samePort &&
       developmentDatabase.pathname === testDatabase.pathname
     ) {
       throw new Error(
@@ -48,8 +58,13 @@ describe.skipIf(!testDatabaseUrl)('Database health integration', () => {
     app.setGlobalPrefix('api/v1');
     await app.listen(0, '127.0.0.1');
 
-    const address = app.getHttpServer().address() as AddressInfo;
-    baseUrl = `http://127.0.0.1:${address.port}`;
+    const address = app.getHttpServer().address();
+
+    if (!address || typeof address === 'string') {
+      throw new Error('Could not determine the integration server address.');
+    }
+
+    baseUrl = `http://127.0.0.1:${(address as AddressInfo).port}`;
   }, 20_000);
 
   afterAll(async () => {
