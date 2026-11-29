@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { config as loadEnv } from 'dotenv';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +7,11 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthAttemptTransactionService } from './auth-attempt-transaction.service.js';
 import { AuthAttemptStateService } from './auth-attempt-state.service.js';
 import { SessionService } from './session.service.js';
+import { Argon2AdmissionService } from './argon2-admission.service.js';
+import { AuthIdentifierService } from './auth-identifier.service.js';
+import { AuthService } from './auth.service.js';
+import { PasswordHasherService } from './password-hasher.service.js';
+import { ProgressiveLoginDelayService } from './progressive-login-delay.service.js';
 import 'reflect-metadata';
 
 const envPath = resolve(
@@ -25,6 +30,11 @@ describe.skipIf(!testDatabaseUrl)(
     let prisma: PrismaService | undefined;
     let attemptStateService: AuthAttemptStateService | undefined;
     let sessionService: SessionService | undefined;
+    let admission: Argon2AdmissionService | undefined;
+    let passwordHasher: PasswordHasherService | undefined;
+    let authService: AuthService | undefined;
+    let authIdentifiers: AuthIdentifierService | undefined;
+    const originalHmacEnvironment: Record<string, string | undefined> = {};
     let originalDatabaseUrl: string | undefined;
     let userId: string | undefined;
     const stateIds: string[] = [];
@@ -69,6 +79,32 @@ describe.skipIf(!testDatabaseUrl)(
       );
       sessionService = new SessionService(prisma);
 
+      for (const key of [
+        'AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION',
+        'AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64',
+        'AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION',
+        'AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64',
+      ]) {
+        originalHmacEnvironment[key] = process.env[key];
+      }
+      process.env.AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION = 'integration-v1';
+      process.env.AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64 =
+        randomBytes(32).toString('base64');
+      delete process.env.AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION;
+      delete process.env.AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64;
+
+      admission = new Argon2AdmissionService();
+      passwordHasher = new PasswordHasherService(admission);
+      authIdentifiers = new AuthIdentifierService();
+      authService = new AuthService(
+        prisma,
+        passwordHasher,
+        authIdentifiers,
+        attemptStateService,
+        sessionService,
+        new ProgressiveLoginDelayService(),
+      );
+
       const user = await prisma.user.create({
         data: {
           fullName: 'Authentication Persistence Integration',
@@ -111,7 +147,13 @@ describe.skipIf(!testDatabaseUrl)(
           await prisma.user.delete({ where: { id: userId } });
         }
 
+        await admission?.onModuleDestroy();
         await prisma.$disconnect();
+      }
+
+      for (const [key, value] of Object.entries(originalHmacEnvironment)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
       }
 
       if (originalDatabaseUrl) {
@@ -119,6 +161,77 @@ describe.skipIf(!testDatabaseUrl)(
       } else {
         delete process.env.DATABASE_URL;
       }
+    });
+
+
+    it('authenticates an unverified user and persists successful and invalid attempts', async () => {
+      if (
+        !prisma ||
+        !userId ||
+        !authService ||
+        !authIdentifiers ||
+        !passwordHasher
+      ) {
+        throw new Error('Integration setup did not run.');
+      }
+
+      const password = 'integration-login-password';
+      const passwordHash = await passwordHasher.hash(password);
+      await prisma.user.update({
+        where: { id: userId },
+        data: { passwordHash },
+      });
+
+      const result = await authService.login(
+        { email: `${testPrefix}@example.test`, password },
+        '203.0.113.77',
+      );
+      sessionIds.push(result.session.sessionId);
+      expect(result.user.emailVerifiedAt).toBeNull();
+      expect(result.user.id).toBe(userId);
+
+      const identities = [
+        authIdentifiers.deriveForLookup(
+          `${testPrefix}@example.test`,
+          'ACCOUNT',
+        ),
+        authIdentifiers.deriveForLookup('203.0.113.77', 'IP'),
+      ];
+      const digests = identities.map((identity) => identity.active.digest);
+      const states = await prisma.authAttemptState.findMany({
+        where: { identifierDigest: { in: digests } },
+      });
+      stateIds.push(...states.map((state) => state.id));
+      expect(states).toHaveLength(2);
+
+      const firstEvents = await prisma.authAttemptEvent.findMany({
+        where: { stateId: { in: states.map((state) => state.id) } },
+      });
+      eventIds.push(...firstEvents.map((event) => event.id));
+      expect(firstEvents).toHaveLength(2);
+      expect(firstEvents.every((event) => event.outcome === 'SUCCESS')).toBe(true);
+      expect(states.every((state) => state.progressionLevel === 0)).toBe(true);
+
+      await expect(
+        authService.login(
+          { email: `${testPrefix}@example.test`, password: 'wrong-password' },
+          '203.0.113.77',
+        ),
+      ).rejects.toMatchObject({ status: 401 });
+
+      const allEvents = await prisma.authAttemptEvent.findMany({
+        where: { stateId: { in: states.map((state) => state.id) } },
+      });
+      eventIds.push(...allEvents.map((event) => event.id));
+      expect(allEvents.filter((event) => event.outcome === 'SUCCESS')).toHaveLength(2);
+      expect(
+        allEvents.filter((event) => event.outcome === 'INVALID_CREDENTIALS'),
+      ).toHaveLength(2);
+      const refreshedStates = await prisma.authAttemptState.findMany({
+        where: { id: { in: states.map((state) => state.id) } },
+      });
+      expect(refreshedStates.every((state) => state.progressionLevel === 0)).toBe(true);
+      expect(refreshedStates.every((state) => state.lastFailureAt !== null)).toBe(true);
     });
 
     it('persists a session with hashed cookie and CSRF tokens', async () => {
