@@ -53,4 +53,4 @@ Esses assuntos permanecem sujeitos às decisões e requisitos próprios, sem alt
 
 Revisar se recomendações de segurança reconhecidas mudarem, se a biblioteca escolhida deixar de ser mantida ou se medições demonstrarem que os parâmetros adotados são inadequados.
 
-A decisão de biblioteca e os parâmetros baseline foram aprovados em 2026-11-29. O serviço inicial foi iniciado na TASK-009, mas ainda depende da atualização do lockfile, instalação no runtime oficial e execução dos testes antes de ser considerado validado.
+A decisão de biblioteca e os parâmetros baseline foram aprovados em 2026-11-29. O serviço foi implementado na TASK-009 e validado na CI #121 da main, incluindo instalação frozen, testes unitários e build. A medição do custo operacional e os controles de admissão/concorrência permanecem pendentes para o fluxo de login.

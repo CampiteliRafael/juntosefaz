@@ -132,7 +132,7 @@ Links de PR, relatório ou referência da execução.
 ## Features em andamento
 
 - [FEAT-003 — Autenticação, sessão e proteção contra abuso](./FEAT-003-authentication-and-progressive-throttling.md) — IN_PROGRESS.
-  - [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — IN_REVIEW.
+  - [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE.
 
 - [FEAT-001 — Esqueleto inicial da aplicação](./FEAT-001-initial-application-skeleton.md) — DONE.
 - [FEAT-002 — Fundação da persistência](./FEAT-002-persistence-foundation.md) — IN_PROGRESS.

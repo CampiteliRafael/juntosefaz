@@ -234,6 +234,6 @@ As credenciais `ci/ci` são valores locais e temporários do container efêmero 
 
 ## Evidência de validação — TASK-009 Argon2id
 
-- CI #116: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277385754), commit `d96be4af6b011423eb4ab2dc5782154498186739`, conclusão `success`.
+- CI #121: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277832280), commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`, conclusão `success`.
 - Instalação frozen com pnpm 12.18.0, instalação do módulo nativo Argon2, geração do Prisma Client, formatação, lint, typecheck, testes e build aprovados.
 - A suíte registrou 5 arquivos e 15 testes aprovados, incluindo 9 testes do `PasswordHasherService`.

@@ -1,7 +1,7 @@
 # TASK-009 — Serviço de hash de senhas Argon2id
 
 - **Feature:** FEAT-003 — Autenticação, sessão e proteção contra abuso
-- **Estado:** IN_REVIEW
+- **Estado:** DONE
 - **Data:** 2026-11-29
 - **Requisitos relacionados:** hash de senha exclusivamente no backend; ADR-0012
 - **Dependências:** pacote `argon2@0.44.0`; Node.js 26.13.1; pnpm 12.18.0
@@ -39,7 +39,7 @@ A implementação foi realizada primeiro no ZIP. A validação local completa n�
 
 | Cenário | Tipo | Resultado atual | Evidência |
 |---|---|---|---|
-| Hash Argon2id com parâmetros aprovados | Unitário | APROVADO | CI #116; 9 testes específicos passaram |
+| Hash Argon2id com parâmetros aprovados | Unitário | APROVADO | CI #121 (main); 9 testes específicos passaram |
 | Verificação de senha correta/incorreta | Unitário | APROVADO | CI #116; suíte completa aprovada |
 | Salt aleatório por hash | Unitário | APROVADO | CI #116; teste específico passou |
 | needsRehash para parâmetros antigos/variante diferente | Unitário | APROVADO | CI #116; testes específicos passaram |
@@ -60,15 +60,17 @@ A implementação foi realizada primeiro no ZIP. A validação local completa n�
 
 - Commit-base remoto confirmado: `9a07e59f7352d18d980ac6e87611b29723abe199`.
 - CI baseline #110: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46272425076), conclusão `success`. Os passos Install dependencies (frozen), Generate Prisma Client, Check formatting, Lint, Typecheck, Test e Build passaram no HEAD anterior à inclusão da TASK-009. Portanto, essa execução valida a baseline do repositório, não esta Task.
-- CI específica #116: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277385754), commit `d96be4af6b011423eb4ab2dc5782154498186739`, conclusão `success`. Instalação frozen, build nativo do argon2, Prisma Client, formatação, lint, typecheck, testes e build passaram.
+- CI específica #116 da PR: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277385754), commit `d96be4af6b011423eb4ab2dc5782154498186739`, conclusão `success`.
+- PR #6 integrada por squash. Commit publicado na main: `874ccb2d4c45e0317fb11a67524d4d998966d3b7`.
+- CI #121 da main: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277832280), conclusão `success`. Instalação frozen, build nativo do argon2, Prisma Client, formatação, lint, typecheck, testes e build passaram.
 - Commit de atualização documental para a revisão: `bf49948bda34ada7f10e6bbb035d636b098c836a`.
 - A CI usa Node.js 26.13.1, pnpm 12.18.0 e PostgreSQL 17 no runner Ubuntu; será a fonte de validação remota para este fluxo.
 
 ## Próximos passos
 
-1. Concluir a revisão da PR #6 e integrar o commit validado na `main`.
-2. Atualizar o ZIP e registrar o SHA publicado.
-3. Manter FEAT-003 em andamento; outras Tasks de autenticação ainda não foram implementadas.
+1. TASK-009 concluída e integrada.
+2. Manter o ZIP atualizado como pacote de continuidade.
+3. Continuar FEAT-003 por Tasks seguintes, respeitando decisões ainda pendentes e aprovações necessárias.
 
 
 ## Ajuste de instalação identificado na CI

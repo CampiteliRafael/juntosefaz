@@ -135,6 +135,20 @@ Quando o responsável pelo projeto solicitar que a implementação seja conduzid
 
 **Regra de promoção:** o ZIP é a área de implementação e validação inicial; o GitHub é atualizado somente com o conteúdo que passou pelas verificações aplicáveis. Nunca editar o remoto primeiro e tentar reproduzir as alterações no ZIP depois. A autorização para publicar não dispensa aprovação específica de mudanças em regras de negócio, decisões arquiteturais ou operações de deploy.
 
+### 4.5.1. Validação remota pela CI quando a validação local estiver bloqueada
+
+A indisponibilidade de runtime, gerenciador de pacotes, registry, Docker ou serviços locais não deve interromper automaticamente a implementação. Execute primeiro todas as verificações independentes que o ambiente permitir e registre as demais como `BLOQUEADO`, com causa e impacto. Quando a validação local oficial não puder ser realizada, a CI remota poderá ser usada como alternativa controlada, respeitando estas regras:
+
+1. **Branch de validação:** preparar o diff no ZIP e publicá-lo em branch/PR, sem promover diretamente à `main` antes da aprovação da CI específica.
+2. **Ambiente oficial:** a execução deve usar as versões declaradas no projeto, os serviços e os scripts reais do workflow. Não alterar versões, remover verificações, substituir testes reais por mocks ou enfraquecer critérios para obter aprovação.
+3. **Lockfile:** se não for possível gerar o lockfile localmente, usar o runner Linux da CI com a versão oficial do pnpm. O lockfile gerado deve ser incorporado ao diff; em seguida, restaurar o workflow oficial e executar novamente a CI com instalação frozen no commit final. Não fabricar entradas de lockfile.
+4. **Commit exato:** a aprovação deve estar vinculada ao commit que contém código, testes, lockfile e documentação finais. CI de um commit-base, execução cancelada, pendente, sem jobs ou anterior às alterações não valida a entrega.
+5. **Cobertura real:** a CI só aprova as categorias que efetivamente executa. Se integração, E2E, Docker/Compose, benchmark ou smoke tests não fizerem parte do workflow, mantê-los como `BLOQUEADO` ou `N/A`, com justificativa; não inferir aprovação.
+6. **Pós-merge:** após a CI da PR passar, integrar conforme a autorização vigente, confirmar branch/SHA/arquivos e acompanhar também a CI da `main`. Corrigir qualquer divergência no ZIP e repetir o ciclo.
+7. **Aprovação externa:** se o GitHub exigir aprovação manual para executar workflows, solicitar essa ação ao responsável. Não contornar políticas de aprovação ou permissões.
+
+A CI remota pode substituir a validação local somente para os testes e verificações que executou com sucesso. O registro da entrega deve preservar a distinção entre validações locais aprovadas, validações remotas aprovadas e verificações locais bloqueadas.
+
 ## 5. Documentação junto com o código
 
 Toda alteração relevante deve incluir uma revisão da documentação correspondente.
