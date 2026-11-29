@@ -73,7 +73,11 @@ describe('AccountAdminController', () => {
   it('rejects malformed target identifiers', async () => {
     const { controller, sessions, accountStatus, request } = createController();
     await expect(
-      controller.block('not-a-uuid', { reason: 'Confirmed abuse report' }, request as never),
+      controller.block(
+        'not-a-uuid',
+        { reason: 'Confirmed abuse report' },
+        request as never,
+      ),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(sessions.validateAndTouch).not.toHaveBeenCalled();
     expect(accountStatus.block).not.toHaveBeenCalled();
