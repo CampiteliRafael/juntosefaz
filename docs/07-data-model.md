@@ -22,7 +22,7 @@
 
 ## 3. Entidades conceituais
 
-As sessões e os controles de autenticação persistem no PostgreSQL. Os identificadores apresentados ao cliente e os valores originais de e-mail/IP não são armazenados; os detalhes físicos estão descritos nas seções 3.3 a 3.5.
+As sessões e os controles de autenticação persistem no PostgreSQL. Os identificadores apresentados ao cliente e os valores originais de e-mail/IP não são armazenados; os detalhes físicos estão descritos nas seções 3.3 a 3.6.
 
 | Entidade | Responsabilidade |
 |---|---|
@@ -42,7 +42,7 @@ As sessões e os controles de autenticação persistem no PostgreSQL. Os identif
 | OccurrenceMessage | Mensagem vinculada à ocorrência |
 | Notification | Notificação interna e seu ciclo de leitura/expiração/exclusão |
 | AuditEvent | Registro genérico de ação relevante e ator responsável |
-| AccountAdminAudit | Auditoria imutável de bloqueio/desbloqueio administrativo, justificativa e responsáveis |
+| AccountAdminAudit | Registro de auditoria de bloqueio/desbloqueio administrativo, justificativa e responsáveis |
 
 ### 3.1. Modelo físico inicial de contas e perfis (TASK-010)
 
@@ -124,6 +124,7 @@ O alerta mantém um snapshot HMAC para consulta administrativa e retenção de 1
 ```mermaid
 erDiagram
   USER ||--o{ SESSION : owns
+  USER ||--o{ ACCOUNT_ADMIN_AUDIT : actor_or_target
   AUTH_ATTEMPT_STATE o|--o{ AUTH_ATTEMPT_EVENT : records
   USER ||--o| CLIENT_PROFILE : has
   USER ||--o| PROVIDER_PROFILE : has
