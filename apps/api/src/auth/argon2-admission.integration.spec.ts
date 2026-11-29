@@ -48,9 +48,7 @@ describe.skipIf(!testDatabaseUrl)(
 
     beforeAll(async () => {
       if (!testDatabaseUrl || !developmentDatabaseUrl) {
-        throw new Error(
-          'DATABASE_URL and DATABASE_URL_TEST are required.',
-        );
+        throw new Error('DATABASE_URL and DATABASE_URL_TEST are required.');
       }
 
       const developmentDatabase = new URL(developmentDatabaseUrl);
@@ -68,9 +66,7 @@ describe.skipIf(!testDatabaseUrl)(
         samePort &&
         developmentDatabase.pathname === testDatabase.pathname
       ) {
-        throw new Error(
-          'DATABASE_URL_TEST must use a separate database.',
-        );
+        throw new Error('DATABASE_URL_TEST must use a separate database.');
       }
 
       probe = new Pool({
@@ -83,7 +79,8 @@ describe.skipIf(!testDatabaseUrl)(
       // instances sharing only PostgreSQL as their coordination mechanism.
       services = Array.from(
         { length: 4 },
-        () => new Argon2AdmissionService(
+        () =>
+          new Argon2AdmissionService(
             new Pool({
               connectionString: testDatabaseUrl,
               max: 12,
@@ -150,88 +147,80 @@ describe.skipIf(!testDatabaseUrl)(
       );
     }
 
-    it(
-      'enforces global active and queue slots across independent instances',
-      async () => {
-        if (services.length !== 4) {
-          throw new Error('Integration setup did not create four instances.');
-        }
+    it('enforces global active and queue slots across independent instances', async () => {
+      if (services.length !== 4) {
+        throw new Error('Integration setup did not create four instances.');
+      }
 
-        let activeOperations = 0;
-        let maximumActiveOperations = 0;
-        let releaseOperations!: () => void;
-        const holdOperations = new Promise<void>((resolve) => {
-          releaseOperations = resolve;
-        });
+      let activeOperations = 0;
+      let maximumActiveOperations = 0;
+      let releaseOperations!: () => void;
+      const holdOperations = new Promise<void>((resolve) => {
+        releaseOperations = resolve;
+      });
 
-        const pending = Array.from({ length: 12 }, (_, index) =>
-          services[index % 3].run(async () => {
-            activeOperations += 1;
-            maximumActiveOperations = Math.max(
-              maximumActiveOperations,
-              activeOperations,
-            );
+      const pending = Array.from({ length: 12 }, (_, index) =>
+        services[index % 3].run(async () => {
+          activeOperations += 1;
+          maximumActiveOperations = Math.max(
+            maximumActiveOperations,
+            activeOperations,
+          );
 
-            await holdOperations;
-            activeOperations -= 1;
-            return index;
-          }),
-        );
+          await holdOperations;
+          activeOperations -= 1;
+          return index;
+        }),
+      );
 
-        try {
-          const counts = await waitForSlotCounts(4, 8);
+      try {
+        const counts = await waitForSlotCounts(4, 8);
 
-          expect(counts).toEqual({ active: 4, queued: 8 });
-          expect(activeOperations).toBe(4);
-          expect(maximumActiveOperations).toBe(4);
+        expect(counts).toEqual({ active: 4, queued: 8 });
+        expect(activeOperations).toBe(4);
+        expect(maximumActiveOperations).toBe(4);
 
-          await expect(
-            services[3].run(async () => 'must-not-run'),
-          ).rejects.toBeInstanceOf(Argon2AdmissionUnavailableError);
-        } finally {
-          releaseOperations();
-          await Promise.allSettled(pending);
-        }
+        await expect(
+          services[3].run(async () => 'must-not-run'),
+        ).rejects.toBeInstanceOf(Argon2AdmissionUnavailableError);
+      } finally {
+        releaseOperations();
+        await Promise.allSettled(pending);
+      }
 
-        await expect(Promise.all(pending)).resolves.toHaveLength(12);
-        expect(activeOperations).toBe(0);
-        expect(maximumActiveOperations).toBeLessThanOrEqual(4);
-      },
-      20_000,
-    );
+      await expect(Promise.all(pending)).resolves.toHaveLength(12);
+      expect(activeOperations).toBe(0);
+      expect(maximumActiveOperations).toBeLessThanOrEqual(4);
+    }, 20_000);
 
-    it(
-      'rejects a queued request when the two-second admission deadline expires',
-      async () => {
-        let releaseOperations!: () => void;
-        const holdOperations = new Promise<void>((resolve) => {
-          releaseOperations = resolve;
-        });
+    it('rejects a queued request when the two-second admission deadline expires', async () => {
+      let releaseOperations!: () => void;
+      const holdOperations = new Promise<void>((resolve) => {
+        releaseOperations = resolve;
+      });
 
-        const active = Array.from({ length: 4 }, () =>
-          services[0].run(async () => {
-            await holdOperations;
-          }),
-        );
+      const active = Array.from({ length: 4 }, () =>
+        services[0].run(async () => {
+          await holdOperations;
+        }),
+      );
 
-        try {
-          const counts = await waitForSlotCounts(4, 0);
-          expect(counts).toEqual({ active: 4, queued: 0 });
+      try {
+        const counts = await waitForSlotCounts(4, 0);
+        expect(counts).toEqual({ active: 4, queued: 0 });
 
-          const startedAt = Date.now();
-          await expect(
-            services[1].run(async () => 'must-not-run'),
-          ).rejects.toBeInstanceOf(Argon2AdmissionUnavailableError);
-          const elapsedMs = Date.now() - startedAt;
+        const startedAt = Date.now();
+        await expect(
+          services[1].run(async () => 'must-not-run'),
+        ).rejects.toBeInstanceOf(Argon2AdmissionUnavailableError);
+        const elapsedMs = Date.now() - startedAt;
 
-          expect(elapsedMs).toBeGreaterThanOrEqual(1_900);
-          expect(elapsedMs).toBeLessThan(3_000);
-        } finally {
-          releaseOperations();
-          await Promise.allSettled(active);
-        }
-      },
-      15_000,
-    );
+        expect(elapsedMs).toBeGreaterThanOrEqual(1_900);
+        expect(elapsedMs).toBeLessThan(3_000);
+      } finally {
+        releaseOperations();
+        await Promise.allSettled(active);
+      }
+    }, 15_000);
   },
 );
