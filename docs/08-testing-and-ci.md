@@ -285,3 +285,17 @@ A integração da TASK-010 também passou na CI #131 da `main`: https://github.c
 
 
 A TASK-011 adiciona migração para `EmailVerificationToken` e testes de integração para emissão, substituição, expiração, uso único e concorrência. A validação da migration e da suíte será registrada após a CI remota da PR.
+
+
+### 6.6. Concorrência global da admissão Argon2id (TASK-012)
+
+O teste `apps/api/src/auth/argon2-admission.integration.spec.ts` valida a coordenação por locks consultivos PostgreSQL usando quatro instâncias independentes do serviço, cada uma com pool próprio e compartilhando somente o banco. Os cenários verificam:
+
+- Quatro operações ativas simultaneamente e oito requisições ocupando os slots de espera.
+- Rejeição genérica de uma 13ª requisição quando todos os slots estão ocupados.
+- Limite máximo de quatro operações dentro da seção protegida.
+- Recusa de uma requisição enfileirada quando o prazo de admissão de dois segundos expira.
+
+O teste consulta `pg_locks` para observar os slots reservados, sem criar tabelas auxiliares. Usa exclusivamente `DATABASE_URL_TEST`, exige que ela seja diferente de `DATABASE_URL` e é explicitamente ignorado quando a URL de teste não está configurada. Uma execução ignorada não comprova concorrência PostgreSQL.
+
+Esses testes verificam coordenação entre conexões/pools independentes no PostgreSQL, mas não substituem o teste de carga no runtime oficial nem medem capacidade/latência sob carga de produção. O teste de carga continua obrigatório antes de produção.
