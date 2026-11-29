@@ -77,6 +77,17 @@ A execução local dos testes de health foi realizada: o teste HTTP de integraç
 - [x] Estratégia de testes/CI e troubleshooting SWC documentados em `docs/08-testing-and-ci.md`; decisão registrada em `docs/adr/0015-quality-tooling.md`.
 - [x] Limitações e dependência da TASK-008 registradas.
 
+## Registro da falha de CI e correção aplicada (2026-11-28)
+
+A execução [#46211826767, job 141187063804](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46211826767/job/141187063804) falhou durante o typecheck da API porque o Prisma Client não existia no runner limpo. O ambiente local não reproduzia a falha porque já possuía o artefato gerado.
+
+Correção técnica aplicada diretamente à `main`:
+- O workflow agora executa `pnpm --filter @juntosefaz/api prisma:generate` depois da instalação frozen e antes do typecheck.
+- A etapa fornece uma `DATABASE_URL` PostgreSQL fictícia somente para carregar a configuração Prisma. A geração do cliente não estabelece conexão com o banco.
+- Nenhum schema, modelo, tabela, migration ou regra de negócio foi alterado.
+
+A alteração está registrada no commit do workflow `f483eeb96c36381d32f117a17a97ac34e9127fc2` e na documentação de CI `f61eec151882d33076456a66ca07db21a29f1798`. A validação definitiva depende da nova execução do GitHub Actions; não marcar a pipeline como corrigida até observar o job concluído com sucesso. A integração PostgreSQL real na CI permanece no escopo da TASK-008.
+
 ## Limitações e riscos
 
 - A integração real depende de PostgreSQL local e de um banco dedicado de testes. Não executar testes contra o banco de desenvolvimento ou produção.
