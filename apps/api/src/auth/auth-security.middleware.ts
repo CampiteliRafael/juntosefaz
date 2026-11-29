@@ -35,8 +35,12 @@ export function parseAllowedOrigins(value: string | undefined): string[] {
   return [...new Set(normalized)];
 }
 
-function readCookie(header: string | undefined, name: string): string | null {
-  if (!header) return null;
+function readCookie(
+  rawHeader: string | string[] | undefined,
+  name: string,
+): string | null {
+  if (!rawHeader) return null;
+  const header = Array.isArray(rawHeader) ? rawHeader.join(';') : rawHeader;
   for (const item of header.split(';')) {
     const separator = item.indexOf('=');
     if (separator < 0) continue;
@@ -47,7 +51,10 @@ function readCookie(header: string | undefined, name: string): string | null {
   return null;
 }
 
-function tokensMatch(cookieToken: string | null, headerToken: string | undefined): boolean {
+function tokensMatch(
+  cookieToken: string | null,
+  headerToken: string | undefined,
+): boolean {
   if (!cookieToken || !headerToken) return false;
   const cookieDigest = createHash('sha256').update(cookieToken).digest();
   const headerDigest = createHash('sha256').update(headerToken).digest();
