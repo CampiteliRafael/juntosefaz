@@ -53,5 +53,5 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 
 ## Limitações
 
-O mecanismo ainda não está conectado a um fluxo de login, que não existe nesta branch. A persistência da cadência por conta/IP, o cálculo do maior atraso aplicável e o mapeamento HTTP 503 serão implementados com o fluxo integrado. Nenhum teste foi executado nesta sessão porque não há runtime do workspace disponível.
+O mecanismo ainda não está conectado a um fluxo de login, que não existe nesta branch. A persistência da cadência por conta/IP e o cálculo do maior atraso aplicável serão implementados com o fluxo de login. A saturação já é mapeada para HTTP 503 genérico por `ServiceUnavailableException`. Nenhum teste foi executado nesta sessão porque não há runtime do workspace disponível.
 
