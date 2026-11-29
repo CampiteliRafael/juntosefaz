@@ -21,6 +21,8 @@ export function createClientIpMiddleware(trustedProxyCidrs: string[] = []) {
     _response: ServerResponse,
     next: (error?: Error) => void,
   ): void => {
+    let clientIp: string;
+
     try {
       const remoteAddress = request.socket.remoteAddress;
       if (!remoteAddress) {
@@ -46,14 +48,17 @@ export function createClientIpMiddleware(trustedProxyCidrs: string[] = []) {
           : {}),
       };
 
-      request.clientIp = resolveClientIp(
+      clientIp = resolveClientIp(
         remoteAddress,
         headers,
         trustedProxyCidrs,
       );
-      next();
     } catch {
       next(new BadRequestException('Invalid client address.'));
+      return;
     }
+
+    request.clientIp = clientIp;
+    next();
   };
 }
