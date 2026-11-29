@@ -45,6 +45,7 @@ Esta Feature está apenas planejada. A política progressiva de autenticação f
 
 ## Pendências técnicas e riscos antes da implementação
 
+- Definir efeito operacional eficaz para tentativas inválidas durante penalidade (cadência/resposta), sem bloquear credenciais válidas nem expor o estado da chave.
 - Definir limite de admissão e concorrência do login, compatível com parâmetros Argon2id e a alternativa B.
 - Definir normalização de e-mail e derivação de chaves por HMAC, gestão/rotação do segredo e retenção.
 - Definir tratamento de IPv4/IPv6, prefixos, redes compartilhadas e proxies confiáveis.
