@@ -40,6 +40,11 @@ export function LoginForm() {
             ? 'Seu endereço de e-mail está verificado.'
             : 'A verificação de e-mail está desativada nesta versão. Você pode usar a plataforma normalmente.'}
         </p>
+        {error ? (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        ) : null}
         <button
           className="auth-button auth-button-secondary"
           type="button"
