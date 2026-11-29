@@ -3,7 +3,7 @@
 - **Estado:** IN_PROGRESS
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016
-- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — IN_PROGRESS
+- **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE
 - **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
 
 ## Objetivo e escopo
@@ -27,7 +27,7 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
   - alternativa B: credenciais corretas continuam elegíveis à autenticação durante penalidade automática, desde que não exista restrição independente.
 - Alertas de 5 falhas em 5 minutos e 10 falhas em 15 minutos permanecem separados dos limiares de penalidade.
 - A proposta do ADR-0016 prevê atraso progressivo somente após confirmar senha inválida durante penalidade automática; credenciais válidas não recebem esse atraso. O estado de cadência é independente da progressão de penalidade do ADR-0013 e não altera seu prazo.
-- O ADR-0016 está `Proposed`: valores do atraso, progressão, teto, expiração do estado, limites de admissão/concorrência, capacidade de respostas em espera e comportamento de saturação ainda precisam ser definidos e aprovados antes da implementação.
+- Os parâmetros de atraso e admissão Argon2id foram aprovados em 2026-11-29 e registrados nos ADRs 0013/0016. A ADR-0016 permanece `Proposed` enquanto a capacidade de respostas aguardando atraso e detalhes operacionais continuarem pendentes.
 
 ## Critérios de aceite
 
@@ -50,12 +50,12 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
 
 ## Pendências técnicas e riscos antes da implementação
 
-- Definir e aprovar os valores e a função de progressão do atraso, teto, janela/expiração do estado de cadência e critérios para aplicá-lo às falhas confirmadas durante penalidade (ADR-0016).
-- Definir e aprovar limite de admissão antes do Argon2id, concorrência máxima de hashes, capacidade máxima de respostas aguardando atraso, timeouts e comportamento de saturação; avaliar impacto em credenciais válidas.
+- Definir a capacidade máxima de respostas aguardando atraso, timeout/cancelamento e liberação dos recursos associados (ADR-0016).
+- Validar em testes de carga os limites aprovados de 4 verificações Argon2id simultâneas, fila de admissão de 8 requisições e espera máxima de 2 segundos; avaliar impacto em credenciais válidas.
 - Definir limite de admissão e concorrência do login, compatível com parâmetros Argon2id e a alternativa B.
 - Definir normalização de e-mail e derivação de chaves por HMAC, gestão/rotação do segredo e retenção.
-- Definir tratamento de IPv4/IPv6, prefixos, redes compartilhadas e proxies confiáveis.
-- Definir comportamento seguro em indisponibilidade/latência do PostgreSQL e limpeza de estados antigos.
+- Detalhar rotação/versionamento do segredo HMAC, retenção/limpeza e limites específicos para verificação/recuperação de senha.
+- O comportamento fail-closed em indisponibilidade do PostgreSQL foi aprovado; definir e testar timeouts/latência e limpeza dos estados antigos.
 - Definir limites próprios para verificação de e-mail e recuperação de senha.
 - Definir modelagem física, índices, migrations e estratégia de concorrência.
 - Definir observabilidade/auditoria sem registrar credenciais ou identificadores brutos desnecessários.
@@ -92,7 +92,7 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
 - Especificação documental consolidada em 2026-11-29.
 - Não há implementação, migration ou teste funcional nesta etapa.
 - ADR-0016 criada como `Proposed` para registrar o atraso progressivo após confirmação de credenciais inválidas durante penalidade; a proposta não altera o estado `Accepted` da ADR-0013.
-- Próxima etapa: calibrar e aprovar os parâmetros pendentes da ADR-0016 e dos controles de admissão/Argon2id, detalhar Tasks e só então iniciar a implementação.
+- Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, IP exato, HMAC-SHA-256 e fail-closed para PostgreSQL. ADR-0016 permanece Proposed pela capacidade de respostas em atraso ainda pendente. Nenhum comportamento foi implementado nesta atualização.
 
 
 ## Progresso da implementação — 2026-11-29
