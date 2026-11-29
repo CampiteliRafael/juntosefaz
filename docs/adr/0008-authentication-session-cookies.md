@@ -87,3 +87,16 @@ Os detalhes operacionais acima substituem as pendências correspondentes descrit
 A limitação progressiva de tentativas segue os parâmetros e o comportamento definidos no ADR-0013: chaves independentes por conta e IP, progressão em janela móvel de 15 minutos, níveis de 1/5/15/30/60/120 minutos e reinício após 24 horas sem falhas.
 
 Conforme alternativa B aprovada, uma penalidade automática não impede a verificação de credenciais corretas nem, isoladamente, impede a criação de sessão. Bloqueios administrativos e demais restrições independentes continuam impedindo autenticação conforme suas próprias regras. A implementação deverá proteger o custo de verificação Argon2id por controles de admissão/concorrência independentes, ainda pendentes de calibração.
+
+
+## Complemento aprovado — CSRF e Origins — 2026-11-29
+
+- Cookie de sessão: `juntosefaz_session`.
+- Cookie CSRF: `juntosefaz_csrf`, acessível ao JavaScript, SameSite=Lax, Path=/, sem Domain e Secure em produção/HTTPS.
+- Cabeçalho CSRF: `X-CSRF-Token`.
+- Endpoint de obtenção/renovação: `GET /api/v1/auth/csrf`. Antes do login, o endpoint emite token para o fluxo pré-autenticação; com sessão ativa, rotaciona o token e atualiza seu hash persistido.
+- Toda requisição POST/PUT/PATCH/DELETE exige Origin exato na allowlist e correspondência entre cookie CSRF e cabeçalho. Nas rotas autenticadas, o token também deve corresponder ao hash CSRF associado à sessão.
+- A allowlist é configurada por ambiente na variável `AUTH_ALLOWED_ORIGINS`, separada por vírgulas, contendo somente origens exatas sem caminho. A ausência de configuração não autoriza operações mutáveis.
+- CORS usa a mesma allowlist e credenciais habilitadas.
+- Endpoints: `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout` e `POST /api/v1/auth/sessions/close-others`.
+- Cookie de sessão HttpOnly; cookie CSRF legível pelo frontend. Ambos usam SameSite=Lax, Path=/ e sem Domain. Secure é habilitado em produção/HTTPS.
