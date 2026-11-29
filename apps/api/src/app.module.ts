@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { Pool } from 'pg';
 import { AppController } from './app.controller.js';
+import { Argon2AdmissionService } from './auth/argon2-admission.service.js';
 import { PasswordHasherService } from './auth/password-hasher.service.js';
 import { DatabaseHealthController } from './health/database-health.controller.js';
 import { PrismaService } from './prisma/prisma.service.js';
@@ -10,12 +12,17 @@ import { EmailVerificationService } from './users/email-verification.service.js'
   controllers: [AppController, DatabaseHealthController],
   providers: [
     PrismaService,
+    {
+      provide: Argon2AdmissionService,
+      useFactory: () => new Argon2AdmissionService(),
+    },
     PasswordHasherService,
     UserProfileService,
     EmailVerificationService,
   ],
   exports: [
     PrismaService,
+    Argon2AdmissionService,
     PasswordHasherService,
     UserProfileService,
     EmailVerificationService,
