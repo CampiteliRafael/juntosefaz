@@ -12,6 +12,7 @@ import { SessionService } from './session.service.js';
 import { Argon2AdmissionService } from './argon2-admission.service.js';
 import { AuthIdentifierService } from './auth-identifier.service.js';
 import { AuthService } from './auth.service.js';
+import { AccountStatusService } from '../users/account-status.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 import {
   ProgressiveLoginDelayService,
@@ -34,6 +35,7 @@ describe.skipIf(!testDatabaseUrl)(
     let prisma: PrismaService | undefined;
     let attemptStateService: AuthAttemptStateService | undefined;
     let sessionService: SessionService | undefined;
+    let accountStatusService: AccountStatusService | undefined;
     let admission: Argon2AdmissionService | undefined;
     let passwordHasher: PasswordHasherService | undefined;
     let authService: AuthService | undefined;
@@ -82,6 +84,7 @@ describe.skipIf(!testDatabaseUrl)(
         new AuthAttemptTransactionService(prisma),
       );
       sessionService = new SessionService(prisma);
+      accountStatusService = new AccountStatusService(prisma);
 
       for (const key of [
         'AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION',
@@ -278,6 +281,86 @@ describe.skipIf(!testDatabaseUrl)(
               state.penaltyUntil?.getTime() === activePenaltyUntil.getTime(),
           ),
         ).toBe(true);
+      },
+    );
+
+
+    it(
+      'blocks, unblocks and deactivates accounts while revoking every session',
+      async () => {
+        if (!prisma || !sessionService || !accountStatusService) {
+          throw new Error('Integration setup did not run.');
+        }
+
+        const email = `${testPrefix}-status@example.test`;
+        const user = await prisma.user.create({
+          data: {
+            fullName: 'Account Status Integration',
+            email,
+            emailNormalized: email,
+            passwordHash: '$argon2id$synthetic-integration-hash',
+            role: 'CLIENT',
+          },
+        });
+        const createdSessions: string[] = [];
+        try {
+          const first = await sessionService.create(user.id);
+          createdSessions.push(first.sessionId);
+
+          await expect(
+            accountStatusService.transition(user.id, 'ADMIN_BLOCKED'),
+          ).resolves.toMatchObject({
+            status: 'ADMIN_BLOCKED',
+            revokedSessions: 1,
+          });
+          await expect(
+            sessionService.validateAndTouch(first.cookieValue),
+          ).resolves.toBeNull();
+          await expect(
+            prisma.session.findUniqueOrThrow({
+              where: { id: first.sessionId },
+            }),
+          ).resolves.toMatchObject({
+            revocationReason: 'ADMIN_BLOCK',
+          });
+
+          await expect(
+            accountStatusService.transition(user.id, 'ACTIVE'),
+          ).resolves.toMatchObject({
+            status: 'ACTIVE',
+            revokedSessions: 0,
+          });
+          await expect(
+            sessionService.validateAndTouch(first.cookieValue),
+          ).resolves.toBeNull();
+
+          const second = await sessionService.create(user.id);
+          createdSessions.push(second.sessionId);
+          await expect(
+            accountStatusService.transition(user.id, 'DEACTIVATED'),
+          ).resolves.toMatchObject({
+            status: 'DEACTIVATED',
+            revokedSessions: 1,
+          });
+          await expect(
+            sessionService.validateAndTouch(second.cookieValue),
+          ).resolves.toBeNull();
+          await expect(
+            prisma.session.findUniqueOrThrow({
+              where: { id: second.sessionId },
+            }),
+          ).resolves.toMatchObject({
+            revocationReason: 'ACCOUNT_DEACTIVATED',
+          });
+          await expect(
+            accountStatusService.transition(user.id, 'ACTIVE'),
+          ).rejects.toMatchObject({ status: 409 });
+        } finally {
+          await prisma.session.deleteMany({
+            where: { id: { in: createdSessions } },
+          });
+          await prisma.user.delete({ where: { id: user.id } });
+        }
       },
     );
 
