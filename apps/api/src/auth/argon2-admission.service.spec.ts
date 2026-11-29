@@ -35,11 +35,7 @@ describe('Argon2AdmissionService', () => {
   });
 
   it('waits for and acquires a global active lock', async () => {
-    const database = createPool([
-      false, false, false, false,
-      true,
-      true,
-    ]);
+    const database = createPool([false, false, false, false, true, true]);
     const service = new Argon2AdmissionService(database.pool);
 
     await expect(service.run(async () => 'queued')).resolves.toBe('queued');
