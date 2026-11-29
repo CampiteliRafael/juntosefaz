@@ -164,108 +164,111 @@ describe.skipIf(!testDatabaseUrl)(
     });
 
 
-    it('authenticates an unverified user and persists successful and invalid attempts', async () => {
-      if (
-        !prisma ||
-        !userId ||
-        !authService ||
-        !authIdentifiers ||
-        !passwordHasher
-      ) {
-        throw new Error('Integration setup did not run.');
-      }
+    it(
+      'authenticates an unverified user and persists successful and invalid attempts',
+      async () => {
+        if (
+          !prisma ||
+          !userId ||
+          !authService ||
+          !authIdentifiers ||
+          !passwordHasher
+        ) {
+          throw new Error('Integration setup did not run.');
+        }
 
-      const password = 'integration-login-password';
-      const passwordHash = await passwordHasher.hash(password);
-      await prisma.user.update({
-        where: { id: userId },
-        data: { passwordHash },
-      });
+        const password = 'integration-login-password';
+        const passwordHash = await passwordHasher.hash(password);
+        await prisma.user.update({
+          where: { id: userId },
+          data: { passwordHash },
+        });
 
-      const result = await authService.login(
-        { email: `${testPrefix}@example.test`, password },
-        '203.0.113.77',
-      );
-      sessionIds.push(result.session.sessionId);
-      expect(result.user.emailVerifiedAt).toBeNull();
-      expect(result.user.id).toBe(userId);
-
-      const identities = [
-        authIdentifiers.deriveForLookup(
-          `${testPrefix}@example.test`,
-          'ACCOUNT',
-        ),
-        authIdentifiers.deriveForLookup('203.0.113.77', 'IP'),
-      ];
-      const digests = identities.map((identity) => identity.active.digest);
-      const states = await prisma.authAttemptState.findMany({
-        where: { identifierDigest: { in: digests } },
-      });
-      stateIds.push(...states.map((state) => state.id));
-      expect(states).toHaveLength(2);
-
-      const firstEvents = await prisma.authAttemptEvent.findMany({
-        where: { stateId: { in: states.map((state) => state.id) } },
-      });
-      eventIds.push(...firstEvents.map((event) => event.id));
-      expect(firstEvents).toHaveLength(2);
-      expect(firstEvents.every((event) => event.outcome === 'SUCCESS')).toBe(true);
-      expect(states.every((state) => state.progressionLevel === 0)).toBe(true);
-
-      await expect(
-        authService.login(
-          { email: `${testPrefix}@example.test`, password: 'wrong-password' },
+        const result = await authService.login(
+          { email: `${testPrefix}@example.test`, password },
           '203.0.113.77',
-        ),
-      ).rejects.toMatchObject({ status: 401 });
+        );
+        sessionIds.push(result.session.sessionId);
+        expect(result.user.emailVerifiedAt).toBeNull();
+        expect(result.user.id).toBe(userId);
 
-      const allEvents = await prisma.authAttemptEvent.findMany({
-        where: { stateId: { in: states.map((state) => state.id) } },
-      });
-      eventIds.push(...allEvents.map((event) => event.id));
-      expect(allEvents.filter((event) => event.outcome === 'SUCCESS')).toHaveLength(2);
-      expect(
-        allEvents.filter((event) => event.outcome === 'INVALID_CREDENTIALS'),
-      ).toHaveLength(2);
-      const refreshedStates = await prisma.authAttemptState.findMany({
-        where: { id: { in: states.map((state) => state.id) } },
-      });
-      expect(refreshedStates.every((state) => state.progressionLevel === 0)).toBe(
-        true,
-      );
-      expect(
-        refreshedStates.every((state) => state.lastFailureAt !== null),
-      ).toBe(true);
+        const identities = [
+          authIdentifiers.deriveForLookup(
+            `${testPrefix}@example.test`,
+            'ACCOUNT',
+          ),
+          authIdentifiers.deriveForLookup('203.0.113.77', 'IP'),
+        ];
+        const digests = identities.map((identity) => identity.active.digest);
+        const states = await prisma.authAttemptState.findMany({
+          where: { identifierDigest: { in: digests } },
+        });
+        stateIds.push(...states.map((state) => state.id));
+        expect(states).toHaveLength(2);
 
-      const activePenaltyUntil = new Date(Date.now() + 60_000);
-      await prisma.authAttemptState.updateMany({
-        where: { id: { in: states.map((state) => state.id) } },
-        data: { progressionLevel: 2, penaltyUntil: activePenaltyUntil },
-      });
-      const validDuringPenalty = await authService.login(
-        { email: `${testPrefix}@example.test`, password },
-        '203.0.113.77',
-      );
-      sessionIds.push(validDuringPenalty.session.sessionId);
-      expect(validDuringPenalty.user.id).toBe(userId);
+        const firstEvents = await prisma.authAttemptEvent.findMany({
+          where: { stateId: { in: states.map((state) => state.id) } },
+        });
+        eventIds.push(...firstEvents.map((event) => event.id));
+        expect(firstEvents).toHaveLength(2);
+        expect(firstEvents.every((event) => event.outcome === 'SUCCESS')).toBe(true);
+        expect(states.every((state) => state.progressionLevel === 0)).toBe(true);
 
-      const afterValidLogin = await prisma.authAttemptState.findMany({
-        where: { id: { in: states.map((state) => state.id) } },
-      });
-      const afterPenaltyEvents = await prisma.authAttemptEvent.findMany({
-        where: { stateId: { in: states.map((state) => state.id) } },
-      });
-      eventIds.push(...afterPenaltyEvents.map((event) => event.id));
-      expect(
-        afterValidLogin.every((state) => state.progressionLevel === 2),
-      ).toBe(true);
-      expect(
-        afterValidLogin.every(
-          (state) =>
-            state.penaltyUntil?.getTime() === activePenaltyUntil.getTime(),
-        ),
-      ).toBe(true);
-    });
+        await expect(
+          authService.login(
+            { email: `${testPrefix}@example.test`, password: 'wrong-password' },
+            '203.0.113.77',
+          ),
+        ).rejects.toMatchObject({ status: 401 });
+
+        const allEvents = await prisma.authAttemptEvent.findMany({
+          where: { stateId: { in: states.map((state) => state.id) } },
+        });
+        eventIds.push(...allEvents.map((event) => event.id));
+        expect(allEvents.filter((event) => event.outcome === 'SUCCESS')).toHaveLength(2);
+        expect(
+          allEvents.filter((event) => event.outcome === 'INVALID_CREDENTIALS'),
+        ).toHaveLength(2);
+        const refreshedStates = await prisma.authAttemptState.findMany({
+          where: { id: { in: states.map((state) => state.id) } },
+        });
+        expect(refreshedStates.every((state) => state.progressionLevel === 0)).toBe(
+          true,
+        );
+        expect(
+          refreshedStates.every((state) => state.lastFailureAt !== null),
+        ).toBe(true);
+
+        const activePenaltyUntil = new Date(Date.now() + 60_000);
+        await prisma.authAttemptState.updateMany({
+          where: { id: { in: states.map((state) => state.id) } },
+          data: { progressionLevel: 2, penaltyUntil: activePenaltyUntil },
+        });
+        const validDuringPenalty = await authService.login(
+          { email: `${testPrefix}@example.test`, password },
+          '203.0.113.77',
+        );
+        sessionIds.push(validDuringPenalty.session.sessionId);
+        expect(validDuringPenalty.user.id).toBe(userId);
+
+        const afterValidLogin = await prisma.authAttemptState.findMany({
+          where: { id: { in: states.map((state) => state.id) } },
+        });
+        const afterPenaltyEvents = await prisma.authAttemptEvent.findMany({
+          where: { stateId: { in: states.map((state) => state.id) } },
+        });
+        eventIds.push(...afterPenaltyEvents.map((event) => event.id));
+        expect(
+          afterValidLogin.every((state) => state.progressionLevel === 2),
+        ).toBe(true);
+        expect(
+          afterValidLogin.every(
+            (state) =>
+              state.penaltyUntil?.getTime() === activePenaltyUntil.getTime(),
+          ),
+        ).toBe(true);
+      },
+    );
 
     it('persists a session with hashed cookie and CSRF tokens', async () => {
       if (!prisma || !userId) throw new Error('Integration setup did not run.');
@@ -304,202 +307,214 @@ describe.skipIf(!testDatabaseUrl)(
     });
 
 
-    it('creates, validates, touches, protects and revokes persisted sessions', async () => {
-      if (!prisma || !userId || !sessionService) {
-        throw new Error('Integration setup did not run.');
-      }
+    it(
+      'creates, validates, touches, protects and revokes persisted sessions',
+      async () => {
+        if (!prisma || !userId || !sessionService) {
+          throw new Error('Integration setup did not run.');
+        }
 
-      const now = new Date();
-      const created = await sessionService.create(userId, now);
-      sessionIds.push(created.sessionId);
+        const now = new Date();
+        const created = await sessionService.create(userId, now);
+        sessionIds.push(created.sessionId);
 
-      const stored = await prisma.session.findUniqueOrThrow({
-        where: { id: created.sessionId },
-      });
-      expect(stored.tokenHash).not.toBe(created.cookieValue);
-      expect(stored.csrfTokenHash).not.toBe(created.csrfToken);
-      expect(stored.idleExpiresAt.getTime()).toBe(now.getTime() + 30 * 60_000);
-      expect(stored.absoluteExpiresAt.getTime()).toBe(now.getTime() + 24 * 60 * 60_000);
-      await expect(
-        sessionService.verifyCsrfToken(created.sessionId, created.csrfToken, now),
-      ).resolves.toBe(true);
-      await expect(
-        sessionService.verifyCsrfToken(created.sessionId, 'wrong-token', now),
-      ).resolves.toBe(false);
+        const stored = await prisma.session.findUniqueOrThrow({
+          where: { id: created.sessionId },
+        });
+        expect(stored.tokenHash).not.toBe(created.cookieValue);
+        expect(stored.csrfTokenHash).not.toBe(created.csrfToken);
+        expect(stored.idleExpiresAt.getTime()).toBe(now.getTime() + 30 * 60_000);
+        expect(stored.absoluteExpiresAt.getTime()).toBe(now.getTime() + 24 * 60 * 60_000);
+        await expect(
+          sessionService.verifyCsrfToken(created.sessionId, created.csrfToken, now),
+        ).resolves.toBe(true);
+        await expect(
+          sessionService.verifyCsrfToken(created.sessionId, 'wrong-token', now),
+        ).resolves.toBe(false);
 
-      const rotatedCsrfToken = await sessionService.rotateCsrfToken(
-        created.sessionId,
-        now,
-      );
-      expect(rotatedCsrfToken).not.toBe(created.csrfToken);
-      await expect(
-        sessionService.verifyCsrfToken(
+        const rotatedCsrfToken = await sessionService.rotateCsrfToken(
           created.sessionId,
-          created.csrfToken,
           now,
-        ),
-      ).resolves.toBe(false);
-      await expect(
-        sessionService.verifyCsrfToken(
+        );
+        expect(rotatedCsrfToken).not.toBe(created.csrfToken);
+        await expect(
+          sessionService.verifyCsrfToken(
+            created.sessionId,
+            created.csrfToken,
+            now,
+          ),
+        ).resolves.toBe(false);
+        await expect(
+          sessionService.verifyCsrfToken(
+            created.sessionId,
+            rotatedCsrfToken,
+            now,
+          ),
+        ).resolves.toBe(true);
+
+        const touched = await sessionService.validateAndTouch(
+          created.cookieValue,
+          new Date(now.getTime() + 5 * 60_000),
+        );
+        expect(touched?.lastSeenAt).toEqual(new Date(now.getTime() + 5 * 60_000));
+        expect(touched?.idleExpiresAt).toEqual(
+          new Date(now.getTime() + 35 * 60_000),
+        );
+
+        const other = await sessionService.create(
+          userId,
+          new Date(now.getTime() + 6 * 60_000),
+        );
+        sessionIds.push(other.sessionId);
+        const closedCount = await sessionService.closeOtherSessions(
+          userId,
           created.sessionId,
-          rotatedCsrfToken,
-          now,
-        ),
-      ).resolves.toBe(true);
+          new Date(now.getTime() + 7 * 60_000),
+        );
+        expect(closedCount).toBeGreaterThanOrEqual(1);
 
-      const touched = await sessionService.validateAndTouch(
-        created.cookieValue,
-        new Date(now.getTime() + 5 * 60_000),
-      );
-      expect(touched?.lastSeenAt).toEqual(new Date(now.getTime() + 5 * 60_000));
-      expect(touched?.idleExpiresAt).toEqual(
-        new Date(now.getTime() + 35 * 60_000),
-      );
+        await expect(
+          sessionService.validateAndTouch(
+            other.cookieValue,
+            new Date(now.getTime() + 8 * 60_000),
+          ),
+        ).resolves.toBeNull();
+        await expect(
+          sessionService.validateAndTouch(
+            created.cookieValue,
+            new Date(now.getTime() + 8 * 60_000),
+          ),
+        ).resolves.not.toBeNull();
 
-      const other = await sessionService.create(
-        userId,
-        new Date(now.getTime() + 6 * 60_000),
-      );
-      sessionIds.push(other.sessionId);
-      const closedCount = await sessionService.closeOtherSessions(
-        userId,
-        created.sessionId,
-        new Date(now.getTime() + 7 * 60_000),
-      );
-      expect(closedCount).toBeGreaterThanOrEqual(1);
+        await expect(
+          sessionService.logout(
+            created.sessionId,
+            new Date(now.getTime() + 9 * 60_000),
+          ),
+        ).resolves.toBe(true);
+        await expect(
+          sessionService.validateAndTouch(
+            created.cookieValue,
+            new Date(now.getTime() + 10 * 60_000),
+          ),
+        ).resolves.toBeNull();
+      },
+    );
 
-      await expect(
-        sessionService.validateAndTouch(
-          other.cookieValue,
-          new Date(now.getTime() + 8 * 60_000),
-        ),
-      ).resolves.toBeNull();
-      await expect(
-        sessionService.validateAndTouch(
-          created.cookieValue,
-          new Date(now.getTime() + 8 * 60_000),
-        ),
-      ).resolves.not.toBeNull();
+    it(
+      'never extends idle expiry beyond the absolute session deadline',
+      async () => {
+        if (!sessionService || !userId) {
+          throw new Error('Integration setup did not run.');
+        }
 
-      await expect(
-        sessionService.logout(
-          created.sessionId,
-          new Date(now.getTime() + 9 * 60_000),
-        ),
-      ).resolves.toBe(true);
-      await expect(
-        sessionService.validateAndTouch(
-          created.cookieValue,
-          new Date(now.getTime() + 10 * 60_000),
-        ),
-      ).resolves.toBeNull();
-    });
+        const now = new Date();
+        const created = await sessionService.create(userId, now);
+        sessionIds.push(created.sessionId);
 
-    it('never extends idle expiry beyond the absolute session deadline', async () => {
-      if (!sessionService || !userId) {
-        throw new Error('Integration setup did not run.');
-      }
-
-      const now = new Date();
-      const created = await sessionService.create(userId, now);
-      sessionIds.push(created.sessionId);
-
-      const nearAbsoluteExpiry = new Date(
-        now.getTime() + 23 * 60 * 60_000 + 50 * 60_000,
-      );
-      await prisma!.session.update({
-        where: { id: created.sessionId },
-        data: {
-          lastSeenAt: new Date(nearAbsoluteExpiry.getTime() - 25 * 60_000),
-          idleExpiresAt: new Date(nearAbsoluteExpiry.getTime() + 5 * 60_000),
-        },
-      });
-      const touched = await sessionService.validateAndTouch(
-        created.cookieValue,
-        nearAbsoluteExpiry,
-      );
-      expect(touched?.idleExpiresAt).toEqual(created.absoluteExpiresAt);
-
-      await expect(
-        sessionService.validateAndTouch(
-          created.cookieValue,
-          created.absoluteExpiresAt,
-        ),
-      ).resolves.toBeNull();
-
-      const expired = await prisma!.session.findUniqueOrThrow({
-        where: { id: created.sessionId },
-      });
-      expect(expired.revocationReason).toBe('SESSION_EXPIRED');
-    });
-
-    it('rejects a session whose idle expiry exceeds absolute expiry', async () => {
-      if (!prisma || !userId) throw new Error('Integration setup did not run.');
-
-      const now = new Date();
-      await expect(
-        prisma.session.create({
+        const nearAbsoluteExpiry = new Date(
+          now.getTime() + 23 * 60 * 60_000 + 50 * 60_000,
+        );
+        await prisma!.session.update({
+          where: { id: created.sessionId },
           data: {
-            userId,
-            tokenHash: 'c'.repeat(64),
-            csrfTokenHash: 'd'.repeat(64),
-            lastSeenAt: now,
-            idleExpiresAt: new Date(now.getTime() + 25 * 60 * 60 * 1000),
-            absoluteExpiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
+            lastSeenAt: new Date(nearAbsoluteExpiry.getTime() - 25 * 60_000),
+            idleExpiresAt: new Date(nearAbsoluteExpiry.getTime() + 5 * 60_000),
           },
-        }),
-      ).rejects.toThrow();
-    });
+        });
+        const touched = await sessionService.validateAndTouch(
+          created.cookieValue,
+          nearAbsoluteExpiry,
+        );
+        expect(touched?.idleExpiresAt).toEqual(created.absoluteExpiresAt);
 
-    it('enforces unique HMAC state and retains event references after state cleanup', async () => {
-      if (!prisma) throw new Error('Integration setup did not run.');
+        await expect(
+          sessionService.validateAndTouch(
+            created.cookieValue,
+            created.absoluteExpiresAt,
+          ),
+        ).resolves.toBeNull();
 
-      const state = await prisma.authAttemptState.create({
-        data: {
-          identifierType: 'ACCOUNT',
-          identifierVersion: 'v1',
-          identifierDigest: 'e'.repeat(64),
-        },
-      });
-      stateIds.push(state.id);
+        const expired = await prisma!.session.findUniqueOrThrow({
+          where: { id: created.sessionId },
+        });
+        expect(expired.revocationReason).toBe('SESSION_EXPIRED');
+      },
+    );
 
-      await expect(
-        prisma.authAttemptState.create({
+    it(
+      'rejects a session whose idle expiry exceeds absolute expiry',
+      async () => {
+        if (!prisma || !userId) throw new Error('Integration setup did not run.');
+
+        const now = new Date();
+        await expect(
+          prisma.session.create({
+            data: {
+              userId,
+              tokenHash: 'c'.repeat(64),
+              csrfTokenHash: 'd'.repeat(64),
+              lastSeenAt: now,
+              idleExpiresAt: new Date(now.getTime() + 25 * 60 * 60 * 1000),
+              absoluteExpiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
+            },
+          }),
+        ).rejects.toThrow();
+      },
+    );
+
+    it(
+      'enforces unique HMAC state and retains event references after state cleanup',
+      async () => {
+        if (!prisma) throw new Error('Integration setup did not run.');
+
+        const state = await prisma.authAttemptState.create({
           data: {
             identifierType: 'ACCOUNT',
             identifierVersion: 'v1',
             identifierDigest: 'e'.repeat(64),
           },
-        }),
-      ).rejects.toMatchObject({ code: 'P2002' });
+        });
+        stateIds.push(state.id);
 
-      const attemptId = randomUUID();
-      const event = await prisma.authAttemptEvent.create({
-        data: {
-          attemptId,
-          stateId: state.id,
-          outcome: 'INVALID_CREDENTIALS',
-        },
-      });
-      eventIds.push(event.id);
+        await expect(
+          prisma.authAttemptState.create({
+            data: {
+              identifierType: 'ACCOUNT',
+              identifierVersion: 'v1',
+              identifierDigest: 'e'.repeat(64),
+            },
+          }),
+        ).rejects.toMatchObject({ code: 'P2002' });
 
-      await expect(
-        prisma.authAttemptEvent.create({
+        const attemptId = randomUUID();
+        const event = await prisma.authAttemptEvent.create({
           data: {
             attemptId,
             stateId: state.id,
             outcome: 'INVALID_CREDENTIALS',
           },
-        }),
-      ).rejects.toMatchObject({ code: 'P2002' });
+        });
+        eventIds.push(event.id);
 
-      await prisma.authAttemptState.delete({ where: { id: state.id } });
-      const retainedEvent = await prisma.authAttemptEvent.findUniqueOrThrow({
-        where: { id: event.id },
-      });
+        await expect(
+          prisma.authAttemptEvent.create({
+            data: {
+              attemptId,
+              stateId: state.id,
+              outcome: 'INVALID_CREDENTIALS',
+            },
+          }),
+        ).rejects.toMatchObject({ code: 'P2002' });
 
-      expect(retainedEvent.stateId).toBe(state.id);
-    });
+        await prisma.authAttemptState.delete({ where: { id: state.id } });
+        const retainedEvent = await prisma.authAttemptEvent.findUniqueOrThrow({
+          where: { id: event.id },
+        });
+
+        expect(retainedEvent.stateId).toBe(state.id);
+      },
+    );
 
 
     it(
@@ -579,251 +594,242 @@ describe.skipIf(!testDatabaseUrl)(
       },
     );
 
-    it('serializes concurrent failures against the same account and IP state', async () => {
-      if (!prisma || !attemptStateService) {
-        throw new Error('Integration setup did not run.');
-      }
+    it(
+      'serializes concurrent failures against the same account and IP state',
+      async () => {
+        if (!prisma || !attemptStateService) {
+          throw new Error('Integration setup did not run.');
+        }
 
-      const identities = [
-        {
-          identifierType: 'ACCOUNT' as const,
-          candidates: {
-            active: { version: 'v-concurrent', digest: '3'.repeat(64) },
+        const identities = [
+          {
+            identifierType: 'ACCOUNT' as const,
+            candidates: {
+              active: { version: 'v-concurrent', digest: '3'.repeat(64) },
+            },
           },
-        },
-        {
-          identifierType: 'IP' as const,
-          candidates: {
-            active: { version: 'v-concurrent', digest: '4'.repeat(64) },
+          {
+            identifierType: 'IP' as const,
+            candidates: {
+              active: { version: 'v-concurrent', digest: '4'.repeat(64) },
+            },
           },
-        },
-      ];
-      const now = new Date();
-      const results = await Promise.all(
-        Array.from({ length: 5 }, () =>
-          attemptStateService.recordInvalidAttempt(
-            identities,
-            randomUUID(),
-            now,
+        ];
+        const now = new Date();
+        const results = await Promise.all(
+          Array.from({ length: 5 }, () =>
+            attemptStateService.recordInvalidAttempt(
+              identities,
+              randomUUID(),
+              now,
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(results.filter((result) => result.penaltyActive)).toHaveLength(1);
+        expect(results.filter((result) => result.penaltyActive)).toHaveLength(1);
 
-      const states = await prisma.authAttemptState.findMany({
-        where: {
-          identifierVersion: 'v-concurrent',
-          identifierDigest: { in: ['3'.repeat(64), '4'.repeat(64)] },
-        },
-      });
-      stateIds.push(...states.map((state) => state.id));
-      const events = await prisma.authAttemptEvent.findMany({
-        where: { stateId: { in: states.map((state) => state.id) } },
-      });
-      eventIds.push(...events.map((event) => event.id));
-      const alerts = await prisma.securityAlert.findMany({
-        where: {
-          identifierVersion: 'v-concurrent',
-          identifierDigest: { in: ['3'.repeat(64), '4'.repeat(64)] },
-        },
-      });
-      alertIds.push(...alerts.map((alert) => alert.id));
+        const states = await prisma.authAttemptState.findMany({
+          where: {
+            identifierVersion: 'v-concurrent',
+            identifierDigest: { in: ['3'.repeat(64), '4'.repeat(64)] },
+          },
+        });
+        stateIds.push(...states.map((state) => state.id));
+        const events = await prisma.authAttemptEvent.findMany({
+          where: { stateId: { in: states.map((state) => state.id) } },
+        });
+        eventIds.push(...events.map((event) => event.id));
+        const alerts = await prisma.securityAlert.findMany({
+          where: {
+            identifierVersion: 'v-concurrent',
+            identifierDigest: { in: ['3'.repeat(64), '4'.repeat(64)] },
+          },
+        });
+        alertIds.push(...alerts.map((alert) => alert.id));
 
-      expect(states).toHaveLength(2);
-      expect(events).toHaveLength(10);
-      expect(alerts).toHaveLength(2);
-    });
+        expect(states).toHaveLength(2);
+        expect(events).toHaveLength(10);
+        expect(alerts).toHaveLength(2);
+      },
+    );
 
 
-    it('reconciles previous and active HMAC states without losing events or alerts', async () => {
-      if (!prisma || !attemptStateService) {
-        throw new Error('Integration setup did not run.');
-      }
+    it(
+      'reconciles previous and active HMAC states without losing events or alerts',
+      async () => {
+        if (!prisma || !attemptStateService) {
+          throw new Error('Integration setup did not run.');
+        }
 
-      const now = new Date();
-      const accountActive = await prisma.authAttemptState.create({
-        data: {
-          identifierType: 'ACCOUNT',
-          identifierVersion: 'v-active',
-          identifierDigest: '5'.repeat(64),
-          progressionLevel: 1,
-          lastFailureAt: new Date(now.getTime() - 10 * 60_000),
-          penaltyUntil: new Date(now.getTime() + 5 * 60_000),
-          delayFailureCount: 2,
-          delayLastFailureAt: new Date(now.getTime() - 20 * 60_000),
-        },
-      });
-      const accountPrevious = await prisma.authAttemptState.create({
-        data: {
-          identifierType: 'ACCOUNT',
-          identifierVersion: 'v-previous',
-          identifierDigest: '6'.repeat(64),
-          progressionLevel: 2,
-          lastFailureAt: new Date(now.getTime() - 5 * 60_000),
-          penaltyUntil: new Date(now.getTime() + 60_000),
-        },
-      });
-      const ipPrevious = await prisma.authAttemptState.create({
-        data: {
-          identifierType: 'IP',
-          identifierVersion: 'v-previous',
-          identifierDigest: '7'.repeat(64),
-        },
-      });
-      stateIds.push(accountActive.id, accountPrevious.id, ipPrevious.id);
-
-      const duplicateAttemptId = randomUUID();
-      const activeEvent = await prisma.authAttemptEvent.create({
-        data: {
-          attemptId: duplicateAttemptId,
-          stateId: accountActive.id,
-          outcome: 'INVALID_CREDENTIALS',
-          occurredAt: new Date(now.getTime() - 10 * 60_000),
-        },
-      });
-      const duplicatePreviousEvent = await prisma.authAttemptEvent.create({
-        data: {
-          attemptId: duplicateAttemptId,
-          stateId: accountPrevious.id,
-          outcome: 'INVALID_CREDENTIALS',
-          occurredAt: new Date(now.getTime() - 10 * 60_000),
-        },
-      });
-      const uniquePreviousEvent = await prisma.authAttemptEvent.create({
-        data: {
-          attemptId: randomUUID(),
-          stateId: accountPrevious.id,
-          outcome: 'INVALID_CREDENTIALS',
-          occurredAt: new Date(now.getTime() - 5 * 60_000),
-        },
-      });
-      const ipPreviousEvent = await prisma.authAttemptEvent.create({
-        data: {
-          attemptId: randomUUID(),
-          stateId: ipPrevious.id,
-          outcome: 'INVALID_CREDENTIALS',
-          occurredAt: new Date(now.getTime() - 5 * 60_000),
-        },
-      });
-      eventIds.push(
-        activeEvent.id,
-        duplicatePreviousEvent.id,
-        uniquePreviousEvent.id,
-        ipPreviousEvent.id,
-      );
-
-      const accountAlert = await prisma.securityAlert.create({
-        data: {
-          identifierType: 'ACCOUNT',
-          identifierVersion: 'v-previous',
-          identifierDigest: '6'.repeat(64),
-          alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
-          priority: 'STANDARD',
-          triggerEventId: uniquePreviousEvent.id,
-          windowStartedAt: new Date(now.getTime() - 5 * 60_000),
-          windowEndedAt: now,
-          failedAttemptCount: 5,
-          triggeredAt: now,
-        },
-      });
-      const ipAlert = await prisma.securityAlert.create({
-        data: {
-          identifierType: 'IP',
-          identifierVersion: 'v-previous',
-          identifierDigest: '7'.repeat(64),
-          alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
-          priority: 'HIGH',
-          triggerEventId: ipPreviousEvent.id,
-          windowStartedAt: new Date(now.getTime() - 15 * 60_000),
-          windowEndedAt: now,
-          failedAttemptCount: 10,
-          triggeredAt: now,
-        },
-      });
-      alertIds.push(accountAlert.id, ipAlert.id);
-
-      const result = await attemptStateService.recordInvalidAttempt(
-        [
-          {
+        const now = new Date();
+        const accountActive = await prisma.authAttemptState.create({
+          data: {
             identifierType: 'ACCOUNT',
-            candidates: {
-              active: { version: 'v-active', digest: '5'.repeat(64) },
-              previous: { version: 'v-previous', digest: '6'.repeat(64) },
-            },
+            identifierVersion: 'v-active',
+            identifierDigest: '5'.repeat(64),
+            progressionLevel: 1,
+            lastFailureAt: new Date(now.getTime() - 10 * 60_000),
+            penaltyUntil: new Date(now.getTime() + 5 * 60_000),
+            delayFailureCount: 2,
+            delayLastFailureAt: new Date(now.getTime() - 20 * 60_000),
           },
-          {
+        });
+        const accountPrevious = await prisma.authAttemptState.create({
+          data: {
+            identifierType: 'ACCOUNT',
+            identifierVersion: 'v-previous',
+            identifierDigest: '6'.repeat(64),
+            progressionLevel: 2,
+            lastFailureAt: new Date(now.getTime() - 5 * 60_000),
+            penaltyUntil: new Date(now.getTime() + 60_000),
+          },
+        });
+        const ipPrevious = await prisma.authAttemptState.create({
+          data: {
             identifierType: 'IP',
-            candidates: {
-              active: { version: 'v-active', digest: '8'.repeat(64) },
-              previous: { version: 'v-previous', digest: '7'.repeat(64) },
+            identifierVersion: 'v-previous',
+            identifierDigest: '7'.repeat(64),
+          },
+        });
+        stateIds.push(accountActive.id, accountPrevious.id, ipPrevious.id);
+
+        const duplicateAttemptId = randomUUID();
+        const activeEvent = await prisma.authAttemptEvent.create({
+          data: {
+            attemptId: duplicateAttemptId,
+            stateId: accountActive.id,
+            outcome: 'INVALID_CREDENTIALS',
+            occurredAt: new Date(now.getTime() - 10 * 60_000),
+          },
+        });
+        const duplicatePreviousEvent = await prisma.authAttemptEvent.create({
+          data: {
+            attemptId: duplicateAttemptId,
+            stateId: accountPrevious.id,
+            outcome: 'INVALID_CREDENTIALS',
+            occurredAt: new Date(now.getTime() - 10 * 60_000),
+          },
+        });
+        const uniquePreviousEvent = await prisma.authAttemptEvent.create({
+          data: {
+            attemptId: randomUUID(),
+            stateId: accountPrevious.id,
+            outcome: 'INVALID_CREDENTIALS',
+            occurredAt: new Date(now.getTime() - 5 * 60_000),
+          },
+        });
+        const ipPreviousEvent = await prisma.authAttemptEvent.create({
+          data: {
+            attemptId: randomUUID(),
+            stateId: ipPrevious.id,
+            outcome: 'INVALID_CREDENTIALS',
+            occurredAt: new Date(now.getTime() - 5 * 60_000),
+          },
+        });
+        eventIds.push(
+          activeEvent.id,
+          duplicatePreviousEvent.id,
+          uniquePreviousEvent.id,
+          ipPreviousEvent.id,
+        );
+
+        const accountAlert = await prisma.securityAlert.create({
+          data: {
+            identifierType: 'ACCOUNT',
+            identifierVersion: 'v-previous',
+            identifierDigest: '6'.repeat(64),
+            alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
+            priority: 'STANDARD',
+            triggerEventId: uniquePreviousEvent.id,
+            windowStartedAt: new Date(now.getTime() - 5 * 60_000),
+            windowEndedAt: now,
+            failedAttemptCount: 5,
+            triggeredAt: now,
+          },
+        });
+        const ipAlert = await prisma.securityAlert.create({
+          data: {
+            identifierType: 'IP',
+            identifierVersion: 'v-previous',
+            identifierDigest: '7'.repeat(64),
+            alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
+            priority: 'HIGH',
+            triggerEventId: ipPreviousEvent.id,
+            windowStartedAt: new Date(now.getTime() - 15 * 60_000),
+            windowEndedAt: now,
+            failedAttemptCount: 10,
+            triggeredAt: now,
+          },
+        });
+        alertIds.push(accountAlert.id, ipAlert.id);
+
+        const result = await attemptStateService.recordInvalidAttempt(
+          [
+            {
+              identifierType: 'ACCOUNT',
+              candidates: {
+                active: { version: 'v-active', digest: '5'.repeat(64) },
+                previous: { version: 'v-previous', digest: '6'.repeat(64) },
+              },
+            },
+            {
+              identifierType: 'IP',
+              candidates: {
+                active: { version: 'v-active', digest: '8'.repeat(64) },
+                previous: { version: 'v-previous', digest: '7'.repeat(64) },
+              },
+            },
+          ],
+          randomUUID(),
+          now,
+        );
+
+        expect(result.penaltyActive).toBe(true);
+        expect(result.delayMs).toBe(250);
+
+        const remainingStates = await prisma.authAttemptState.findMany({
+          where: {
+            identifierDigest: {
+              in: ['5'.repeat(64), '6'.repeat(64), '7'.repeat(64), '8'.repeat(64)],
             },
           },
-        ],
-        randomUUID(),
-        now,
-      );
+        });
+        stateIds.push(...remainingStates.map((state) => state.id));
+        expect(remainingStates).toHaveLength(2);
+        expect(
+          remainingStates.every((state) => state.identifierVersion === 'v-active'),
+        ).toBe(true);
+        expect(
+          remainingStates.find((state) => state.identifierType === 'ACCOUNT')
+            ?.progressionLevel,
+        ).toBe(2);
 
-      expect(result.penaltyActive).toBe(true);
-      expect(result.delayMs).toBe(250);
+        const migratedEvents = await prisma.authAttemptEvent.findMany({
+          where: { stateId: { in: remainingStates.map((state) => state.id) } },
+        });
+        eventIds.push(...migratedEvents.map((event) => event.id));
+        expect(migratedEvents).toHaveLength(5);
 
-      const remainingStates = await prisma.authAttemptState.findMany({
-        where: {
-          identifierDigest: {
-            in: ['5'.repeat(64), '6'.repeat(64), '7'.repeat(64), '8'.repeat(64)],
+        const migratedAlerts = await prisma.securityAlert.findMany({
+          where: {
+            triggerEventId: { in: [uniquePreviousEvent.id, ipPreviousEvent.id] },
           },
-        },
-      });
-      stateIds.push(...remainingStates.map((state) => state.id));
-      expect(remainingStates).toHaveLength(2);
-      expect(
-        remainingStates.every((state) => state.identifierVersion === 'v-active'),
-      ).toBe(true);
-      expect(
-        remainingStates.find((state) => state.identifierType === 'ACCOUNT')
-          ?.progressionLevel,
-      ).toBe(2);
+        });
+        expect(migratedAlerts).toHaveLength(2);
+        expect(
+          migratedAlerts.every((alert) => alert.identifierVersion === 'v-active'),
+        ).toBe(true);
+      },
+    );
 
-      const migratedEvents = await prisma.authAttemptEvent.findMany({
-        where: { stateId: { in: remainingStates.map((state) => state.id) } },
-      });
-      eventIds.push(...migratedEvents.map((event) => event.id));
-      expect(migratedEvents).toHaveLength(5);
+    it(
+      'makes alert creation idempotent for a triggering event and alert type',
+      async () => {
+        if (!prisma) throw new Error('Integration setup did not run.');
 
-      const migratedAlerts = await prisma.securityAlert.findMany({
-        where: {
-          triggerEventId: { in: [uniquePreviousEvent.id, ipPreviousEvent.id] },
-        },
-      });
-      expect(migratedAlerts).toHaveLength(2);
-      expect(
-        migratedAlerts.every((alert) => alert.identifierVersion === 'v-active'),
-      ).toBe(true);
-    });
-
-    it('makes alert creation idempotent for a triggering event and alert type', async () => {
-      if (!prisma) throw new Error('Integration setup did not run.');
-
-      const now = new Date();
-      const triggerEventId = randomUUID();
-      const alert = await prisma.securityAlert.create({
-        data: {
-          identifierType: 'IP',
-          identifierVersion: 'v1',
-          identifierDigest: 'f'.repeat(64),
-          alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
-          priority: 'STANDARD',
-          triggerEventId,
-          windowStartedAt: new Date(now.getTime() - 5 * 60 * 1000),
-          windowEndedAt: now,
-          failedAttemptCount: 5,
-          triggeredAt: now,
-        },
-      });
-      alertIds.push(alert.id);
-
-      await expect(
-        prisma.securityAlert.create({
+        const now = new Date();
+        const triggerEventId = randomUUID();
+        const alert = await prisma.securityAlert.create({
           data: {
             identifierType: 'IP',
             identifierVersion: 'v1',
@@ -836,25 +842,43 @@ describe.skipIf(!testDatabaseUrl)(
             failedAttemptCount: 5,
             triggeredAt: now,
           },
-        }),
-      ).rejects.toMatchObject({ code: 'P2002' });
+        });
+        alertIds.push(alert.id);
 
-      await expect(
-        prisma.securityAlert.create({
-          data: {
-            identifierType: 'IP',
-            identifierVersion: 'v1',
-            identifierDigest: '0'.repeat(64),
-            alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
-            priority: 'HIGH',
-            triggerEventId: randomUUID(),
-            windowStartedAt: new Date(now.getTime() - 5 * 60 * 1000),
-            windowEndedAt: now,
-            failedAttemptCount: 5,
-            triggeredAt: now,
-          },
-        }),
-      ).rejects.toThrow();
-    });
+        await expect(
+          prisma.securityAlert.create({
+            data: {
+              identifierType: 'IP',
+              identifierVersion: 'v1',
+              identifierDigest: 'f'.repeat(64),
+              alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
+              priority: 'STANDARD',
+              triggerEventId,
+              windowStartedAt: new Date(now.getTime() - 5 * 60 * 1000),
+              windowEndedAt: now,
+              failedAttemptCount: 5,
+              triggeredAt: now,
+            },
+          }),
+        ).rejects.toMatchObject({ code: 'P2002' });
+
+        await expect(
+          prisma.securityAlert.create({
+            data: {
+              identifierType: 'IP',
+              identifierVersion: 'v1',
+              identifierDigest: '0'.repeat(64),
+              alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
+              priority: 'HIGH',
+              triggerEventId: randomUUID(),
+              windowStartedAt: new Date(now.getTime() - 5 * 60 * 1000),
+              windowEndedAt: now,
+              failedAttemptCount: 5,
+              triggeredAt: now,
+            },
+          }),
+        ).rejects.toThrow();
+      },
+    );
   },
 );
