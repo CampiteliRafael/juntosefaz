@@ -124,6 +124,7 @@ Os limiares de alerta não são limiares de bloqueio.
 
 ### Pendências técnicas antes de codificar
 
+- Definir o efeito operacional da penalidade sobre novas tentativas inválidas durante o período (por exemplo, controle de cadência/resposta após verificação), sem revelar a penalidade nem impedir credenciais corretas. A penalidade precisa ter efeito real contra repetição; apenas registrar estado ou retornar a mesma falha sem limitar a cadência não reduz tentativas.
 - Limite de admissão e concorrência para a rota de login, compatível com Argon2id e com a alternativa B.
 - Normalização e agrupamento de IPv4/IPv6, confiança em proxy e proteção contra abuso de redes compartilhadas.
 - Algoritmo/segredo HMAC, rotação e retenção dos identificadores derivados.
