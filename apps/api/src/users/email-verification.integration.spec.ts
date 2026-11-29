@@ -51,8 +51,7 @@ describe.skipIf(!testDatabaseUrl)(
         (localHosts.has(developmentDatabase.hostname) &&
           localHosts.has(testDatabase.hostname));
       const samePort =
-        (developmentDatabase.port || '5432') ===
-        (testDatabase.port || '5432');
+        (developmentDatabase.port || '5432') === (testDatabase.port || '5432');
 
       if (
         sameHost &&
@@ -111,58 +110,52 @@ describe.skipIf(!testDatabaseUrl)(
       return user.user.id;
     }
 
-    it(
-      'stores only a token hash and applies the approved 24-hour lifetime',
-      async () => {
-        if (!verification || !prisma) {
-          throw new Error('Integration setup did not run.');
-        }
+    it('stores only a token hash and applies the approved 24-hour lifetime', async () => {
+      if (!verification || !prisma) {
+        throw new Error('Integration setup did not run.');
+      }
 
-        const userId = await createUnverifiedUser('issue');
-        const issued = await verification.issueToken(userId);
-        const stored = await prisma.emailVerificationToken.findUniqueOrThrow({
-          where: { tokenHash: hashEmailVerificationToken(issued.token) },
-        });
+      const userId = await createUnverifiedUser('issue');
+      const issued = await verification.issueToken(userId);
+      const stored = await prisma.emailVerificationToken.findUniqueOrThrow({
+        where: { tokenHash: hashEmailVerificationToken(issued.token) },
+      });
 
-        expect(issued.token).toHaveLength(43);
-        expect(stored.tokenHash).not.toBe(issued.token);
-        expect(
-          stored.expiresAt.getTime() - stored.createdAt.getTime(),
-        ).toBeGreaterThan(23 * 60 * 60 * 1000);
-        expect(
-          stored.expiresAt.getTime() - stored.createdAt.getTime(),
-        ).toBeLessThanOrEqual(24 * 60 * 60 * 1000);
-        expect(stored.usedAt).toBeNull();
-        expect(stored.invalidatedAt).toBeNull();
-      },
-    );
+      expect(issued.token).toHaveLength(43);
+      expect(stored.tokenHash).not.toBe(issued.token);
+      expect(
+        stored.expiresAt.getTime() - stored.createdAt.getTime(),
+      ).toBeGreaterThan(23 * 60 * 60 * 1000);
+      expect(
+        stored.expiresAt.getTime() - stored.createdAt.getTime(),
+      ).toBeLessThanOrEqual(24 * 60 * 60 * 1000);
+      expect(stored.usedAt).toBeNull();
+      expect(stored.invalidatedAt).toBeNull();
+    });
 
-    it(
-      'invalidates the previous token when issuing a replacement',
-      async () => {
-        if (!verification || !prisma) {
-          throw new Error('Integration setup did not run.');
-        }
+    it('invalidates the previous token when issuing a replacement', async () => {
+      if (!verification || !prisma) {
+        throw new Error('Integration setup did not run.');
+      }
 
-        const userId = await createUnverifiedUser('replace');
-        const first = await verification.issueToken(userId);
-        const second = await verification.issueToken(userId);
-        const stored = await prisma.emailVerificationToken.findMany({
-          where: { userId },
-          orderBy: { createdAt: 'asc' },
-        });
+      const userId = await createUnverifiedUser('replace');
+      const first = await verification.issueToken(userId);
+      const second = await verification.issueToken(userId);
+      const stored = await prisma.emailVerificationToken.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'asc' },
+      });
 
-        expect(stored).toHaveLength(2);
-        expect(stored[0].invalidatedAt).not.toBeNull();
-        expect(stored[1].invalidatedAt).toBeNull();
-        await expect(
-          verification.verifyToken(first.token),
-        ).rejects.toBeInstanceOf(InvalidEmailVerificationTokenError);
-        await expect(
-          verification.verifyToken(second.token),
-        ).resolves.toMatchObject({ userId });
-      },
-    );
+      expect(stored).toHaveLength(2);
+      expect(stored[0].invalidatedAt).not.toBeNull();
+      expect(stored[1].invalidatedAt).toBeNull();
+      await expect(
+        verification.verifyToken(first.token),
+      ).rejects.toBeInstanceOf(InvalidEmailVerificationTokenError);
+      await expect(verification.verifyToken(second.token)).resolves.toMatchObject({
+        userId,
+      });
+    });
 
     it('verifies the user and consumes the token exactly once', async () => {
       if (!verification || !prisma) {
@@ -204,58 +197,52 @@ describe.skipIf(!testDatabaseUrl)(
       ).rejects.toBeInstanceOf(InvalidEmailVerificationTokenError);
     });
 
-    it(
-      'allows only one concurrent verification to consume a token',
-      async () => {
-        if (!verification || !prisma) {
-          throw new Error('Integration setup did not run.');
-        }
+    it('allows only one concurrent verification to consume a token', async () => {
+      if (!verification || !prisma) {
+        throw new Error('Integration setup did not run.');
+      }
 
-        const userId = await createUnverifiedUser('concurrent');
-        const issued = await verification.issueToken(userId);
-        const results = await Promise.allSettled([
-          verification.verifyToken(issued.token),
-          verification.verifyToken(issued.token),
-        ]);
+      const userId = await createUnverifiedUser('concurrent');
+      const issued = await verification.issueToken(userId);
+      const results = await Promise.allSettled([
+        verification.verifyToken(issued.token),
+        verification.verifyToken(issued.token),
+      ]);
 
-        expect(
-          results.filter((result) => result.status === 'fulfilled'),
-        ).toHaveLength(1);
-        expect(
-          results.filter((result) => result.status === 'rejected'),
-        ).toHaveLength(1);
-        await expect(
-          prisma.user.findUniqueOrThrow({ where: { id: userId } }),
-        ).resolves.toMatchObject({ emailVerifiedAt: expect.any(Date) });
-      },
-    );
+      expect(
+        results.filter((result) => result.status === 'fulfilled'),
+      ).toHaveLength(1);
+      expect(
+        results.filter((result) => result.status === 'rejected'),
+      ).toHaveLength(1);
+      await expect(
+        prisma.user.findUniqueOrThrow({ where: { id: userId } }),
+      ).resolves.toMatchObject({ emailVerifiedAt: expect.any(Date) });
+    });
 
-    it(
-      'does not issue another token for an already verified account',
-      async () => {
-        if (!verification) throw new Error('Integration setup did not run.');
+    it('does not issue another token for an already verified account', async () => {
+      if (!verification) throw new Error('Integration setup did not run.');
 
-        const userId = await createUnverifiedUser('already-verified');
-        const issued = await verification.issueToken(userId);
-        await verification.verifyToken(issued.token);
+      const userId = await createUnverifiedUser('already-verified');
+      const issued = await verification.issueToken(userId);
+      await verification.verifyToken(issued.token);
 
-        await expect(verification.issueToken(userId)).rejects.toBeInstanceOf(
-          EmailAlreadyVerifiedError,
-        );
-      },
-    );
+      await expect(verification.issueToken(userId)).rejects.toBeInstanceOf(
+        EmailAlreadyVerifiedError,
+      );
+    });
 
     it(
       'rejects unknown users and malformed tokens without exposing token state',
       async () => {
         if (!verification) throw new Error('Integration setup did not run.');
 
-        await expect(
-          verification.issueToken(randomUUID()),
-        ).rejects.toBeInstanceOf(UserNotFoundForVerificationError);
-        await expect(
-          verification.verifyToken('not-a-token'),
-        ).rejects.toBeInstanceOf(InvalidEmailVerificationTokenError);
+        await expect(verification.issueToken(randomUUID())).rejects.toBeInstanceOf(
+          UserNotFoundForVerificationError,
+        );
+        await expect(verification.verifyToken('not-a-token')).rejects.toBeInstanceOf(
+          InvalidEmailVerificationTokenError,
+        );
       },
     );
   },
