@@ -33,6 +33,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     PasswordHasherService,
     AuthIdentifierService,
     AuthAttemptTransactionService,
+    AuthAttemptStateService,
     ProgressiveLoginDelayService,
     UserProfileService,
     EmailVerificationService,
