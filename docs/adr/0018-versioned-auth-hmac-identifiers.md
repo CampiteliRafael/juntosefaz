@@ -39,3 +39,12 @@ Esta ADR não define a normalização canônica de IPv4/IPv6, a política geral 
 ## Revisão
 
 Revisar esta decisão se a operação exigir mais de uma versão anterior simultânea, se o volume de estados tornar a migração síncrona inadequada ou se evidências de segurança/produção justificarem outro mecanismo. Qualquer mudança deverá preservar a semântica de progressão aprovada no ADR-0013.
+
+
+## Complemento técnico aprovado — 2026-11-29 (identificadores canônicos e retenção)
+
+Os valores de IP usados como entrada para os identificadores HMAC seguem a normalização aprovada no ADR-0013: IPv4 decimal canônico; IPv6 comprimido e em minúsculas; IPv4 mapeado em IPv6 convertido para identidade IPv4; endereços inválidos, zone IDs e formatos ambíguos rejeitados. Não haverá agrupamento por prefixo.
+
+A limpeza dos registros antigos deverá respeitar os períodos de retenção aprovados no ADR-0013 e nunca remover estado ainda necessário à migração. A chave anterior não poderá ser removida enquanto existirem registros que dependam dela, ainda que o prazo mínimo de 24 horas já tenha transcorrido.
+
+A implementação deve validar migração concorrente e idempotente, reconciliação entre versões, preservação dos estados e retenção da chave anterior. Esta aprovação documental não indica que a migração esteja implementada.
