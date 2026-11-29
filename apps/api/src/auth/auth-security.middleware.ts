@@ -85,7 +85,12 @@ export function createAuthSecurityMiddleware(
 
     const csrfCookie = readCookie(request.headers.cookie, CSRF_COOKIE_NAME);
     const csrfHeader = request.headers[CSRF_HEADER_NAME];
-    const headerToken = Array.isArray(csrfHeader) ? csrfHeader[0] : csrfHeader;
+    const headerToken =
+      typeof csrfHeader === 'string'
+        ? csrfHeader
+        : Array.isArray(csrfHeader) && csrfHeader.length === 1
+          ? csrfHeader[0]
+          : undefined;
     if (!tokensMatch(csrfCookie, headerToken)) {
       next(new ForbiddenException('CSRF validation failed.'));
       return;
