@@ -91,7 +91,6 @@ export class AuthController {
     private readonly userProfiles: UserProfileService,
   ) {}
 
-
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
   async register(@Body() body: Record<string, unknown>) {
@@ -360,7 +359,6 @@ export class AuthController {
     if (!session) throw new UnauthorizedException('Authentication required.');
     return session;
   }
-
 
   private setSessionCookie(
     request: AuthRequest,
