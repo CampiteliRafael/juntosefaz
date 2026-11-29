@@ -65,7 +65,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 ## Fora do escopo desta Task
 
 - Endpoints ou serviços de login/logout e criação/renovação de sessão.
-- Implementação de progressão, cadência, alertas, locks ou migração HMAC.
+- Integração dos locks com progressão, cadência, alertas e migração HMAC.
 - Rotina de limpeza agendada.
 - Rotação do token de sessão e estratégia anti-reuso.
 - Definição de Origins, CORS, nome de cabeçalho CSRF e endpoint de obtenção do token.
