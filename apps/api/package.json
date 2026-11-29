@@ -10,7 +10,9 @@
     "start:prod": "node dist/main.js",
     "typecheck": "tsc --noEmit",
     "prisma:validate": "prisma validate --config prisma7.config.ts",
-    "prisma:generate": "prisma generate --config prisma7.config.ts"
+    "prisma:generate": "prisma generate --config prisma7.config.ts",
+    "prisma:migrate:dev": "prisma migrate dev --config prisma7.config.ts",
+    "prisma:migrate:deploy": "prisma migrate deploy --config prisma7.config.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.6.3",

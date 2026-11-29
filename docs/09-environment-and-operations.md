@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: FEAT-001 concluída. FEAT-002 em andamento: TASK-005 concluída com PostgreSQL local, healthcheck e persistência do volume validados em 2026-11-28. Na TASK-006, integração Prisma 7.10.1 concluída: schema validado, Client gerado, lifecycle NestJS coberto por testes unitários e verificações de qualidade aprovadas. Conectividade real e testes de integração permanecem para a TASK-007.
+ > Status: FEAT-001 concluída. FEAT-002 em andamento: TASK-005 concluída com PostgreSQL local, healthcheck e persistência do volume validados em 2026-11-28. Na TASK-006, integração Prisma 7.10.1 concluída: schema validado, Client gerado, lifecycle NestJS coberto por testes unitários e verificações de qualidade aprovadas. A TASK-007 adicionou o endpoint e o teste HTTP de integração; a TASK-008 está configurando PostgreSQL dedicado na CI e os comandos de operação de migrações.
 
 ## 1. Objetivo
 
@@ -86,11 +86,11 @@ Redis está aprovado como infraestrutura do BullMQ. A topologia e a quantidade d
 - Constraints, índices, transações e tipos monetários deverão refletir as invariantes documentadas do domínio.
 - O ambiente de testes de integração deverá utilizar banco isolado, sem dados reais.
 
-O Docker Compose e o exemplo de variáveis foram adicionados e validados na TASK-005. Na TASK-006, a validação do schema e a geração do Prisma Client foram executadas com sucesso em 2026-11-28; o lifecycle do serviço foi coberto por testes unitários e as verificações de qualidade passaram. A TASK-007 adiciona a verificação técnica HTTP e os testes reais usando `DATABASE_URL_TEST`; a execução local será registrada após validação. Não foram criados modelos ou migrações artificiais.
+O Docker Compose e o exemplo de variáveis foram adicionados e validados na TASK-005. Na TASK-006, a validação do schema e a geração do Prisma Client foram executadas com sucesso em 2026-11-28; o lifecycle do serviço foi coberto por testes unitários e as verificações de qualidade passaram. A TASK-007 adiciona a verificação técnica HTTP e os testes usando `DATABASE_URL_TEST`. A TASK-008 configura a mesma separação de bancos no GitHub Actions. Não foram criados modelos ou migrações artificiais.
 
 ### Banco dedicado para testes de integração
 
-A TASK-007 utiliza `DATABASE_URL_TEST` para iniciar a API contra um banco PostgreSQL de testes separado do banco de desenvolvimento. Crie a base uma única vez no container local (ajuste o usuário se tiver alterado `POSTGRES_USER`):
+A TASK-007 utiliza `DATABASE_URL_TEST` para iniciar a API contra um banco PostgreSQL de testes separado do banco de desenvolvimento. A TASK-008 cria a base equivalente `juntosefaz_test` no serviço PostgreSQL efêmero da CI, mantendo `juntosefaz` como base principal do job. Crie a base uma única vez no container local (ajuste o usuário se tiver alterado `POSTGRES_USER`):
 
 ```powershell
 docker compose exec postgres createdb -U juntosefaz juntosefaz_test
@@ -126,9 +126,15 @@ A API também disponibiliza os comandos Prisma abaixo, executados a partir da ra
 ```bash
 pnpm --filter @juntosefaz/api prisma:validate
 pnpm --filter @juntosefaz/api prisma:generate
+pnpm --filter @juntosefaz/api prisma:migrate:dev
+pnpm --filter @juntosefaz/api prisma:migrate:deploy
 ```
 
-A validação do schema e a geração do cliente devem ser executadas após alterações no schema. A geração não exige conexão com o PostgreSQL. A TASK-007 adicionou o endpoint de verificação e o teste HTTP de integração; a execução real contra o banco dedicado está pendente.
+A validação do schema e a geração do cliente devem ser executadas após alterações no schema. A geração não exige conexão com o PostgreSQL.
+
+Use `prisma:migrate:dev` somente no ambiente de desenvolvimento para criar e revisar migrations a partir de alterações intencionais no schema. Revise os arquivos gerados antes de versioná-los. Use `prisma:migrate:deploy` para aplicar migrations já versionadas em um ambiente controlado; esse comando não cria migrations. Não use `migrate reset` como rotina e nunca execute comandos destrutivos em bancos compartilhados ou de produção.
+
+Nesta etapa, o schema ainda não possui modelos persistentes. Portanto, não execute `migrate dev` para gerar migration vazia, não crie tabelas artificiais e não aplique migrations. A primeira migration deverá acompanhar a primeira entidade persistente aprovada. O teste de integração da TASK-007 usa apenas `SELECT 1`, sem depender de migrations.
 
 Os comandos `dev`, `typecheck` e `build` da aplicação web foram executados localmente. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A API possui os scripts abaixo, já executados localmente sem erros:
 
@@ -201,3 +207,8 @@ As seguintes configurações foram aprovadas para orientar a implementação:
 - Os links locais de verificação de e-mail e recuperação de senha deverão ser disponibilizados somente por mecanismo restrito ao ambiente de desenvolvimento, sem respostas públicas da API ou logs comuns.
 
 Os nomes finais das variáveis, portas, topologia de rede, configuração de proxy confiável e comandos serão definidos quando a infraestrutura for criada. Nenhum serviço ou variável é considerado implementado nesta fase.
+
+
+### PostgreSQL no GitHub Actions
+
+A TASK-008 adiciona um serviço `postgres:17-alpine` ao job de qualidade. O workflow aguarda o healthcheck, cria o banco `juntosefaz_test` além do banco `juntosefaz` e configura `DATABASE_URL` e `DATABASE_URL_TEST` no ambiente do job. As credenciais são temporárias e restritas ao container efêmero do runner. O teste HTTP de integração deve executar contra o banco dedicado e não pode aparecer como ignorado.

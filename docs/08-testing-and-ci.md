@@ -99,7 +99,11 @@ Prettier e ESLint têm responsabilidades separadas. O comando format altera arqu
 
 ### 6.1. Integração real com PostgreSQL
 
-Os testes de integração que dependem do PostgreSQL utilizam uma base dedicada configurada por `DATABASE_URL_TEST`, distinta da base de desenvolvimento em `DATABASE_URL`. A suíte de integração da TASK-007 inicia a API NestJS, conecta pelo Prisma e valida o endpoint técnico HTTP. Quando `DATABASE_URL_TEST` não está configurada, esse teste é explicitamente ignorado; a execução local real e a habilitação na CI devem ser registradas separadamente. A TASK-008 configura o serviço PostgreSQL e a variável correspondente no GitHub Actions.
+Os testes de integração que dependem do PostgreSQL utilizam uma base dedicada configurada por `DATABASE_URL_TEST`, distinta da base indicada por `DATABASE_URL`. A suíte da TASK-007 inicia a API NestJS, conecta pelo Prisma e valida o endpoint técnico HTTP. Localmente, se `DATABASE_URL_TEST` não estiver configurada, o teste é explicitamente ignorado; uma execução ignorada não comprova conectividade real.
+
+Na CI, a TASK-008 configura PostgreSQL 17 como serviço do job, aguarda o healthcheck e cria `juntosefaz_test` separado do banco inicial `juntosefaz`. As duas URLs são definidas no ambiente do job, portanto o teste deixa de ser ignorado. A etapa de criação usa o ID do container de serviço fornecido pelo GitHub Actions e executa `createdb` dentro dele. As credenciais são efêmeras, exclusivas do runner e não são secrets reutilizados fora do job.
+
+O teste de integração executa somente `SELECT 1` por meio do endpoint HTTP; não depende de tabelas ou migrations. A validação do workflow deve confirmar que o teste aparece como aprovado, e não como skipped.
 
 ### 6.2. Metadados de decorators do NestJS no Vitest (SWC)
 
@@ -213,3 +217,16 @@ A primeira execução (run 1) falhou no passo `Set up Node.js`: o `setup-node` n
 ## 9. Métricas
 
 Cobertura pode ser acompanhada como indicador auxiliar, com metas definidas após a primeira linha de base. Não reduzir qualidade a uma porcentagem. Regras críticas, autorização, cálculos financeiros e transições de estado devem possuir testes explícitos independentemente da cobertura global.
+
+
+### 6.5. PostgreSQL dedicado no GitHub Actions (TASK-008)
+
+O job `Quality checks` inicia `postgres:17-alpine` como serviço, com healthcheck via `pg_isready`. O banco inicial `juntosefaz` é criado pelo entrypoint oficial da imagem; antes dos testes, uma etapa cria `juntosefaz_test` com `createdb` dentro do container do serviço.
+
+O job define:
+- `DATABASE_URL`: banco `juntosefaz`.
+- `DATABASE_URL_TEST`: banco `juntosefaz_test`.
+
+O teste `apps/api/src/health/database-health.integration.spec.ts` deve executar contra a segunda URL e validar que ela é diferente da primeira. O Prisma Client continua sendo gerado antes das verificações. A consulta `SELECT 1` não exige migration. Não adicione tabelas artificiais nem execute `migrate dev` na CI para fabricar um schema de teste.
+
+As credenciais `ci/ci` são valores locais e temporários do container efêmero do workflow, não credenciais de ambiente compartilhado. Não as reutilize em staging ou produção.
