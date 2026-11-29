@@ -47,4 +47,4 @@ Os valores de IP usados como entrada para os identificadores HMAC seguem a norma
 
 A limpeza dos registros antigos deverá respeitar os períodos de retenção aprovados no ADR-0013 e nunca remover estado ainda necessário à migração. A chave anterior não poderá ser removida enquanto existirem registros que dependam dela, ainda que o prazo mínimo de 24 horas já tenha transcorrido.
 
-A implementação deve validar migração concorrente e idempotente, reconciliação entre versões, preservação dos estados e retenção da chave anterior. Esta aprovação documental não indica que a migração esteja implementada.
+O serviço de derivação HMAC com chave ativa/anterior, separação por finalidade e normalização canônica está implementado na branch da FEAT-003. A migração concorrente/idempotente de registros persistidos, reconciliação entre versões, preservação dos estados e retenção operacional da chave anterior ainda não foram implementadas nem testadas.
