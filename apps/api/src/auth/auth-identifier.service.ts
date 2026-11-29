@@ -130,7 +130,8 @@ function normalizeIpAddress(value: string): string {
   const halves = address.split('::');
   const left = halves[0] ? halves[0].split(':') : [];
   const right = halves[1] ? halves[1].split(':') : [];
-  const last = right.length > 0 ? right[right.length - 1] : left[left.length - 1];
+  const last =
+    right.length > 0 ? right[right.length - 1] : left[left.length - 1];
 
   if (last?.includes('.')) {
     const octets = last.split('.').map(Number);
