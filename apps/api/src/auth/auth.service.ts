@@ -52,23 +52,22 @@ export class AuthService {
     }
 
     try {
-      const [user, accountCandidates, ipCandidates] = await Promise.all([
-        this.prisma.user.findUnique({
-          where: { emailNormalized: normalizedEmail },
-          select: {
-            id: true,
-            fullName: true,
-            email: true,
-            emailVerifiedAt: true,
-            role: true,
-            passwordHash: true,
-          },
-        }),
-        Promise.resolve(
-          this.identifiers.deriveForLookup(normalizedEmail, 'ACCOUNT'),
-        ),
-        Promise.resolve(this.identifiers.deriveForLookup(clientIp, 'IP')),
-      ]);
+      const accountCandidates = this.identifiers.deriveForLookup(
+        normalizedEmail,
+        'ACCOUNT',
+      );
+      const ipCandidates = this.identifiers.deriveForLookup(clientIp, 'IP');
+      const user = await this.prisma.user.findUnique({
+        where: { emailNormalized: normalizedEmail },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          emailVerifiedAt: true,
+          role: true,
+          passwordHash: true,
+        },
+      });
 
       const passwordValid = user
         ? await this.passwordHasher.verify(input.password, user.passwordHash)
