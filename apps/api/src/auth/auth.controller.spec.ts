@@ -76,6 +76,22 @@ describe('AuthController registration', () => {
     expect(userProfiles.createProvider).not.toHaveBeenCalled();
   });
 
+  it('requires at least one provider service mode', async () => {
+    const { controller, userProfiles } = createController();
+    await expect(
+      controller.register({
+        role: 'PROVIDER',
+        fullName: 'Test Provider',
+        email: 'provider@example.test',
+        password: 'synthetic-password',
+        professionalName: 'Provider Services',
+        servicesDescription: 'Technical services',
+        serviceModes: [],
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(userProfiles.createProvider).not.toHaveBeenCalled();
+  });
+
   it('rejects unsupported provider categories before persistence', async () => {
     const { controller, userProfiles } = createController();
     await expect(
