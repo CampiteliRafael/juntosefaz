@@ -1,13 +1,13 @@
 # Modelo de Dados
 
-> Status: modelo conceitual. PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. Os registros de sessão também serão persistidos no PostgreSQL. Tipos físicos, nomes de tabelas/colunas, índices e cardinalidades finais serão definidos na modelagem e nas migrações.
+> Status: modelo conceitual do domínio. PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. User, perfis, tokens técnicos, sessões, estados/eventos de autenticação e alertas já possuem modelos Prisma e migrations; as demais entidades continuam conceituais e terão seus detalhes físicos definidos conforme cada Feature.
 
 ## 1. Tecnologia de persistência aprovada
 
 - **Banco de dados:** PostgreSQL.
 - O PostgreSQL está aprovado como banco relacional.
 - Prisma ORM será utilizado como camada de acesso tipada e Prisma Migrate para versionar e aplicar migrações.
-- A versão do servidor e os detalhes físicos do schema serão definidos na implementação.
+- A versão do servidor será definida na implantação; os detalhes físicos de cada entidade são registrados no schema Prisma e nas migrations correspondentes.
 - O esquema físico deverá utilizar recursos relacionais e restrições do PostgreSQL quando adequados, com migrações versionadas.
 
 ## 2. Princípios
@@ -22,13 +22,14 @@
 
 ## 3. Entidades conceituais
 
-Os registros de sessão serão persistidos no PostgreSQL. A modelagem física deverá armazenar somente os dados necessários à validação, expiração e revogação da sessão, sem persistir o valor bruto do identificador apresentado no cookie.
+As sessões e os controles de autenticação persistem no PostgreSQL. Os identificadores apresentados ao cliente e os valores originais de e-mail/IP não são armazenados; os detalhes físicos estão descritos nas seções 3.3 a 3.5.
 
 | Entidade | Responsabilidade |
 |---|---|
 | User | Identidade, credenciais protegidas, estado da conta e papel |
 | Session | Sessão autenticada do usuário, identificador protegido, validade e encerramento |
-| AuthAttemptState | Estado agregado de falhas, nível progressivo, janela e penalidade por chave derivada de conta ou IP |
+| AuthAttemptState | Estado de progressão e penalidade por chave HMAC de conta ou IP |
+| AuthAttemptEvent | Evento individual de autenticação associado a uma identidade protegida |
 | SecurityAlert | Alerta de segurança por limiares de tentativas negadas, com escopo e prioridade |
 | ClientProfile | Informações específicas do cliente |
 | ProviderProfile | Informações específicas do prestador e disponibilidade |
@@ -111,6 +112,7 @@ O alerta mantém um snapshot HMAC para consulta administrativa e retenção de 1
 ```mermaid
 erDiagram
   USER ||--o{ SESSION : owns
+  AUTH_ATTEMPT_STATE o|--o{ AUTH_ATTEMPT_EVENT : records
   USER ||--o| CLIENT_PROFILE : has
   USER ||--o| PROVIDER_PROFILE : has
   USER ||--o{ SERVICE_REQUEST : creates
@@ -132,7 +134,7 @@ O diagrama é conceitual e não substitui as regras de cardinalidade e integrida
 A modelagem física aprovada e materializada na TASK-016 utiliza:
 
 - `AuthAttemptState`: uma linha por tipo + versão + digest HMAC, com nível progressivo, última falha, penalidade e cadência de atraso.
-- `AuthAttemptEvent`: evento individual de credencial inválida, com UUID de tentativa correlacionando as identidades de conta e IP.
+- `AuthAttemptEvent`: evento individual de autenticação, com UUID de tentativa correlacionando as identidades de conta e IP; somente eventos inválidos contam para progressão.
 - `SecurityAlert`: snapshot de alerta por identidade HMAC, limiar e evento disparador.
 
 A janela móvel de 15 minutos é calculada consultando os eventos vinculados ao estado. Os índices compostos por estado/instante suportam essas consultas; o índice de instante global apoia retenção. A limpeza remove estados somente após não haver penalidade ativa e 48 horas desde a última falha. A FK dos eventos usa `SET NULL`, preservando os eventos por 90 dias mesmo após a limpeza do estado. Alertas preservam seu digest HMAC por 180 dias e não dependem da existência do estado/evento original.
