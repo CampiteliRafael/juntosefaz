@@ -240,7 +240,7 @@ As chaves HMAC devem ser geradas independentemente com pelo menos 32 bytes aleat
 
 ## Autenticação web, Origins e CSRF
 
-Configure `AUTH_ALLOWED_ORIGINS` no ambiente da API com uma lista separada por vírgulas de origens exatas (scheme + host + porta), sem caminhos ou barra final. Exemplo local: `http://localhost:3000`. Produção deve listar somente os domínios web oficiais. A lista vazia não autoriza requisições que alteram estado; a API falha fechada.
+Configure `AUTH_ALLOWED_ORIGINS` no ambiente da API com uma lista separada por vírgulas de origens exatas (scheme + host + porta), sem caminhos ou barra final. Exemplo local: `http://localhost:3000`. Produção deve listar somente os domínios web oficiais. A lista vazia não autoriza requisições que alteram estado; a API falha fechada. Em produção, somente Origins HTTPS são aceitas e `NEXT_PUBLIC_API_BASE_URL` também deve usar HTTPS.
 
 A API habilita CORS com credenciais somente para essas origens. Requisições `POST`, `PUT`, `PATCH` e `DELETE` precisam apresentar um cabeçalho `Origin` permitido, cookie `juntosefaz_csrf` e cabeçalho `X-CSRF-Token` com valores correspondentes. Para rotas autenticadas, o token também é verificado contra o hash vinculado à sessão no PostgreSQL.
 
