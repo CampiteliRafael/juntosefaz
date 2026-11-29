@@ -30,7 +30,9 @@ function createController() {
 }
 
 describe('AuthController registration', () => {
-  it('creates a client account without requiring email verification', async () => {
+  it(
+    'creates a client account without requiring email verification',
+    async () => {
     const { controller, userProfiles, user } = createController();
     const result = await controller.register({
       role: 'CLIENT',
@@ -45,7 +47,9 @@ describe('AuthController registration', () => {
     expect(userProfiles.createProvider).not.toHaveBeenCalled();
   });
 
-  it('creates a provider account with only supported service values', async () => {
+  it(
+    'creates a provider account with only supported service values',
+    async () => {
     const { controller, userProfiles } = createController();
     const result = await controller.register({
       role: 'PROVIDER',
