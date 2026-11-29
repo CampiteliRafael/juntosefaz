@@ -73,7 +73,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 
 - Nenhum teste foi executado nesta sessão por ausência do runtime do workspace; resultados permanecem pendentes.
 - A estratégia de comunicação Next.js ↔ NestJS está implementada atualmente como chamadas diretas do browser para a API com CORS/credentials. Confirmar se essa topologia é a desejada antes de fechar o ADR-0008; cookies SameSite=Lax exigem implantação same-site.
-- Não há estado/campo de bloqueio administrativo na entidade User nesta modelagem; integração de bloqueio exige decisão e implementação próprias.
+- O estado de conta, autorização ADMIN/SUPER_ADMIN, bloqueio/desbloqueio de CLIENT/PROVIDER e auditoria transacional estão implementados; a validação automatizada ainda aguarda execução.
 - A rotina de retenção/limpeza da auditoria, rotação/anti-reuso de sessão, invalidação após mudança de senha/e-mail e testes de carga continuam pendentes.
 - A interface atual cobre a jornada inicial de autenticação; autorização/guards de operações de domínio devem ser integrados conforme os módulos protegidos forem implementados.
 - Não existem endpoints reais de verificação de e-mail ou recuperação de senha.
