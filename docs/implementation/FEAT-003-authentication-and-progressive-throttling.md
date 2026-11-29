@@ -4,7 +4,7 @@
 - **Data:** 2026-11-29
 - **Requisitos/regras:** seção 5 de [Requisitos Funcionais](../02-functional-requirements.md); ADR-0008; ADR-0012; ADR-0013; ADR-0014; ADR-0016; ADR-0017; ADR-0018
 - **Tasks:** [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE; [TASK-010 — Persistência de contas e perfis de usuário](./TASK-010-user-profile-persistence.md) — DONE; [TASK-011 — Ciclo de vida do token de verificação de e-mail](./TASK-011-email-verification-token-lifecycle.md) — DONE; [TASK-012 — Admissão global de verificações Argon2id](./TASK-012-global-argon2-admission.md) — DONE; [TASK-013 — Derivação HMAC versionada para identificadores de autenticação](./TASK-013-versioned-auth-hmac-identifiers.md) — IN_PROGRESS
-- **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); definição técnica dos parâmetros pendentes de segurança
+- **Dependências:** fundação de persistência PostgreSQL/Prisma (FEAT-002); implementação e validação dos parâmetros de segurança aprovados
 
 ## Objetivo e escopo
 
@@ -31,7 +31,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
   - alternativa B: credenciais corretas continuam elegíveis à autenticação durante penalidade automática, desde que não exista restrição independente.
 - Alertas de 5 falhas em 5 minutos e 10 falhas em 15 minutos permanecem separados dos limiares de penalidade.
 - A proposta do ADR-0016 prevê atraso progressivo somente após confirmar senha inválida durante penalidade automática; credenciais válidas não recebem esse atraso. O estado de cadência é independente da progressão de penalidade do ADR-0013 e não altera seu prazo.
-- Os parâmetros de atraso e admissão Argon2id foram aprovados em 2026-11-29 e registrados nos ADRs 0013/0016. A ADR-0016 permanece `Proposed` enquanto a capacidade de respostas aguardando atraso e detalhes operacionais continuarem pendentes.
+- Os parâmetros de atraso foram aprovados em 2026-11-29 e registrados nos ADRs 0013/0016. A ADR-0016 está `Accepted`; a implementação, testes de carga, concorrência, cancelamento e liberação de recursos permanecem pendentes.
 
 ## Critérios de aceite
 
@@ -54,13 +54,14 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 
 ## Pendências técnicas e riscos antes da implementação
 
-- Definir a capacidade máxima de respostas aguardando atraso, timeout/cancelamento e liberação dos recursos associados (ADR-0016).
+- Implementar e testar a capacidade aprovada de 32 respostas aguardando atraso por instância, timeout de 3 segundos, saturação HTTP 503, cancelamento e liberação de recursos (ADR-0016).
 - Validar em testes de carga os limites aprovados de 4 verificações Argon2id simultâneas, fila de admissão de 8 requisições e espera máxima de 2 segundos; avaliar impacto em credenciais válidas.
 - Validar o comportamento integrado dos controles de admissão e concorrência, preservando a alternativa B e os limites iniciais aprovados.
-- Detalhar a normalização canônica do e-mail e a estratégia de rotação/versionamento HMAC, período de compatibilidade e retenção.
-- Detalhar rotação/versionamento do segredo HMAC, retenção/limpeza e limites específicos para verificação/recuperação de senha.
+- Implementar e testar a normalização canônica IPv4/IPv6 e a resolução de proxies confiáveis conforme ADR-0013.
+- Implementar a retenção e limpeza agendada dos estados, eventos, alertas, sessões, tokens e auditoria conforme ADRs 0013/0014, preservando estados ativos e migração HMAC.
+- Implementar e testar a migração HMAC atômica/concorrente e a permanência da chave anterior até não existirem registros dependentes dela (ADR-0018).
 - O comportamento fail-closed em indisponibilidade do PostgreSQL foi aprovado; definir e testar timeouts/latência e limpeza dos estados antigos.
-- Definir limites próprios para verificação de e-mail e recuperação de senha.
+- Implementar e testar os limites próprios de verificação de e-mail (3/h por conta e 10/h por IP) e recuperação de senha (3/h por conta e 10/h por IP).
 - Definir modelagem física, índices, migrations e estratégia de concorrência.
 - Definir observabilidade/auditoria sem registrar credenciais ou identificadores brutos desnecessários.
 - Avaliar falsos positivos e risco de DoS contra contas e redes compartilhadas.
@@ -95,8 +96,8 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 
 - Especificação documental consolidada em 2026-11-29.
 - Não há implementação, migration ou teste funcional nesta etapa.
-- ADR-0016 criada como `Proposed` para registrar o atraso progressivo após confirmação de credenciais inválidas durante penalidade; a proposta não altera o estado `Accepted` da ADR-0013.
-- Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, IP exato, HMAC-SHA-256 e fail-closed para PostgreSQL. ADR-0016 permanece Proposed pela capacidade de respostas em atraso ainda pendente. Nenhum comportamento foi implementado nesta atualização.
+- ADR-0016 aprovada (`Accepted`) após definição da capacidade de respostas em espera, timeout, saturação, cancelamento e liberação de recursos.
+- Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, IP exato, HMAC-SHA-256 e fail-closed para PostgreSQL. ADR-0016 está Accepted; capacidade e ciclo de vida das respostas foram definidos, mas ainda não implementados nem testados. Nenhum comportamento foi implementado nesta atualização.
 
 
 ## Progresso da implementação — 2026-11-29
@@ -126,7 +127,7 @@ A TASK-011 implementa o ciclo de vida seguro do token de verificação de e-mail
 
 A validação unitária e a CI existentes passaram, e o responsável também confirmou aprovação de `pnpm check` no clone local após integrar as PRs #14–#17. Antes de considerar a TASK-012 concluída, foi criada uma suíte de integração PostgreSQL para validar os quatro slots globais, os oito slots de espera e o timeout de admissão de dois segundos usando pools independentes. A aprovação desta suíte ficará vinculada à CI do SHA da PR correspondente. O teste de carga oficial permanece uma condição pré-produção.
 
-A TASK-013 está em implementação para derivar identificadores HMAC versionados de conta/IP conforme ADR-0018. O serviço usa uma chave ativa para gravações e disponibiliza a chave anterior somente para consultas de compatibilidade; as chaves derivadas são separadas por finalidade e o e-mail de conta passa pela função compartilhada de normalização existente. A configuração utiliza segredos Base64 de pelo menos 256 bits, fornecidos somente ao backend. A persistência/migração atômica dos estados, a normalização canônica IPv4/IPv6 e a política geral de retenção/limpeza continuam em etapas próprias. A TASK-013 não implementa login, persistência de falhas ou penalidades. O atraso progressivo do ADR-0016 permanece bloqueado até aprovação da capacidade máxima de respostas aguardando atraso, timeout/cancelamento e liberação de recursos.
+A TASK-013 está em implementação para derivar identificadores HMAC versionados de conta/IP conforme ADR-0018. O serviço usa uma chave ativa para gravações e disponibiliza a chave anterior somente para consultas de compatibilidade; as chaves derivadas são separadas por finalidade e o e-mail de conta passa pela função compartilhada de normalização existente. A configuração utiliza segredos Base64 de pelo menos 256 bits, fornecidos somente ao backend. A persistência/migração atômica dos estados, a normalização canônica IPv4/IPv6 e a política geral de retenção/limpeza estão especificadas nos ADRs; a implementação continua pendente. A TASK-013 não implementa login, persistência de falhas ou penalidades. O atraso progressivo do ADR-0016 está aprovado documentalmente; sua implementação e validação de capacidade, timeout/cancelamento e liberação de recursos continuam pendentes.
 
 
 ## Encerramento da TASK-012 — 2026-11-29
