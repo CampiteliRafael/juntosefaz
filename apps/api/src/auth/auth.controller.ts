@@ -10,12 +10,14 @@ import {
   Post,
   Req,
   Res,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
+import { Argon2AdmissionUnavailableError } from './argon2-admission.service.js';
 import { CSRF_COOKIE_NAME } from './auth-security.middleware.js';
 import { SessionService } from './session.service.js';
 import { UserProfileService } from '../users/user-profile.service.js';
@@ -157,7 +159,14 @@ export class AuthController {
       if (error instanceof TypeError) {
         throw new BadRequestException('Invalid registration data.');
       }
-      throw error;
+      if (error instanceof Argon2AdmissionUnavailableError) {
+        throw new ServiceUnavailableException(
+          'Registration is temporarily unavailable.',
+        );
+      }
+      throw new ServiceUnavailableException(
+        'Registration is temporarily unavailable.',
+      );
     }
   }
 
