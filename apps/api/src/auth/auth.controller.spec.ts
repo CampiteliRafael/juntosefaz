@@ -106,7 +106,7 @@ describe('AuthController registration', () => {
     expect(userProfiles.createProvider).not.toHaveBeenCalled();
   });
 
-  it('requires at least one provider service mode', async () => {
+  it('allows a provider to leave service modes unspecified', async () => {
     const { controller, userProfiles } = createController();
     await expect(
       controller.register({
