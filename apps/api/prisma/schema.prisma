@@ -46,6 +46,7 @@ enum AuthIdentifierType {
 
 enum AuthAttemptOutcome {
   INVALID_CREDENTIALS
+  SUCCESS
 }
 
 enum SecurityAlertType {
