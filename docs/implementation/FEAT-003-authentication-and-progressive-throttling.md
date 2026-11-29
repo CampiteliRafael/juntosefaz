@@ -52,8 +52,8 @@ A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK
 
 - Definir a capacidade máxima de respostas aguardando atraso, timeout/cancelamento e liberação dos recursos associados (ADR-0016).
 - Validar em testes de carga os limites aprovados de 4 verificações Argon2id simultâneas, fila de admissão de 8 requisições e espera máxima de 2 segundos; avaliar impacto em credenciais válidas.
-- Definir limite de admissão e concorrência do login, compatível com parâmetros Argon2id e a alternativa B.
-- Definir normalização de e-mail e derivação de chaves por HMAC, gestão/rotação do segredo e retenção.
+- Validar o comportamento integrado dos controles de admissão e concorrência, preservando a alternativa B e os limites iniciais aprovados.
+- Detalhar a normalização canônica do e-mail e a estratégia de rotação/versionamento HMAC, período de compatibilidade e retenção.
 - Detalhar rotação/versionamento do segredo HMAC, retenção/limpeza e limites específicos para verificação/recuperação de senha.
 - O comportamento fail-closed em indisponibilidade do PostgreSQL foi aprovado; definir e testar timeouts/latência e limpeza dos estados antigos.
 - Definir limites próprios para verificação de e-mail e recuperação de senha.
