@@ -65,7 +65,7 @@ O BFF aplica allowlist de rotas/métodos e encaminha cookies, Origin e token CSR
 
 | Cenário | Requisito | Tipo | Resultado | Evidência |
 |---|---|---|---|---|
-| Busca aplica filtros e retorna somente perfil ativo | 5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts`, `provider-profile.spec.ts` |
+| Busca aplica filtros e retorna somente perfil ativo | 5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts`, `provider-profiles.spec.ts` |
 | Perfil privado não aparece na consulta pública | 5.3/5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts` |
 | Atualização registra auditoria | 5.3 | Unitário/Integração | Pendente | `provider-profile.service.spec.ts` |
 | Desativação remove da busca e reativação restaura visibilidade | 5.8 | E2E | Pendente | `provider-profiles.spec.ts` |
