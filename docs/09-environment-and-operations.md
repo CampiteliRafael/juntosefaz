@@ -52,7 +52,9 @@ Variáveis:
 - `API_INTERNAL_SHARED_SECRET`: segredo aleatório com pelo menos 32 caracteres, compartilhado entre a API e o servidor Next.js; configure no `.env` raiz e em `apps/web/.env.local`, sem versionar o valor real.
 - `API_INTERNAL_URL`: URL interna base da API NestJS, exclusiva do servidor Next.js (ex.: `http://127.0.0.1:3001` local); em produção deve usar HTTPS e nunca receber prefixo `NEXT_PUBLIC_`.
 - `BFF_TRUSTED_INGRESS`: manter `false` por padrão; definir `true` somente quando o proxy/ingress à frente do Next.js sobrescrever/anexar o IP real do cliente.
-- `REDIS_PASSWORD`: senha obrigatória do Redis local no Compose.\n- `REDIS_PORT`: porta local publicada do Redis; padrão 6379.\n- `REDIS_URL`: conexão do worker BullMQ com Redis; use `redis://` local e `rediss://` com TLS em ambientes gerenciados.
+- `REDIS_PASSWORD`: senha obrigatória do Redis local no Compose.
+- `REDIS_PORT`: porta local publicada do Redis; padrão 6379.
+- `REDIS_URL`: conexão do worker BullMQ com Redis; use `redis://` local e `rediss://` com TLS em ambientes gerenciados.
 - `AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION` e `AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64`: versão pública e segredo Base64 da chave HMAC ativa para identificadores de autenticação.
 - `AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION` e `AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64`: par opcional da chave anterior, usado somente durante a compatibilidade de rotação. Configure as duas variáveis juntas ou nenhuma.
 - `TRUSTED_PROXY_CIDRS`: lista opcional, separada por vírgulas, de CIDRs dos proxies reversos explicitamente confiáveis. Ausente/vazia significa não confiar em nenhum proxy e ignorar cabeçalhos encaminhados.
