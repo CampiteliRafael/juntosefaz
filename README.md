@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-  > **Status:** FEAT-001 e FEAT-002 concluídas. FEAT-003 permanece em andamento na branch `feat/FEAT-003-authentication-session-abuse-protection`: cadastro/login, sessões PostgreSQL, CSRF/Origin, proteção progressiva, BFF Next.js com credencial interna e bloqueio/desbloqueio administrativo auditado foram implementados parcialmente. Testes foram adicionados, mas ainda não executados nesta sessão; migrations, Prisma generate/validate, format, lint, typecheck, builds e testes PostgreSQL precisam ser validados antes da PR.
+  > **Status:** FEAT-001 e FEAT-002 concluídas. FEAT-003 permanece **IN_PROGRESS** na branch `feat/FEAT-003-authentication-session-abuse-protection`. A entrega parcial inclui cadastro/login/logout, sessões persistidas, CSRF/Origin, BFF Next.js com autenticação interna, proteção progressiva contra abuso, resolução segura de IP/proxies confiáveis, alertas e retenção BullMQ/Redis, estados administrativos e interface web. A CI #392 (`46338549342`) passou com migrations PostgreSQL, Prisma generate, format, lint, typecheck, 182 testes em 29 arquivos, build e 3 jornadas E2E Chromium. A entrega está registrada na [PR #24 (Draft)](https://github.com/CampiteliRafael/juntosefaz/pull/24), ainda não integrada à main. Permanecem pendentes validações operacionais representativas (carga Argon2id, rotação HMAC multi-instância e proxy/ingress real), revisão completa dos critérios/diff e itens explicitamente condicionados a decisão/aprovação. Ver [registro FEAT-003](docs/implementation/FEAT-003-authentication-and-progressive-throttling.md).
 
 ## 1. Visão do produto
 
