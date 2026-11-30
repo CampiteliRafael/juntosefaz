@@ -144,3 +144,10 @@ Os papéis autorizados, justificativa obrigatória e auditoria das operações f
 - A revisão/contestação de bloqueios não integra esta entrega.
 
 Essas regras não definem o procedimento de provisionamento de contas administrativas nem autorizam cadastro público de ADMIN/SUPER_ADMIN.
+
+
+## Atualização de implementação — 2026-11-30
+
+Os detalhes técnicos de bloqueio/desbloqueio foram implementados na TASK-017. A integração HTTP/PostgreSQL aprovada na CI #392 cobre ADMIN/SUPER_ADMIN, CLIENT/PROVIDER, justificativa, auditoria transacional, revogação de sessões, login negado durante bloqueio, desbloqueio sem restaurar sessões e rejeição de contas administrativas como alvo. A branch `fix/FEAT-003-remaining-validation` acrescenta cobertura para ator CLIENT sem permissão e transições repetidas; a aprovação desses cenários depende da CI dessa branch.
+
+Continuam pendentes a estratégia de rotação/anti-reuso de sessão e a integração de invalidação após futuras mudanças de senha/e-mail. Não implementar esses comportamentos adicionais até a confirmação explícita do responsável quanto ao escopo técnico e aos critérios de aceite, preservando esta ADR como decisão funcional.
