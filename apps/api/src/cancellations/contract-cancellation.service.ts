@@ -304,6 +304,44 @@ export class ContractCancellationService {
     });
   }
 
+  async listRefunds(actorId: string) {
+    const actor = await this.prisma.user.findUnique({
+      where: { id: actorId },
+      select: { role: true, status: true },
+    });
+    if (
+      !actor ||
+      actor.status !== 'ACTIVE' ||
+      (actor.role !== 'ADMIN' && actor.role !== 'SUPER_ADMIN')
+    ) {
+      throw new ForbiddenException('Only active administrators can manage refunds.');
+    }
+    return this.prisma.contractRefund.findMany({
+      where: { status: { in: ['PENDING', 'PROCESSING', 'FAILED'] } },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: 100,
+      select: {
+        id: true,
+        contractId: true,
+        amountCents: true,
+        reason: true,
+        status: true,
+        gatewayRefundId: true,
+        gatewayStatus: true,
+        environment: true,
+        simulated: true,
+        createdAt: true,
+        contract: {
+          select: {
+            serviceRequest: { select: { title: true } },
+            client: { select: { fullName: true } },
+            provider: { select: { fullName: true } },
+          },
+        },
+      },
+    });
+  }
+
   async simulateRefund(
     actorId: string,
     refundId: string,
