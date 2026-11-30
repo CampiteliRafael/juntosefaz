@@ -1,0 +1,106 @@
+import { AuthRetentionService } from '../auth/auth-retention.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  AUTH_RETENTION_INTERVAL_MS,
+  AUTH_RETENTION_JOB_NAME,
+  AUTH_RETENTION_QUEUE_NAME,
+  createAuthRetentionQueue,
+  createAuthRetentionWorker,
+  registerAuthRetentionScheduler,
+} from './auth-retention.worker.js';
+
+async function startRetentionWorker() {
+  const redisUrl = process.env.REDIS_URL;
+  if (!redisUrl) {
+    throw new Error('REDIS_URL is required by the retention worker.');
+  }
+
+  const prisma = new PrismaService();
+  let queue: ReturnType<typeof createAuthRetentionQueue> | undefined;
+  let worker: ReturnType<typeof createAuthRetentionWorker> | undefined;
+
+  try {
+    await prisma.$connect();
+    const retention = new AuthRetentionService(prisma);
+    queue = createAuthRetentionQueue(redisUrl);
+    worker = createAuthRetentionWorker(redisUrl, () =>
+      retention.cleanupExpiredRecords(),
+    );
+
+    worker.on('completed', (job, result) => {
+      console.info(
+        JSON.stringify({
+          event: 'auth-retention-cleanup-completed',
+          jobId: job.id,
+          counts: result,
+        }),
+      );
+    });
+    worker.on('failed', (job, error) => {
+      console.error(
+        JSON.stringify({
+          event: 'auth-retention-cleanup-failed',
+          jobId: job?.id ?? null,
+          errorName: error.name,
+        }),
+      );
+    });
+    worker.on('error', (error) => {
+      console.error(
+        JSON.stringify({
+          event: 'auth-retention-worker-error',
+          errorName: error.name,
+        }),
+      );
+    });
+
+    await Promise.all([queue.waitUntilReady(), worker.waitUntilReady()]);
+    await registerAuthRetentionScheduler(queue);
+
+    console.info(
+      JSON.stringify({
+        event: 'auth-retention-worker-ready',
+        queue: AUTH_RETENTION_QUEUE_NAME,
+        job: AUTH_RETENTION_JOB_NAME,
+        intervalMs: AUTH_RETENTION_INTERVAL_MS,
+      }),
+    );
+
+    let closing = false;
+    const shutdown = async () => {
+      if (closing) return;
+      closing = true;
+      await worker?.close();
+      await queue?.close();
+      await prisma.$disconnect();
+    };
+    const handleSignal = () => {
+      void shutdown().catch((error: unknown) => {
+        console.error(
+          JSON.stringify({
+            event: 'auth-retention-worker-shutdown-failed',
+            errorName: error instanceof Error ? error.name : 'UnknownError',
+          }),
+        );
+        process.exitCode = 1;
+      });
+    };
+    process.once('SIGINT', handleSignal);
+    process.once('SIGTERM', handleSignal);
+  } catch (error) {
+    if (worker) await worker.close().catch(() => undefined);
+    if (queue) await queue.close().catch(() => undefined);
+    await prisma.$disconnect();
+    throw error;
+  }
+}
+
+void startRetentionWorker().catch((error: unknown) => {
+  console.error(
+    JSON.stringify({
+      event: 'auth-retention-worker-start-failed',
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    }),
+  );
+  process.exitCode = 1;
+});
