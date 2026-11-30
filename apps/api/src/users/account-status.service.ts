@@ -75,16 +75,14 @@ export class AccountStatusService {
         FOR UPDATE
       `;
 
-      const [actor, target] = await Promise.all([
-        transaction.user.findUnique({
-          where: { id: actorId },
-          select: { role: true, status: true },
-        }),
-        transaction.user.findUnique({
-          where: { id: targetUserId },
-          select: { role: true, status: true },
-        }),
-      ]);
+      const actor = await transaction.user.findUnique({
+        where: { id: actorId },
+        select: { role: true, status: true },
+      });
+      const target = await transaction.user.findUnique({
+        where: { id: targetUserId },
+        select: { role: true, status: true },
+      });
 
       if (!actor || !target) throw new NotFoundException('Account not found.');
       if (
