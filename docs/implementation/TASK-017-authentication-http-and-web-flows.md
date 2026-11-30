@@ -152,3 +152,12 @@ A integração HTTP/PostgreSQL agora cobre a desconexão do cliente durante uma 
 - Corrigidos os helpers de login em e2e/payments.spec.ts, e2e/provider-profiles.spec.ts e e2e/service-requests.spec.ts para aguardar /requests e validar o conteúdo correspondente ao papel. Em e2e/auth.spec.ts, a verificação pós-logout agora valida o heading e os campos do formulário.
 - Os padrões reutilizáveis para esse tipo de regressão foram consolidados em docs/11-development-guidelines.md e docs/08-testing-and-ci.md.
 - Estado: correções publicadas na branch da PR; aguardando nova execução E2E da CI. Não considerar a PR aprovada até todos os cenários passarem no SHA final.
+
+
+### Diagnóstico da CI #891 — cadastro de prestador
+
+- Execução #891, run 46537397977, SHA `56565cc5662879884a9257a440d90809327a1681`.
+- Migrations, Prisma generate, Prettier, ESLint, typecheck, testes, build, validação/build Docker e smoke test passaram.
+- O E2E executou 9 testes: 8 passaram e 1 falhou. O único cenário com falha foi `e2e/provider-registration.spec.ts`, que ainda esperava o heading legado `Você entrou com sucesso.`.
+- Atualizado o cenário para validar a resposta HTTP do login, o papel/email retornados, o redirecionamento para `/requests` e o heading `Solicitações disponíveis` da área PROVIDER.
+- Estado: correção publicada na branch; aguardar a CI correspondente ao novo SHA para confirmar a aprovação integral. Não considerar a PR aprovada antes disso.
