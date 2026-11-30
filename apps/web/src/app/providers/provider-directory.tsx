@@ -82,25 +82,13 @@ export function ProviderDirectory() {
         <p role="status">Verificando sua sessão...</p>
       </main>
     );
-  if (!user)
+  if (!user || user.role !== 'CLIENT') {
     return (
       <main className="requests-page">
-        <section className="requests-panel">
-          <h1>Acesse sua conta</h1>
-          <Link href="/login">Entrar</Link>
-        </section>
+        <p role="status">Redirecionando...</p>
       </main>
     );
-  if (user.role !== 'CLIENT')
-    return (
-      <main className="requests-page">
-        <section className="requests-panel">
-          <h1>Área indisponível</h1>
-          <p>A busca de prestadores está disponível para clientes.</p>
-          <Link href="/">Voltar ao início</Link>
-        </section>
-      </main>
-    );
+  }
 
   return (
     <main className="requests-page">
