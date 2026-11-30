@@ -68,7 +68,8 @@ describe('auth security middleware', () => {
       createAuthSecurityMiddleware(['https://app.example.test']),
       { method: 'GET' },
     );
-    expect(next).toHaveBeenCalledOnceWith();
+    expect(next).toHaveBeenCalledOnce();
+    expect(next).toHaveBeenCalledWith();
   });
 
   it('rejects missing and untrusted origins', () => {
