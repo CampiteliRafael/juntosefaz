@@ -1162,15 +1162,28 @@ describe.skipIf(!testDatabaseUrl)(
         ]);
 
         try {
-          const result = await retentionService.cleanupExpiredRecords(now, 10);
+          const result = await retentionService.cleanupExpiredRecords(now, 1);
           expect(result).toEqual({
-            sessions: 2,
+            sessions: 1,
             sessionAuditEvents: 1,
             accountAdminAudits: 1,
-            emailVerificationTokens: 2,
+            emailVerificationTokens: 1,
             securityAlerts: 1,
             authAttemptEvents: 1,
             authAttemptStates: 1,
+          });
+          const secondBatch = await retentionService.cleanupExpiredRecords(
+            now,
+            1,
+          );
+          expect(secondBatch).toMatchObject({
+            sessions: 1,
+            emailVerificationTokens: 1,
+            sessionAuditEvents: 0,
+            accountAdminAudits: 0,
+            securityAlerts: 0,
+            authAttemptEvents: 0,
+            authAttemptStates: 0,
           });
 
           await expect(
