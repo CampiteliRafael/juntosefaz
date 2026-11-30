@@ -220,3 +220,5 @@ docker compose logs -f web api worker
 ```
 
 Abra http://localhost:3000. O serviço migrate aplica somente migrations já versionadas antes de API/worker iniciarem. Para parar sem apagar dados, use docker compose down; para acompanhar logs, use docker compose logs -f <serviço>. Não use docker compose down -v salvo quando quiser excluir deliberadamente os volumes locais.
+
+<!-- Docker Compose documentation is kept in sync with compose.yaml. -->
