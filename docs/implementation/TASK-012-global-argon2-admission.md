@@ -114,3 +114,6 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - CI da main: [execução #190](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46309503128), SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`, APROVADA; instalação frozen, migrations, Prisma Client, formatação, lint, typecheck, testes e build concluídos.
 - Validação local completa `pnpm check`: APROVADA conforme confirmação do responsável após atualização do projeto local.
 - A TASK-012 está concluída para o escopo de implementação e testes automatizados. Teste de carga, benchmark de memória/CPU e calibração no runtime oficial continuam como requisito pré-produção e não são declarados concluídos.
+
+
+Validação isolada de cancelamento de requisições desconectadas durante admissão Argon2; branch temporária baseada no estado atual da FEAT-003.
