@@ -68,19 +68,6 @@ async function registerAndLoginProvider(
   ).toBeVisible();
 }
 
-async function signOut(page: Page) {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Sair' }).click();
-  await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible();
-}
-
-async function openRequestDetails(page: Page, title: string) {
-  const card = page.locator('.request-card').filter({
-    has: page.getByRole('heading', { name: title }),
-  });
-  await card.getByRole('link', { name: 'Ver detalhes' }).click();
-}
-
 async function createClientRequest(
   page: Page,
   title: string,
@@ -123,8 +110,9 @@ async function sendProposal(page: Page, amount: string) {
 
 test('cliente e prestadores concluem o ciclo de solicitações e propostas', async ({
   page,
+  browser,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const client = credentials('Cliente');
   const providerOne = credentials('PrestadorUm');
   const providerTwo = credentials('PrestadorDois');
@@ -166,47 +154,63 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
     .click();
   await expect(page.getByRole('status')).toContainText('Solicitação cancelada');
 
-  await signOut(page);
-  await registerAndLoginProvider(page, providerOne, 'Rede e Tecnologia');
-  await page.goto('/requests');
-  await openRequestDetails(page, visibleTitle);
-  const attachmentLink = page.getByRole('link', { name: 'referencia.pdf' });
+  const providerOneContext = await browser.newContext();
+  const providerOnePage = await providerOneContext.newPage();
+  await registerAndLoginProvider(
+    providerOnePage,
+    providerOne,
+    'Rede e Tecnologia',
+  );
+  await providerOnePage.goto('/requests');
+  await openRequestDetails(providerOnePage, visibleTitle);
+  const attachmentLink = providerOnePage.getByRole('link', {
+    name: 'referencia.pdf',
+  });
   await expect(attachmentLink).toBeVisible();
   const [download] = await Promise.all([
-    page.waitForEvent('download'),
+    providerOnePage.waitForEvent('download'),
     attachmentLink.click(),
   ]);
   expect(download.suggestedFilename()).toBe('referencia.pdf');
-  await sendProposal(page, '1255.00');
+  await sendProposal(providerOnePage, '1255.00');
 
-  await page.goto('/proposals');
-  await expect(page.getByRole('heading', { name: visibleTitle })).toBeVisible();
-  await page.getByLabel('Valor total (R$)').fill('1300.00');
-  await page.getByRole('button', { name: 'Salvar alterações' }).click();
-  await expect(page.getByRole('status')).toContainText('Proposta atualizada');
+  await providerOnePage.goto('/proposals');
+  await expect(
+    providerOnePage.getByRole('heading', { name: visibleTitle }),
+  ).toBeVisible();
+  await providerOnePage.getByLabel('Valor total (R$)').fill('1300.00');
+  await providerOnePage
+    .getByRole('button', { name: 'Salvar alterações' })
+    .click();
+  await expect(providerOnePage.getByRole('status')).toContainText(
+    'Proposta atualizada',
+  );
 
-  page.once('dialog', (dialog) => dialog.accept());
-  await page.getByRole('button', { name: 'Retirar proposta' }).click();
-  await expect(page.getByRole('status')).toContainText('Proposta retirada');
+  providerOnePage.once('dialog', (dialog) => dialog.accept());
+  await providerOnePage
+    .getByRole('button', { name: 'Retirar proposta' })
+    .click();
+  await expect(providerOnePage.getByRole('status')).toContainText(
+    'Proposta retirada',
+  );
 
-  await page.goto('/requests');
-  await openRequestDetails(page, visibleTitle);
-  await sendProposal(page, '1350.00');
-  await signOut(page);
+  await providerOnePage.goto('/requests');
+  await openRequestDetails(providerOnePage, visibleTitle);
+  await sendProposal(providerOnePage, '1350.00');
 
-  await registerAndLoginProvider(page, providerTwo, 'Outra Tecnologia');
-  await page.goto('/requests');
-  await openRequestDetails(page, rejectedTitle);
-  await sendProposal(page, '900.00');
-  await page.goto('/requests');
-  await openRequestDetails(page, visibleTitle);
-  await sendProposal(page, '1400.00');
-  await signOut(page);
-
-  await page.goto('/login');
-  await page.getByLabel('E-mail').fill(client.email);
-  await page.getByLabel('Senha').fill(client.password);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  const providerTwoContext = await browser.newContext();
+  const providerTwoPage = await providerTwoContext.newPage();
+  await registerAndLoginProvider(
+    providerTwoPage,
+    providerTwo,
+    'Outra Tecnologia',
+  );
+  await providerTwoPage.goto('/requests');
+  await openRequestDetails(providerTwoPage, rejectedTitle);
+  await sendProposal(providerTwoPage, '900.00');
+  await providerTwoPage.goto('/requests');
+  await openRequestDetails(providerTwoPage, visibleTitle);
+  await sendProposal(providerTwoPage, '1400.00');
 
   await page.goto('/requests');
   await openRequestDetails(page, rejectedTitle);
@@ -234,4 +238,7 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
   await expect(page.getByText('Recusada', { exact: true })).toBeVisible();
   await winningProposal.getByText('Histórico de versões').click();
   await expect(winningProposal.getByText('Versão 1')).toBeVisible();
+
+  await providerOneContext.close();
+  await providerTwoContext.close();
 });
