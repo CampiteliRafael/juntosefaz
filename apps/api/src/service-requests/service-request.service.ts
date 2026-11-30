@@ -411,7 +411,8 @@ export class ServiceRequestService {
     if (!request) throw new NotFoundException('Service request not found.');
 
     const isOwner = user.role === 'CLIENT' && request.clientId === userId;
-    const isContractedProvider = request.contracts.length > 0;
+    const isContractedProvider =
+      request.status === 'CONTRACTED' && request.contracts.length > 0;
     const isAvailableProvider =
       user.role === 'PROVIDER' &&
       (request.status === 'OPEN' || isContractedProvider);
