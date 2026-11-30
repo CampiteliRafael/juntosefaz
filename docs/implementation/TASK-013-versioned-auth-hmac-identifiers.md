@@ -55,30 +55,30 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 - [x] Configuração sem chave necessária falha de forma fechada.
 - [x] E-mail de conta utiliza a normalização compartilhada existente.
 - [x] IP utiliza normalização canônica IPv4/IPv6 aprovada antes da derivação.
-- [x] Testes unitários de derivação/configuração e integração PostgreSQL de migração/rollback executados e aprovados na CI #335.
-- [x] Formatação, lint, typecheck, 177 testes em 29 arquivos, build e 3 jornadas E2E aprovados na CI #335 (`46336699682`).
+- [x] Testes unitários de derivação/configuração e integração PostgreSQL de migração/rollback executados e aprovados na CI #392.
+- [x] Formatação, lint, typecheck, 182 testes em 29 arquivos, build e 3 jornadas E2E aprovados na CI #392 (`46338549342`).
 - [x] Documentação e registros da FEAT-003 atualizados.
-- [x] Migração/reconciliação HMAC concorrente entre pools e rollback transacional validados com PostgreSQL real na CI #335.
+- [x] Migração/reconciliação HMAC concorrente entre pools e rollback transacional validados com PostgreSQL real na CI #392.
 
 ## Testes da Task
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Digest determinístico para mesma entrada, finalidade e versão | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| E-mail de conta normalizado antes da derivação | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| Representações equivalentes de IPv6 geram o mesmo identificador | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| IPv4 mapeado em IPv6 converge para o identificador IPv4 | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| IP inválido, zone ID e IPv4 ambíguo são rejeitados | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| Separação criptográfica entre ACCOUNT e IP | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| Digests distintos entre versões | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| Derivação ativa/anterior para lookup; ativa para write | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| Ausência de chave ativa e par anterior incompleto | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| Versões duplicadas, segredo repetido, Base64 inválido ou menor que 256 bits | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| Entrada vazia e finalidade inválida | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| Erro de configuração não revela segredo ou identificador bruto | Regressão | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| Reconciliação HMAC ativo/anterior entre dois pools independentes | Integração PostgreSQL | APROVADO na CI #335 (`46336699682`) | `authentication-persistence.integration.spec.ts` |
-| Rollback atômico após falha de inserção de evento durante migração | Integração PostgreSQL | APROVADO na CI #335 (`46336699682`) | `authentication-persistence.integration.spec.ts` |
-| Formatação, lint, typecheck, testes e build | Qualidade/CI | APROVADO | CI #335 (`46336699682`); 177 testes/29 arquivos |
+| Digest determinístico para mesma entrada, finalidade e versão | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| E-mail de conta normalizado antes da derivação | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| Representações equivalentes de IPv6 geram o mesmo identificador | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| IPv4 mapeado em IPv6 converge para o identificador IPv4 | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| IP inválido, zone ID e IPv4 ambíguo são rejeitados | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| Separação criptográfica entre ACCOUNT e IP | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| Digests distintos entre versões | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| Derivação ativa/anterior para lookup; ativa para write | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| Ausência de chave ativa e par anterior incompleto | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| Versões duplicadas, segredo repetido, Base64 inválido ou menor que 256 bits | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| Entrada vazia e finalidade inválida | Unitário | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| Erro de configuração não revela segredo ou identificador bruto | Regressão | APROVADO na CI #392 (`46338549342`) | `auth-identifier.service.spec.ts` |
+| Reconciliação HMAC ativo/anterior entre dois pools independentes | Integração PostgreSQL | APROVADO na CI #392 (`46338549342`) | `authentication-persistence.integration.spec.ts` |
+| Rollback atômico após falha de inserção de evento durante migração | Integração PostgreSQL | APROVADO na CI #392 (`46338549342`) | `authentication-persistence.integration.spec.ts` |
+| Formatação, lint, typecheck, testes e build | Qualidade/CI | APROVADO | CI #392 (`46338549342`); 182 testes/29 arquivos |
 
 ## Arquivos criados ou modificados
 
@@ -103,14 +103,14 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 
 ## Evidências e continuidade
 
-Validação remota registrada na CI #335 (`46336699682`): migrations PostgreSQL, Prisma generate, formatação, lint, typecheck, 177 testes em 29 arquivos, build e 3 jornadas E2E passaram. Os testes unitários de derivação/configuração, reconciliação concorrente entre dois pools e rollback transacional passaram. A Task permanece IN_PROGRESS. BLOQUEADO: rotação operacional coordenada, prova de ausência de registros dependentes da chave anterior e remoção da chave exigem ambiente multi-instância/secret store de staging; o runbook foi documentado, mas não foi executado.
+Validação remota registrada na CI #392 (`46338549342`): migrations PostgreSQL, Prisma generate, formatação, lint, typecheck, 182 testes em 29 arquivos, build e 3 jornadas E2E passaram. Os testes unitários de derivação/configuração, reconciliação concorrente entre dois pools e rollback transacional passaram. A Task permanece IN_PROGRESS. BLOQUEADO: rotação operacional coordenada, prova de ausência de registros dependentes da chave anterior e remoção da chave exigem ambiente multi-instância/secret store de staging; o runbook foi documentado, mas não foi executado.
 
 
 ## Integração com persistência — 2026-11-29
 
 A TASK-016 agora utiliza os candidatos ativo/anterior do `AuthIdentifierService` sob advisory locks transacionais para localizar e migrar estados de autenticação sob demanda. Quando há apenas estado anterior, sua identidade é atualizada para a versão ativa; quando ambas existem, eventos são reconciliados sem duplicar a mesma tentativa/estado, snapshots de alertas são migrados e o estado mais restritivo é preservado. A remoção de chave anterior continua proibida enquanto houver qualquer registro dependente.
 
-A migração sob demanda foi executada em PostgreSQL real e validada sob concorrência entre dois pools independentes no teste `reconciles previous and active HMAC states without losing events or alerts`. O teste `rolls back every HMAC migration write when a later event insert fails` provoca uma violação de unicidade após o início da reconciliação e confirma que estados, eventos e alertas permanecem integralmente no estado anterior, comprovando rollback atômico. Ambos passaram na CI #335. A TASK-013 continua IN_PROGRESS somente pela rotação operacional coordenada, comprovação de ausência de registros dependentes da chave anterior e validação pré-produção.
+A migração sob demanda foi executada em PostgreSQL real e validada sob concorrência entre dois pools independentes no teste `reconciles previous and active HMAC states without losing events or alerts`. O teste `rolls back every HMAC migration write when a later event insert fails` provoca uma violação de unicidade após o início da reconciliação e confirma que estados, eventos e alertas permanecem integralmente no estado anterior, comprovando rollback atômico. Ambos passaram na CI #392. A TASK-013 continua IN_PROGRESS somente pela rotação operacional coordenada, comprovação de ausência de registros dependentes da chave anterior e validação pré-produção.
 
 ## Integração ao fluxo de autenticação — 2026-11-29
 
