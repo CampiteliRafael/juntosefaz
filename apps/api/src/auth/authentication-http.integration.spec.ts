@@ -732,6 +732,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           ],
         },
       });
+      await prisma.sessionAuditEvent.deleteMany({
+        where: { userId: { in: [admin.id, target.id, otherAdmin.id] } },
+      });
       await prisma.session.deleteMany({
         where: { userId: { in: [admin.id, target.id, otherAdmin.id] } },
       });
