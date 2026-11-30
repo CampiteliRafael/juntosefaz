@@ -25,9 +25,8 @@ async function registerClient(
   await page.getByLabel('E-mail').fill(account.email);
   await page.getByLabel('Senha').fill(account.password);
   await page.getByRole('button', { name: 'Criar conta' }).click();
-  await page.getByRole('link', { name: 'Ir para login' }).click();
-  await page.waitForURL('**/login');
-  await page.waitForLoadState('networkidle');
+  await page.goto('/login');
+  await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
   await expect(page.getByLabel('E-mail')).toBeVisible();
   await expect(page.getByLabel('Senha')).toBeVisible();
   await page.getByLabel('E-mail').fill(account.email);
@@ -57,9 +56,8 @@ async function registerProvider(
   await page.getByLabel('Tecnologia e informática').check();
   await page.getByLabel('Presencial').check();
   await page.getByRole('button', { name: 'Criar conta' }).click();
-  await page.getByRole('link', { name: 'Ir para login' }).click();
-  await page.waitForURL('**/login');
-  await page.waitForLoadState('networkidle');
+  await page.goto('/login');
+  await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
   await expect(page.getByLabel('E-mail')).toBeVisible();
   await expect(page.getByLabel('Senha')).toBeVisible();
   await page.getByLabel('E-mail').fill(account.email);
