@@ -19,6 +19,8 @@ const CATEGORIES = new Set<ServiceCategory>([
   'OTHER',
 ]);
 const MODES = new Set<ServiceMode>(['IN_PERSON', 'REMOTE']);
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export interface ProviderProfileInput {
   professionalName: string;
@@ -31,7 +33,11 @@ export interface ProviderProfileInput {
 }
 
 function requiredText(value: unknown, field: string, max: number): string {
-  if (typeof value !== 'string' || !value.trim() || value.trim().length > max) {
+  if (
+    typeof value !== 'string' ||
+    value.trim().length === 0 ||
+    value.trim().length > max
+  ) {
     throw new BadRequestException(`${field} is invalid.`);
   }
   return value.trim();
@@ -44,6 +50,19 @@ function optionalText(
 ): string | null {
   if (value === undefined || value === null || value === '') return null;
   return requiredText(value, field, max);
+}
+
+function optionalSearchText(
+  value: string | undefined,
+  field: string,
+  max: number,
+): string | undefined {
+  if (value === undefined) return undefined;
+  const normalized = value.trim();
+  if (normalized.length > max) {
+    throw new BadRequestException(`Invalid ${field} filter.`);
+  }
+  return normalized || undefined;
 }
 
 function parseInput(input: ProviderProfileInput) {
@@ -70,6 +89,7 @@ function parseInput(input: ProviderProfileInput) {
   ) {
     throw new BadRequestException('Invalid provider categories or modes.');
   }
+
   return {
     professionalName: requiredText(
       input.professionalName,
@@ -79,13 +99,13 @@ function parseInput(input: ProviderProfileInput) {
     servicesDescription: requiredText(
       input.servicesDescription,
       'Services description',
-      5000,
+      5_000,
     ),
     phone: optionalText(input.phone, 'Phone', 32),
     city: optionalText(input.city, 'City', 120),
     state: optionalText(input.state, 'State', 80),
-    serviceCategories: input.serviceCategories,
-    serviceModes: input.serviceModes,
+    serviceCategories: [...new Set(input.serviceCategories)],
+    serviceModes: [...new Set(input.serviceModes)],
   };
 }
 
@@ -107,12 +127,14 @@ export class ProviderProfileService {
     const city = optionalSearchText(query.city, 'city', 120);
     const state = optionalSearchText(query.state, 'state', 80);
     const name = optionalSearchText(query.name, 'name', 160);
+
     if (query.category && !CATEGORIES.has(query.category as ServiceCategory)) {
       throw new BadRequestException('Invalid category filter.');
     }
     if (query.mode && !MODES.has(query.mode as ServiceMode)) {
       throw new BadRequestException('Invalid service mode filter.');
     }
+
     const where = {
       isActive: true,
       user: { role: 'PROVIDER' as const, status: 'ACTIVE' as const },
@@ -127,9 +149,15 @@ export class ProviderProfileService {
         ? { state: { equals: state, mode: 'insensitive' as const } }
         : {}),
       ...(name
-        ? { professionalName: { contains: name, mode: 'insensitive' as const } }
+        ? {
+            professionalName: {
+              contains: name,
+              mode: 'insensitive' as const,
+            },
+          }
         : {}),
     };
+
     const [items, total] = await this.prisma.$transaction([
       this.prisma.providerProfile.findMany({
         where,
@@ -140,6 +168,7 @@ export class ProviderProfileService {
       }),
       this.prisma.providerProfile.count({ where }),
     ]);
+
     return {
       items,
       pagination: {
@@ -152,13 +181,10 @@ export class ProviderProfileService {
   }
 
   async findPublic(userId: string) {
-    if (
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-        userId,
-      )
-    ) {
+    if (!UUID_PATTERN.test(userId)) {
       throw new BadRequestException('Invalid provider identifier.');
     }
+
     const profile = await this.prisma.providerProfile.findFirst({
       where: {
         userId,
@@ -193,11 +219,16 @@ export class ProviderProfileService {
   async update(userId: string, input: ProviderProfileInput) {
     await this.requireActiveProvider(userId);
     const data = parseInput(input);
+
     return this.prisma.$transaction(async (tx) => {
       const profile = await tx.providerProfile.update({
         where: { userId },
         data,
-        select: { id: true, professionalName: true, servicesDescription: true },
+        select: {
+          id: true,
+          professionalName: true,
+          servicesDescription: true,
+        },
       });
       await tx.providerProfileAudit.create({
         data: { providerProfileId: profile.id, action: 'PROFILE_UPDATED' },
@@ -208,6 +239,7 @@ export class ProviderProfileService {
 
   async setActive(userId: string, isActive: boolean) {
     await this.requireActiveProvider(userId);
+
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw<Array<{ id: string }>>`
         SELECT "id"
@@ -215,11 +247,14 @@ export class ProviderProfileService {
         WHERE "user_id" = ${userId}::uuid
         FOR UPDATE
       `;
+
       const current = await tx.providerProfile.findUnique({
         where: { userId },
         select: { id: true, isActive: true },
       });
-      if (!current) throw new NotFoundException('Provider profile not found.');
+      if (!current) {
+        throw new NotFoundException('Provider profile not found.');
+      }
       if (current.isActive === isActive) return current;
 
       const profile = await tx.providerProfile.update({
@@ -256,8 +291,9 @@ export class ProviderProfileService {
     field: string,
   ) {
     if (value === undefined) return fallback;
-    if (!/^\d+$/.test(value))
+    if (!/^\d+$/.test(value)) {
       throw new BadRequestException(`Invalid ${field}.`);
+    }
     const parsed = Number(value);
     if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > max) {
       throw new BadRequestException(`Invalid ${field}.`);
