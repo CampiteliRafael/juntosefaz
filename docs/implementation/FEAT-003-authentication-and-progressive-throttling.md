@@ -14,7 +14,7 @@ A Feature partiu da TASK-009 (Argon2id), integrada à `main`. Na branch FEAT-003
 
 ## Implementação em andamento
 
-A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate global usa locks consultivos de sessão PostgreSQL para quatro slots de execução e oito slots de espera, com espera máxima de dois segundos e comportamento fail-closed. A PR #18 validou concorrência entre quatro instâncias/pools independentes, ocupação dos oito slots, rejeição da 13ª requisição e timeout; CI #185 passou com 40 testes em 11 arquivos. A PR #19 ampliou a regressão para falhas de conexão/consulta e liberação de locks; CI #189 passou. A CI da main #190, no SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`, também passou. O responsável confirmou `pnpm check` local aprovado após atualizar o projeto. Teste de carga e calibração no runtime oficial permanecem pendentes antes de produção. Desde o marco da TASK-012, a branch passou a incluir jornadas HTTP de cadastro/login/sessão/logout, proteção progressiva, BFF e bloqueio administrativo; a CI `46333149680` aprovou 175 testes em 29 arquivos, incluindo PostgreSQL e Redis.
+A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate global usa locks consultivos de sessão PostgreSQL para quatro slots de execução e oito slots de espera, com espera máxima de dois segundos e comportamento fail-closed. A PR #18 validou concorrência entre quatro instâncias/pools independentes, ocupação dos oito slots, rejeição da 13ª requisição e timeout; CI #185 passou com 40 testes em 11 arquivos. A PR #19 ampliou a regressão para falhas de conexão/consulta e liberação de locks; CI #189 passou. A CI da main #190, no SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`, também passou. O responsável confirmou `pnpm check` local aprovado após atualizar o projeto. Teste de carga e calibração no runtime oficial permanecem pendentes antes de produção. Desde o marco da TASK-012, a branch passou a incluir jornadas HTTP de cadastro/login/sessão/logout, proteção progressiva, BFF e bloqueio administrativo; a CI `46336699682` aprovou 177 testes em 29 arquivos, incluindo PostgreSQL e Redis.
 
 ## Decisões aprovadas relevantes
 
@@ -31,7 +31,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
   - alternativa B: credenciais corretas continuam elegíveis à autenticação durante penalidade automática, desde que não exista restrição independente.
 - Alertas de 5 falhas em 5 minutos e 10 falhas em 15 minutos permanecem separados dos limiares de penalidade.
 - A proposta do ADR-0016 prevê atraso progressivo somente após confirmar senha inválida durante penalidade automática; credenciais válidas não recebem esse atraso. O estado de cadência é independente da progressão de penalidade do ADR-0013 e não altera seu prazo.
-- Os parâmetros foram aprovados em 2026-11-29. A TASK-014 implementa espera assíncrona limitada, cancelamento e integração ao login; testes unitários e de integração passaram na CI `46333149680`. A calibração de carga permanece pré-produção.
+- Os parâmetros foram aprovados em 2026-11-29. A TASK-014 implementa espera assíncrona limitada, cancelamento e integração ao login; testes unitários e de integração passaram na CI `46336699682`. A calibração de carga permanece pré-produção.
 
 ## Critérios de aceite
 
@@ -54,8 +54,8 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - [x] Respostas genéricas não permitem enumeração de contas ou identificação da chave penalizada; testes unitários e HTTP aprovados.
 - [x] Alertas são persistidos e consultáveis separadamente das penalidades por endpoint paginado ADMIN/SUPER_ADMIN, sem digest HMAC; integração Redis/PostgreSQL/HTTP aprovada.
 - [x] Nenhum endpoint de verificação/recuperação ativo; a interface identifica as operações como simulações desativadas.
-- [x] Testes unitários, integração PostgreSQL/Redis, concorrência, segurança e jornadas HTTP executados: 175 testes aprovados em 29 arquivos.
-- [x] Documentação e registros de implementação atualizados com evidências da CI `46333149680`.
+- [x] Testes unitários, integração PostgreSQL/Redis, concorrência, segurança e jornadas HTTP executados: 177 testes aprovados em 29 arquivos.
+- [x] Documentação e registros de implementação atualizados com evidências da CI `46336699682`.
 
 ## Pendências técnicas e riscos antes da implementação
 
@@ -63,7 +63,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - Validar em testes de carga os limites aprovados de 4 verificações Argon2id simultâneas, fila de admissão de 8 requisições e espera máxima de 2 segundos; avaliar impacto em credenciais válidas.
 - Validar o comportamento integrado dos controles de admissão e concorrência, preservando a alternativa B e os limites iniciais aprovados.
 - Executar E2E em topologia real com proxy/ingress confiável e validar `BFF_TRUSTED_INGRESS=true`; normalização IPv4/IPv6, cadeia confiável e spoofing estão cobertos por testes unitários.
-- O serviço `AuthRetentionService` está conectado ao worker BullMQ, com scheduler horário idempotente, execução inicial imediata, retry exponencial, logs agregados sem PII e integração Redis/PostgreSQL aprovada na CI `46333149680`.
+- O serviço `AuthRetentionService` está conectado ao worker BullMQ, com scheduler horário idempotente, execução inicial imediata, retry exponencial, logs agregados sem PII e integração Redis/PostgreSQL aprovada na CI `46336699682`.
 - [x] Implementar e testar a migração HMAC atômica/concorrente entre dois pools independentes, incluindo preservação/reconciliação de estados, eventos e alertas.\n- [x] Comprovar rollback transacional quando uma gravação de evento falha durante a reconciliação; estados, eventos e alertas permanecem inalterados (CI #335).\n- [ ] Validar rotação operacional coordenada e comprovar ausência de registros dependentes antes de remover a chave anterior (ADR-0018).
 - O comportamento fail-closed em indisponibilidade do PostgreSQL foi aprovado; definir e testar timeouts/latência e limpeza dos estados antigos.
 - Os limites de verificação de e-mail e recuperação de senha (3/h por conta e 10/h por IP) ficam sem endpoints consumidores enquanto os fluxos permanecerem desativados. Não criar rotas de solicitação/reenvio nesta Feature; a ativação futura exigirá aprovação.
@@ -76,12 +76,12 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 
 | Cenário | Requisito | Tipo | Resultado | Evidência |
 |---|---|---|---|---|
-| Progressão em cada limiar e duração (5/7/10/12/15 e ciclos 15/120) | ADR-0013 | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46333149680` |
+| Progressão em cada limiar e duração (5/7/10/12/15 e ciclos 15/120) | ADR-0013 | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
 | Reinício após 24h sem falhas; login bem-sucedido não reinicia | ADR-0013 | Unitário/Integração | APROVADO | `authentication-persistence.integration.spec.ts` |
 | Senha correta durante penalidade automática | ADR-0013 alternativa B | Integração HTTP/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; `authentication-http.integration.spec.ts` |
 | Falhas durante penalidade não estendem prazo | ADR-0013 | Unitário/Integração | APROVADO | `authentication-persistence.integration.spec.ts` |
 | Senha inválida durante penalidade recebe atraso progressivo; senha válida não recebe atraso | ADR-0016 | Integração HTTP/PostgreSQL | APROVADO | `auth.service.spec.ts`; `authentication-persistence.integration.spec.ts` |
-| Capacidade de 32 respostas, sem fila, com cancelamento | ADR-0016 | Unitário | APROVADO; carga pendente | `progressive-login-delay.service.spec.ts`; CI `46333149680` |
+| Capacidade de 32 respostas, sem fila, com cancelamento | ADR-0016 | Unitário | APROVADO; carga pendente | `progressive-login-delay.service.spec.ts`; CI `46336699682` |
 | Atraso não bloqueia event loop nem acumula respostas pendentes sem limite | ADR-0016 | Unitário/Integração | APROVADO; benchmark de carga pendente | `progressive-login-delay.service.spec.ts` |
 | Cadência do atraso não altera níveis ou prazo da penalidade; reset após 15 min | ADR-0013/0016 | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
 | Conta e IP penalizados simultaneamente; maior penalidade/atraso prevalece | ADR-0013/0016 | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
@@ -90,7 +90,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 | IPv4/IPv6 e proxy não confiável/confiável | ADR-0013 | Unitário/HTTP | APROVADO | `auth-identifier.service.spec.ts`; `client-ip.middleware.spec.ts`; `client-ip.spec.ts` |
 | Respostas não permitem enumeração | ADR-0008/0013 | Unitário/Integração HTTP | APROVADO | `auth.service.spec.ts`; `authentication-http.integration.spec.ts` |
 | Bloqueio/desativação impede login e revoga sessões; desbloqueio não restaura sessões antigas | ADR-0014 | Integração/PostgreSQL/HTTP | APROVADO para bloqueio/desbloqueio e transições internas | `account-status.service.ts`; `session.service.ts`; `authentication-persistence.integration.spec.ts`; `authentication-http.integration.spec.ts` |
-| Alertas separados dos bloqueios e consulta administrativa paginada sem digest | ADR-0013 | Integração Redis/PostgreSQL/HTTP | APROVADO | `security-alert.controller.spec.ts`; `authentication-http.integration.spec.ts`; CI `46333149680` |
+| Alertas separados dos bloqueios e consulta administrativa paginada sem digest | ADR-0013 | Integração Redis/PostgreSQL/HTTP | APROVADO | `security-alert.controller.spec.ts`; `authentication-http.integration.spec.ts`; CI `46336699682` |
 
 ## Verificações da Feature
 
@@ -103,7 +103,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 ## Evidências e pendências
 
 - Especificação documental consolidada em 2026-11-29.
-- A CI `46333149680` no SHA `64917f8644b2078c8e637cf4ed63196dcf0a2f79` passou: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 175 testes em 29 arquivos e build. A suíte inclui PostgreSQL e Redis reais, testes HTTP, concorrência e worker BullMQ.
+- A CI `46336699682` no SHA `64917f8644b2078c8e637cf4ed63196dcf0a2f79` passou: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 177 testes em 29 arquivos e build. A suíte inclui PostgreSQL e Redis reais, testes HTTP, concorrência e worker BullMQ.
 - ADR-0016 aprovada (`Accepted`) após definição da capacidade de respostas em espera, timeout, saturação, cancelamento e liberação de recursos.
 - Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, capacidade de 32 respostas em atraso por instância e timeout de 3 segundos, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, normalização IPv4/IPv6, proxy confiável, HMAC-SHA-256, retenção/limpeza e limites próprios de verificação/recuperação. Nesta branch também foram implementados e validados a persistência/migração HMAC sob demanda, progressão e alertas, cadastro/login/sessão, BFF, estados administrativos e limpeza BullMQ/Redis. Permanecem pendentes rollback/falha da migração HMAC, calibração de carga e E2E com proxy/ingress real.
 
@@ -215,7 +215,7 @@ Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, se
 
 - Branch: `feat/FEAT-003-authentication-session-abuse-protection`.
 - HEAD documental atual: `64917f8644b2078c8e637cf4ed63196dcf0a2f79`.
-- CI `46333149680` passou no SHA `64917f8644b2078c8e637cf4ed63196dcf0a2f79`: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 175 testes em 29 arquivos e build.
+- CI `46336699682` passou no SHA `64917f8644b2078c8e637cf4ed63196dcf0a2f79`: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 177 testes em 29 arquivos e build.
 - A PR draft #24 foi fechada intencionalmente por ter sido criada antes da conclusão da Feature. Não houve merge; não existe PR aberta.
 - A próxima PR será única para FEAT-003 e só será aberta após concluir os itens pendentes e revisar o diff completo.
 - Os testes não devem ser alterados apenas para passar. Falhas devem ser investigadas contra requisitos e corrigidas na implementação ou, se houver defeito demonstrável no próprio teste, corrigidas preservando a verificação do comportamento de negócio.
