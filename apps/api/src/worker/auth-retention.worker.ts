@@ -1,4 +1,5 @@
 import { Queue, Worker } from 'bullmq';
+import Redis from 'ioredis';
 import type { AuthRetentionCleanupResult } from '../auth/auth-retention.service.js';
 
 export const AUTH_RETENTION_QUEUE_NAME = 'auth-retention';
@@ -59,13 +60,38 @@ export function parseRedisConnectionOptions(
   }
 }
 
+const queueConnections = new WeakMap<Queue, Redis>();
+const workerConnections = new WeakMap<Worker, Redis>();
+
+async function closeRedisConnection(connection: Redis) {
+  if (connection.status === 'end') return;
+  try {
+    await connection.quit();
+  } catch {
+    connection.disconnect();
+  }
+}
+
 export function createAuthRetentionQueue(
   redisUrl: string,
   queueName = AUTH_RETENTION_QUEUE_NAME,
 ) {
-  return new Queue(queueName, {
-    connection: parseRedisConnectionOptions(redisUrl, 1),
-  });
+  const connection = new Redis(parseRedisConnectionOptions(redisUrl, 1));
+  const queue = new Queue(queueName, { connection });
+  queueConnections.set(queue, connection);
+  return queue;
+}
+
+export async function closeAuthRetentionQueue(queue: Queue) {
+  const connection = queueConnections.get(queue);
+  try {
+    await queue.close();
+  } finally {
+    if (connection) {
+      queueConnections.delete(queue);
+      await closeRedisConnection(connection);
+    }
+  }
 }
 
 export function createAuthRetentionWorker(
@@ -73,7 +99,8 @@ export function createAuthRetentionWorker(
   cleanup: () => Promise<AuthRetentionCleanupResult>,
   queueName = AUTH_RETENTION_QUEUE_NAME,
 ) {
-  return new Worker(
+  const connection = new Redis(parseRedisConnectionOptions(redisUrl, null));
+  const worker = new Worker(
     queueName,
     async (job) => {
       if (job.name !== AUTH_RETENTION_JOB_NAME) {
@@ -82,11 +109,25 @@ export function createAuthRetentionWorker(
       return cleanup();
     },
     {
-      connection: parseRedisConnectionOptions(redisUrl, null),
+      connection,
       concurrency: 1,
       lockDuration: 5 * 60_000,
     },
   );
+  workerConnections.set(worker, connection);
+  return worker;
+}
+
+export async function closeAuthRetentionWorker(worker: Worker) {
+  const connection = workerConnections.get(worker);
+  try {
+    await worker.close();
+  } finally {
+    if (connection) {
+      workerConnections.delete(worker);
+      await closeRedisConnection(connection);
+    }
+  }
 }
 
 export async function registerAuthRetentionScheduler(
