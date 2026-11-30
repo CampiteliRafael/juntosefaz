@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/components/auth-provider';
 import type { ProviderServiceCategory } from '@/lib/auth-client';
@@ -21,6 +22,7 @@ const categories: Array<[ProviderServiceCategory, string]> = [
 ];
 
 export function ProviderProfileWorkspace() {
+  const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [profile, setProfile] = useState<ProviderProfile | null>(null);
   const [professionalName, setProfessionalName] = useState('');
@@ -59,8 +61,17 @@ export function ProviderProfileWorkspace() {
   }, []);
 
   useEffect(() => {
-    if (user?.role === 'PROVIDER') void load();
-  }, [user?.id, user?.role, load]);
+    if (authLoading) return;
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+    if (user.role !== 'PROVIDER') {
+      router.replace('/');
+      return;
+    }
+    void load();
+  }, [authLoading, user, router, load]);
 
   function toggleCategory(value: ProviderServiceCategory) {
     setServiceCategories((current) =>
