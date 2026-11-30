@@ -1,13 +1,15 @@
 import argon2 from 'argon2';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { PASSWORD_HASH_OPTIONS } from './password-hash-options.js';
 import { Argon2AdmissionService } from './argon2-admission.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 
 describe('PasswordHasherService', () => {
-  const admission = {
-    run: <T>(operation: () => Promise<T>) => operation(),
-  } as Argon2AdmissionService;
+  const run = vi.fn(
+    async <T>(operation: () => Promise<T>, _signal?: AbortSignal) =>
+      operation(),
+  );
+  const admission = { run } as unknown as Argon2AdmissionService;
   const service = new PasswordHasherService(admission);
   const password = 'synthetic-password-for-unit-tests';
   let encodedHash: string;
@@ -29,6 +31,28 @@ describe('PasswordHasherService', () => {
 
   it('verifies the original password', async () => {
     await expect(service.verify(password, encodedHash)).resolves.toBe(true);
+  });
+
+  it('forwards request cancellation to global admission for hash and verify', async () => {
+    const controller = new AbortController();
+    run.mockClear();
+
+    const anotherHash = await service.hash(
+      'another-synthetic-password',
+      controller.signal,
+    );
+    await service.verify(password, anotherHash, controller.signal);
+
+    expect(run).toHaveBeenNthCalledWith(
+      1,
+      expect.any(Function),
+      controller.signal,
+    );
+    expect(run).toHaveBeenNthCalledWith(
+      2,
+      expect.any(Function),
+      controller.signal,
+    );
   });
 
   it('rejects an incorrect password', async () => {
