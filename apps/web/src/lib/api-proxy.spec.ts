@@ -3,6 +3,14 @@ import { proxyToApi } from './api-proxy.js';
 
 const internalSecret = 'internal-api-secret-for-tests-1234567890';
 
+function createFetchMock(response: Response | (() => Response)) {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    void input;
+    void init;
+    return typeof response === 'function' ? response() : response;
+  });
+}
+
 beforeEach(() => {
   vi.stubEnv('API_INTERNAL_URL', 'http://api.internal:3001');
   vi.stubEnv('API_INTERNAL_SHARED_SECRET', internalSecret);
@@ -29,7 +37,7 @@ describe('Next.js API BFF proxy', () => {
       'Set-Cookie',
       'juntosefaz_csrf=csrf; SameSite=Lax; Path=/',
     );
-    const fetchMock = vi.fn(async () => upstream);
+    const fetchMock = createFetchMock(upstream);
     vi.stubGlobal('fetch', fetchMock);
 
     const request = new Request(
@@ -79,9 +87,8 @@ describe('Next.js API BFF proxy', () => {
   });
 
   it('omits forwarded IP without trusted ingress', async () => {
-    const fetchMock = vi.fn(
-      async () =>
-        new Response(JSON.stringify({ success: true }), { status: 200 }),
+    const fetchMock = createFetchMock(
+      () => new Response(JSON.stringify({ success: true }), { status: 200 }),
     );
     vi.stubGlobal('fetch', fetchMock);
     vi.stubEnv('BFF_TRUSTED_INGRESS', 'false');
@@ -101,8 +108,8 @@ describe('Next.js API BFF proxy', () => {
   });
 
   it('allows only GET for the admin security alert endpoint', async () => {
-    const fetchMock = vi.fn(
-      async () =>
+    const fetchMock = createFetchMock(
+      () =>
         new Response(JSON.stringify({ alerts: [], nextCursor: null }), {
           status: 200,
         }),
@@ -130,8 +137,8 @@ describe('Next.js API BFF proxy', () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
   it('allows POST for admin account actions', async () => {
-    const fetchMock = vi.fn(
-      async () =>
+    const fetchMock = createFetchMock(
+      () =>
         new Response(JSON.stringify({ status: 'ADMIN_BLOCKED' }), {
           status: 200,
         }),
