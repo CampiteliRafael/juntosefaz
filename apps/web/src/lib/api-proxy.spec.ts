@@ -41,6 +41,7 @@ describe('Next.js API BFF proxy', () => {
           Origin: 'https://web.example.test',
           Cookie: 'juntosefaz_session=opaque; juntosefaz_csrf=csrf',
           'X-CSRF-Token': 'csrf',
+          'X-Forwarded-For': '203.0.113.8',
           'Content-Type': 'application/json',
           Authorization: 'Bearer untrusted-browser-token',
           'X-Forwarded-User': 'forged-admin',
@@ -65,6 +66,7 @@ describe('Next.js API BFF proxy', () => {
     expect(headers.get('origin')).toBe('https://web.example.test');
     expect(headers.get('cookie')).toContain('juntosefaz_session=opaque');
     expect(headers.get('x-csrf-token')).toBe('csrf');
+    expect(headers.get('x-forwarded-for')).toBe('203.0.113.8');
     expect(headers.has('authorization')).toBe(false);
     expect(headers.has('x-forwarded-user')).toBe(false);
     expect(init?.cache).toBe('no-store');
