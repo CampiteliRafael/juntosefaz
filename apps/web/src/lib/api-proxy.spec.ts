@@ -133,6 +133,16 @@ describe('Next.js API BFF proxy', () => {
         )
       ).status,
     ).toBe(405);
+    const hiddenRoute = await proxyToApi(
+      new Request('https://web.example.test/api/internal/debug'),
+      ['internal', 'debug'],
+    );
+    expect(hiddenRoute.status).toBe(404);
+    const wrongMethod = await proxyToApi(
+      new Request('https://web.example.test/api/auth/login'),
+      ['auth', 'login'],
+    );
+    expect(wrongMethod.status).toBe(405);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
