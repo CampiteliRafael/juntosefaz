@@ -48,6 +48,9 @@ function optionalSearchText(
   max: number,
 ): string | undefined {
   if (value === undefined) return undefined;
+  if (typeof value !== 'string') {
+    throw new BadRequestException(`Invalid ${field} filter.`);
+  }
   const normalized = value.trim();
   if (normalized.length > max) {
     throw new BadRequestException(`Invalid ${field} filter.`);
