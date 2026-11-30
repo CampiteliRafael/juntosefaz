@@ -34,8 +34,9 @@ async function registerClient(
   await page.getByLabel('E-mail').fill(account.email);
   await page.getByLabel('Senha').fill(account.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.waitForURL('**/requests');
   await expect(
-    page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+    page.getByRole('heading', { name: 'Minhas solicitações' }),
   ).toBeVisible();
 }
 
@@ -67,8 +68,9 @@ async function registerProvider(
   await page.getByLabel('E-mail').fill(account.email);
   await page.getByLabel('Senha').fill(account.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.waitForURL('**/requests');
   await expect(
-    page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+    page.getByRole('heading', { name: 'Solicitações disponíveis' }),
   ).toBeVisible();
 }
 

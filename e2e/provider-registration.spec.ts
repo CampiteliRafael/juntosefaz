@@ -42,9 +42,6 @@ test('prestador cria conta com dados profissionais e consegue autenticar', async
   await page.getByRole('button', { name: 'Entrar' }).click();
   const response = await loginResponse;
   expect(response.ok()).toBeTruthy();
-  await expect(
-    page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
-  ).toBeVisible();
 
   const payload = (await response.json()) as {
     user: { role: string; email: string };
@@ -53,4 +50,9 @@ test('prestador cria conta com dados profissionais e consegue autenticar', async
     role: 'PROVIDER',
     email: account.email,
   });
+
+  await page.waitForURL('**/requests');
+  await expect(
+    page.getByRole('heading', { name: 'Solicitações disponíveis' }),
+  ).toBeVisible();
 });

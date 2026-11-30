@@ -32,8 +32,12 @@ async function registerAndLogin(
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(password);
   await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.waitForURL('**/requests');
   await expect(
-    page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+    page.getByRole('heading', {
+      name:
+        role === 'CLIENT' ? 'Minhas solicitações' : 'Solicitações disponíveis',
+    }),
   ).toBeVisible();
 }
 

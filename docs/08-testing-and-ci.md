@@ -322,3 +322,21 @@ docker compose up -d
 ```
 
 O token real de Staging é lido do .env e permanece no backend. Sem token, a jornada E2E de pagamentos é marcada como SKIPPED; isso não valida a integração externa. O cenário não movimenta dinheiro real, pois utiliza exclusivamente o Gateway Staging.
+## 9. E2E de autenticação e navegação
+
+Os testes E2E devem acompanhar os destinos e conteúdos reais da aplicação após autenticação:
+
+- Login CLIENT e PROVIDER deve aguardar a navegação para /requests e validar, respectivamente, o conteúdo de solicitações do cliente e oportunidades do prestador.
+- Acessar /login com sessão ativa deve validar o redirecionamento por papel; não deve esperar uma tela intermediária de sucesso.
+- Logout deve validar o retorno a /login, a presença do formulário de autenticação e a remoção do cookie de sessão quando aplicável.
+- Helpers de autenticação usados por outras jornadas (solicitações, perfis, pagamentos etc.) também precisam refletir esses destinos. Ao alterar o fluxo compartilhado, pesquise todas as suítes que fazem login e atualize suas expectativas.
+- Use waitForURL antes de validar conteúdo da página de destino e prefira locators acessíveis (getByRole, getByLabel) que representem o que a pessoa usuária realmente vê.
+- Uma execução E2E só é aprovada quando todos os cenários relevantes passam. A aprovação de format, lint, typecheck, testes unitários/integração e build não substitui E2E.
+
+## 10. Diagnóstico de falhas E2E na CI
+
+1. Identifique o primeiro teste e a primeira asserção que falharam; retries repetem o mesmo defeito e não constituem evidência independente.
+2. Consulte screenshot/trace/vídeo do Playwright quando disponíveis para confirmar a página e o estado apresentados.
+3. Diferencie erros SQL emitidos por cenários negativos intencionais da exceção que efetivamente encerrou o teste. O log do banco isoladamente não determina a causa.
+4. Corrija a expectativa ou a implementação de acordo com o requisito aprovado; não enfraqueça nem remova cobertura para obter CI verde.
+5. Registre o SHA da execução e repita a validação após cada correção. Somente o resultado do SHA final pode ser usado como evidência de aprovação.

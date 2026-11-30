@@ -9,55 +9,106 @@ function uniqueCredentials() {
   };
 }
 
+async function registerClient(page: import('@playwright/test').Page) {
+  const account = uniqueCredentials();
+  await page.goto('/register');
+  await page.getByLabel('Tipo de conta').selectOption('CLIENT');
+  await page.getByLabel('Nome completo').fill(account.fullName);
+  await page.getByLabel('E-mail').fill(account.email);
+  await page.getByLabel('Senha').fill(account.password);
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await expect(page.getByRole('status')).toContainText('Cadastro concluído');
+  return account;
+}
+
+async function loginWith(
+  page: import('@playwright/test').Page,
+  account: ReturnType<typeof uniqueCredentials>,
+) {
+  await page.goto('/login');
+  await page.getByLabel('E-mail').fill(account.email);
+  await page.getByLabel('Senha').fill(account.password);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.waitForURL('**/requests');
+}
+
 test.describe('autenticação web', () => {
-  test('cadastra cliente, permite login sem e-mail verificado e encerra a sessão', async ({
+  test('cliente é direcionado à área de solicitações e logout retorna ao login', async ({
     page,
     context,
   }) => {
-    const account = uniqueCredentials();
-
-    await page.goto('/register');
-    await page.getByLabel('Tipo de conta').selectOption('CLIENT');
-    await page.getByLabel('Nome completo').fill(account.fullName);
-    await page.getByLabel('E-mail').fill(account.email);
-    await page.getByLabel('Senha').fill(account.password);
-    await page.getByRole('button', { name: 'Criar conta' }).click();
-
-    await expect(page.getByRole('status')).toContainText('Cadastro concluído');
+    const account = await registerClient(page);
     await expect(page.getByRole('status')).toContainText(
       'verificação de e-mail está desativada',
     );
-
     await page.getByRole('link', { name: 'Ir para login' }).click();
-    await page.waitForURL('**/login');
-    await expect(page.getByLabel('Senha')).toBeVisible();
-    await page.getByLabel('E-mail').fill(account.email);
-    await page.getByLabel('Senha').fill(account.password);
-    await page.getByRole('button', { name: 'Entrar' }).click();
+    await loginWith(page, account);
 
     await expect(
-      page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+      page.getByRole('heading', { name: 'Minhas solicitações' }),
     ).toBeVisible();
-    await page.goto('/');
-    await expect(page.getByText(`Olá, ${account.fullName}.`)).toBeVisible();
-    await expect(
-      page.getByText(/A verificação de e-mail está desativada/),
-    ).toBeVisible();
-
     const sessionCookie = (await context.cookies()).find(
       (cookie) => cookie.name === 'juntosefaz_session',
     );
     expect(sessionCookie).toBeDefined();
     expect(sessionCookie?.httpOnly).toBe(true);
 
+    await page.getByRole('link', { name: 'Início' }).click();
+    await expect(page.getByText(`Olá, ${account.fullName}.`)).toBeVisible();
+    await page.goto('/login');
+    await page.waitForURL('**/requests');
+    await expect(
+      page.getByRole('heading', { name: 'Minhas solicitações' }),
+    ).toBeVisible();
+
+    await page.getByRole('link', { name: 'Início' }).click();
     await page.getByRole('button', { name: 'Sair' }).click();
-    await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Criar conta' })).toBeVisible();
+    await page.waitForURL('**/login');
+    await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
+    await expect(page.getByLabel('E-mail')).toBeVisible();
+    await expect(page.getByLabel('Senha')).toBeVisible();
     expect(
       (await context.cookies()).some(
         (cookie) => cookie.name === 'juntosefaz_session',
       ),
     ).toBe(false);
+  });
+
+  test('prestador é direcionado à área de oportunidades após login', async ({
+    page,
+  }) => {
+    const account = uniqueCredentials();
+    await page.goto('/register');
+    await page.getByLabel('Tipo de conta').selectOption('PROVIDER');
+    await page.getByLabel('Nome completo').fill(account.fullName);
+    await page.getByLabel('E-mail').fill(account.email);
+    await page.getByLabel('Senha').fill(account.password);
+    await page
+      .getByLabel('Nome profissional ou comercial')
+      .fill('Prestador E2E');
+    await page
+      .getByLabel('Descrição dos serviços')
+      .fill('Serviços de teste para validar o fluxo de autenticação.');
+    await page.getByLabel('Presencial').check();
+    await page.getByRole('button', { name: 'Criar conta' }).click();
+    await expect(page.getByRole('status')).toContainText('Cadastro concluído');
+    await page.getByRole('link', { name: 'Ir para login' }).click();
+
+    await loginWith(page, account);
+    await expect(
+      page.getByRole('heading', { name: 'Solicitações disponíveis' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Minhas propostas' }),
+    ).toBeVisible();
+  });
+
+  test('rota protegida redireciona visitante não autenticado para login', async ({
+    page,
+  }) => {
+    await page.goto('/requests');
+    await page.waitForURL('**/login');
+    await expect(page.getByLabel('E-mail')).toBeVisible();
   });
 
   test('recusa credenciais inválidas sem criar sessão autenticada', async ({
@@ -85,53 +136,33 @@ test.describe('autenticação web', () => {
     page,
     browser,
   }) => {
-    const account = uniqueCredentials();
-
-    await page.goto('/register');
-    await page.getByLabel('Tipo de conta').selectOption('CLIENT');
-    await page.getByLabel('Nome completo').fill(account.fullName);
-    await page.getByLabel('E-mail').fill(account.email);
-    await page.getByLabel('Senha').fill(account.password);
-    await page.getByRole('button', { name: 'Criar conta' }).click();
+    const account = await registerClient(page);
     await page.getByRole('link', { name: 'Ir para login' }).click();
-    await page.waitForURL('**/login');
-    await expect(page.getByLabel('Senha')).toBeVisible();
-
-    await page.getByLabel('E-mail').fill(account.email);
-    await page.getByLabel('Senha').fill(account.password);
-    await page.getByRole('button', { name: 'Entrar' }).click();
+    await loginWith(page, account);
     await expect(
-      page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+      page.getByRole('heading', { name: 'Minhas solicitações' }),
     ).toBeVisible();
-    await page.goto('/');
-    await expect(page.getByText(`Olá, ${account.fullName}.`)).toBeVisible();
-
     await page.reload();
-    await expect(page.getByText(`Olá, ${account.fullName}.`)).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Minhas solicitações' }),
+    ).toBeVisible();
 
     const secondContext = await browser.newContext();
     const secondPage = await secondContext.newPage();
-    await secondPage.goto('/login');
-    await secondPage.getByLabel('E-mail').fill(account.email);
-    await secondPage.getByLabel('Senha').fill(account.password);
-    await secondPage.getByRole('button', { name: 'Entrar' }).click();
+    await loginWith(secondPage, account);
     await expect(
-      secondPage.getByRole('heading', { name: 'Você entrou com sucesso.' }),
-    ).toBeVisible();
-    await secondPage.goto('/');
-    await expect(
-      secondPage.getByText(`Olá, ${account.fullName}.`),
+      secondPage.getByRole('heading', { name: 'Minhas solicitações' }),
     ).toBeVisible();
 
+    await page.goto('/');
     await page.getByRole('button', { name: 'Encerrar outras sessões' }).click();
     await expect(page.getByRole('status')).toContainText(
       '1 outra(s) sessão(ões) encerrada(s).',
     );
 
     await secondPage.reload();
-    await expect(
-      secondPage.getByRole('link', { name: 'Entrar' }),
-    ).toBeVisible();
+    await expect(secondPage).toHaveURL(/\/login$/);
+    await expect(secondPage.getByLabel('E-mail')).toBeVisible();
     await secondContext.close();
   });
 });
