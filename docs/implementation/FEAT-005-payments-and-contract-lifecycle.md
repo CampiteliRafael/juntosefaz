@@ -62,10 +62,12 @@ Completar o ciclo principal após o aceite da proposta: iniciar o pagamento do s
 - [x] Painel web de contratações, métodos, status e histórico de tentativas.
 - [x] Testes unitários executados: 35 arquivos e 227 testes aprovados na CI.
 - [x] Teste PostgreSQL de persistência, etapas, unicidade e tentativas executado na CI com banco dedicado.
-- [ ] E2E completo de pagamentos executado com token real do Gateway Staging — BLOQUEADO: o secret `JUNTOS_SE_FAZ_API_TOKEN` estava vazio na execução CI #735, então o cenário de pagamentos foi ignorado.
+- [ ] E2E completo de pagamentos executado com token real do Gateway Staging — BLOQUEADO: nas execuções CI #735 e #736, o secret `JUNTOS_SE_FAZ_API_TOKEN` chegou vazio ao job; o responsável informou que cadastrou o secret após o início da CI #736, portanto é necessária uma nova execução iniciada após o cadastro.
 - [x] Formatação, lint, typecheck, testes e build aprovados no SHA `852176932bd2223d52ceadfadbaccd2c4be7af17`.
 - [x] Docker Compose validado, imagens construídas, stack iniciada e smoke tests aprovados na CI #735.
-- [x] CI verde no SHA `852176932bd2223d52ceadfadbaccd2c4be7af17`.
+- [x] CI #735 verde no SHA `852176932bd2223d52ceadfadbaccd2c4be7af17`.
+- [x] CI #736 verde no SHA `a803fc8eb80778897dfd5fbacfebc6eddc66ca09`; Docker build, stack e smoke tests aprovados, mas E2E de pagamentos novamente ignorado porque a execução começou antes do cadastro do secret.
+- [ ] Nova execução CI iniciada após o cadastro do secret e validação de que o cenário E2E autenticado deixa de ser ignorado.
 - [ ] Revisão final do diff e validação E2E autenticada do Gateway Staging.
 
 ## Cenários de validação integrada
@@ -87,8 +89,8 @@ Completar o ciclo principal após o aceite da proposta: iniciar o pagamento do s
 
 - A aprovação do Staging é uma simulação explícita, não uma evidência de recebimento real. A interface informa essa limitação.
 - A API Staging não persiste o recurso e não permite reconciliação financeira real. O banco local mantém o histórico e a ação de aprovação/recusa chama os endpoints simulados documentados.
-- A execução CI #735 terminou com sucesso, mas o cenário E2E de pagamentos foi ignorado porque `JUNTOS_SE_FAZ_API_TOKEN` chegou vazio ao job. Portanto, o resultado verde não comprova a comunicação autenticada real com o Gateway.
-- Para desbloquear esse cenário, configure o secret de Actions `JUNTOS_SE_FAZ_API_TOKEN` no repositório com o token de Staging, sem incluí-lo em arquivos, commits ou logs, e execute novamente a CI da branch.
+- As execuções CI #735 e #736 terminaram com sucesso, mas o cenário E2E de pagamentos foi ignorado porque `JUNTOS_SE_FAZ_API_TOKEN` chegou vazio aos jobs. O responsável informou que cadastrou o secret após o início da CI #736; uma nova execução iniciada após o cadastro ainda precisa comprovar que a credencial está disponível e que o cenário autenticado executa.
+- O secret de Actions `JUNTOS_SE_FAZ_API_TOKEN` foi informado como cadastrado pelo responsável. Seu valor não deve ser incluído em arquivos, commits ou logs.
 - A regra de duas etapas pode produzir sinal de zero centavos para proposta de apenas um centavo. Os requisitos não definem valor mínimo; a API recusa iniciar uma etapa sem valor pagável. Definir um mínimo comercial exige decisão de produto e não foi presumido nesta Feature.
 - O processamento de deadlines pelo scheduler horário pode ocorrer até uma recorrência após o instante exato do prazo.
 
