@@ -9,6 +9,7 @@ function createController() {
         id: 'session-id',
         userId: 'admin-id',
       }),
+    ),
   };
   const accountStatus = {
     listSecurityAlerts: vi.fn(async () => ({
