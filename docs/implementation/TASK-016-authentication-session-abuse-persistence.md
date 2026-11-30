@@ -65,7 +65,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [x] Executar Prisma validate/generate na CI.
 - [x] Aplicar migrations em PostgreSQL real e validar schema resultante na CI.
 - [x] Criado teste de integração PostgreSQL para constraints, unicidade, referência histórica de estado e idempotência de alertas.
-- [x] Executar testes de integração de constraints, relações, retenção, índices, progressão, concorrência conta/IP e reconciliação HMAC na CI (177 testes totais/29 arquivos).
+- [x] Executar testes de integração de constraints, relações, retenção, índices, progressão, concorrência conta/IP e reconciliação HMAC na CI (182 testes totais/29 arquivos).
 - [x] Criado coordenador de transações com locks consultivos PostgreSQL por identidade HMAC, aquisição determinística e escopo transacional.
 - [x] Integrado o coordenador ao serviço persistente de tentativas, progressão, alertas e migração sob demanda.
 - [x] Criado SessionService para criação, validação/renovação, CSRF, logout e revogação de sessões.
@@ -73,8 +73,8 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [x] Adicionado `SessionAuditEvent` e migration `20261129234500_session_lifecycle_audit`; eventos de sessão e revogações administrativas são gravados na mesma transação da operação.
 - [x] Criado `AuthRetentionService` com exclusão transacional em lotes limitados, `FOR UPDATE SKIP LOCKED` e preservação de penalidades/sessões ativas.
 - [x] Integrado ao worker BullMQ com scheduler estável de recorrência horária, execução inicial imediata, concorrência 1 e retry exponencial limitado.
-- [x] Formatação, lint, typecheck, testes e build aprovados na CI `46336699682`.
-- [x] Validar compatibilidade das migrations com PostgreSQL 17 e CI oficial `46336699682`.
+- [x] Formatação, lint, typecheck, testes e build aprovados na CI `46338549342`.
+- [x] Validar compatibilidade das migrations com PostgreSQL 17 e CI oficial `46338549342`.
 
 ## Fora do escopo desta Task
 
@@ -89,16 +89,16 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Migration cria tabelas e enums sem alterar dados existentes | Integração PostgreSQL | APROVADO | CI `46336699682`; migrations aplicadas em PostgreSQL 17 |
-| Hashes e digests exigem 64 caracteres hexadecimais | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
-| Sessão respeita expiração ociosa/absoluta e consistência de revogação | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
-| Unicidade de estado HMAC por tipo/versão/digest | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
-| Evento sobrevive à limpeza do estado mantendo referência UUID opaca | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
-| Idempotência de alerta por evento/tipo | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
-| Reconciliação HMAC ativo/anterior concorrente entre dois pools independentes | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #335 |
-| Rollback transacional preserva estados/eventos/alertas quando a gravação posterior falha | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #335 |
-| Prisma schema valida e Client gera | Prisma | APROVADO | `46336699682` |
-| Format, lint, typecheck, testes e build | Qualidade | APROVADO | CI #335 (`46336699682`); 177 testes/29 arquivos |
+| Migration cria tabelas e enums sem alterar dados existentes | Integração PostgreSQL | APROVADO | CI `46338549342`; migrations aplicadas em PostgreSQL 17 |
+| Hashes e digests exigem 64 caracteres hexadecimais | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46338549342` |
+| Sessão respeita expiração ociosa/absoluta e consistência de revogação | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46338549342` |
+| Unicidade de estado HMAC por tipo/versão/digest | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46338549342` |
+| Evento sobrevive à limpeza do estado mantendo referência UUID opaca | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46338549342` |
+| Idempotência de alerta por evento/tipo | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46338549342` |
+| Reconciliação HMAC ativo/anterior concorrente entre dois pools independentes | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #392 |
+| Rollback transacional preserva estados/eventos/alertas quando a gravação posterior falha | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #392 |
+| Prisma schema valida e Client gera | Prisma | APROVADO | `46338549342` |
+| Format, lint, typecheck, testes e build | Qualidade | APROVADO | CI #392 (`46338549342`); 182 testes/29 arquivos |
 
 ## Limitações e riscos
 
@@ -129,7 +129,7 @@ Foi criado `AuthAttemptTransactionService`, que recebe identificadores HMAC vers
 
 Foram adicionados testes unitários para ordenação independente da ordem de entrada, deduplicação, separação por tipo/versão, validação de digest, execução somente após aquisição e falha fechada. O serviço foi registrado no módulo NestJS.
 
-**Validação atual:** testes PostgreSQL de concorrência entre pools independentes para falhas conta/IP passaram. A migração HMAC sob demanda e reconciliação ativo/anterior também passaram concorrentemente entre dois pools, preservando estados, eventos e alertas. Os testes explícitos de rollback/falha passaram na CI #335; rotação operacional coordenada está BLOQUEADA até existir staging multi-instância e secret store disponíveis.
+**Validação atual:** testes PostgreSQL de concorrência entre pools independentes para falhas conta/IP passaram. A migração HMAC sob demanda e reconciliação ativo/anterior também passaram concorrentemente entre dois pools, preservando estados, eventos e alertas. Os testes explícitos de rollback/falha passaram na CI #392; rotação operacional coordenada está BLOQUEADA até existir staging multi-instância e secret store disponíveis.
 
 
 ## Progresso — persistência das tentativas — 2026-11-29
@@ -147,7 +147,7 @@ Para cada identidade, o serviço:
 
 Os cenários de integração PostgreSQL cobrem o primeiro limiar, todos os limiares/durações aprovados (5/7/10/12/15 e ciclos 15/120), reset após 24 horas, reset da cadência de atraso após 15 minutos sem alterar penalidade, não extensão da penalidade, atraso progressivo, penalidades simultâneas conta/IP com aplicação do maior atraso, alertas 5/5 e 10/15, cinco falhas concorrentes serializadas por advisory lock e reconciliação HMAC ativo/anterior preservando eventos e alertas. Também há cenários de sessão, CSRF, expiração absoluta, logout, encerramento de outras sessões e bloqueio/desbloqueio administrativo.
 
-**Validação atual:** testes de limiares, reset 24h, não extensão, atraso progressivo, alertas e concorrência conta/IP passaram na CI. Migração HMAC ativo/anterior entre pools e rollback transacional após falha também passaram na CI #335. A rotação operacional coordenada continua pendente. A auditoria de sessões/admin e a retenção BullMQ/Redis estão implementadas e testadas.
+**Validação atual:** testes de limiares, reset 24h, não extensão, atraso progressivo, alertas e concorrência conta/IP passaram na CI. Migração HMAC ativo/anterior entre pools e rollback transacional após falha também passaram na CI #392. A rotação operacional coordenada continua pendente. A auditoria de sessões/admin e a retenção BullMQ/Redis estão implementadas e testadas.
 
 
 ## Progresso — ciclo de vida de sessões — 2026-11-29
@@ -160,4 +160,4 @@ Foram adicionados cenários de integração PostgreSQL para criação e hashes, 
 
 ## Integração HTTP — 2026-11-29
 
-Os endpoints de autenticação da FEAT-003 usam `SessionService` para criar, validar, renovar, revogar e encerrar sessões. `AuthAttemptStateService` é chamado pelo `AuthService` para persistir tentativas inválidas e sucessos, com HMAC versionado de conta/IP e locks transacionais. A implementação e os testes unitários/HTTP/PostgreSQL foram executados e aprovados na CI #335 (`46336699682`; 177 testes em 29 arquivos).
+Os endpoints de autenticação da FEAT-003 usam `SessionService` para criar, validar, renovar, revogar e encerrar sessões. `AuthAttemptStateService` é chamado pelo `AuthService` para persistir tentativas inválidas e sucessos, com HMAC versionado de conta/IP e locks transacionais. A implementação e os testes unitários/HTTP/PostgreSQL foram executados e aprovados na CI #392 (`46338549342`; 182 testes em 29 arquivos).
