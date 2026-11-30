@@ -69,11 +69,15 @@ describe('PasswordHasherService', () => {
     await expect(service.verify(password, anotherHash)).resolves.toBe(true);
   });
 
-  it('reports that a hash using the current parameters does not need rehashing', () => {
+  it(
+    'reports that a hash using the current parameters does not need rehashing',
+    () => {
     expect(service.needsRehash(encodedHash)).toBe(false);
   });
 
-  it('requests rehashing when the stored Argon2id parameters are outdated', async () => {
+  it(
+    'requests rehashing when the stored Argon2id parameters are outdated',
+    async () => {
     const outdatedHash = await argon2.hash(password, {
       type: argon2.argon2id,
       memoryCost: 8 * 1024,
@@ -84,7 +88,9 @@ describe('PasswordHasherService', () => {
     expect(service.needsRehash(outdatedHash)).toBe(true);
   });
 
-  it('requests rehashing when the stored hash uses another Argon2 variant', async () => {
+  it(
+    'requests rehashing when the stored hash uses another Argon2 variant',
+    async () => {
     const legacyHash = await argon2.hash(password, {
       type: argon2.argon2i,
       memoryCost: 19 * 1024,
