@@ -6,8 +6,17 @@ const contractId = '123e4567-e89b-42d3-a456-426614174001';
 const now = new Date('2026-11-30T12:00:00.000Z');
 
 describe('ContractService', () => {
-  let prisma: Record<string, any>;
-  let transaction: Record<string, any>;
+  type MockFunction = ReturnType<typeof vi.fn>;
+  let prisma: {
+    user: { findUnique: MockFunction };
+    contract: { findMany: MockFunction };
+    $transaction: MockFunction;
+  };
+  let transaction: {
+    $queryRaw: MockFunction;
+    contract: { findUnique: MockFunction; update: MockFunction };
+    payment: { create: MockFunction };
+  };
   let service: ContractService;
 
   beforeEach(() => {
