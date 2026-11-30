@@ -13,6 +13,9 @@ import {
   type ContractPayment,
   type ContractStatus,
   type PaymentStage,
+  requestContractCancellation,
+  respondToContractCancellation,
+  withdrawContractCancellation,
 } from '@/lib/contract-client';
 
 function formatMoney(amountCents: number): string {
@@ -66,6 +69,12 @@ export function ContractWorkspace() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [cancellationReasons, setCancellationReasons] = useState<
+    Record<string, string>
+  >({});
+  const [agreedRefundAmounts, setAgreedRefundAmounts] = useState<
+    Record<string, string>
+  >({});
 
   const refresh = useCallback(async () => {
     if (!user || (user.role !== 'CLIENT' && user.role !== 'PROVIDER')) {
@@ -290,6 +299,204 @@ export function ContractWorkspace() {
                     >
                       Marcar serviço como concluído
                     </button>
+                  ) : null}
+
+                  {[
+                    'AWAITING_INITIAL_PAYMENT',
+                    'IN_PROGRESS',
+                    'AWAITING_FINAL_PAYMENT',
+                  ].includes(contract.status) ? (
+                    <section className="contracts-payment-stage">
+                      <h4>Cancelamento da contratação</h4>
+                      <label htmlFor={`cancellation-reason-${contract.id}`}>
+                        Motivo
+                      </label>
+                      <textarea
+                        id={`cancellation-reason-${contract.id}`}
+                        rows={3}
+                        maxLength={1000}
+                        value={cancellationReasons[contract.id] ?? ''}
+                        onChange={(event) =>
+                          setCancellationReasons((current) => ({
+                            ...current,
+                            [contract.id]: event.target.value,
+                          }))
+                        }
+                      />
+                      {user.role === 'CLIENT' ? (
+                        <button
+                          className="auth-button auth-button-secondary"
+                          disabled={busy || !(cancellationReasons[contract.id] ?? '').trim()}
+                          onClick={() =>
+                            void runAction(
+                              () =>
+                                requestContractCancellation(contract.id, {
+                                  type: 'CLIENT_WITHDRAWAL',
+                                  reason: cancellationReasons[contract.id] ?? '',
+                                }),
+                              'Cancelamento do cliente registrado conforme a política da plataforma.',
+                            )
+                          }
+                          type="button"
+                        >
+                          Desistir da contratação
+                        </button>
+                      ) : (
+                        <button
+                          className="auth-button auth-button-secondary"
+                          disabled={busy || !(cancellationReasons[contract.id] ?? '').trim()}
+                          onClick={() =>
+                            void runAction(
+                              () =>
+                                requestContractCancellation(contract.id, {
+                                  type: 'PROVIDER_WITHDRAWAL',
+                                  reason: cancellationReasons[contract.id] ?? '',
+                                }),
+                              'Cancelamento do prestador registrado. O reembolso simulado foi encaminhado ao Staging quando havia valores pagos.',
+                            )
+                          }
+                          type="button"
+                        >
+                          Desistir da contratação
+                        </button>
+                      )}
+                      <label htmlFor={`cancellation-refund-${contract.id}`}>
+                        Valor de reembolso proposto no acordo (centavos)
+                      </label>
+                      <input
+                        id={`cancellation-refund-${contract.id}`}
+                        inputMode="numeric"
+                        type="number"
+                        min={0}
+                        max={contract.payments
+                          .filter((payment) => payment.status === 'PAID')
+                          .reduce((total, payment) => total + payment.amountCents, 0)}
+                        value={agreedRefundAmounts[contract.id] ?? ''}
+                        onChange={(event) =>
+                          setAgreedRefundAmounts((current) => ({
+                            ...current,
+                            [contract.id]: event.target.value,
+                          }))
+                        }
+                      />
+                      <button
+                        className="auth-button auth-button-secondary"
+                        disabled={
+                          busy ||
+                          !(cancellationReasons[contract.id] ?? '').trim() ||
+                          agreedRefundAmounts[contract.id] === undefined ||
+                          agreedRefundAmounts[contract.id] === '' ||
+                          !Number.isSafeInteger(Number(agreedRefundAmounts[contract.id]))
+                        }
+                        onClick={() =>
+                          void runAction(
+                            () =>
+                              requestContractCancellation(contract.id, {
+                                type: 'MUTUAL_AGREEMENT',
+                                reason: cancellationReasons[contract.id] ?? '',
+                                agreedRefundAmountCents: Number(
+                                  agreedRefundAmounts[contract.id],
+                                ),
+                              }),
+                            'Proposta de encerramento consensual enviada para confirmação da outra parte.',
+                          )
+                        }
+                        type="button"
+                      >
+                        Propor encerramento consensual
+                      </button>
+                    </section>
+                  ) : null}
+
+                  {contract.cancellations.length > 0 ? (
+                    <section className="contracts-payment-stage">
+                      <h4>Histórico de cancelamentos</h4>
+                      {contract.cancellations.map((cancellation) => (
+                        <article key={cancellation.id}>
+                          <p>
+                            {cancellation.type === 'MUTUAL_AGREEMENT'
+                              ? 'Acordo consensual'
+                              : cancellation.type === 'CLIENT_WITHDRAWAL'
+                                ? 'Desistência do cliente'
+                                : 'Desistência do prestador'}{' '}
+                            · {cancellation.status}
+                          </p>
+                          <p>{cancellation.reason}</p>
+                          {cancellation.status === 'PENDING' &&
+                          cancellation.counterpartyId === user.id ? (
+                            <div className="contracts-actions">
+                              <button
+                                className="auth-button"
+                                disabled={busy}
+                                onClick={() =>
+                                  void runAction(
+                                    () =>
+                                      respondToContractCancellation(
+                                        cancellation.id,
+                                        'CONFIRM',
+                                      ),
+                                    'Acordo confirmado e contratação cancelada.',
+                                  )
+                                }
+                                type="button"
+                              >
+                                Confirmar acordo
+                              </button>
+                              <button
+                                className="auth-button auth-button-secondary"
+                                disabled={busy}
+                                onClick={() =>
+                                  void runAction(
+                                    () =>
+                                      respondToContractCancellation(
+                                        cancellation.id,
+                                        'REJECT',
+                                      ),
+                                    'Proposta de encerramento recusada.',
+                                  )
+                                }
+                                type="button"
+                              >
+                                Recusar acordo
+                              </button>
+                            </div>
+                          ) : null}
+                          {cancellation.status === 'PENDING' &&
+                          cancellation.requestedById === user.id ? (
+                            <button
+                              className="auth-button auth-button-secondary"
+                              disabled={busy}
+                              onClick={() =>
+                                void runAction(
+                                  () =>
+                                    withdrawContractCancellation(
+                                      cancellation.id,
+                                    ),
+                                  'Proposta de encerramento retirada.',
+                                )
+                              }
+                              type="button"
+                            >
+                              Retirar proposta
+                            </button>
+                          ) : null}
+                        </article>
+                      ))}
+                    </section>
+                  ) : null}
+
+                  {contract.refunds.length > 0 ? (
+                    <section className="contracts-payment-stage">
+                      <h4>Histórico de reembolsos</h4>
+                      {contract.refunds.map((refund) => (
+                        <p key={refund.id}>
+                          {formatMoney(refund.amountCents)} · {refund.status}
+                          {refund.simulated
+                            ? ' · Staging simulado; não representa devolução financeira real.'
+                            : ''}
+                        </p>
+                      ))}
+                    </section>
                   ) : null}
 
                   {user.role === 'CLIENT' &&
