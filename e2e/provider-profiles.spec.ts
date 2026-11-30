@@ -15,6 +15,7 @@ async function registerAndLogin(
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(password);
   if (role === 'PROVIDER') {
+    await page.getByLabel('Telefone (opcional)').fill('67999990000');
     await page
       .getByLabel('Nome profissional ou comercial')
       .fill(professionalName!);
@@ -64,10 +65,22 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   await providerPage.goto('/providers');
   await providerPage.waitForURL('**/');
   expect(new URL(providerPage.url()).pathname).toBe('/');
+  const providerDirectoryApiStatus = await providerPage.evaluate(async () =>
+    (await fetch('/api/providers')).status,
+  );
+  expect(providerDirectoryApiStatus).toBe(403);
+  const providerOwnProfileApiStatus = await providerPage.evaluate(async () =>
+    (await fetch('/api/providers/me')).status,
+  );
+  expect(providerOwnProfileApiStatus).toBe(200);
+
   await providerPage.goto('/profile');
   await expect(
     providerPage.getByRole('heading', { name: 'Meu perfil profissional' }),
   ).toBeVisible();
+  await providerPage
+    .getByLabel('Descrição dos serviços oferecidos')
+    .fill('Instalação, configuração e manutenção de redes empresariais.');
   await providerPage
     .getByLabel('Cidade de atuação (opcional)')
     .fill('Campo Grande');
@@ -84,6 +97,10 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
     'CLIENT',
     `client-provider-search-${suffix}@juntosefaz.test`,
   );
+  const clientOwnProfileApiStatus = await clientPage.evaluate(async () =>
+    (await fetch('/api/providers/me')).status,
+  );
+  expect(clientOwnProfileApiStatus).toBe(403);
   await clientPage.goto('/profile');
   await clientPage.waitForURL('**/');
   expect(new URL(clientPage.url()).pathname).toBe('/');
@@ -110,8 +127,9 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
     clientPage.getByRole('heading', { name: providerName }),
   ).toBeVisible();
   await expect(
-    clientPage.getByText('Instalação e manutenção de redes.'),
+    clientPage.getByText('Instalação, configuração e manutenção de redes empresariais.'),
   ).toBeVisible();
+  await expect(clientPage.getByText('67999990000', { exact: true })).toHaveCount(0);
 
   await providerPage.goto('/profile');
   providerPage.once('dialog', async (dialog) => {
