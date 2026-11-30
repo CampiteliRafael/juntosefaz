@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { AuthRetentionService } from '../auth/auth-retention.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ServiceRequestService } from '../service-requests/service-request.service.js';
+import { PaymentGatewayService } from '../payments/payment-gateway.service.js';
+import { PaymentService } from '../payments/payment.service.js';
 import {
   AUTH_RETENTION_INTERVAL_MS,
   AUTH_RETENTION_JOB_NAME,
@@ -52,11 +54,17 @@ async function startRetentionWorker() {
     await prisma.$connect();
     const retention = new AuthRetentionService(prisma);
     const serviceRequests = new ServiceRequestService(prisma);
+    const payments = new PaymentService(prisma, new PaymentGatewayService());
     queue = createAuthRetentionQueue(redisUrl);
     worker = createAuthRetentionWorker(redisUrl, async () => {
       const authCleanup = await retention.cleanupExpiredRecords();
       const expiredRequests = await serviceRequests.expireDueRequests();
-      return { ...authCleanup, serviceRequestsExpired: expiredRequests.count };
+      const paymentLifecycle = await payments.processDueDeadlines();
+      return {
+        ...authCleanup,
+        serviceRequestsExpired: expiredRequests.count,
+        ...paymentLifecycle,
+      };
     });
 
     worker.on('completed', (job, result) => {
