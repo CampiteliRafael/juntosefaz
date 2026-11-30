@@ -36,9 +36,7 @@ async function registerAndLogin(
   await expect(
     page.getByRole('heading', {
       name:
-        role === 'CLIENT'
-          ? 'Minhas solicitações'
-          : 'Solicitações disponíveis',
+        role === 'CLIENT' ? 'Minhas solicitações' : 'Solicitações disponíveis',
     }),
   ).toBeVisible();
 }
