@@ -34,8 +34,8 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 - [x] Capacidade de 32 respostas sem fila adicional implementada.
 - [x] Cancelamento e liberação de recursos implementados.
 - [x] Serviço registrado no módulo NestJS.
-- [x] Testes unitários executados e aprovados na CI `46336699682` (CI #335).
-- [x] Formatação, lint, typecheck e build aprovados na CI `46336699682`.
+- [x] Testes unitários executados e aprovados na CI `46338549342` (CI #392).
+- [x] Formatação, lint, typecheck e build aprovados na CI `46338549342`.
 - [x] Saturação mapeada para HTTP 503 genérico pelo NestJS.
 - [x] Integração ao fluxo de login real após verificação Argon2id e persistência da falha; credenciais válidas não recebem atraso.
 - [ ] Teste de desconexão HTTP e carga no runtime representativo — BLOQUEADO: não há ambiente de staging/produção nem perfil de tráfego aprovado disponível para essa calibração.
@@ -44,16 +44,16 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Atraso assíncrono e liberação da posição | Unitário | APROVADO na CI `46336699682` | `progressive-login-delay.service.spec.ts` |
-| 33ª resposta rejeitada sem fila e status HTTP 503 | Unitário | APROVADO na CI `46336699682` | `progressive-login-delay.service.spec.ts` |
-| Cancelamento libera capacidade imediatamente | Unitário | APROVADO na CI `46336699682` | `progressive-login-delay.service.spec.ts` |
-| Sinal já cancelado não reserva capacidade | Unitário | APROVADO na CI `46336699682` | `progressive-login-delay.service.spec.ts` |
-| Intervalos inválidos rejeitados | Unitário | APROVADO na CI `46336699682` | `progressive-login-delay.service.spec.ts` |
-| Encerramento cancela esperas pendentes | Unitário | APROVADO na CI `46336699682` | `progressive-login-delay.service.spec.ts` |
+| Atraso assíncrono e liberação da posição | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
+| 33ª resposta rejeitada sem fila e status HTTP 503 | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
+| Cancelamento libera capacidade imediatamente | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
+| Sinal já cancelado não reserva capacidade | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
+| Intervalos inválidos rejeitados | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
+| Encerramento cancela esperas pendentes | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
 
 ## Limitações
 
-O mecanismo está integrado ao `AuthService`: o atraso é solicitado somente após Argon2id confirmar credencial inválida e a persistência indicar penalidade ativa; o maior atraso entre conta/IP é aplicado. O controller associa o cancelamento ao fechamento da resposta HTTP. A saturação resulta em HTTP 503 genérico. Testes unitários e de integração foram executados e aprovados na CI `46336699682` (HEAD `CI #335`). BLOQUEADO: testes de carga e validação em runtime representativo dependem de ambiente de staging/produção com perfil de tráfego e recursos definidos.
+O mecanismo está integrado ao `AuthService`: o atraso é solicitado somente após Argon2id confirmar credencial inválida e a persistência indicar penalidade ativa; o maior atraso entre conta/IP é aplicado. O controller associa o cancelamento ao fechamento da resposta HTTP. A saturação resulta em HTTP 503 genérico. Testes unitários e de integração foram executados e aprovados na CI `46338549342` (HEAD `CI #392`). BLOQUEADO: testes de carga e validação em runtime representativo dependem de ambiente de staging/produção com perfil de tráfego e recursos definidos.
 
 
 
