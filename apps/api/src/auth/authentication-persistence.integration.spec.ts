@@ -339,7 +339,12 @@ describe.skipIf(!testDatabaseUrl)(
           });
           stateIds.push(...beforeSuccess.map((state) => state.id));
           expect(beforeSuccess).toHaveLength(2);
-          const lastFailures = beforeSuccess.map((state) => state.lastFailureAt);
+          const lastFailures = new Map(
+            beforeSuccess.map((state) => [
+              state.identifierType,
+              state.lastFailureAt?.getTime(),
+            ]),
+          );
 
           await attemptStateService.recordSuccessfulAttempt(
             identities,
@@ -352,8 +357,12 @@ describe.skipIf(!testDatabaseUrl)(
           });
           stateIds.push(...afterSuccess.map((state) => state.id));
           expect(
-            afterSuccess.map((state) => state.lastFailureAt),
-          ).toEqual(lastFailures);
+            afterSuccess.every(
+              (state) =>
+                state.lastFailureAt?.getTime() ===
+                lastFailures.get(state.identifierType),
+            ),
+          ).toBe(true);
           expect(
             afterSuccess.every((state) => state.progressionLevel === 0),
           ).toBe(true);
