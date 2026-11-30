@@ -210,3 +210,16 @@ O middleware de IP agora alimenta o login por `request.clientIp`; o serviço de 
 Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, sessão atual, logout e encerramento de outras sessões, executando o handshake CSRF e usando `credentials: include`. Foram adicionados testes unitários para serviço de autenticação, controller de cadastro, middleware Origin/CSRF, cliente web e teste PostgreSQL integrado de login com conta não verificada, registro de sucesso/falha e sessão.
 
 **Ainda não concluído:** os testes foram criados, mas não executados. Também foram criadas as páginas de login e cadastro, os formulários para CLIENT/PROVIDER, o provider de estado de autenticação persistido via `GET /auth/me`, a exibição do usuário na página inicial, logout e ação de encerrar outras sessões. A camada web inclui cliente API com handshake CSRF. Prisma validate/generate, migration PostgreSQL, testes reais, format, lint, typecheck e build precisam ser executados no runtime oficial. Limpeza agendada da auditoria, anti-reuso/rotação de sessão, integração a mudanças de senha/e-mail e testes de carga permanecem pendentes. Os endpoints de bloqueio/desbloqueio administrativo e a auditoria transacional já foram adicionados, mas aguardam execução dos testes. Não abrir PR até completar os critérios da FEAT-003.
+
+## Checkpoint de continuidade — PR #24 — 2026-11-29
+
+A implementação integrada foi publicada em uma PR **draft** para checkpoint e continuidade do trabalho: https://github.com/CampiteliRafael/juntosefaz/pull/24. A PR não está pronta para merge e não autoriza deploy.
+
+- Branch: `feat/FEAT-003-authentication-session-abuse-protection`.
+- SHA do checkpoint: `d92bfc5439864a66c8059d8e5f5950b72ce9f830`.
+- A CI do checkpoint (run `46332719373`) aplicou migrations, gerou Prisma Client e passou por format, lint e typecheck; a etapa de testes estava em execução no momento deste registro.
+- A execução anterior falhou em um teste de integração BullMQ porque `ioredis` não estava instalado como dependência explícita. A dependência foi declarada, o lockfile foi sincronizado e o import foi ajustado para o export nomeado `Redis` do pacote.
+- Os testes não devem ser alterados apenas para passar. Qualquer falha deve ser investigada contra os requisitos e corrigida na implementação ou, se houver defeito demonstrável no próprio teste, corrigida preservando a verificação do comportamento de negócio.
+- Permanecem pendentes a conclusão da CI, revisão do diff, execução/validação de toda a cobertura PostgreSQL/Redis/HTTP, testes de concorrência e rollback da rotação HMAC, validação da retenção/limpeza e teste de carga em runtime representativo.
+
+Este checkpoint supersede apenas a informação histórica de que ainda não havia PR. Os estados das Tasks e critérios de aceite só devem ser marcados como concluídos após evidência de validação correspondente.
