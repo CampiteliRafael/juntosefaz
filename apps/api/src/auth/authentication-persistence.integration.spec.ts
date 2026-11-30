@@ -9,6 +9,7 @@ import {
 } from './auth-attempt-transaction.service.js';
 import { AuthAttemptStateService } from './auth-attempt-state.service.js';
 import { SessionService } from './session.service.js';
+import { AuthRetentionService } from './auth-retention.service.js';
 import { Argon2AdmissionService } from './argon2-admission.service.js';
 import { AuthIdentifierService } from './auth-identifier.service.js';
 import { AuthService } from './auth.service.js';
@@ -35,6 +36,7 @@ describe.skipIf(!testDatabaseUrl)(
     let prisma: PrismaService | undefined;
     let attemptStateService: AuthAttemptStateService | undefined;
     let sessionService: SessionService | undefined;
+    let retentionService: AuthRetentionService | undefined;
     let accountStatusService: AccountStatusService | undefined;
     let admission: Argon2AdmissionService | undefined;
     let passwordHasher: PasswordHasherService | undefined;
@@ -84,6 +86,7 @@ describe.skipIf(!testDatabaseUrl)(
         new AuthAttemptTransactionService(prisma),
       );
       sessionService = new SessionService(prisma);
+      retentionService = new AuthRetentionService(prisma);
       accountStatusService = new AccountStatusService(prisma);
 
       for (const key of [
@@ -939,6 +942,303 @@ describe.skipIf(!testDatabaseUrl)(
         ).resolves.toMatchObject({ affectedSessionCount: 2 });
       },
     );
+
+    it(
+      'cleans expired records in bounded batches while preserving active security state',
+      async () => {
+        if (!prisma || !userId || !retentionService) {
+          throw new Error('Integration setup did not run.');
+        }
+
+        const now = new Date();
+        const old30Days = new Date(now.getTime() - 31 * 24 * 60 * 60_000);
+        const old8Days = new Date(now.getTime() - 8 * 24 * 60 * 60_000);
+        const old91Days = new Date(now.getTime() - 91 * 24 * 60 * 60_000);
+        const old181Days = new Date(now.getTime() - 181 * 24 * 60 * 60_000);
+        const recent = new Date(now.getTime() - 30 * 24 * 60 * 60_000);
+        const suffix = randomUUID();
+        const stateDigest = randomBytes(32).toString('hex');
+        const activePenaltyDigest = randomBytes(32).toString('hex');
+        const recentStateDigest = randomBytes(32).toString('hex');
+        const eventId = randomUUID();
+        const alertTriggerId = randomUUID();
+        const expiredSessionHash = randomBytes(32).toString('hex');
+        const revokedSessionHash = randomBytes(32).toString('hex');
+        const activeSessionHash = randomBytes(32).toString('hex');
+        const tokenHashes = [
+          randomBytes(32).toString('hex'),
+          randomBytes(32).toString('hex'),
+          randomBytes(32).toString('hex'),
+        ];
+
+        const [expiredSession, revokedSession, activeSession] =
+          await Promise.all([
+            prisma.session.create({
+              data: {
+                userId,
+                tokenHash: expiredSessionHash,
+                csrfTokenHash: randomBytes(32).toString('hex'),
+                lastSeenAt: old30Days,
+                idleExpiresAt: old30Days,
+                absoluteExpiresAt: old30Days,
+              },
+            }),
+            prisma.session.create({
+              data: {
+                userId,
+                tokenHash: revokedSessionHash,
+                csrfTokenHash: randomBytes(32).toString('hex'),
+                lastSeenAt: old30Days,
+                idleExpiresAt: new Date(old30Days.getTime() + 30 * 60_000),
+                absoluteExpiresAt: new Date(old30Days.getTime() + 24 * 60 * 60_000),
+                revokedAt: old30Days,
+                revocationReason: 'LOGOUT',
+              },
+            }),
+            prisma.session.create({
+              data: {
+                userId,
+                tokenHash: activeSessionHash,
+                csrfTokenHash: randomBytes(32).toString('hex'),
+                lastSeenAt: now,
+                idleExpiresAt: new Date(now.getTime() + 30 * 60_000),
+                absoluteExpiresAt: new Date(now.getTime() + 24 * 60 * 60_000),
+              },
+            }),
+          ]);
+        sessionIds.push(
+          expiredSession.id,
+          revokedSession.id,
+          activeSession.id,
+        );
+
+        const [expiredToken, usedToken, activeToken] = await Promise.all([
+          prisma.emailVerificationToken.create({
+            data: {
+              userId,
+              tokenHash: tokenHashes[0]!,
+              expiresAt: old8Days,
+            },
+          }),
+          prisma.emailVerificationToken.create({
+            data: {
+              userId,
+              tokenHash: tokenHashes[1]!,
+              expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60_000),
+              usedAt: old8Days,
+            },
+          }),
+          prisma.emailVerificationToken.create({
+            data: {
+              userId,
+              tokenHash: tokenHashes[2]!,
+              expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60_000),
+            },
+          }),
+        ]);
+
+        const staleState = await prisma.authAttemptState.create({
+          data: {
+            identifierType: 'ACCOUNT',
+            identifierVersion: 'retention-v1',
+            identifierDigest: stateDigest,
+            lastFailureAt: new Date(now.getTime() - 49 * 60 * 60_000),
+          },
+        });
+        const activePenaltyState = await prisma.authAttemptState.create({
+          data: {
+            identifierType: 'IP',
+            identifierVersion: 'retention-v1',
+            identifierDigest: activePenaltyDigest,
+            lastFailureAt: new Date(now.getTime() - 49 * 60 * 60_000),
+            penaltyUntil: new Date(now.getTime() + 60 * 60_000),
+          },
+        });
+        const recentState = await prisma.authAttemptState.create({
+          data: {
+            identifierType: 'ACCOUNT',
+            identifierVersion: 'retention-v1',
+            identifierDigest: recentStateDigest,
+            lastFailureAt: recent,
+          },
+        });
+        stateIds.push(staleState.id, activePenaltyState.id, recentState.id);
+
+        const [oldEvent, recentEvent] = await Promise.all([
+          prisma.authAttemptEvent.create({
+            data: {
+              attemptId: randomUUID(),
+              stateId: staleState.id,
+              outcome: 'INVALID_CREDENTIALS',
+              occurredAt: old91Days,
+            },
+          }),
+          prisma.authAttemptEvent.create({
+            data: {
+              attemptId: randomUUID(),
+              stateId: recentState.id,
+              outcome: 'SUCCESS',
+              occurredAt: recent,
+            },
+          }),
+        ]);
+        eventIds.push(oldEvent.id, recentEvent.id);
+
+        const [oldAlert, recentAlert] = await Promise.all([
+          prisma.securityAlert.create({
+            data: {
+              identifierType: 'ACCOUNT',
+              identifierVersion: 'retention-v1',
+              identifierDigest: randomBytes(32).toString('hex'),
+              alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
+              priority: 'HIGH',
+              triggerEventId: alertTriggerId,
+              windowStartedAt: new Date(old181Days.getTime() - 15 * 60_000),
+              windowEndedAt: old181Days,
+              failedAttemptCount: 10,
+              triggeredAt: old181Days,
+            },
+          }),
+          prisma.securityAlert.create({
+            data: {
+              identifierType: 'IP',
+              identifierVersion: 'retention-v1',
+              identifierDigest: randomBytes(32).toString('hex'),
+              alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
+              priority: 'STANDARD',
+              triggerEventId: randomUUID(),
+              windowStartedAt: new Date(recent.getTime() - 5 * 60_000),
+              windowEndedAt: recent,
+              failedAttemptCount: 5,
+              triggeredAt: recent,
+            },
+          }),
+        ]);
+        alertIds.push(oldAlert.id, recentAlert.id);
+
+        const [oldSessionAudit, recentSessionAudit] = await Promise.all([
+          prisma.sessionAuditEvent.create({
+            data: {
+              userId,
+              action: 'SESSION_CREATED',
+              occurredAt: old181Days,
+            },
+          }),
+          prisma.sessionAuditEvent.create({
+            data: { userId, action: 'SESSION_RENEWED', occurredAt: recent },
+          }),
+        ]);
+        const [oldAdminAudit, recentAdminAudit] = await Promise.all([
+          prisma.accountAdminAudit.create({
+            data: {
+              actorId: userId,
+              targetUserId: userId,
+              action: 'ADMIN_BLOCK',
+              reason: 'Expired audit retention fixture',
+              createdAt: old181Days,
+            },
+          }),
+          prisma.accountAdminAudit.create({
+            data: {
+              actorId: userId,
+              targetUserId: userId,
+              action: 'ADMIN_UNBLOCK',
+              reason: 'Recent audit retention fixture',
+              createdAt: recent,
+            },
+          }),
+        ]);
+
+        try {
+          const result = await retentionService.cleanupExpiredRecords(now, 10);
+          expect(result).toEqual({
+            sessions: 2,
+            sessionAuditEvents: 1,
+            accountAdminAudits: 1,
+            emailVerificationTokens: 2,
+            securityAlerts: 1,
+            authAttemptEvents: 1,
+            authAttemptStates: 1,
+          });
+
+          await expect(
+            prisma.session.findMany({
+              where: {
+                id: {
+                  in: [expiredSession.id, revokedSession.id, activeSession.id],
+                },
+              },
+              select: { id: true },
+            }),
+          ).resolves.toEqual([{ id: activeSession.id }]);
+          await expect(
+            prisma.emailVerificationToken.findMany({
+              where: {
+                id: { in: [expiredToken.id, usedToken.id, activeToken.id] },
+              },
+              select: { id: true },
+            }),
+          ).resolves.toEqual([{ id: activeToken.id }]);
+          await expect(
+            prisma.authAttemptState.findMany({
+              where: {
+                id: {
+                  in: [
+                    staleState.id,
+                    activePenaltyState.id,
+                    recentState.id,
+                  ],
+                },
+              },
+              select: { id: true },
+            }),
+          ).resolves.toHaveLength(2);
+          await expect(
+            prisma.authAttemptEvent.findMany({
+              where: { id: { in: [oldEvent.id, recentEvent.id] } },
+              select: { id: true },
+            }),
+          ).resolves.toEqual([{ id: recentEvent.id }]);
+          await expect(
+            prisma.securityAlert.findMany({
+              where: { id: { in: [oldAlert.id, recentAlert.id] } },
+              select: { id: true },
+            }),
+          ).resolves.toEqual([{ id: recentAlert.id }]);
+          await expect(
+            prisma.sessionAuditEvent.findMany({
+              where: { id: { in: [oldSessionAudit.id, recentSessionAudit.id] } },
+              select: { id: true },
+            }),
+          ).resolves.toEqual([{ id: recentSessionAudit.id }]);
+          await expect(
+            prisma.accountAdminAudit.findMany({
+              where: { id: { in: [oldAdminAudit.id, recentAdminAudit.id] } },
+              select: { id: true },
+            }),
+          ).resolves.toEqual([{ id: recentAdminAudit.id }]);
+        } finally {
+          await prisma.emailVerificationToken.deleteMany({
+            where: { id: { in: [expiredToken.id, usedToken.id, activeToken.id] } },
+          });
+          await prisma.accountAdminAudit.deleteMany({
+            where: { id: { in: [oldAdminAudit.id, recentAdminAudit.id] } },
+          });
+          await prisma.sessionAuditEvent.deleteMany({
+            where: { id: { in: [oldSessionAudit.id, recentSessionAudit.id] } },
+          });
+          await prisma.session.deleteMany({
+            where: {
+              id: {
+                in: [expiredSession.id, revokedSession.id, activeSession.id],
+              },
+            },
+          });
+        }
+      },
+      30_000,
+    );
+
     it(
       'never extends idle expiry beyond the absolute session deadline',
       async () => {
