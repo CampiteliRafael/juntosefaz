@@ -54,6 +54,7 @@ function createDependencies() {
       idleExpiresAt: new Date(Date.now() + 30 * 60_000),
       absoluteExpiresAt: new Date(Date.now() + 24 * 60 * 60_000),
     })),
+    logout: vi.fn(async () => true),
   };
   const loginDelay = { wait: vi.fn(async () => undefined) };
   return {
@@ -89,6 +90,7 @@ describe('AuthService', () => {
     expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
       'correct-password',
       'argon-hash',
+      undefined,
     );
     expect(deps.attempts.recordSuccessfulAttempt).toHaveBeenCalledOnce();
     expect(deps.sessions.create).toHaveBeenCalledWith('user-id');
@@ -105,7 +107,10 @@ describe('AuthService', () => {
       ),
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
-    expect(deps.passwordHasher.hash).toHaveBeenCalledWith(\n      'some-password',\n      undefined,\n    );
+    expect(deps.passwordHasher.hash).toHaveBeenCalledWith(
+      'some-password',
+      undefined,
+    );
     expect(deps.passwordHasher.verify).not.toHaveBeenCalled();
     expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
     expect(deps.sessions.create).not.toHaveBeenCalled();
@@ -131,7 +136,9 @@ describe('AuthService', () => {
     expect(deps.sessions.create).not.toHaveBeenCalled();
   });
 
-  it('does not create a session when the client disconnects during Argon2 verification', async () => {
+  it(
+    'does not create a session when the client disconnects during Argon2 verification',
+    async () => {
     const deps = createDependencies();
     const controller = new AbortController();
     deps.passwordHasher.verify.mockImplementationOnce(async () => {
@@ -151,7 +158,9 @@ describe('AuthService', () => {
     expect(deps.attempts.recordSuccessfulAttempt).not.toHaveBeenCalled();
   });
 
-  it('revokes a newly-created session when the client disconnects during success persistence', async () => {
+  it(
+    'revokes a newly-created session when the client disconnects during success persistence',
+    async () => {
     const deps = createDependencies();
     const controller = new AbortController();
     deps.attempts.recordSuccessfulAttempt.mockImplementationOnce(async () => {
