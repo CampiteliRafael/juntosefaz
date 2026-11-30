@@ -276,7 +276,7 @@ A rotação segue o ADR-0018 e deve ser coordenada para todas as instâncias da 
 2. Prepare a configuração idêntica em todas as instâncias: versão/chave novas como `AUTH_IDENTIFIER_HMAC_ACTIVE_*` e versão/chave atuais como `AUTH_IDENTIFIER_HMAC_PREVIOUS_*`.
 3. Faça uma troca coordenada de todas as instâncias, sem coexistência de versões ativas divergentes. Reinicie os processos para recarregar o keyring.
 4. Monitore erros de autenticação, falhas de migração e o volume de registros antigos. A migração é sob demanda: ocorre quando uma tentativa de autenticação fornece novamente o identificador bruto e permite calcular os dois digests.
-5. Antes de remover a chave anterior, aguarde no mínimo 24 horas e confirme que as consultas abaixo retornam zero para a versão antiga:
+5. Antes de remover a chave anterior, aguarde no mínimo 24 horas e confirme que a consulta abaixo não retorna linhas para a versão antiga (ou que todas as contagens sejam zero):
 
 ```sql
 SELECT 'auth_attempt_states' AS source, identifier_type, COUNT(*) AS remaining
