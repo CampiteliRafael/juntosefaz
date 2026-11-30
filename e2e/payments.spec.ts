@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 function credentials(prefix: string) {
   return {
-    fullName: \`Pessoa \${prefix} E2E\`,
-    email: \`e2e-\${prefix.toLowerCase()}-\${randomUUID()}@juntosefaz.test\`,
+    fullName: `Pessoa ${prefix} E2E`,
+    email: `e2e-${prefix.toLowerCase()}-${randomUUID()}@juntosefaz.test`,
     password: 'E2e!SecurePassword2026',
   };
 }
@@ -77,7 +77,7 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
 
   const client = credentials('PagamentoCliente');
   const provider = credentials('PagamentoPrestador');
-  const title = \`Serviço com pagamento \${randomUUID().slice(0, 8)}\`;
+  const title = `Serviço com pagamento ${randomUUID().slice(0, 8)}`;
   const professionalName = 'Prestador E2E Pagamentos';
 
   await registerClient(page, client);
