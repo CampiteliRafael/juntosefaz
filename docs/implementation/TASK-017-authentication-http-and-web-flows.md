@@ -104,3 +104,12 @@ Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection
 - [x] CI #392 (`46338549342`): 3 jornadas E2E passaram em Chromium com 2 workers.
 
 Execução local: `pnpm test:e2e`. O comando inicia API e Next.js; requer PostgreSQL migrado e variáveis de ambiente de teste. O workflow instala Chromium e executa a suíte após build. As credenciais e chaves definidas no Playwright são exclusivas de ambiente de teste e não devem ser reutilizadas em produção. A CI #392 também aprovou migrations PostgreSQL, Prisma generate, format, lint, typecheck, 182 testes unitários/integração em 29 arquivos, build e as 3 jornadas E2E.
+
+
+## Checkpoint de entrega parcial — 2026-11-30
+
+- Estado: IN_PROGRESS; a Task está implementada e integrada à jornada, mas a conclusão da Feature depende da revisão global e dos itens operacionais registrados em FEAT-003.
+- CI #392 (`46338549342`): sucesso em migrations, Prisma generate, format, lint, typecheck, 182 testes/29 arquivos, build e 3 jornadas Playwright Chromium.
+- Jornadas cobertas: cadastro de CLIENT, login com e-mail não verificado, cookie HttpOnly, rejeição de credenciais inválidas, persistência após reload, logout e revogação de outra sessão autenticada.
+- Regra aprovada preservada: `emailVerifiedAt = null` não bloqueia login/uso autorizado; verificação e recuperação reais continuam desativadas.
+- Pendências relacionadas: validação de proxy/ingress real, revisão completa de segurança/diff e validações operacionais descritas no registro da FEAT-003. Não marcar a Feature como DONE até fechar os critérios integrados.
