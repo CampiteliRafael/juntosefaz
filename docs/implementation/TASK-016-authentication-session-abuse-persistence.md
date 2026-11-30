@@ -127,7 +127,7 @@ Foi criado `AuthAttemptTransactionService`, que recebe identificadores HMAC vers
 
 Foram adicionados testes unitários para ordenação independente da ordem de entrada, deduplicação, separação por tipo/versão, validação de digest, execução somente após aquisição e falha fechada. O serviço foi registrado no módulo NestJS.
 
-**Validação atual:** testes PostgreSQL de concorrência entre pools independentes para falhas conta/IP passaram. A migração HMAC sob demanda e reconciliação ativo/anterior também passaram no cenário integrado; concorrência/rollback específicos da migração HMAC entre pools permanecem pendentes.
+**Validação atual:** testes PostgreSQL de concorrência entre pools independentes para falhas conta/IP passaram. A migração HMAC sob demanda e reconciliação ativo/anterior também passaram concorrentemente entre dois pools, preservando estados, eventos e alertas. Permanecem pendentes testes explícitos de rollback/falha e rotação operacional.
 
 
 ## Progresso — persistência das tentativas — 2026-11-29
@@ -145,7 +145,7 @@ Para cada identidade, o serviço:
 
 Os cenários de integração PostgreSQL cobrem o primeiro limiar, todos os limiares/durações aprovados (5/7/10/12/15 e ciclos 15/120), reset após 24 horas, reset da cadência de atraso após 15 minutos sem alterar penalidade, não extensão da penalidade, atraso progressivo, penalidades simultâneas conta/IP com aplicação do maior atraso, alertas 5/5 e 10/15, cinco falhas concorrentes serializadas por advisory lock e reconciliação HMAC ativo/anterior preservando eventos e alertas. Também há cenários de sessão, CSRF, expiração absoluta, logout, encerramento de outras sessões e bloqueio/desbloqueio administrativo.
 
-**Validação atual:** testes de limiares, reset 24h, não extensão, atraso progressivo, alertas e concorrência conta/IP passaram na CI. Migração HMAC ativo/anterior e preservação de eventos/alertas também passaram no cenário integrado. Concorrência/rollback específicos da migração HMAC entre pools e rotação operacional continuam pendentes. A auditoria de sessões/admin e a retenção BullMQ/Redis estão implementadas e testadas.
+**Validação atual:** testes de limiares, reset 24h, não extensão, atraso progressivo, alertas e concorrência conta/IP passaram na CI. Migração HMAC ativo/anterior e preservação de eventos/alertas também passaram no cenário integrado. Rollback/falha da migração HMAC e rotação operacional continuam pendentes. A auditoria de sessões/admin e a retenção BullMQ/Redis estão implementadas e testadas.
 
 
 ## Progresso — ciclo de vida de sessões — 2026-11-29
@@ -158,4 +158,4 @@ Foram adicionados cenários de integração PostgreSQL para criação e hashes, 
 
 ## Integração HTTP — 2026-11-29
 
-Os endpoints de autenticação da FEAT-003 usam `SessionService` para criar, validar, renovar, revogar e encerrar sessões. `AuthAttemptStateService` é chamado pelo `AuthService` para persistir tentativas inválidas e sucessos, com HMAC versionado de conta/IP e locks transacionais. A implementação e os testes unitários/HTTP/PostgreSQL foram executados e aprovados na CI `46332834489`.
+Os endpoints de autenticação da FEAT-003 usam `SessionService` para criar, validar, renovar, revogar e encerrar sessões. `AuthAttemptStateService` é chamado pelo `AuthService` para persistir tentativas inválidas e sucessos, com HMAC versionado de conta/IP e locks transacionais. A implementação e os testes unitários/HTTP/PostgreSQL foram executados e aprovados na CI `46333149680` (175 testes em 29 arquivos).
