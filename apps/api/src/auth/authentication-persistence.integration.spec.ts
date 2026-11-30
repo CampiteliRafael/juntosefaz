@@ -920,7 +920,11 @@ describe.skipIf(!testDatabaseUrl)(
         const revoked = await prisma.session.findMany({
           where: { id: { in: [first.sessionId, second.sessionId] } },
         });
-        expect(revoked.every((session) => session.revocationReason === 'PASSWORD_CHANGED')).toBe(true);
+        expect(
+          revoked.every(
+            (session) => session.revocationReason === 'PASSWORD_CHANGED',
+          ),
+        ).toBe(true);
         await expect(
           prisma.sessionAuditEvent.findFirst({
             where: {
