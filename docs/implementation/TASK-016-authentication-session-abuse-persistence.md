@@ -73,8 +73,8 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [x] Adicionado `SessionAuditEvent` e migration `20261129234500_session_lifecycle_audit`; eventos de sessão e revogações administrativas são gravados na mesma transação da operação.
 - [x] Criado `AuthRetentionService` com exclusão transacional em lotes limitados, `FOR UPDATE SKIP LOCKED` e preservação de penalidades/sessões ativas.
 - [x] Integrado ao worker BullMQ com scheduler estável de recorrência horária, execução inicial imediata, concorrência 1 e retry exponencial limitado.
-- [x] Formatação, lint, typecheck, testes e build aprovados na CI `46332834489`.
-- [x] Validar compatibilidade das migrations com PostgreSQL 17 e CI oficial `46332834489`.
+- [x] Formatação, lint, typecheck, testes e build aprovados na CI `46336699682`.
+- [x] Validar compatibilidade das migrations com PostgreSQL 17 e CI oficial `46336699682`.
 
 ## Fora do escopo desta Task
 
@@ -89,13 +89,13 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Migration cria tabelas e enums sem alterar dados existentes | Integração PostgreSQL | APROVADO | CI `46332834489`; migrations aplicadas em PostgreSQL 17 |
-| Hashes e digests exigem 64 caracteres hexadecimais | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46332834489` |
-| Sessão respeita expiração ociosa/absoluta e consistência de revogação | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46332834489` |
-| Unicidade de estado HMAC por tipo/versão/digest | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46332834489` |
-| Evento sobrevive à limpeza do estado mantendo referência UUID opaca | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46332834489` |
-| Idempotência de alerta por evento/tipo | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46332834489` |
-| Prisma schema valida e Client gera | Prisma | APROVADO | `46332834489` |
+| Migration cria tabelas e enums sem alterar dados existentes | Integração PostgreSQL | APROVADO | CI `46336699682`; migrations aplicadas em PostgreSQL 17 |
+| Hashes e digests exigem 64 caracteres hexadecimais | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
+| Sessão respeita expiração ociosa/absoluta e consistência de revogação | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
+| Unicidade de estado HMAC por tipo/versão/digest | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
+| Evento sobrevive à limpeza do estado mantendo referência UUID opaca | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
+| Idempotência de alerta por evento/tipo | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
+| Prisma schema valida e Client gera | Prisma | APROVADO | `46336699682` |
 | Format, lint, typecheck, testes e build | Qualidade | APROVADO | CI #335 (`46336699682`); 177 testes/29 arquivos |
 
 ## Limitações e riscos
