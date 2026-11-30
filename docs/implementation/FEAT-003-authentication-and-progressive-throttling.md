@@ -221,7 +221,7 @@ Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, se
 - A PR draft #24 foi fechada intencionalmente por ter sido criada antes da conclusão da Feature. Não houve merge; não existe PR aberta.
 - A próxima PR será única para FEAT-003 e só será aberta após concluir os itens pendentes e revisar o diff completo.
 - Os testes não devem ser alterados apenas para passar. Falhas devem ser investigadas contra requisitos e corrigidas na implementação ou, se houver defeito demonstrável no próprio teste, corrigidas preservando a verificação do comportamento de negócio.
-- Permanecem pendentes teste de carga Argon2id, rotação operacional HMAC, validação de proxy/ingress real e monitoramento em staging/produção.
+- BLOQUEADOS até haver ambiente representativo: teste de carga Argon2id, rotação operacional HMAC multi-instância e E2E com proxy/ingress real. Monitoramento em staging/produção também não foi executado.
 
 
 ## Testes E2E de navegador
