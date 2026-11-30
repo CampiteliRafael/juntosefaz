@@ -101,7 +101,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 
 - `apps/api/prisma/schema.prisma`
 - `apps/api/src/auth/authentication-persistence.integration.spec.ts`
-- `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql`, `apps/api/prisma/migrations/20261129230000_account_access_status/migration.sql` e `apps/api/prisma/migrations/20261129233000_account_admin_audit/migration.sql`
+- `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql`, `apps/api/prisma/migrations/20261129230000_account_access_status/migration.sql`, `apps/api/prisma/migrations/20261129233000_account_admin_audit/migration.sql` e `apps/api/prisma/migrations/20261129240000_security_alert_query_index/migration.sql`
 - `docs/07-data-model.md`
 - `docs/implementation/TASK-016-authentication-session-abuse-persistence.md`
 - `docs/implementation/FEAT-003-authentication-and-progressive-throttling.md`
