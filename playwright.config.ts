@@ -2,25 +2,48 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
-function loadStagingTokenFromRootEnv() {
-  if (process.env.JUNTOS_SE_FAZ_API_TOKEN) return;
+function loadRootE2EEnvironment() {
   try {
     const envFile = readFileSync(resolve(process.cwd(), '.env'), 'utf8');
-    const entry = envFile
-      .split(/\r?\n/)
-      .find((line) => line.trim().startsWith('JUNTOS_SE_FAZ_API_TOKEN='));
-    if (!entry) return;
-    const value = entry.slice(entry.indexOf('=') + 1).trim();
-    const unquoted = value.replace(/^['"]|['"]$/g, '');
-    if (unquoted && !unquoted.startsWith('#')) {
-      process.env.JUNTOS_SE_FAZ_API_TOKEN = unquoted;
-    }
+    const readValue = (name: string) => {
+      const entry = envFile
+        .split(/\r?\n/)
+        .find((line) => line.trim().startsWith(`${name}=`));
+      if (!entry) return undefined;
+      const value = entry.slice(entry.indexOf('=') + 1).trim();
+      return value.replace(/^['"]|['"]$/g, '');
+    };
+
+    process.env.DATABASE_URL_TEST ??= readValue('DATABASE_URL_TEST');
+    process.env.JUNTOS_SE_FAZ_API_TOKEN ??= readValue(
+      'JUNTOS_SE_FAZ_API_TOKEN',
+    );
   } catch {
-    // CI may not have a local .env file; the workflow secret is optional.
+    // CI may not have a local .env file; workflow variables remain authoritative.
   }
 }
 
-loadStagingTokenFromRootEnv();
+loadRootE2EEnvironment();
+
+const e2eDatabaseUrl =
+  process.env.E2E_DATABASE_URL ??
+  process.env.DATABASE_URL_TEST ??
+  process.env.DATABASE_URL;
+
+if (!e2eDatabaseUrl) {
+  throw new Error(
+    'E2E requires DATABASE_URL_TEST (or E2E_DATABASE_URL) for an isolated database.',
+  );
+}
+
+const databaseName =
+  new URL(e2eDatabaseUrl).pathname.split('/').filter(Boolean).at(-1) ?? '';
+if (!/(?:^|[_-])(test|e2e)(?:$|[_-])/i.test(databaseName)) {
+  throw new Error(
+    'E2E refuses to run unless the database name clearly identifies a test/e2e database.',
+  );
+}
+process.env.DATABASE_URL = e2eDatabaseUrl;
 
 const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000';
 const apiURL = process.env.E2E_API_URL ?? 'http://127.0.0.1:3001';
@@ -35,10 +58,11 @@ process.env.AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64 ??=
 
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: true,
+  fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  // Authentication admission state is IP-scoped; serialize browser journeys.
+  workers: 1,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   outputDir: 'test-results/e2e',
   use: {
@@ -50,11 +74,13 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: 'pnpm --filter @juntosefaz/api start:dev',
+      command:
+        'pnpm --filter @juntosefaz/api prisma:migrate:deploy && pnpm --filter @juntosefaz/api start:dev',
       url: apiURL,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 120_000,
       env: {
+        DATABASE_URL: e2eDatabaseUrl,
         API_INTERNAL_SHARED_SECRET: process.env.API_INTERNAL_SHARED_SECRET,
         AUTH_ALLOWED_ORIGINS: baseURL,
         AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION:
@@ -67,7 +93,7 @@ export default defineConfig({
     {
       command: 'pnpm --filter @juntosefaz/web dev:e2e',
       url: baseURL,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 120_000,
       env: {
         API_INTERNAL_URL: apiURL,
