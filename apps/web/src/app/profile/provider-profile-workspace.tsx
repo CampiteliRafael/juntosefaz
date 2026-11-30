@@ -349,7 +349,7 @@ export function ProviderProfileWorkspace() {
             )}
           </section>
         </>
-      ) : (
+      ) : error ? null : (
         <section className="requests-panel">
           <p role="status">Carregando perfil...</p>
         </section>
