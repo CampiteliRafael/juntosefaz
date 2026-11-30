@@ -28,6 +28,8 @@ import { ContractController } from './contracts/contract.controller.js';
 import { ContractService } from './contracts/contract.service.js';
 import { ProviderProfileController } from './providers/provider-profile.controller.js';
 import { ProviderProfileService } from './providers/provider-profile.service.js';
+import { ContractCancellationController } from './cancellations/contract-cancellation.controller.js';
+import { ContractCancellationService } from './cancellations/contract-cancellation.service.js';
 
 @Module({
   controllers: [
@@ -41,6 +43,7 @@ import { ProviderProfileService } from './providers/provider-profile.service.js'
     PaymentController,
     ContractController,
     ProviderProfileController,
+    ContractCancellationController,
   ],
   providers: [
     PrismaService,
@@ -65,6 +68,7 @@ import { ProviderProfileService } from './providers/provider-profile.service.js'
     PaymentService,
     ContractService,
     ProviderProfileService,
+    ContractCancellationService,
   ],
   exports: [
     PrismaService,
