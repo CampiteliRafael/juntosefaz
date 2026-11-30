@@ -870,39 +870,40 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
   it(
     'cancels a pending progressive login delay when the HTTP client disconnects',
     async () => {
-    if (!app) throw new Error('HTTP integration app is unavailable.');
 
-    const delayService = app.get(ProgressiveLoginDelayService);
-    const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
-    expect(csrfResponse.status).toBe(200);
-    const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
-    const csrfCookie = cookiePair(
-      csrfResponse.headers.getSetCookie(),
-      'juntosefaz_csrf',
-    );
-    const requestEmail = `disconnect-${testId}@example.test`;
-    let cancelledPendingRequest = false;
-
-    for (let attempt = 0; attempt < 8; attempt += 1) {
-      const pendingBefore = delayService.pendingCount;
-      let responseStatus: number | undefined;
-      let intentionallyDestroyed = false;
-      let resolveResponse!: () => void;
-      let rejectResponse!: (error: Error) => void;
-      const responseFinished = new Promise<void>((resolve, reject) => {
-        resolveResponse = resolve;
-        rejectResponse = reject;
-      });
-      const request = httpRequest(
-        new URL(`${baseUrl}/auth/login`),
-        {
-          method: 'POST',
-          headers: {
-            'X-Internal-Api-Key': internalApiSecret,
-            Origin: origin,
-            Cookie: csrfCookie,
-            'X-CSRF-Token': csrfPayload.csrfToken,
-            'Content-Type': 'application/json',
+      if (!app) throw new Error('HTTP integration app is unavailable.');
+  
+      const delayService = app.get(ProgressiveLoginDelayService);
+      const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
+      expect(csrfResponse.status).toBe(200);
+      const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
+      const csrfCookie = cookiePair(
+        csrfResponse.headers.getSetCookie(),
+        'juntosefaz_csrf',
+      );
+      const requestEmail = `disconnect-${testId}@example.test`;
+      let cancelledPendingRequest = false;
+  
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const pendingBefore = delayService.pendingCount;
+        let responseStatus: number | undefined;
+        let intentionallyDestroyed = false;
+        let resolveResponse!: () => void;
+        let rejectResponse!: (error: Error) => void;
+        const responseFinished = new Promise<void>((resolve, reject) => {
+          resolveResponse = resolve;
+          rejectResponse = reject;
+        });
+        const request = httpRequest(
+          new URL(`${baseUrl}/auth/login`),
+          {
+            method: 'POST',
+            headers: {
+              'X-Internal-Api-Key': internalApiSecret,
+              Origin: origin,
+              Cookie: csrfCookie,
+              'X-CSRF-Token': csrfPayload.csrfToken,
+              'Content-Type': 'application/json',
           },
         },
         (response) => {
