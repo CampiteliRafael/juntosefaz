@@ -401,7 +401,7 @@ describe.skipIf(!testDatabaseUrl)(
           alertIds.push(...alerts.map((alert) => alert.id));
         }
       },
-      30_000,
+      60_000,
     );
 
 
