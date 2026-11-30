@@ -298,7 +298,7 @@ model ServiceRequest {
   updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   client             User                 @relation(fields: [clientId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   proposals          Proposal[]
-  contract           Contract?
+  contracts          Contract[]
   attachments        ServiceRequestAttachment[]
 
   @@index([clientId, publishedAt, id], map: "service_requests_client_published_idx")
@@ -363,6 +363,7 @@ model Contract {
   client                User           @relation("ContractClient", fields: [clientId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   provider              User           @relation("ContractProvider", fields: [providerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
+  @@index([serviceRequestId, createdAt], map: "contracts_service_request_created_idx")
   @@index([clientId, status, createdAt], map: "contracts_client_status_created_idx")
   @@index([providerId, status, createdAt], map: "contracts_provider_status_created_idx")
   @@index([initialPaymentDueAt, status], map: "contracts_initial_payment_due_status_idx")
