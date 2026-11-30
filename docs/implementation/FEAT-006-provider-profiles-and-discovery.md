@@ -1,0 +1,79 @@
+# FEAT-006 — Perfil público e descoberta de prestadores
+
+- **Estado:** IN_PROGRESS
+- **Data:** 2026-11-30
+- **Requisitos/regras:** seções 5.3, 5.4 e 5.8 de `docs/02-functional-requirements.md`
+- **Tasks:** não dividida
+- **Dependências:** FEAT-003 (contas, sessão e papéis); persistência de ProviderProfile
+
+## Objetivo e escopo
+
+Permitir que clientes encontrem prestadores ativos por nome profissional, categoria, cidade/estado e modalidade, consultem um resumo público e que prestadores atualizem e controlem a visibilidade do próprio perfil.
+
+Inclui:
+- Busca paginada e consulta pública autenticada para CLIENT.
+- Edição do próprio perfil por PROVIDER.
+- Ativação/desativação do perfil com histórico de auditoria.
+- Bloqueio backend de novas propostas quando o perfil estiver inativo.
+- Preservação de propostas e contratações existentes na desativação.
+- Interface responsiva e links de navegação específicos por papel.
+
+Fora do escopo: avaliações, chat, upload de portfólio, geolocalização, recomendação/ranking personalizado e alterações no papel da conta.
+
+## Decisões técnicas
+
+- Filtros informados são combinados com AND.
+- Nome profissional usa correspondência parcial case-insensitive; cidade/estado usam igualdade case-insensitive; categoria/modalidade usam membership nas listas do perfil.
+- Ordenação estável por nome profissional e ID.
+- Paginação padrão 20 e máximo 100.
+- Resposta pública não inclui nome civil, e-mail, telefone ou dados de autenticação.
+- Perfil começa ativo por padrão, compatível com a regra aprovada de cadastro/publicação.
+- Auditoria persistida para atualização, ativação e desativação.
+- Desativar perfil não cancela propostas/contratações já existentes; somente impede novas propostas.
+
+## Critérios de aceite
+
+- [ ] Cliente busca perfis ativos por todos os filtros documentados.
+- [ ] Cliente consulta perfil público sem acesso a dados privados.
+- [ ] Prestador consulta e atualiza somente o próprio perfil.
+- [ ] Prestador ativa/desativa somente o próprio perfil.
+- [ ] Perfil inativo não aparece em busca nem permite nova proposta.
+- [ ] Propostas e contratações existentes permanecem preservadas após desativação.
+- [ ] Eventos de alteração/ativação/desativação ficam registrados.
+- [ ] API e BFF validam sessão, papel, CSRF e allowlist.
+- [ ] Rotas web exibem controles coerentes com o papel e estado de autenticação.
+
+## Cenários de validação integrada
+
+| Cenário | Requisito | Tipo | Resultado | Evidência |
+|---|---|---|---|---|
+| Busca aplica filtros e retorna somente perfil ativo | 5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts`, `provider-profiles.spec.ts` |
+| Perfil privado não aparece na consulta pública | 5.3/5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts` |
+| Atualização registra auditoria | 5.3 | Unitário/Integração | Pendente | `provider-profile.service.spec.ts` |
+| Desativação remove da busca e reativação restaura visibilidade | 5.8 | E2E | Pendente | `provider-profiles.spec.ts` |
+| Prestador inativo não envia novas propostas | 5.8 | Unitário/Regressão | Pendente | `proposal.service.spec.ts` |
+| Cadastro de prestador funciona isoladamente | 5.2 | E2E | Pendente | `provider-registration.spec.ts` |
+
+## Verificações da Feature
+
+- [ ] Prettier
+- [ ] Lint
+- [ ] Typecheck
+- [ ] Testes unitários
+- [ ] Integração PostgreSQL/migrations
+- [ ] Testes E2E
+- [ ] Build web/API
+- [ ] CI verde no SHA final
+
+## Limitações e riscos
+
+- A execução local não está disponível neste contexto de trabalho remoto via GitHub connector; as verificações ainda precisam ser executadas no ambiente do projeto e pela CI.
+- A migração adiciona `is_active` com default true e a tabela de auditoria; revisar aplicação no banco dedicado antes de merge.
+- O teste E2E de perfis depende da stack local (PostgreSQL/Redis) e Chromium, mas não depende do token de Staging.
+- O fluxo de encerramento de conta e retenção/anonymização permanece fora desta Feature e continua sujeito à especificação própria.
+
+## Evidências
+
+- Branch: `feat/FEAT-006-provider-profiles-and-discovery`
+- Commits de implementação: ver histórico da branch.
+- PR: ainda não aberta; abrir somente após executar e corrigir as verificações aplicáveis.
