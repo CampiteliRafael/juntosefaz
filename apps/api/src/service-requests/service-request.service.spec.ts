@@ -240,7 +240,7 @@ describe('ServiceRequestService', () => {
     prisma.serviceRequest.findUnique.mockResolvedValue({
       clientId,
       status: 'CANCELLED',
-      contract: null,
+      contracts: [],
     });
     prisma.serviceRequestAttachment.findFirst.mockResolvedValue({
       originalName: 'reference.pdf',
@@ -287,7 +287,7 @@ describe('ServiceRequestService', () => {
     prisma.serviceRequest.findUnique.mockResolvedValue({
       clientId,
       status: 'CONTRACTED',
-      contract: { providerId, status: 'CANCELLED' },
+      contracts: [],
     });
 
     await expect(
