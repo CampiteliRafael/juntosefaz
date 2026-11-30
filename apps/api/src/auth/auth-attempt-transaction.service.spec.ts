@@ -80,8 +80,9 @@ describe('AuthAttemptTransactionService', () => {
       $queryRaw: vi.fn().mockRejectedValue(new Error('database unavailable')),
     };
     const prisma = {
-      $transaction: vi.fn(async (callback: (tx: typeof transaction) => Promise<unknown>) =>
-        callback(transaction),
+      $transaction: vi.fn(
+        async (callback: (tx: typeof transaction) => Promise<unknown>) =>
+          callback(transaction),
       ),
     };
     const service = new AuthAttemptTransactionService(prisma as never);

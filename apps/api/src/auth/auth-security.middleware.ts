@@ -23,8 +23,7 @@ export function parseAllowedOrigins(value: string | undefined): string[] {
     }
     if (
       !['http:', 'https:'].includes(parsed.protocol) ||
-      (process.env.NODE_ENV === 'production' &&
-        parsed.protocol !== 'https:') ||
+      (process.env.NODE_ENV === 'production' && parsed.protocol !== 'https:') ||
       parsed.origin !== origin ||
       parsed.username.length > 0 ||
       parsed.password.length > 0

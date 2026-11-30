@@ -10,23 +10,20 @@ describe('ProgressiveLoginDelayService', () => {
     vi.useRealTimers();
   });
 
-  it(
-    'waits asynchronously for the requested delay and releases capacity',
-    async () => {
-      vi.useFakeTimers();
-      const service = new ProgressiveLoginDelayService();
-      const pending = service.wait(250);
+  it('waits asynchronously for the requested delay and releases capacity', async () => {
+    vi.useFakeTimers();
+    const service = new ProgressiveLoginDelayService();
+    const pending = service.wait(250);
 
-      expect(service.pendingCount).toBe(1);
+    expect(service.pendingCount).toBe(1);
 
-      await vi.advanceTimersByTimeAsync(249);
-      expect(service.pendingCount).toBe(1);
+    await vi.advanceTimersByTimeAsync(249);
+    expect(service.pendingCount).toBe(1);
 
-      await vi.advanceTimersByTimeAsync(1);
-      await expect(pending).resolves.toBeUndefined();
-      expect(service.pendingCount).toBe(0);
-    },
-  );
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(pending).resolves.toBeUndefined();
+    expect(service.pendingCount).toBe(0);
+  });
 
   it('rejects a 33rd pending response without queuing it', async () => {
     vi.useFakeTimers();
@@ -39,9 +36,7 @@ describe('ProgressiveLoginDelayService', () => {
       throw new Error('Expected capacity rejection.');
     } catch (error) {
       expect(error).toBeInstanceOf(LoginDelayCapacityExceededError);
-      expect(
-        (error as LoginDelayCapacityExceededError).getStatus(),
-      ).toBe(503);
+      expect((error as LoginDelayCapacityExceededError).getStatus()).toBe(503);
     }
 
     await vi.advanceTimersByTimeAsync(2_000);
@@ -64,19 +59,16 @@ describe('ProgressiveLoginDelayService', () => {
     await expect(next).resolves.toBeUndefined();
   });
 
-  it(
-    'rejects an already cancelled request without reserving capacity',
-    async () => {
-      const service = new ProgressiveLoginDelayService();
-      const controller = new AbortController();
-      controller.abort();
+  it('rejects an already cancelled request without reserving capacity', async () => {
+    const service = new ProgressiveLoginDelayService();
+    const controller = new AbortController();
+    controller.abort();
 
-      await expect(
-        service.wait(250, controller.signal),
-      ).rejects.toBeInstanceOf(LoginDelayCancelledError);
-      expect(service.pendingCount).toBe(0);
-    },
-  );
+    await expect(service.wait(250, controller.signal)).rejects.toBeInstanceOf(
+      LoginDelayCancelledError,
+    );
+    expect(service.pendingCount).toBe(0);
+  });
 
   it('rejects unsupported delay values', () => {
     const service = new ProgressiveLoginDelayService();

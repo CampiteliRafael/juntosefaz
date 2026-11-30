@@ -20,9 +20,7 @@ function invoke(
     headers: {
       ...(options.origin ? { origin: options.origin } : {}),
       ...(options.cookie ? { cookie: options.cookie } : {}),
-      ...(options.csrfHeader
-        ? { 'x-csrf-token': options.csrfHeader }
-        : {}),
+      ...(options.csrfHeader ? { 'x-csrf-token': options.csrfHeader } : {}),
     },
   };
   middleware(request as never, {} as never, next);
@@ -42,12 +40,12 @@ describe('auth security middleware', () => {
     const originalNodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
     try {
-      expect(() =>
-        parseAllowedOrigins('http://app.example.test'),
-      ).toThrow(TypeError);
-      expect(
-        parseAllowedOrigins('https://app.example.test'),
-      ).toEqual(['https://app.example.test']);
+      expect(() => parseAllowedOrigins('http://app.example.test')).toThrow(
+        TypeError,
+      );
+      expect(parseAllowedOrigins('https://app.example.test')).toEqual([
+        'https://app.example.test',
+      ]);
     } finally {
       if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
       else process.env.NODE_ENV = originalNodeEnv;
@@ -112,8 +110,7 @@ describe('auth security middleware', () => {
       createAuthSecurityMiddleware(['https://app.example.test']),
       {
         origin: 'https://app.example.test',
-        cookie:
-          'juntosefaz_csrf=first-token; juntosefaz_csrf=second-token',
+        cookie: 'juntosefaz_csrf=first-token; juntosefaz_csrf=second-token',
         csrfHeader: 'first-token',
       },
     );

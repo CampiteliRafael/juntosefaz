@@ -26,8 +26,7 @@ function createController() {
   );
   const request = {
     headers: {
-      cookie:
-        'juntosefaz_session=session-cookie; juntosefaz_csrf=csrf-cookie',
+      cookie: 'juntosefaz_session=session-cookie; juntosefaz_csrf=csrf-cookie',
       'x-csrf-token': 'csrf-cookie',
     },
   };
@@ -109,7 +108,10 @@ describe('AccountAdminController', () => {
 
   it('rejects duplicate CSRF header values', async () => {
     const { controller, sessions, accountStatus, request } = createController();
-    request.headers['x-csrf-token'] = ['csrf-cookie', 'attacker-token'] as never;
+    request.headers['x-csrf-token'] = [
+      'csrf-cookie',
+      'attacker-token',
+    ] as never;
     await expect(
       controller.block(
         '123e4567-e89b-42d3-a456-426614174000',

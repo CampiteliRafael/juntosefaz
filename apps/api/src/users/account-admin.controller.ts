@@ -21,7 +21,10 @@ const UUID_PATTERN =
 
 type AccountActionRequest = IncomingMessage;
 
-function readCookie(request: AccountActionRequest, name: string): string | null {
+function readCookie(
+  request: AccountActionRequest,
+  name: string,
+): string | null {
   const raw = request.headers.cookie;
   if (!raw) return null;
   const header = Array.isArray(raw) ? raw.join(';') : raw;
@@ -76,7 +79,9 @@ export class AccountAdminController {
       body.reason.trim().length === 0 ||
       body.reason.trim().length > 1_000
     ) {
-      throw new BadRequestException('A reason of up to 1000 characters is required.');
+      throw new BadRequestException(
+        'A reason of up to 1000 characters is required.',
+      );
     }
 
     const sessionCookie = readCookie(request, SESSION_COOKIE_NAME);
@@ -99,15 +104,7 @@ export class AccountAdminController {
     }
 
     return action === 'ADMIN_BLOCK'
-      ? this.accountStatus.block(
-          session.userId,
-          userId,
-          body.reason,
-        )
-      : this.accountStatus.unblock(
-          session.userId,
-          userId,
-          body.reason,
-        );
+      ? this.accountStatus.block(session.userId, userId, body.reason)
+      : this.accountStatus.unblock(session.userId, userId, body.reason);
   }
 }

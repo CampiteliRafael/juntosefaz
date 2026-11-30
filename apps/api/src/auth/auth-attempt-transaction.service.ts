@@ -11,9 +11,7 @@ export interface AuthAttemptLockIdentifier {
 
 const LOCK_NAMESPACE = 'juntosefaz/auth-attempt-state-lock/v1';
 
-function toAdvisoryLockKey(
-  identifier: AuthAttemptLockIdentifier,
-): bigint {
+function toAdvisoryLockKey(identifier: AuthAttemptLockIdentifier): bigint {
   if (
     (identifier.identifierType !== 'ACCOUNT' &&
       identifier.identifierType !== 'IP') ||
@@ -45,9 +43,7 @@ export function getAuthAttemptAdvisoryLockKeys(
     throw new TypeError('At least one authentication identifier is required.');
   }
 
-  return [
-    ...new Set(identifiers.map(toAdvisoryLockKey).map(String)),
-  ]
+  return [...new Set(identifiers.map(toAdvisoryLockKey).map(String))]
     .map(BigInt)
     .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
 }

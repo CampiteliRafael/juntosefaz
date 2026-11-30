@@ -24,9 +24,7 @@ export function HomeContent() {
               ? 'E-mail verificado.'
               : 'A verificação de e-mail está desativada. Sua conta pode ser usada normalmente.'}
           </p>
-          {notice ? (
-            <p role="status">{notice}</p>
-          ) : null}
+          {notice ? <p role="status">{notice}</p> : null}
           {error ? (
             <p className="auth-error" role="alert">
               {error}
@@ -39,9 +37,7 @@ export function HomeContent() {
               setNotice('');
               try {
                 const closedCount = await closeOtherSessions();
-                setNotice(
-                  `${closedCount} outra(s) sessão(ões) encerrada(s).`,
-                );
+                setNotice(`${closedCount} outra(s) sessão(ões) encerrada(s).`);
               } catch (cause) {
                 setError(
                   cause instanceof Error

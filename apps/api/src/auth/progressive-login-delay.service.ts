@@ -8,8 +8,7 @@ const MAX_PENDING_RESPONSES = 32;
 const MAX_DELAY_MS = 2_000;
 const MAX_WAIT_MS = 3_000;
 
-export class LoginDelayCapacityExceededError extends
-  ServiceUnavailableException {
+export class LoginDelayCapacityExceededError extends ServiceUnavailableException {
   constructor() {
     super('Authentication is temporarily unavailable.');
     this.name = 'LoginDelayCapacityExceededError';
@@ -45,11 +44,7 @@ export class ProgressiveLoginDelayService implements OnModuleDestroy {
   }
 
   wait(delayMs: number, signal?: AbortSignal): Promise<void> {
-    if (
-      !Number.isInteger(delayMs) ||
-      delayMs < 1 ||
-      delayMs > MAX_DELAY_MS
-    ) {
+    if (!Number.isInteger(delayMs) || delayMs < 1 || delayMs > MAX_DELAY_MS) {
       throw new TypeError('A valid progressive login delay is required.');
     }
 

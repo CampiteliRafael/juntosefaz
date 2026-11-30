@@ -8,11 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  getCurrentUser,
-  logout,
-  type AuthUser,
-} from '@/lib/auth-client';
+import { getCurrentUser, logout, type AuthUser } from '@/lib/auth-client';
 
 interface AuthContextValue {
   user: AuthUser | null;

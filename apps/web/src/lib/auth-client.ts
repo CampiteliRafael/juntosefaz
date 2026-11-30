@@ -52,15 +52,17 @@ export class AuthApiError extends Error {
 
 function apiUrl(path: string): string {
   if (!path.startsWith('/') || path.startsWith('//')) {
-    throw new TypeError('Authentication API paths must be relative to this origin.');
+    throw new TypeError(
+      'Authentication API paths must be relative to this origin.',
+    );
   }
   return `/api${path}`;
 }
 
 async function readResponse<T>(response: Response): Promise<T> {
-  const payload = (await response.json().catch(() => null)) as
-    | { message?: string | string[] }
-    | null;
+  const payload = (await response.json().catch(() => null)) as {
+    message?: string | string[];
+  } | null;
   if (!response.ok) {
     const message = Array.isArray(payload?.message)
       ? payload.message.join(', ')
@@ -83,10 +85,7 @@ async function getCsrfToken(): Promise<string> {
   return payload.csrfToken;
 }
 
-async function mutate<T>(
-  path: string,
-  body?: unknown,
-): Promise<T> {
+async function mutate<T>(path: string, body?: unknown): Promise<T> {
   const csrfToken = await getCsrfToken();
   const response = await fetch(apiUrl(path), {
     method: 'POST',

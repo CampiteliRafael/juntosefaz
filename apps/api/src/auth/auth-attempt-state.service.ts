@@ -1,14 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
-import type {
-  AuthIdentifierLookupCandidates,
-} from './auth-identifier.service.js';
-import {
-  AuthAttemptTransactionService,
-} from './auth-attempt-transaction.service.js';
-import type {
-  AuthAttemptLockIdentifier,
-} from './auth-attempt-transaction.service.js';
+import type { AuthIdentifierLookupCandidates } from './auth-identifier.service.js';
+import { AuthAttemptTransactionService } from './auth-attempt-transaction.service.js';
+import type { AuthAttemptLockIdentifier } from './auth-attempt-transaction.service.js';
 
 export interface AuthAttemptIdentity {
   identifierType: 'ACCOUNT' | 'IP';
@@ -43,11 +37,13 @@ function lockIdentifiers(
       digest: candidates.active.digest,
     },
     ...(candidates.previous
-      ? [{
-          identifierType,
-          version: candidates.previous.version,
-          digest: candidates.previous.digest,
-        }]
+      ? [
+          {
+            identifierType,
+            version: candidates.previous.version,
+            digest: candidates.previous.digest,
+          },
+        ]
       : []),
   ]);
 }
@@ -63,9 +59,8 @@ export class AuthAttemptStateService {
   ): Promise<void> {
     if (
       identities.length !== 2 ||
-      new Set(
-        identities.map((identity) => identity.identifierType),
-      ).size !== 2 ||
+      new Set(identities.map((identity) => identity.identifierType)).size !==
+        2 ||
       !identities.some((identity) => identity.identifierType === 'ACCOUNT') ||
       !identities.some((identity) => identity.identifierType === 'IP')
     ) {
@@ -152,9 +147,8 @@ export class AuthAttemptStateService {
   ): Promise<InvalidAuthAttemptResult> {
     if (
       identities.length !== 2 ||
-      new Set(
-        identities.map((identity) => identity.identifierType),
-      ).size !== 2 ||
+      new Set(identities.map((identity) => identity.identifierType)).size !==
+        2 ||
       !identities.some((identity) => identity.identifierType === 'ACCOUNT') ||
       !identities.some((identity) => identity.identifierType === 'IP')
     ) {
@@ -267,7 +261,9 @@ export class AuthAttemptStateService {
       !delayLastFailure ||
       now.getTime() - delayLastFailure.getTime() >= DELAY_RESET_MS;
     const delayFailureCount = penaltyWasActive
-      ? (resetDelay ? 1 : state.delayFailureCount + 1)
+      ? resetDelay
+        ? 1
+        : state.delayFailureCount + 1
       : state.delayFailureCount;
 
     const event = await transaction.authAttemptEvent.create({
@@ -462,13 +458,13 @@ export class AuthAttemptStateService {
             ? active.lastFailureAt > previous.lastFailureAt
               ? active.lastFailureAt
               : previous.lastFailureAt
-            : active.lastFailureAt ?? previous.lastFailureAt,
+            : (active.lastFailureAt ?? previous.lastFailureAt),
         penaltyUntil:
           active.penaltyUntil && previous.penaltyUntil
             ? active.penaltyUntil > previous.penaltyUntil
               ? active.penaltyUntil
               : previous.penaltyUntil
-            : active.penaltyUntil ?? previous.penaltyUntil,
+            : (active.penaltyUntil ?? previous.penaltyUntil),
         delayFailureCount: Math.max(
           active.delayFailureCount,
           previous.delayFailureCount,
@@ -478,7 +474,7 @@ export class AuthAttemptStateService {
             ? active.delayLastFailureAt > previous.delayLastFailureAt
               ? active.delayLastFailureAt
               : previous.delayLastFailureAt
-            : active.delayLastFailureAt ?? previous.delayLastFailureAt,
+            : (active.delayLastFailureAt ?? previous.delayLastFailureAt),
       },
     });
     await transaction.authAttemptState.delete({ where: { id: previous.id } });

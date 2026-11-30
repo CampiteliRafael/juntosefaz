@@ -42,14 +42,17 @@ function getInternalApiConfig(): {
   const secret = process.env.API_INTERNAL_SHARED_SECRET;
   const configuredUrl =
     process.env.API_INTERNAL_URL ??
-    (process.env.NODE_ENV === 'production' ? undefined : 'http://127.0.0.1:3001');
+    (process.env.NODE_ENV === 'production'
+      ? undefined
+      : 'http://127.0.0.1:3001');
   if (!secret || secret.length < 32 || !configuredUrl) return null;
 
   try {
     const baseUrl = new URL(configuredUrl);
     if (
       !['http:', 'https:'].includes(baseUrl.protocol) ||
-      (process.env.NODE_ENV === 'production' && baseUrl.protocol !== 'https:') ||
+      (process.env.NODE_ENV === 'production' &&
+        baseUrl.protocol !== 'https:') ||
       baseUrl.username.length > 0 ||
       baseUrl.password.length > 0 ||
       baseUrl.pathname !== '/' ||

@@ -10,7 +10,9 @@ export class PasswordHasherService {
   async hash(password: string): Promise<string> {
     this.assertPassword(password);
 
-    return this.admission.run(() => argon2.hash(password, PASSWORD_HASH_OPTIONS));
+    return this.admission.run(() =>
+      argon2.hash(password, PASSWORD_HASH_OPTIONS),
+    );
   }
 
   async verify(password: string, encodedHash: string): Promise<boolean> {

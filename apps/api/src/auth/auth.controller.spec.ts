@@ -30,67 +30,58 @@ function createController() {
 }
 
 describe('AuthController registration', () => {
-  it(
-    'creates a client account without requiring email verification',
-    async () => {
-      const { controller, userProfiles, user } = createController();
-      const result = await controller.register({
+  it('creates a client account without requiring email verification', async () => {
+    const { controller, userProfiles, user } = createController();
+    const result = await controller.register({
+      role: 'CLIENT',
+      fullName: 'Test User',
+      email: 'test@example.test',
+      password: 'synthetic-password',
+    });
+
+    expect(result.user).toEqual(user);
+    expect(result.user.emailVerifiedAt).toBeNull();
+    expect(userProfiles.createClient).toHaveBeenCalledOnce();
+    expect(userProfiles.createProvider).not.toHaveBeenCalled();
+  });
+
+  it('creates a provider account with only supported service values', async () => {
+    const { controller, userProfiles } = createController();
+    const result = await controller.register({
+      role: 'PROVIDER',
+      fullName: 'Test Provider',
+      email: 'provider@example.test',
+      password: 'synthetic-password',
+      professionalName: 'Provider Services',
+      servicesDescription: 'Technical services',
+      serviceCategories: ['TECHNOLOGY'],
+      serviceModes: ['REMOTE'],
+    });
+
+    expect(result.user.role).toBe('PROVIDER');
+    expect(userProfiles.createProvider).toHaveBeenCalledOnce();
+  });
+
+  it('rejects oversized credential fields before password hashing', async () => {
+    const { controller, userProfiles } = createController();
+    await expect(
+      controller.register({
         role: 'CLIENT',
         fullName: 'Test User',
         email: 'test@example.test',
+        password: 'x'.repeat(1_025),
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      controller.register({
+        role: 'CLIENT',
+        fullName: 'Test User',
+        email: `${'x'.repeat(321)}@example.test`,
         password: 'synthetic-password',
-      });
-
-      expect(result.user).toEqual(user);
-      expect(result.user.emailVerifiedAt).toBeNull();
-      expect(userProfiles.createClient).toHaveBeenCalledOnce();
-      expect(userProfiles.createProvider).not.toHaveBeenCalled();
-    },
-  );
-
-  it(
-    'creates a provider account with only supported service values',
-    async () => {
-      const { controller, userProfiles } = createController();
-      const result = await controller.register({
-        role: 'PROVIDER',
-        fullName: 'Test Provider',
-        email: 'provider@example.test',
-        password: 'synthetic-password',
-        professionalName: 'Provider Services',
-        servicesDescription: 'Technical services',
-        serviceCategories: ['TECHNOLOGY'],
-        serviceModes: ['REMOTE'],
-      });
-
-      expect(result.user.role).toBe('PROVIDER');
-      expect(userProfiles.createProvider).toHaveBeenCalledOnce();
-    },
-  );
-
-  it(
-    'rejects oversized credential fields before password hashing',
-    async () => {
-      const { controller, userProfiles } = createController();
-      await expect(
-        controller.register({
-          role: 'CLIENT',
-          fullName: 'Test User',
-          email: 'test@example.test',
-          password: 'x'.repeat(1_025),
-        }),
-      ).rejects.toBeInstanceOf(BadRequestException);
-      await expect(
-        controller.register({
-          role: 'CLIENT',
-          fullName: 'Test User',
-          email: `${'x'.repeat(321)}@example.test`,
-          password: 'synthetic-password',
-        }),
-      ).rejects.toBeInstanceOf(BadRequestException);
-      expect(userProfiles.createClient).not.toHaveBeenCalled();
-    },
-  );
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(userProfiles.createClient).not.toHaveBeenCalled();
+  });
 
   it('rejects public registration of administrative roles', async () => {
     const { controller, userProfiles } = createController();

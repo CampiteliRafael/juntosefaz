@@ -16,24 +16,23 @@ describe('internal API authentication middleware', () => {
     expect(next).toHaveBeenCalledWith();
   });
 
-  it.each([
-    undefined,
-    ['duplicate-one', 'duplicate-two'],
-    'incorrect-secret',
-  ])('rejects missing, duplicated or invalid credentials', (header) => {
-    const next = vi.fn();
-    createInternalApiAuthMiddleware(secret)(
-      {
-        headers: {
-          'x-internal-api-key': header,
-        },
-      } as never,
-      {} as never,
-      next,
-    );
-    expect(next).toHaveBeenCalledOnce();
-    expect(next.mock.calls[0]?.[0]).toBeInstanceOf(ForbiddenException);
-  });
+  it.each([undefined, ['duplicate-one', 'duplicate-two'], 'incorrect-secret'])(
+    'rejects missing, duplicated or invalid credentials',
+    (header) => {
+      const next = vi.fn();
+      createInternalApiAuthMiddleware(secret)(
+        {
+          headers: {
+            'x-internal-api-key': header,
+          },
+        } as never,
+        {} as never,
+        next,
+      );
+      expect(next).toHaveBeenCalledOnce();
+      expect(next.mock.calls[0]?.[0]).toBeInstanceOf(ForbiddenException);
+    },
+  );
 
   it('rejects an invalid server-side secret during initialization', () => {
     expect(() => createInternalApiAuthMiddleware('short')).toThrow(TypeError);

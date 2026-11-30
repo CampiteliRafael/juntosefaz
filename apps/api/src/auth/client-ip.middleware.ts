@@ -1,9 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import {
-  resolveClientIp,
-  type ForwardedIpHeaders,
-} from './client-ip.js';
+import { resolveClientIp, type ForwardedIpHeaders } from './client-ip.js';
 
 declare module 'node:http' {
   interface IncomingMessage {
@@ -39,20 +36,14 @@ export function createClientIpMiddleware(trustedProxyCidrs: string[] = []) {
           : {}),
         ...(request.headers['x-forwarded-for'] !== undefined
           ? {
-              xForwardedFor: Array.isArray(
-                request.headers['x-forwarded-for'],
-              )
+              xForwardedFor: Array.isArray(request.headers['x-forwarded-for'])
                 ? request.headers['x-forwarded-for'].join(',')
                 : request.headers['x-forwarded-for'],
             }
           : {}),
       };
 
-      clientIp = resolveClientIp(
-        remoteAddress,
-        headers,
-        trustedProxyCidrs,
-      );
+      clientIp = resolveClientIp(remoteAddress, headers, trustedProxyCidrs);
     } catch {
       next(new BadRequestException('Invalid client address.'));
       return;

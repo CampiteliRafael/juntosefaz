@@ -59,9 +59,7 @@ type AuthResponse = ServerResponse & {
 function readCookie(request: AuthRequest, name: string): string | null {
   const rawHeader = request.headers.cookie;
   if (!rawHeader) return null;
-  const header = Array.isArray(rawHeader)
-    ? rawHeader.join(';')
-    : rawHeader;
+  const header = Array.isArray(rawHeader) ? rawHeader.join(';') : rawHeader;
   let cookieValue: string | null = null;
   for (const item of header.split(';')) {
     const separator = item.indexOf('=');
@@ -156,8 +154,7 @@ export class AuthController {
           city: body.city as string | null | undefined,
           state: body.state as string | null | undefined,
           serviceCategories: body.serviceCategories as
-            | ServiceCategory[]
-            | undefined,
+            ServiceCategory[] | undefined,
           serviceModes: body.serviceModes as ServiceMode[],
         });
         return { user: result.user, profile: result.providerProfile };
@@ -221,8 +218,7 @@ export class AuthController {
         csrfToken = await this.sessions.rotateCsrfToken(activeSession.id);
       }
     } else {
-      csrfToken =
-        existingCsrfToken ?? randomBytes(32).toString('base64url');
+      csrfToken = existingCsrfToken ?? randomBytes(32).toString('base64url');
     }
 
     if (activeSession && sessionCookie) {

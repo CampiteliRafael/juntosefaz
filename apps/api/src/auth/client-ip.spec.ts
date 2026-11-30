@@ -8,65 +8,47 @@ import {
 describe('resolveClientIp', () => {
   it('ignores forwarded headers when no trusted proxy is configured', () => {
     expect(
-      resolveClientIp(
-        '198.51.100.4',
-        { xForwardedFor: '203.0.113.10' },
-        [],
-      ),
+      resolveClientIp('198.51.100.4', { xForwardedFor: '203.0.113.10' }, []),
     ).toBe('198.51.100.4');
   });
 
   it('ignores forwarded headers when the immediate peer is not trusted', () => {
     expect(
-      resolveClientIp(
-        '198.51.100.4',
-        { xForwardedFor: '203.0.113.10' },
-        ['10.0.0.0/8'],
-      ),
+      resolveClientIp('198.51.100.4', { xForwardedFor: '203.0.113.10' }, [
+        '10.0.0.0/8',
+      ]),
     ).toBe('198.51.100.4');
   });
 
-  it(
-    'walks the X-Forwarded-For chain right to left through trusted proxies',
-    () => {
-      expect(
-        resolveClientIp(
-          '10.0.0.5',
-          { xForwardedFor: '203.0.113.10, 10.0.0.2' },
-          ['10.0.0.0/8'],
-        ),
-      ).toBe('203.0.113.10');
-    },
-  );
+  it('walks the X-Forwarded-For chain right to left through trusted proxies', () => {
+    expect(
+      resolveClientIp('10.0.0.5', { xForwardedFor: '203.0.113.10, 10.0.0.2' }, [
+        '10.0.0.0/8',
+      ]),
+    ).toBe('203.0.113.10');
+  });
 
-  it(
-    'stops at first untrusted hop and ignores spoofed values to its left',
-    () => {
-      expect(
-        resolveClientIp(
-          '10.0.0.5',
-          { xForwardedFor: '192.0.2.200, 198.51.100.7, 10.0.0.2' },
-          ['10.0.0.0/8'],
-        ),
-      ).toBe('198.51.100.7');
-    },
-  );
+  it('stops at first untrusted hop and ignores spoofed values to its left', () => {
+    expect(
+      resolveClientIp(
+        '10.0.0.5',
+        { xForwardedFor: '192.0.2.200, 198.51.100.7, 10.0.0.2' },
+        ['10.0.0.0/8'],
+      ),
+    ).toBe('198.51.100.7');
+  });
 
-  it(
-    'supports the standardized Forwarded header with bracketed IPv6 and port',
-    () => {
-      expect(
-        resolveClientIp(
-          '2001:db8:ffff::2',
-          {
-            forwarded:
-              'for="[2001:db8::10]:4711", for="[2001:db8:ffff::1]"',
-          },
-          ['2001:db8:ffff::/48'],
-        ),
-      ).toBe('2001:db8::10');
-    },
-  );
+  it('supports the standardized Forwarded header with bracketed IPv6 and port', () => {
+    expect(
+      resolveClientIp(
+        '2001:db8:ffff::2',
+        {
+          forwarded: 'for="[2001:db8::10]:4711", for="[2001:db8:ffff::1]"',
+        },
+        ['2001:db8:ffff::/48'],
+      ),
+    ).toBe('2001:db8::10');
+  });
 
   it('rejects simultaneous Forwarded and X-Forwarded-For headers', () => {
     expect(() =>
@@ -83,17 +65,16 @@ describe('resolveClientIp', () => {
 
   it('rejects malformed forwarded addresses', () => {
     expect(() =>
-      resolveClientIp(
-        '10.0.0.5',
-        { xForwardedFor: 'unknown, 10.0.0.2' },
-        ['10.0.0.0/8'],
-      ),
+      resolveClientIp('10.0.0.5', { xForwardedFor: 'unknown, 10.0.0.2' }, [
+        '10.0.0.0/8',
+      ]),
     ).toThrow(InvalidForwardedHeaderError);
   });
 
   it('rejects forwarded chains longer than ten addresses', () => {
-    const chain = Array.from({ length: 11 }, (_, index) =>
-      `10.0.0.${index + 1}`,
+    const chain = Array.from(
+      { length: 11 },
+      (_, index) => `10.0.0.${index + 1}`,
     ).join(', ');
 
     expect(() =>
@@ -119,21 +100,18 @@ describe('resolveClientIp', () => {
 
   it('validates all configured CIDRs after a trusted match', () => {
     expect(() =>
-      resolveClientIp(
-        '10.0.0.5',
-        { xForwardedFor: '203.0.113.10' },
-        ['10.0.0.0/8', 'invalid-cidr'],
-      ),
+      resolveClientIp('10.0.0.5', { xForwardedFor: '203.0.113.10' }, [
+        '10.0.0.0/8',
+        'invalid-cidr',
+      ]),
     ).toThrow(TypeError);
   });
 
   it('rejects invalid trusted proxy CIDR configuration', () => {
     expect(() =>
-      resolveClientIp(
-        '10.0.0.5',
-        { xForwardedFor: '203.0.113.10' },
-        ['10.0.0.0/99'],
-      ),
+      resolveClientIp('10.0.0.5', { xForwardedFor: '203.0.113.10' }, [
+        '10.0.0.0/99',
+      ]),
     ).toThrow(TypeError);
   });
 });

@@ -76,18 +76,13 @@ export function normalizeIpAddress(value: string): string {
   ) {
     const high = expanded[6];
     const low = expanded[7];
-    return [
-      high >> 8,
-      high & 0xff,
-      low >> 8,
-      low & 0xff,
-    ].join('.');
+    return [high >> 8, high & 0xff, low >> 8, low & 0xff].join('.');
   }
 
   let bestStart = -1;
   let bestLength = 1;
 
-  for (let index = 0; index < expanded.length; ) {
+  for (let index = 0; index < expanded.length;) {
     if (expanded[index] !== 0) {
       index += 1;
       continue;
@@ -154,8 +149,7 @@ function parseCidr(cidr: string): { ip: ParsedIp; prefix: number } {
 
   const ip = parseIp(parts[0]);
   const maximum = ip.version === 4 ? 32 : 128;
-  const prefix =
-    parts.length === 1 ? maximum : Number.parseInt(parts[1], 10);
+  const prefix = parts.length === 1 ? maximum : Number.parseInt(parts[1], 10);
 
   if (
     !Number.isInteger(prefix) ||
@@ -177,7 +171,7 @@ function isWithinCidr(
 
   const bits = candidate.version === 4 ? 32n : 128n;
   const shift = bits - BigInt(network.prefix);
-  return (candidate.value >> shift) === (network.ip.value >> shift);
+  return candidate.value >> shift === network.ip.value >> shift;
 }
 
 function isTrustedProxy(address: string, trustedCidrs: string[]): boolean {
@@ -266,9 +260,7 @@ export function resolveClientIp(
     throw new InvalidForwardedHeaderError();
   }
 
-  const header = hasForwarded
-    ? headers.forwarded
-    : headers.xForwardedFor;
+  const header = hasForwarded ? headers.forwarded : headers.xForwardedFor;
   if (header === undefined) return peer;
   if (header.length === 0) throw new InvalidForwardedHeaderError();
 

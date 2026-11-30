@@ -23,11 +23,7 @@ describe('createClientIpMiddleware', () => {
     });
     const next = vi.fn();
 
-    createClientIpMiddleware()(
-      request,
-      {} as ServerResponse,
-      next,
-    );
+    createClientIpMiddleware()(request, {} as ServerResponse, next);
 
     expect(request.clientIp).toBe('198.51.100.4');
     expect(next).toHaveBeenCalledOnce();
@@ -65,12 +61,12 @@ describe('createClientIpMiddleware', () => {
     expect(request.clientIp).toBeUndefined();
     expect(next).toHaveBeenCalledOnce();
     expect(next.mock.calls[0][0]).toBeInstanceOf(BadRequestException);
-    expect(
-      (next.mock.calls[0][0] as BadRequestException).getStatus(),
-    ).toBe(400);
-    expect(
-      (next.mock.calls[0][0] as BadRequestException).message,
-    ).toBe('Invalid client address.');
+    expect((next.mock.calls[0][0] as BadRequestException).getStatus()).toBe(
+      400,
+    );
+    expect((next.mock.calls[0][0] as BadRequestException).message).toBe(
+      'Invalid client address.',
+    );
   });
   it('rejects conflicting forwarded header formats from trusted peers', () => {
     const request = createRequest('10.0.0.5', {
@@ -101,5 +97,4 @@ describe('createClientIpMiddleware', () => {
     expect(request.clientIp).toBeUndefined();
     expect(next.mock.calls[0][0]).toBeInstanceOf(BadRequestException);
   });
-
 });

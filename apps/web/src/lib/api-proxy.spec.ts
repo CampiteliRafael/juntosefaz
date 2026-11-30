@@ -150,9 +150,7 @@ describe('Next.js API BFF proxy', () => {
       ['admin', 'accounts', userId, 'block'],
     );
     expect(allowed.status).toBe(200);
-    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
-      `/api/v1${route}`,
-    );
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(`/api/v1${route}`);
 
     const rejected = await proxyToApi(
       new Request(`https://web.example.test${route}`),
@@ -179,9 +177,7 @@ describe('Next.js API BFF proxy', () => {
     vi.stubGlobal('fetch', fetchMock);
     const request = new Request('https://web.example.test/api/auth/me');
 
-    await expect(
-      (await proxyToApi(request, ['auth', '..'])).status,
-    ).toBe(400);
+    await expect((await proxyToApi(request, ['auth', '..'])).status).toBe(400);
     await expect(
       (
         await proxyToApi(
@@ -227,7 +223,8 @@ describe('Next.js API BFF proxy', () => {
 
   it('requires HTTPS for the internal API in production', async () => {
     const fetchMock = vi.fn(
-      async () => new Response(JSON.stringify({ success: true }), { status: 200 }),
+      async () =>
+        new Response(JSON.stringify({ success: true }), { status: 200 }),
     );
     vi.stubGlobal('fetch', fetchMock);
     vi.stubEnv('NODE_ENV', 'production');

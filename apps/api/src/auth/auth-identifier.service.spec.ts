@@ -56,18 +56,15 @@ describe('AuthIdentifierService', () => {
     );
   });
 
-  it(
-    'normalizes equivalent IPv6 representations before deriving identifiers',
-    () => {
-      configureActiveKey();
+  it('normalizes equivalent IPv6 representations before deriving identifiers', () => {
+    configureActiveKey();
 
-      const service = new AuthIdentifierService();
+    const service = new AuthIdentifierService();
 
-      expect(service.deriveForWrite('2001:0DB8:0:0:0:0:0:1', 'IP')).toEqual(
-        service.deriveForWrite('2001:db8::1', 'IP'),
-      );
-    },
-  );
+    expect(service.deriveForWrite('2001:0DB8:0:0:0:0:0:1', 'IP')).toEqual(
+      service.deriveForWrite('2001:db8::1', 'IP'),
+    );
+  });
 
   it('normalizes IPv4-mapped IPv6 addresses to the IPv4 identity', () => {
     configureActiveKey();
@@ -87,8 +84,8 @@ describe('AuthIdentifierService', () => {
     (ip) => {
       configureActiveKey();
 
-      expect(
-        () => new AuthIdentifierService().deriveForWrite(ip, 'IP'),
+      expect(() =>
+        new AuthIdentifierService().deriveForWrite(ip, 'IP'),
       ).toThrow(TypeError);
     },
   );

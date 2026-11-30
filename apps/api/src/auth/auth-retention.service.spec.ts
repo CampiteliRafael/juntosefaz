@@ -2,9 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AuthRetentionService } from './auth-retention.service.js';
 
 describe('AuthRetentionService', () => {
-  it(
-    'rejects invalid cleanup timestamps before opening a transaction',
-    async () => {
+  it('rejects invalid cleanup timestamps before opening a transaction', async () => {
     const prisma = { $transaction: vi.fn() };
     const service = new AuthRetentionService(prisma as never);
 

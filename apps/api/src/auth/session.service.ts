@@ -124,10 +124,7 @@ export class SessionService {
         }
         return null;
       }
-      if (
-        current.idleExpiresAt <= now ||
-        current.absoluteExpiresAt <= now
-      ) {
+      if (current.idleExpiresAt <= now || current.absoluteExpiresAt <= now) {
         const expired = await transaction.session.updateMany({
           where: { id: current.id, revokedAt: null },
           data: {
