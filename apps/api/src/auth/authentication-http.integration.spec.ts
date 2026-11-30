@@ -925,8 +925,8 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         for (
           let poll = 0;
           poll < 150 &&
-          delayService.pendingCount === pendingBefore &&
-          responseStatus === undefined;
+            delayService.pendingCount === pendingBefore &&
+            responseStatus === undefined;
           poll += 1
         ) {
           await new Promise((resolve) => setTimeout(resolve, 10));
