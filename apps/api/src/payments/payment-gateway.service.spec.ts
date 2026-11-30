@@ -80,7 +80,7 @@ describe('PaymentGatewayService', () => {
     vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      vi.fn<typeof fetch>(async () =>
         response('approved', { simulated: false }),
       ),
     );
@@ -111,7 +111,7 @@ describe('PaymentGatewayService', () => {
     ).rejects.toThrow('Payment gateway Staging rejected');
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
+      vi.fn<typeof fetch>(async () => {
         throw new DOMException('timeout', 'TimeoutError');
       }),
     );
