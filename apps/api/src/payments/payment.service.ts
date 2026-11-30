@@ -360,7 +360,12 @@ export class PaymentService {
             : 'AWAITING_FINAL_PAYMENT';
         await transaction.contract.updateMany({
           where: { id: attempt.payment.contractId, status: currentStatus },
-          data: { status: nextStatus },
+          data: {
+            status: nextStatus,
+            ...(attempt.payment.stage === 'FINAL'
+              ? { finalPaymentReminderAt: null }
+              : {}),
+          },
         });
       }
       return transaction.paymentAttempt.findUniqueOrThrow({
