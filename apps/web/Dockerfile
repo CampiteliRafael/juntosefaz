@@ -2,7 +2,7 @@ FROM node:26.13.1-bookworm-slim
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-ENV NODE_ENV=production
+ENV NODE_ENV=development
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
@@ -18,8 +18,6 @@ RUN pnpm install --frozen-lockfile --prod=false
 
 COPY . .
 
-RUN pnpm --filter @juntosefaz/web build
-
 EXPOSE 3000
 
-CMD ["pnpm", "--filter", "@juntosefaz/web", "start"]
+CMD ["pnpm", "--filter", "@juntosefaz/web", "dev", "--hostname", "0.0.0.0"]
