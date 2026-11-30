@@ -300,6 +300,122 @@ describe.skipIf(!testDatabaseUrl)(
       },
     );
 
+
+    it(
+      'keeps progressive failure history after a successful authentication',
+      async () => {
+        if (!prisma || !attemptStateService) {
+          throw new Error('Integration setup did not run.');
+        }
+
+        const version = `success-history-${randomUUID().slice(0, 8)}`;
+        const digests = [
+          randomBytes(32).toString('hex'),
+          randomBytes(32).toString('hex'),
+        ];
+        const identities = [
+          {
+            identifierType: 'ACCOUNT' as const,
+            candidates: { active: { version, digest: digests[0]! } },
+          },
+          {
+            identifierType: 'IP' as const,
+            candidates: { active: { version, digest: digests[1]! } },
+          },
+        ];
+        const start = new Date();
+        try {
+          for (let index = 0; index < 4; index += 1) {
+            const result = await attemptStateService.recordInvalidAttempt(
+              identities,
+              randomUUID(),
+              new Date(start.getTime() + index * 1_000),
+            );
+            expect(result.penaltyActive).toBe(false);
+          }
+
+          const beforeSuccess = await prisma.authAttemptState.findMany({
+            where: { identifierVersion: version },
+          });
+          stateIds.push(...beforeSuccess.map((state) => state.id));
+          expect(beforeSuccess).toHaveLength(2);
+          const lastFailures = beforeSuccess.map((state) => state.lastFailureAt);
+
+          await attemptStateService.recordSuccessfulAttempt(
+            identities,
+            randomUUID(),
+            new Date(start.getTime() + 4_000),
+          );
+
+          const afterSuccess = await prisma.authAttemptState.findMany({
+            where: { identifierVersion: version },
+          });
+          stateIds.push(...afterSuccess.map((state) => state.id));
+          expect(
+            afterSuccess.map((state) => state.lastFailureAt),
+          ).toEqual(lastFailures);
+          expect(
+            afterSuccess.every((state) => state.progressionLevel === 0),
+          ).toBe(true);
+
+          const fifthFailure = await attemptStateService.recordInvalidAttempt(
+            identities,
+            randomUUID(),
+            new Date(start.getTime() + 5_000),
+          );
+          expect(fifthFailure.penaltyActive).toBe(true);
+          expect(fifthFailure.penaltyUntil).toEqual(
+            new Date(start.getTime() + 65_000),
+          );
+
+          const events = await prisma.authAttemptEvent.findMany({
+            where: {
+              stateId: { in: afterSuccess.map((state) => state.id) },
+            },
+          });
+          eventIds.push(...events.map((event) => event.id));
+          expect(
+            events.filter((event) => event.outcome === 'INVALID_CREDENTIALS'),
+          ).toHaveLength(10);
+          expect(events.filter((event) => event.outcome === 'SUCCESS')).toHaveLength(
+            2,
+          );
+
+          const alerts = await prisma.securityAlert.findMany({
+            where: {
+              identifierVersion: version,
+              identifierDigest: { in: digests },
+            },
+          });
+          alertIds.push(...alerts.map((alert) => alert.id));
+          expect(alerts).toHaveLength(2);
+        } finally {
+          const states = await prisma.authAttemptState.findMany({
+            where: {
+              identifierVersion: version,
+              identifierDigest: { in: digests },
+            },
+            select: { id: true },
+          });
+          stateIds.push(...states.map((state) => state.id));
+          const events = await prisma.authAttemptEvent.findMany({
+            where: { stateId: { in: states.map((state) => state.id) } },
+            select: { id: true },
+          });
+          eventIds.push(...events.map((event) => event.id));
+          const alerts = await prisma.securityAlert.findMany({
+            where: {
+              identifierVersion: version,
+              identifierDigest: { in: digests },
+            },
+            select: { id: true },
+          });
+          alertIds.push(...alerts.map((alert) => alert.id));
+        }
+      },
+      30_000,
+    );
+
     it(
       'applies every approved progressive penalty duration and resets only after 24 hours',
       async () => {
