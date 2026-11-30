@@ -17,6 +17,7 @@ import type { IncomingMessage } from 'node:http';
 import type { ServiceCategory, ServiceMode } from '../generated/prisma/client.js';
 import { CSRF_COOKIE_NAME } from '../auth/auth-security.middleware.js';
 import { SessionService } from '../auth/session.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { ProviderProfileService } from './provider-profile.service.js';
 
 const SESSION_COOKIE_NAME = 'juntosefaz_session';
@@ -107,7 +108,7 @@ export class ProviderProfileController {
   }
 
   private async requireRole(userId: string, role: 'CLIENT' | 'PROVIDER') {
-    const user = await this.sessions.getUserRole(userId);
+    const user = await this.prisma.user.findUnique({\n      where: { id: userId },\n      select: { role: true, status: true },\n    });
     if (!user || user.role !== role || user.status !== 'ACTIVE') {
       throw new ForbiddenException('This operation is not available for this account.');
     }
