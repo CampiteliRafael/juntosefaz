@@ -121,6 +121,9 @@ export class ProviderProfileService {
   }
 
   async findPublic(userId: string) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+      throw new BadRequestException('Invalid provider identifier.');
+    }
     const profile = await this.prisma.providerProfile.findFirst({
       where: {
         userId,
@@ -139,6 +142,7 @@ export class ProviderProfileService {
       where: { userId },
       select: {
         ...this.publicSelection,
+        phone: true,
         isActive: true,
         auditEvents: {
           orderBy: { occurredAt: 'desc' },
