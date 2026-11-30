@@ -266,3 +266,31 @@ Cookie de sessão: `juntosefaz_session`, HttpOnly, SameSite=Lax, Path=/, sem Dom
 
 
 Para desenvolvimento local, a API lê `AUTH_ALLOWED_ORIGINS` e `API_INTERNAL_SHARED_SECRET` do arquivo `.env` na raiz do repositório. O Next.js lê `API_INTERNAL_URL` e o mesmo `API_INTERNAL_SHARED_SECRET` a partir de `apps/web/.env.local`: copie `apps/web/.env.example` e configure o mesmo segredo aleatório nos dois ambientes. Em CI/produção, injete ambos como secrets/configuração exclusiva do servidor; não use variáveis `NEXT_PUBLIC_*`.
+
+
+## Rotação operacional de chaves HMAC de autenticação
+
+A rotação segue o ADR-0018 e deve ser coordenada para todas as instâncias da API. Não existe rehash offline: os valores originais de e-mail/IP não são persistidos e um digest HMAC antigo não permite derivar o digest novo.
+
+1. Gere uma chave nova com pelo menos 32 bytes aleatórios, por exemplo `openssl rand -base64 32`, e escolha uma versão inédita.
+2. Prepare a configuração idêntica em todas as instâncias: versão/chave novas como `AUTH_IDENTIFIER_HMAC_ACTIVE_*` e versão/chave atuais como `AUTH_IDENTIFIER_HMAC_PREVIOUS_*`.
+3. Faça uma troca coordenada de todas as instâncias, sem coexistência de versões ativas divergentes. Reinicie os processos para recarregar o keyring.
+4. Monitore erros de autenticação, falhas de migração e o volume de registros antigos. A migração é sob demanda: ocorre quando uma tentativa de autenticação fornece novamente o identificador bruto e permite calcular os dois digests.
+5. Antes de remover a chave anterior, aguarde no mínimo 24 horas e confirme que as consultas abaixo retornam zero para a versão antiga:
+
+```sql
+SELECT 'auth_attempt_states' AS source, identifier_type, COUNT(*) AS remaining
+FROM auth_attempt_states
+WHERE identifier_version = 'VERSAO_ANTERIOR'
+GROUP BY identifier_type
+UNION ALL
+SELECT 'security_alerts' AS source, identifier_type, COUNT(*) AS remaining
+FROM security_alerts
+WHERE identifier_version = 'VERSAO_ANTERIOR'
+GROUP BY identifier_type;
+```
+
+6. Se houver qualquer linha/contagem, mantenha a chave anterior. Registros de identidades inativas podem permanecer antigos até uma nova autenticação ou até a retenção autorizada removê-los; não altere digests manualmente nem apague estados/alertas para forçar a conclusão.
+7. Somente quando não houver dependências, remova o par `AUTH_IDENTIFIER_HMAC_PREVIOUS_*` de todas as instâncias em uma nova troca coordenada. Não inicie outra rotação enquanto a anterior estiver configurada.
+
+**Rollback operacional:** diante de falhas de migração, mantenha as duas chaves configuradas e reverta o código de forma coordenada. Não remova a chave anterior nem edite registros diretamente. A atomicidade de estados, eventos e alertas foi validada no teste PostgreSQL de rollback da FEAT-003 (CI #335); isso não substitui o ensaio de rotação em staging.
