@@ -397,6 +397,80 @@ describe.skipIf(!testDatabaseUrl)(
       30_000,
     );
 
+
+    it(
+      'applies the most restrictive active penalty and maximum account/IP delay',
+      async () => {
+        if (!prisma || !attemptStateService || !authIdentifiers) {
+          throw new Error('Integration setup did not run.');
+        }
+
+        const accountKey = `dual-penalty-${randomUUID()}@example.test`;
+        const ipAddress = '198.51.100.204';
+        const account = authIdentifiers.deriveForLookup(accountKey, 'ACCOUNT');
+        const ip = authIdentifiers.deriveForLookup(ipAddress, 'IP');
+        const now = new Date(Date.now() + 5_000);
+        const lastFailureAt = new Date(now.getTime() - 1_000);
+        const [accountState, ipState] = await Promise.all([
+          prisma.authAttemptState.create({
+            data: {
+              identifierType: 'ACCOUNT',
+              identifierVersion: account.active.version,
+              identifierDigest: account.active.digest,
+              progressionLevel: 2,
+              lastFailureAt,
+              penaltyUntil: new Date(now.getTime() + 10_000),
+              delayFailureCount: 1,
+              delayLastFailureAt: lastFailureAt,
+            },
+          }),
+          prisma.authAttemptState.create({
+            data: {
+              identifierType: 'IP',
+              identifierVersion: ip.active.version,
+              identifierDigest: ip.active.digest,
+              progressionLevel: 3,
+              lastFailureAt,
+              penaltyUntil: new Date(now.getTime() + 30_000),
+              delayFailureCount: 3,
+              delayLastFailureAt: lastFailureAt,
+            },
+          }),
+        ]);
+        stateIds.push(accountState.id, ipState.id);
+
+        const result = await attemptStateService.recordInvalidAttempt(
+          [
+            { identifierType: 'ACCOUNT', candidates: account },
+            { identifierType: 'IP', candidates: ip },
+          ],
+          randomUUID(),
+          now,
+        );
+        expect(result.penaltyActive).toBe(true);
+        expect(result.penaltyUntil?.getTime()).toBe(now.getTime() + 30_000);
+        expect(result.delayMs).toBe(2_000);
+
+        const refreshed = await prisma.authAttemptState.findMany({
+          where: { id: { in: [accountState.id, ipState.id] } },
+        });
+        expect(
+          refreshed.find((state) => state.identifierType === 'ACCOUNT')
+            ?.delayFailureCount,
+        ).toBe(2);
+        expect(
+          refreshed.find((state) => state.identifierType === 'IP')
+            ?.delayFailureCount,
+        ).toBe(4);
+
+        const events = await prisma.authAttemptEvent.findMany({
+          where: { stateId: { in: [accountState.id, ipState.id] } },
+          select: { id: true },
+        });
+        eventIds.push(...events.map((event) => event.id));
+      },
+    );
+
     it(
       'blocks and unblocks client accounts with atomic audit and session revocation',
       async () => {
