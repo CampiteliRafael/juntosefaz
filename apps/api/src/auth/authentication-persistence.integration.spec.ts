@@ -853,6 +853,8 @@ describe.skipIf(!testDatabaseUrl)(
           new Date(now.getTime() + 6 * 60_000),
         );
         sessionIds.push(other.sessionId);
+        expect(other.sessionId).not.toBe(created.sessionId);
+        expect(other.cookieValue).not.toBe(created.cookieValue);
         const closedCount = await sessionService.closeOtherSessions(
           userId,
           created.sessionId,
