@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type {
+  PaymentAttempt as PaymentAttemptRecord,
   PaymentStatus,
   PaymentStage,
 } from '../generated/prisma/client.js';
@@ -90,8 +91,8 @@ export class PaymentService {
       if (payment.status === 'PAID') {
         throw new ConflictException('This payment has already been completed.');
       }
-      if (payment.dueAt <= now) {
-        throw new ConflictException('The payment deadline has passed.');
+      if (paymentStage === 'INITIAL' && payment.dueAt <= now) {
+        throw new ConflictException('The initial payment deadline has passed.');
       }
       const latest = payment.attempts[0];
       if (
@@ -145,7 +146,9 @@ export class PaymentService {
       });
       throw error;
     }
-    return this.persistGatewayResult(attempt.id, response, now);
+    return this.toPublicAttempt(
+      await this.persistGatewayResult(attempt.id, response, now),
+    );
   }
 
   async simulateAction(
@@ -209,7 +212,9 @@ export class PaymentService {
         'The gateway did not confirm the requested simulation.',
       );
     }
-    return this.persistGatewayResult(attemptId, response, now);
+    return this.toPublicAttempt(
+      await this.persistGatewayResult(attemptId, response, now),
+    );
   }
 
   async processDueDeadlines(now = new Date()) {
@@ -377,6 +382,31 @@ export class PaymentService {
         where: { id: attemptId },
       });
     });
+  }
+
+  private toPublicAttempt(
+    attempt: Pick<
+      PaymentAttemptRecord,
+      | 'id'
+      | 'attemptNumber'
+      | 'method'
+      | 'status'
+      | 'environment'
+      | 'simulated'
+      | 'createdAt'
+      | 'completedAt'
+    >,
+  ) {
+    return {
+      id: attempt.id,
+      attemptNumber: attempt.attemptNumber,
+      method: attempt.method,
+      status: attempt.status,
+      environment: attempt.environment,
+      simulated: attempt.simulated,
+      createdAt: attempt.createdAt,
+      completedAt: attempt.completedAt,
+    };
   }
 
   private async requireActiveClient(userId: string) {
