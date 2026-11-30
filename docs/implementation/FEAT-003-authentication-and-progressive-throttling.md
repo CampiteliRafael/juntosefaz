@@ -10,7 +10,7 @@
 
 Implementar cadastro, autenticação por e-mail e senha, sessões persistidas, autorização e proteção contra abuso. Verificação de e-mail e recuperação de senha ficam desativadas e somente simuladas nesta entrega: sem envio, links/tokens disponibilizados ou alteração real do estado da conta/senha.
 
-A Feature partiu da TASK-009 (Argon2id), integrada à `main`. Na branch FEAT-003 foram implementados persistência de tentativas/alertas, sessões auditadas, cadastro/login/logout, Origin/CSRF, BFF Next.js, interface web, estados administrativos, consulta de alertas e limpeza recorrente BullMQ/Redis. A CI `46333149680` passou no SHA `64917f8644b2078c8e637cf4ed63196dcf0a2f79`: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 175 testes em 29 arquivos e build. A Feature permanece IN_PROGRESS por validações de carga/rotação HMAC e E2E de navegador ainda pendentes.
+A Feature partiu da TASK-009 (Argon2id), integrada à `main`. Na branch FEAT-003 foram implementados persistência de tentativas/alertas, sessões auditadas, cadastro/login/logout, Origin/CSRF, BFF Next.js, interface web, estados administrativos, consulta de alertas e limpeza recorrente BullMQ/Redis. A CI `46335463962` (run #316) passou: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 176 testes em 29 arquivos, build e 3 jornadas E2E em Chromium. A validação E2E de autenticação no navegador está aprovada; a Feature permanece IN_PROGRESS por validações de carga, rollback/falha e rotação operacional HMAC, além de proxy/ingress real.
 
 ## Implementação em andamento
 
@@ -152,7 +152,7 @@ As propostas abaixo foram aprovadas pelo responsável e incorporadas aos ADRs 00
 - Retenção de estado de penalidade (48h sem falha e sem penalidade ativa), eventos de autenticação (90 dias), alertas (180 dias), sessões expiradas/revogadas (30 dias), tokens usados/expirados (7 dias) e auditoria (180 dias).
 - Limites independentes para solicitação/reenvio de verificação de e-mail (3/h por conta e 10/h por IP) e recuperação de senha (3/h por conta e 10/h por IP).
 
-**Estado atual:** os endpoints de autenticação, persistência de tentativas/alertas, atraso integrado ao login, resolução de IP, HMAC versionado, endpoints administrativos e worker de retenção foram implementados e validados pela CI. Permanecem pendentes testes explícitos de rollback/falha da migração HMAC, rotação operacional, carga e E2E real de navegador.
+**Estado atual:** os endpoints de autenticação, persistência de tentativas/alertas, atraso integrado ao login, resolução de IP, HMAC versionado, endpoints administrativos e worker de retenção foram implementados e validados pela CI. As 3 jornadas E2E de autenticação passaram na CI #316. Permanecem pendentes testes explícitos de rollback/falha da migração HMAC, rotação operacional, carga e E2E com proxy/ingress real.
 
 ## Pendências técnicas remanescentes
 
@@ -209,7 +209,7 @@ O middleware de IP agora alimenta o login por `request.clientIp`; o serviço de 
 
 Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, sessão atual, logout e encerramento de outras sessões, executando o handshake CSRF e usando `credentials: include`. Foram adicionados testes unitários para serviço de autenticação, controller de cadastro, middleware Origin/CSRF, cliente web e teste PostgreSQL integrado de login com conta não verificada, registro de sucesso/falha e sessão.
 
-**Validação atual:** os testes unitários, HTTP/PostgreSQL, Redis, format, lint, typecheck e build passaram na CI `46333149680` (175 testes/29 arquivos). As páginas de login/cadastro, provider de autenticação, logout e encerramento de outras sessões estão implementados. Permanecem pendentes E2E real de navegador, rotação/anti-reuso de sessão, invalidação em futuras mudanças de senha/e-mail, carga Argon2id e rotação HMAC entre pools. Não abrir PR até concluir as validações e decisões pendentes da FEAT-003.
+**Validação atual:** os testes unitários, HTTP/PostgreSQL, Redis, format, lint, typecheck e build passaram na CI `46335463962` (176 testes/29 arquivos); as 3 jornadas E2E de Chromium também passaram. As páginas de login/cadastro, provider de autenticação, logout e encerramento de outras sessões estão implementados. Permanecem pendentes rotação/anti-reuso de sessão, invalidação em futuras mudanças de senha/e-mail, carga Argon2id, rollback/falha e rotação HMAC operacional, além de E2E com proxy/ingress real. Não abrir PR até concluir as validações e decisões pendentes da FEAT-003.
 
 ## Checkpoint de continuidade — 2026-11-30
 
@@ -219,9 +219,9 @@ Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, se
 - A PR draft #24 foi fechada intencionalmente por ter sido criada antes da conclusão da Feature. Não houve merge; não existe PR aberta.
 - A próxima PR será única para FEAT-003 e só será aberta após concluir os itens pendentes e revisar o diff completo.
 - Os testes não devem ser alterados apenas para passar. Falhas devem ser investigadas contra requisitos e corrigidas na implementação ou, se houver defeito demonstrável no próprio teste, corrigidas preservando a verificação do comportamento de negócio.
-- Permanecem pendentes E2E real no navegador, teste de carga Argon2id, concorrência/rollback da rotação HMAC entre pools, validação de proxy/ingress real e monitoramento em staging/produção.
+- Permanecem pendentes teste de carga Argon2id, rollback/falha e rotação operacional HMAC, validação de proxy/ingress real e monitoramento em staging/produção.
 
 
 ## Testes E2E de navegador
 
-A adoção do Playwright foi aprovada. A suíte cobre jornadas reais de cadastro, login, sessão persistente, logout e revogação de outra sessão autenticada em Chromium. A execução na CI, incluindo migrations, testes de integração e jornadas de navegador, é obrigatória para concluir a validação de FEAT-003; a existência dos testes ou a configuração do workflow não equivale a aprovação. A suíte também verifica o comportamento aprovado de contas com `emailVerifiedAt = null`: login e uso normal permanecem permitidos.
+A adoção do Playwright foi aprovada. A suíte cobre cadastro, login de conta sem e-mail verificado, cookie HttpOnly, logout, rejeição de credenciais inválidas, persistência de sessão e revogação de outra sessão autenticada. As 3 jornadas passaram na CI #316 (`46335463962`), junto com 176 testes em 29 arquivos, format, lint, typecheck e build. A suíte confirma que contas com `emailVerifiedAt = null` podem fazer login e usar normalmente a plataforma.
