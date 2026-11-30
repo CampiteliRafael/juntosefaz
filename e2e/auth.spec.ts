@@ -69,10 +69,9 @@ test.describe('autenticação web', () => {
     await page.getByLabel('Senha').fill('Incorrect!Password2026');
     await page.getByRole('button', { name: 'Entrar' }).click();
 
-    await expect(page.getByRole('alert')).toBeVisible();
-    await expect(page.getByRole('alert')).toContainText(
-      /invalid|inválid|incorret|não foi possível/i,
-    );
+    await expect(
+      page.getByText('Invalid email or password.', { exact: true }),
+    ).toBeVisible();
     expect(
       (await context.cookies()).some(
         (cookie) => cookie.name === 'juntosefaz_session',
@@ -97,6 +96,9 @@ test.describe('autenticação web', () => {
     await page.getByLabel('E-mail').fill(account.email);
     await page.getByLabel('Senha').fill(account.password);
     await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+    ).toBeVisible();
     await page.goto('/');
     await expect(page.getByText(`Olá, ${account.fullName}.`)).toBeVisible();
 
