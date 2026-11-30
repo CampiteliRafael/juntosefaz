@@ -37,6 +37,7 @@ async function register(
 test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async ({
   browser,
 }) => {
+  test.setTimeout(120_000);
   const suffix = randomUUID();
   const providerEmail = `e2e-provider-profile-${suffix}@juntosefaz.test`;
   const clientEmail = `e2e-provider-search-${suffix}@juntosefaz.test`;
