@@ -1000,7 +1000,9 @@ describe.skipIf(!testDatabaseUrl)(
                 csrfTokenHash: randomBytes(32).toString('hex'),
                 lastSeenAt: old30Days,
                 idleExpiresAt: new Date(old30Days.getTime() + 30 * 60_000),
-                absoluteExpiresAt: new Date(old30Days.getTime() + 24 * 60 * 60_000),
+                absoluteExpiresAt: new Date(
+                  old30Days.getTime() + 24 * 60 * 60_000,
+                ),
                 revokedAt: old30Days,
                 revocationReason: 'LOGOUT',
               },
@@ -1217,7 +1219,9 @@ describe.skipIf(!testDatabaseUrl)(
           ).resolves.toEqual([{ id: recentAlert.id }]);
           await expect(
             prisma.sessionAuditEvent.findMany({
-              where: { id: { in: [oldSessionAudit.id, recentSessionAudit.id] } },
+              where: {
+                id: { in: [oldSessionAudit.id, recentSessionAudit.id] },
+              },
               select: { id: true },
             }),
           ).resolves.toEqual([{ id: recentSessionAudit.id }]);
@@ -1229,7 +1233,9 @@ describe.skipIf(!testDatabaseUrl)(
           ).resolves.toEqual([{ id: recentAdminAudit.id }]);
         } finally {
           await prisma.emailVerificationToken.deleteMany({
-            where: { id: { in: [expiredToken.id, usedToken.id, activeToken.id] } },
+            where: {
+              id: { in: [expiredToken.id, usedToken.id, activeToken.id] },
+            },
           });
           await prisma.accountAdminAudit.deleteMany({
             where: { id: { in: [oldAdminAudit.id, recentAdminAudit.id] } },
