@@ -106,9 +106,9 @@ describe('Argon2AdmissionService', () => {
     expect(release).toHaveBeenCalledWith(true);
   });
 
-  it('cancels a queued request and releases its queue lock after disconnect', async () => {
+  it(\n    'cancels a queued request and releases its queue lock after disconnect',\n    async () => {
     const controller = new AbortController();
-    const query = vi.fn(async (statement: string | { text?: string }, values?: unknown[]) => {
+    const query = vi.fn(\n      async (\n        statement: string | { text?: string },\n        values?: unknown[],\n      ) => {
       const text = typeof statement === 'string' ? statement : statement.text;
       if (text?.includes('pg_try_advisory_lock')) {
         const locked = values?.[0] === '2026112902001';
@@ -138,7 +138,7 @@ describe('Argon2AdmissionService', () => {
     expect(release).toHaveBeenCalledWith(false);
   });
 
-  it('rejects an already-aborted request before acquiring a database connection', async () => {
+  it(\n    'rejects an already-aborted request before acquiring a database connection',\n    async () => {
     const database = createPool([]);
     const service = new Argon2AdmissionService(database.pool);
     const controller = new AbortController();
