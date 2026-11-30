@@ -63,7 +63,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - Validar em testes de carga os limites aprovados de 4 verificações Argon2id simultâneas, fila de admissão de 8 requisições e espera máxima de 2 segundos; avaliar impacto em credenciais válidas.
 - Validar o comportamento integrado dos controles de admissão e concorrência, preservando a alternativa B e os limites iniciais aprovados.
 - Executar testes E2E/segurança da resolução de IP atrás de proxies confiáveis. A configuração `TRUSTED_PROXY_CIDRS`, validação de CIDRs no startup, middleware HTTP global e consumo pelo `AuthService` estão implementados; o BFF só encaminha X-Forwarded-For com `BFF_TRUSTED_INGRESS=true`.
-- Implementar a retenção e limpeza agendada dos estados, eventos, alertas, sessões, tokens e auditoria conforme ADRs 0013/0014, preservando estados ativos e migração HMAC.
+- Conectar ao worker BullMQ o serviço `AuthRetentionService`, que já executa exclusão transacional em lotes limitados de estados, eventos, alertas, sessões, tokens e auditorias, preservando penalidades/sessões ativas. Agendamento recorrente, retry/observabilidade e testes PostgreSQL ainda pendentes.
 - Implementar e testar a migração HMAC atômica/concorrente e a permanência da chave anterior até não existirem registros dependentes dela (ADR-0018).
 - O comportamento fail-closed em indisponibilidade do PostgreSQL foi aprovado; definir e testar timeouts/latência e limpeza dos estados antigos.
 - Os limites de verificação de e-mail e recuperação de senha (3/h por conta e 10/h por IP) ficam sem endpoints consumidores enquanto os fluxos permanecerem desativados. Não criar rotas de solicitação/reenvio nesta Feature; a ativação futura exigirá aprovação.
