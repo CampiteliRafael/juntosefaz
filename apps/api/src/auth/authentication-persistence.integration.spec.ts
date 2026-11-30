@@ -902,6 +902,38 @@ describe.skipIf(!testDatabaseUrl)(
     );
 
     it(
+      'revokes all sessions and records the aggregate audit event',
+      async () => {
+        if (!prisma || !sessionService || !userId) {
+          throw new Error('Integration setup did not run.');
+        }
+
+        const first = await sessionService.create(userId);
+        const second = await sessionService.create(userId);
+        sessionIds.push(first.sessionId, second.sessionId);
+        const now = new Date(Date.now() + 1_000);
+
+        await expect(
+          sessionService.revokeAll(userId, 'PASSWORD_CHANGED', now),
+        ).resolves.toBeGreaterThanOrEqual(2);
+
+        const revoked = await prisma.session.findMany({
+          where: { id: { in: [first.sessionId, second.sessionId] } },
+        });
+        expect(revoked.every((session) => session.revocationReason === 'PASSWORD_CHANGED')).toBe(true);
+        await expect(
+          prisma.sessionAuditEvent.findFirst({
+            where: {
+              userId,
+              action: 'SESSION_REVOKED',
+              revocationReason: 'PASSWORD_CHANGED',
+            },
+            orderBy: { occurredAt: 'desc' },
+          }),
+        ).resolves.toMatchObject({ affectedSessionCount: 2 });
+      },
+    );
+    it(
       'never extends idle expiry beyond the absolute session deadline',
       async () => {
         if (!sessionService || !userId) {
