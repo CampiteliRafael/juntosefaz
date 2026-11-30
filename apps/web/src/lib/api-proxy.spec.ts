@@ -7,6 +7,7 @@ beforeEach(() => {
   vi.stubEnv('API_INTERNAL_URL', 'http://api.internal:3001');
   vi.stubEnv('API_INTERNAL_SHARED_SECRET', internalSecret);
   vi.stubEnv('NODE_ENV', 'test');
+  vi.stubEnv('BFF_TRUSTED_INGRESS', 'true');
 });
 
 afterEach(() => {
@@ -77,6 +78,28 @@ describe('Next.js API BFF proxy', () => {
     expect(forwardedCookies).toHaveLength(2);
     expect(forwardedCookies[0]).toContain('HttpOnly');
     expect(forwardedCookies[1]).toContain('juntosefaz_csrf=csrf');
+  });
+
+
+  it('does not forward browser-supplied client IP headers without trusted ingress', async () => {
+    const fetchMock = vi.fn(
+      async () => new Response(JSON.stringify({ success: true }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubEnv('BFF_TRUSTED_INGRESS', 'false');
+
+    const request = new Request('https://web.example.test/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'X-Forwarded-For': '198.51.100.200',
+        Origin: 'https://web.example.test',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email: 'a@example.test', password: 'secret' }),
+    });
+    await proxyToApi(request, ['auth', 'login']);
+    const [, init] = fetchMock.mock.calls[0]!;
+    expect(new Headers(init?.headers).has('x-forwarded-for')).toBe(false);
   });
 
   it('enforces the 1 MB request body limit before calling the API', async () => {
