@@ -105,11 +105,11 @@ O schema Prisma e a migration `20261129220000_authentication_session_abuse_persi
 
 O `SessionService` foi criado na branch FEAT-003 para criação de sessões persistidas com hashes de cookie/CSRF, validação com renovação de inatividade limitada pelo prazo absoluto, verificação CSRF em tempo constante, logout, revogação em lote e encerramento das demais sessões preservando a atual. Testes de integração PostgreSQL foram adicionados, mas ainda não executados.
 
-A integração HTTP, auditoria, rotação/anti-reuso, limpeza agendada e validação em PostgreSQL real continuam pendentes. Este registro não marca a política de sessões como funcionalmente concluída.
+A integração HTTP e a auditoria de ciclo de vida estão implementadas na branch, mas os testes e a validação em PostgreSQL real continuam pendentes. Rotação/anti-reuso e limpeza agendada permanecem não implementadas. Este registro não marca a política de sessões como funcionalmente concluída.
 
 ## Estado da implementação HTTP — 2026-11-29
 
-O endpoint `POST /api/v1/auth/sessions/close-others` foi implementado e exige sessão ativa e CSRF vinculado à sessão. `POST /api/v1/auth/logout` revoga a sessão atual. A validação/renovação de sessão é utilizada por `GET /api/v1/auth/me`. A integração de invalidação em eventos de mudança de senha/e-mail permanece pendente. Os endpoints `POST /api/v1/admin/accounts/:userId/block` e `/unblock` aplicam autorização ADMIN/SUPER_ADMIN a contas CLIENT/PROVIDER, exigem justificativa e persistem auditoria na mesma transação da mudança de estado e revogação das sessões. A limpeza agendada de auditoria, rotação/anti-reuso de sessão e testes executados continuam pendentes.
+O endpoint `POST /api/v1/auth/sessions/close-others` foi implementado e exige sessão ativa e CSRF vinculado à sessão. `POST /api/v1/auth/logout` revoga a sessão atual. A validação/renovação de sessão é utilizada por `GET /api/v1/auth/me`. A integração de invalidação em eventos de mudança de senha/e-mail permanece pendente. Os endpoints `POST /api/v1/admin/accounts/:userId/block` e `/unblock` aplicam autorização ADMIN/SUPER_ADMIN a contas CLIENT/PROVIDER, exigem justificativa e persistem auditoria na mesma transação da mudança de estado e revogação das sessões. A tabela `SessionAuditEvent` registra criação, renovação, expiração, logout, revogação e encerramento de outras sessões, sem cookie, token ou identificador bruto de sessão. A limpeza agendada de auditoria, rotação/anti-reuso de sessão e testes executados continuam pendentes.
 
 
 ## Complemento aprovado — 2026-11-29 (estados administrativos da conta)
