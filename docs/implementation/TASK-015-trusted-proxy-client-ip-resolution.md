@@ -40,7 +40,7 @@ Resolver o IP do cliente sem confiar em cabeçalhos encaminhados arbitrários, u
 - [x] Rejeitar formatos malformados e cabeçalhos conflitantes.
 - [x] Configuração explícita de CIDRs confiáveis por ambiente na inicialização da API via `TRUSTED_PROXY_CIDRS`.
 - [x] Integração ao middleware HTTP global; `request.clientIp` fica disponível às rotas e serviços que receberem a requisição.
-- [x] Testes unitários executados e aprovados na CI `46336699682` (HEAD `CI #335`).
+- [x] Testes unitários executados e aprovados na CI `46336699682` (CI #335).
 - [ ] Testes E2E/segurança executados no runtime real.
 - [x] Formatação, lint, typecheck e build aprovados na CI `46336699682`.
 
