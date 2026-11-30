@@ -28,7 +28,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'pnpm --filter @juntosefaz/api start:dev',
-      url: `${apiURL}/api/v1/health/database`,
+      url: apiURL,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: {
