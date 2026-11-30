@@ -372,7 +372,14 @@ describe.skipIf(!testDatabaseUrl)(
             where: { identifierDigest: { in: digests } },
           });
           alertIds.push(...alerts.map((alert) => alert.id));
-          expect(alerts.length).toBeGreaterThan(0);
+          expect(
+            new Set(alerts.map((alert) => alert.alertType)),
+          ).toEqual(
+            new Set([
+              'FAILED_LOGIN_5_IN_5_MINUTES',
+              'FAILED_LOGIN_10_IN_15_MINUTES',
+            ]),
+          );
         } finally {
           const digests = identities.map(
             (identity) => identity.candidates.active.digest,
