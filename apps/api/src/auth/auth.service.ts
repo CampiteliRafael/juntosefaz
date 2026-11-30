@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  ForbiddenException,
   Injectable,
   ServiceUnavailableException,
   UnauthorizedException,
@@ -109,7 +110,9 @@ export class AuthService {
       }
 
       if (user.status !== 'ACTIVE') {
-        throw new UnauthorizedException('Invalid email or password.');
+        throw new ForbiddenException(
+          'Esta conta está temporariamente indisponível. Entre em contato com o suporte.',
+        );
       }
 
       const session = await this.sessions.create(user.id);
@@ -150,6 +153,7 @@ export class AuthService {
     } catch (error) {
       if (
         error instanceof UnauthorizedException ||
+        error instanceof ForbiddenException ||
         error instanceof ServiceUnavailableException
       ) {
         throw error;
