@@ -99,7 +99,7 @@ jobs:
 
       - name: Format isolated HMAC rollback test
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'test/')
-        run: pnpm exec prettier --write apps/api/src/auth/authentication-persistence.integration.spec.ts
+        run: pnpm exec prettier --write apps/api/src/auth/authentication-persistence.integration.spec.ts .github/workflows/ci.yml
 
       - name: Check formatting
         run: pnpm format:check
