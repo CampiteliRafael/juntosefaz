@@ -25,6 +25,25 @@ async function startRetentionWorker() {
   const prisma = new PrismaService();
   let queue: ReturnType<typeof createAuthRetentionQueue> | undefined;
   let worker: ReturnType<typeof createAuthRetentionWorker> | undefined;
+  const closeResources = async () => {
+    let closeError: unknown;
+    try {
+      if (worker) await worker.close();
+    } catch (error) {
+      closeError = error;
+    }
+    try {
+      if (queue) await queue.close();
+    } catch (error) {
+      closeError ??= error;
+    }
+    try {
+      await prisma.$disconnect();
+    } catch (error) {
+      closeError ??= error;
+    }
+    if (closeError) throw closeError;
+  };
 
   try {
     await prisma.$connect();
@@ -77,9 +96,7 @@ async function startRetentionWorker() {
     const shutdown = async () => {
       if (closing) return;
       closing = true;
-      await worker?.close();
-      await queue?.close();
-      await prisma.$disconnect();
+      await closeResources();
     };
     const handleSignal = () => {
       void shutdown().catch((error: unknown) => {
@@ -95,9 +112,11 @@ async function startRetentionWorker() {
     process.once('SIGINT', handleSignal);
     process.once('SIGTERM', handleSignal);
   } catch (error) {
-    if (worker) await worker.close().catch(() => undefined);
-    if (queue) await queue.close().catch(() => undefined);
-    await prisma.$disconnect();
+    try {
+      await closeResources();
+    } catch {
+      // Preserve the startup error while still attempting every cleanup.
+    }
     throw error;
   }
 }
