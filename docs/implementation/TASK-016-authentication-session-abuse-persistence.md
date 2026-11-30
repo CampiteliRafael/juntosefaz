@@ -69,11 +69,11 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 ## Fora do escopo desta Task
 
 - Interface HTTP de autenticação e integração frontend (entregues na camada da FEAT-003; não fazem parte da persistência desta Task).
-- Limpeza agendada dos estados/eventos/alertas e integração dos serviços a fluxos de alteração de credenciais/estado administrativo.
+- Limpeza agendada dos estados/eventos/alertas e integração com futuras mudanças de credenciais.
 - Rotina de limpeza agendada.
 - Rotação do token de sessão e estratégia anti-reuso.
 - Definição de Origins, CORS, nome de cabeçalho CSRF e endpoint de obtenção do token.
-- Estados/transições de bloqueio administrativo ou desativação de conta ainda não materializados.
+- Estados administrativos e revogação por bloqueio/desativação foram materializados; os endpoints de bloqueio/desbloqueio e auditoria administrativa foram entregues na TASK-017. O fluxo de desativação permanece fora desta entrega.
 - Verificação real de e-mail ou recuperação real de senha; permanecem desativadas e simuladas.
 
 ## Cenários de validação
@@ -94,14 +94,14 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - O schema/migration foi escrito via GitHub e não foi executado localmente nesta sessão; não declarar validação de Prisma ou PostgreSQL.
 - A migration deverá ser validada em PostgreSQL 17 pela CI antes de marcar a Task como DONE.
 - A migração HMAC deverá incluir os snapshots de SecurityAlert, além de estados e eventos, antes de remover uma chave anterior.
-- O estado administrativo da conta está modelado e integrado ao login/sessões; endpoints administrativos e auditoria atômica foram implementados conforme autorização aprovada em RF-7.13.
+- O estado administrativo da conta está modelado e integrado ao login/sessões; endpoints administrativos e auditoria atômica foram implementados conforme autorização aprovada em RF-7.13. A migration `20261129233000_account_admin_audit` cria a trilha de auditoria.
 - A Task não habilita qualquer fluxo de autenticação em produção.
 
 ## Arquivos
 
 - `apps/api/prisma/schema.prisma`
 - `apps/api/src/auth/authentication-persistence.integration.spec.ts`
-- `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql` e `apps/api/prisma/migrations/20261129230000_account_access_status/migration.sql`
+- `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql`, `apps/api/prisma/migrations/20261129230000_account_access_status/migration.sql` e `apps/api/prisma/migrations/20261129233000_account_admin_audit/migration.sql`
 - `docs/07-data-model.md`
 - `docs/implementation/TASK-016-authentication-session-abuse-persistence.md`
 - `docs/implementation/FEAT-003-authentication-and-progressive-throttling.md`
