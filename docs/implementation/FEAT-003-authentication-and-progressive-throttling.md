@@ -64,7 +64,9 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - Validar o comportamento integrado dos controles de admissão e concorrência, preservando a alternativa B e os limites iniciais aprovados.
 - Executar E2E em topologia real com proxy/ingress confiável e validar `BFF_TRUSTED_INGRESS=true`; normalização IPv4/IPv6, cadeia confiável e spoofing estão cobertos por testes unitários.
 - O serviço `AuthRetentionService` está conectado ao worker BullMQ, com scheduler horário idempotente, execução inicial imediata, retry exponencial, logs agregados sem PII e integração Redis/PostgreSQL aprovada na CI `46336699682`.
-- [x] Implementar e testar a migração HMAC atômica/concorrente entre dois pools independentes, incluindo preservação/reconciliação de estados, eventos e alertas.\n- [x] Comprovar rollback transacional quando uma gravação de evento falha durante a reconciliação; estados, eventos e alertas permanecem inalterados (CI #335).\n- [ ] Validar rotação operacional coordenada e comprovar ausência de registros dependentes antes de remover a chave anterior (ADR-0018).
+- [x] Implementar e testar a migração HMAC atômica/concorrente entre dois pools independentes, incluindo preservação/reconciliação de estados, eventos e alertas.
+- [x] Comprovar rollback transacional quando uma gravação de evento falha durante a reconciliação; estados, eventos e alertas permanecem inalterados (CI #335).
+- [ ] Validar rotação operacional coordenada e comprovar ausência de registros dependentes antes de remover a chave anterior (ADR-0018).
 - O comportamento fail-closed em indisponibilidade do PostgreSQL foi aprovado; definir e testar timeouts/latência e limpeza dos estados antigos.
 - Os limites de verificação de e-mail e recuperação de senha (3/h por conta e 10/h por IP) ficam sem endpoints consumidores enquanto os fluxos permanecerem desativados. Não criar rotas de solicitação/reenvio nesta Feature; a ativação futura exigirá aprovação.
 - A modelagem física e migrations de Session, AuthAttemptState, AuthAttemptEvent, SecurityAlert, auditorias e status de conta foram validadas com Prisma e PostgreSQL real na CI.
