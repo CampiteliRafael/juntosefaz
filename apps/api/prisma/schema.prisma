@@ -258,6 +258,7 @@ model SecurityAlert {
 
   @@unique([triggerEventId, alertType])
   @@index([triggeredAt])
+  @@index([priority, triggeredAt, id])
   @@index([identifierType, identifierVersion, identifierDigest, triggeredAt])
   @@map("security_alerts")
 }
