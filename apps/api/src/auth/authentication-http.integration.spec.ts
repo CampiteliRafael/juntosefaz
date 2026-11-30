@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { request as httpRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { config as loadEnv } from 'dotenv';
 import { dirname, resolve } from 'node:path';
@@ -9,11 +10,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../app.module.js';
 import { createAuthSecurityMiddleware } from './auth-security.middleware.js';
 import { createClientIpMiddleware } from './client-ip.middleware.js';
-import { createClientIpMiddleware } from './client-ip.middleware.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 import { SessionService } from './session.service.js';
 import { createInternalApiAuthMiddleware } from './internal-api-auth.middleware.js';
+import { ProgressiveLoginDelayService } from './progressive-login-delay.service.js';
 
 const envPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -511,8 +512,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     const adminEmail = `admin-${suffix}@example.test`;
     const targetEmail = `target-${suffix}@example.test`;
     const otherAdminEmail = `other-admin-${suffix}@example.test`;
+    const nonAdminEmail = `non-admin-${suffix}@example.test`;
     const passwordHash = await hasher.hash('synthetic-admin-password');
-    const [admin, target, otherAdmin] = await Promise.all([
+    const [admin, target, otherAdmin, nonAdmin] = await Promise.all([
       prisma.user.create({
         data: {
           fullName: 'Integration Admin',
@@ -538,6 +540,15 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           emailNormalized: otherAdminEmail,
           passwordHash,
           role: 'SUPER_ADMIN',
+        },
+      }),
+      prisma.user.create({
+        data: {
+          fullName: 'Integration Non Admin',
+          email: nonAdminEmail,
+          emailNormalized: nonAdminEmail,
+          passwordHash,
+          role: 'CLIENT',
         },
       }),
     ]);
@@ -593,6 +604,21 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         sessions.validateAndTouch(targetSession.cookieValue),
       ).resolves.toBeNull();
 
+      const duplicateBlock = await apiFetch(
+        `${baseUrl}/admin/accounts/${target.id}/block`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: authenticatedCookie,
+            'X-CSRF-Token': csrfToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ reason: 'Repeated block must conflict' }),
+        },
+      );
+      expect(duplicateBlock.status).toBe(409);
+
       const blockedLogin = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
         headers: {
@@ -633,6 +659,64 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       await expect(
         sessions.validateAndTouch(targetSession.cookieValue),
       ).resolves.toBeNull();
+
+      const duplicateUnblock = await apiFetch(
+        `${baseUrl}/admin/accounts/${target.id}/unblock`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: authenticatedCookie,
+            'X-CSRF-Token': csrfToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ reason: 'Repeated unblock must conflict' }),
+        },
+      );
+      expect(duplicateUnblock.status).toBe(409);
+
+      const nonAdminCsrf = await apiFetch(`${baseUrl}/auth/csrf`);
+      const nonAdminCsrfPayload = (await nonAdminCsrf.json()) as {
+        csrfToken: string;
+      };
+      const nonAdminPreAuthCookie = cookiePair(
+        nonAdminCsrf.headers.getSetCookie(),
+        'juntosefaz_csrf',
+      );
+      const nonAdminLogin = await apiFetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: nonAdminPreAuthCookie,
+          'X-CSRF-Token': nonAdminCsrfPayload.csrfToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: nonAdminEmail,
+          password: 'synthetic-admin-password',
+        }),
+      });
+      expect(nonAdminLogin.status).toBe(200);
+      const nonAdminCookies = nonAdminLogin.headers.getSetCookie();
+      const nonAdminSessionCookie = cookiePair(
+        nonAdminCookies,
+        'juntosefaz_session',
+      );
+      const nonAdminCsrfCookie = cookiePair(nonAdminCookies, 'juntosefaz_csrf');
+      const nonAdminBlock = await apiFetch(
+        `${baseUrl}/admin/accounts/${target.id}/block`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: `${nonAdminSessionCookie}; ${nonAdminCsrfCookie}`,
+            'X-CSRF-Token': cookieValue(nonAdminCsrfCookie),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ reason: 'Client cannot block accounts' }),
+        },
+      );
+      expect(nonAdminBlock.status).toBe(403);
 
       const superAdminLogin = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
@@ -732,19 +816,33 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       await prisma.accountAdminAudit.deleteMany({
         where: {
           OR: [
-            { actorId: { in: [admin.id, target.id, otherAdmin.id] } },
-            { targetUserId: { in: [admin.id, target.id, otherAdmin.id] } },
+            {
+              actorId: {
+                in: [admin.id, target.id, otherAdmin.id, nonAdmin.id],
+              },
+            },
+            {
+              targetUserId: {
+                in: [admin.id, target.id, otherAdmin.id, nonAdmin.id],
+              },
+            },
           ],
         },
       });
       await prisma.sessionAuditEvent.deleteMany({
-        where: { userId: { in: [admin.id, target.id, otherAdmin.id] } },
+        where: {
+          userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
+        },
       });
       await prisma.session.deleteMany({
-        where: { userId: { in: [admin.id, target.id, otherAdmin.id] } },
+        where: {
+          userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
+        },
       });
       await prisma.user.deleteMany({
-        where: { id: { in: [admin.id, target.id, otherAdmin.id] } },
+        where: {
+          id: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
+        },
       });
     }
   }, 30_000);
@@ -769,4 +867,85 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     });
     expect(mismatchedCsrfResponse.status).toBe(403);
   });
+  it('cancels a pending progressive login delay when the HTTP client disconnects', async () => {
+    if (!app) throw new Error('HTTP integration app is unavailable.');
+    const delayService = app.get(ProgressiveLoginDelayService);
+    const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
+    expect(csrfResponse.status).toBe(200);
+    const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
+    const csrfCookie = cookiePair(
+      csrfResponse.headers.getSetCookie(),
+      'juntosefaz_csrf',
+    );
+    const requestEmail = `disconnect-${testId}@example.test`;
+    let cancelledPendingRequest = false;
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const pendingBefore = delayService.pendingCount;
+      let responseStatus: number | undefined;
+      let intentionallyDestroyed = false;
+      let resolveResponse!: () => void;
+      let rejectResponse!: (error: Error) => void;
+      const responseFinished = new Promise<void>((resolve, reject) => {
+        resolveResponse = resolve;
+        rejectResponse = reject;
+      });
+      const request = httpRequest(
+        new URL(`${baseUrl}/auth/login`),
+        {
+          method: 'POST',
+          headers: {
+            'X-Internal-Api-Key': internalApiSecret,
+            Origin: origin,
+            Cookie: csrfCookie,
+            'X-CSRF-Token': csrfPayload.csrfToken,
+            'Content-Type': 'application/json',
+          },
+        },
+        (response) => {
+          responseStatus = response.statusCode;
+          response.resume();
+          response.once('end', resolveResponse);
+        },
+      );
+      request.once('error', (error: Error) => {
+        if (intentionallyDestroyed) resolveResponse();
+        else rejectResponse(error);
+      });
+      request.end(
+        JSON.stringify({
+          email: requestEmail,
+          password: 'synthetic-invalid-password',
+        }),
+      );
+
+      for (
+        let poll = 0;
+        poll < 150 &&
+        delayService.pendingCount === pendingBefore &&
+        responseStatus === undefined;
+        poll += 1
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      if (delayService.pendingCount > pendingBefore) {
+        intentionallyDestroyed = true;
+        request.destroy();
+        for (
+          let poll = 0;
+          poll < 200 && delayService.pendingCount > pendingBefore;
+          poll += 1
+        ) {
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+        expect(delayService.pendingCount).toBe(pendingBefore);
+        cancelledPendingRequest = true;
+        break;
+      }
+      await responseFinished;
+      expect(responseStatus).toBe(401);
+    }
+
+    expect(cancelledPendingRequest).toBe(true);
+  }, 30_000);
 });

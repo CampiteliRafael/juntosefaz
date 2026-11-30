@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-  > **Status:** FEAT-001 e FEAT-002 concluídas. FEAT-003 permanece **IN_PROGRESS** na branch `feat/FEAT-003-authentication-session-abuse-protection`. A entrega parcial inclui cadastro/login/logout, sessões persistidas, CSRF/Origin, BFF Next.js com autenticação interna, proteção progressiva contra abuso, resolução segura de IP/proxies confiáveis, alertas e retenção BullMQ/Redis, estados administrativos e interface web. A CI #392 (`46338549342`) passou com migrations PostgreSQL, Prisma generate, format, lint, typecheck, 182 testes em 29 arquivos, build e 3 jornadas E2E Chromium. A entrega está registrada na [PR #24 (Draft)](https://github.com/CampiteliRafael/juntosefaz/pull/24), ainda não integrada à main. Permanecem pendentes validações operacionais representativas (carga Argon2id, rotação HMAC multi-instância e proxy/ingress real), revisão completa dos critérios/diff e itens explicitamente condicionados a decisão/aprovação. Ver [registro FEAT-003](docs/implementation/FEAT-003-authentication-and-progressive-throttling.md).
+  > **Status:** FEAT-001 e FEAT-002 concluídas. FEAT-003 permanece **IN_PROGRESS**. A entrega parcial foi integrada à `main` pela [PR #24](https://github.com/CampiteliRafael/juntosefaz/pull/24) (merge commit `c04e0be8ad2438bdf573365d76d5c3dcfe61e4ef`). Inclui cadastro/login/logout, sessões persistidas, CSRF/Origin, BFF Next.js com autenticação interna, proteção progressiva contra abuso, resolução segura de IP/proxies confiáveis, alertas e retenção BullMQ/Redis, estados administrativos e interface web. A CI #392 (`46338549342`) passou com migrations PostgreSQL, Prisma generate, format, lint, typecheck, 182 testes em 29 arquivos, build e 3 jornadas E2E Chromium. Permanecem pendentes validações operacionais representativas (carga Argon2id, rotação HMAC multi-instância e proxy/ingress real), revisão completa de segurança/critério e itens condicionados a decisão explícita. Ajustes adicionais seguem na PR #38 (`fix/FEAT-003-remaining-validation-post-merge`), ainda Draft. A CI #476 (`46344827939`) passou com migrations PostgreSQL, Prettier, ESLint, typecheck, 185 testes em 29 arquivos, build e 3 jornadas E2E Chromium; inclui regressão HTTP/PostgreSQL para cancelamento do atraso progressivo quando o cliente desconecta. Ver [registro FEAT-003](docs/implementation/FEAT-003-authentication-and-progressive-throttling.md).
 
 ## 1. Visão do produto
 
@@ -80,7 +80,7 @@ Foram aprovados:
 - **Filas:** BullMQ com Redis.
 - **Sessões:** persistidas no PostgreSQL.
 
-Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O navegador se comunica com o Next.js por endpoints same-origin `/api/*`; Route Handlers BFF encaminham ao NestJS somente os cabeçalhos necessários, preservando cookies, Set-Cookie, Origin e CSRF. A API exige credencial interna compartilhada e continua sendo a autoridade para autenticação, autorização e execução dos casos de uso (ADR-0011). O diretório `packages/shared` será criado somente se houver código compartilhado justificado. A estratégia geral de autenticação foi aprovada: cadastro/login por e-mail e senha, senhas armazenadas com hash Argon2id no backend, sessão por cookie HttpOnly/Secure/SameSite, interfaces no Next.js e validação de sessão/autorização no NestJS. A verificação de e-mail e a recuperação de senha permanecem desativadas e são apenas simulações nesta entrega: não há geração/disponibilização de tokens ou links, alteração de `emailVerifiedAt`, redefinição de senha ou envio de e-mails. A autenticação utiliza limitação de tentativas e penalidades progressivas definidas no ADR-0013; o bloqueio administrativo é separado e possui estado persistido e revogação de sessões. A política de sessões também define logout somente da sessão atual, revogação de todas as sessões após mudanças relevantes de credenciais ou estado da conta, e opção para encerrar as outras sessões manualmente; os detalhes estão no ADR-0014. A biblioteca `argon2@0.44.0` e o baseline Argon2id de 19 MiB (19.456 KiB), 2 iterações e paralelismo 1 foram aprovados no ADR-0012 e implementados na TASK-009; instalação frozen, testes e build passaram na CI #121 da main. O controle de admissão/concorrência foi implementado na TASK-012; benchmark de custo Argon2id e teste de carga permanecem pendentes antes de produção. Os registros de sessão serão persistidos no PostgreSQL, com expiração após 30 minutos de inatividade e duração máxima absoluta de 24 horas desde a criação. A proteção CSRF utiliza cookie double-submit, cabeçalho `X-CSRF-Token`, validação do hash vinculado à sessão e allowlist explícita de Origin no NestJS. Para processamento assíncrono, foram aprovados BullMQ e Redis; Redis será utilizado pelas filas, não como armazenamento de sessões. Consulte os [ADRs](docs/adr/README.md). As jornadas de domínio do marketplace ainda estão em desenvolvimento. A FEAT-003 implementa nesta branch cadastro, login, sessões, CSRF, proteção progressiva, BFF e bloqueio/desbloqueio administrativo; os testes e migrations desta branch ainda precisam ser executados e validados antes da PR.
+Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web` para Next.js e `apps/api` para NestJS. O navegador se comunica com o Next.js por endpoints same-origin `/api/*`; Route Handlers BFF encaminham ao NestJS somente os cabeçalhos necessários, preservando cookies, Set-Cookie, Origin e CSRF. A API exige credencial interna compartilhada e continua sendo a autoridade para autenticação, autorização e execução dos casos de uso (ADR-0011). O diretório `packages/shared` será criado somente se houver código compartilhado justificado. A estratégia geral de autenticação foi aprovada: cadastro/login por e-mail e senha, senhas armazenadas com hash Argon2id no backend, sessão por cookie HttpOnly/Secure/SameSite, interfaces no Next.js e validação de sessão/autorização no NestJS. A verificação de e-mail e a recuperação de senha permanecem desativadas e são apenas simulações nesta entrega: não há geração/disponibilização de tokens ou links, alteração de `emailVerifiedAt`, redefinição de senha ou envio de e-mails. A autenticação utiliza limitação de tentativas e penalidades progressivas definidas no ADR-0013; o bloqueio administrativo é separado e possui estado persistido e revogação de sessões. A política de sessões também define logout somente da sessão atual, revogação de todas as sessões após mudanças relevantes de credenciais ou estado da conta, e opção para encerrar as outras sessões manualmente; os detalhes estão no ADR-0014. A biblioteca `argon2@0.44.0` e o baseline Argon2id de 19 MiB (19.456 KiB), 2 iterações e paralelismo 1 foram aprovados no ADR-0012 e implementados na TASK-009; instalação frozen, testes e build passaram na CI #121 da main. O controle de admissão/concorrência foi implementado na TASK-012; benchmark de custo Argon2id e teste de carga permanecem pendentes antes de produção. Os registros de sessão serão persistidos no PostgreSQL, com expiração após 30 minutos de inatividade e duração máxima absoluta de 24 horas desde a criação. A proteção CSRF utiliza cookie double-submit, cabeçalho `X-CSRF-Token`, validação do hash vinculado à sessão e allowlist explícita de Origin no NestJS. Para processamento assíncrono, foram aprovados BullMQ e Redis; Redis será utilizado pelas filas, não como armazenamento de sessões. Consulte os [ADRs](docs/adr/README.md). As jornadas de domínio do marketplace ainda estão em desenvolvimento. A FEAT-003 já está integrada à `main` pela PR #24; a implementação inclui cadastro, login, sessões, CSRF, proteção progressiva, BFF e bloqueio/desbloqueio administrativo. Migrations PostgreSQL, testes, build e jornadas E2E foram validados nas CIs #392 e #463. Ajustes de regressão e validações complementares seguem na PR #38, ainda aberta como Draft.
 
 ## 6.1. Decisões complementares de segurança e API (2026-11-28)
 
@@ -102,7 +102,7 @@ As decisões abaixo complementam e prevalecem sobre menções anteriores a detal
 
 O detalhamento numérico completo da progressão de bloqueios de autenticação não é reproduzido aqui porque não está presente de forma verificável na versão documental consultada; a política progressiva aprovada permanece descrita no ADR-0013 e deverá ser consolidada sem inventar parâmetros.
 
-Estas decisões registram requisitos aprovados. A implementação parcial está na branch FEAT-003; os testes criados ainda aguardam execução e não devem ser tratados como aprovados.
+Estas decisões registram requisitos aprovados. A implementação parcial da FEAT-003 foi integrada à `main` pela PR #24. Os resultados reais de testes unitários, integração PostgreSQL/Redis, build e E2E estão registrados no documento da Feature; pendências operacionais permanecem explicitamente identificadas.
 
 ## 7. Execução local
 
@@ -121,7 +121,7 @@ pnpm --filter @juntosefaz/web build
 pnpm --filter @juntosefaz/web start
 ```
 
-Os comandos web foram executados localmente: typecheck e build aprovados, e smoke test HTTP com `GET / 200`. Os scripts da API foram executados localmente: typecheck e build aprovados; smoke test HTTP com `GET /api/v1` retornou `service=juntosefaz-api` e `status=ok`. A infraestrutura local ainda não foi criada.
+Os comandos web foram executados localmente: typecheck e build aprovados, e smoke test HTTP com `GET / 200`. Os scripts da API foram executados localmente: typecheck e build aprovados; smoke test HTTP com `GET /api/v1` retornou `service=juntosefaz-api` e `status=ok`. A configuração local de PostgreSQL está disponível em `compose.yaml`; a composição e a persistência do volume nomeado foram verificadas em 2026-11-28.
 
 Para a API, após instalar as dependências:
 
@@ -152,7 +152,7 @@ Scripts disponíveis na raiz:
 
 Os comandos comuns foram executados localmente em 2026-11-28: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` concluíram sem erros. O Vitest executou um teste unitário da API com sucesso. A página web ainda é um placeholder sem comportamento isolado que justifique teste de UI nesta etapa.
 
-A CI está configurada em `.github/workflows/ci.yml` para executar em push na `main` e Pull Requests direcionados à `main`. A primeira execução ainda precisa ser observada e validada. Consulte a TASK-004 e a Estratégia de Testes e CI.
+A CI está configurada em `.github/workflows/ci.yml` para executar em push na `main` e Pull Requests direcionados à `main`. As execuções #392, #463, #465 e #476 validaram migrations, formatação, lint, typecheck, testes, build e E2E; a CI #476 também cobre a desconexão HTTP durante o atraso progressivo. A PR #38 permanece Draft e não foi integrada. Consulte a TASK-004 e a Estratégia de Testes e CI.
 
 ## 9. Variáveis de ambiente
 
@@ -189,7 +189,7 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Escolha do banco de dados: PostgreSQL.
 - [x] Escolha do ORM e ferramenta de migrações: Prisma ORM e Prisma Migrate.
 - [x] Definição do gerenciador de pacotes e estrutura do repositório (pnpm workspaces; monorepo com `apps/web` e `apps/api`).
-- [x] Definição e implementação parcial da autenticação, sessões, cookies, CSRF e comunicação BFF/API (FEAT-003; testes pendentes).
+- [x] Definição e implementação parcial da autenticação, sessões, cookies, CSRF e comunicação BFF/API (FEAT-003; integração PostgreSQL/Redis, testes, build e E2E validados nas CIs registradas).
 - [x] Definição do PostgreSQL para persistência de sessões.
 - [x] Definição de BullMQ + Redis para filas assíncronas.
 - [x] Definição documental da proteção CSRF, validação de Origin e política para ausência de Origin.
@@ -202,8 +202,7 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Validação local da API NestJS (typecheck, build e smoke test HTTP).
 - [x] Scripts comuns de qualidade local (formatação, lint, typecheck, teste unitário e builds).
 - [ ] Validação integrada completa.
-- [ ] GitHub Actions executável.
-- [ ] Docker Compose e ambiente local.
-- [ ] GitHub Actions executável.
+- [x] GitHub Actions executável e validado por CI.
+- [x] Docker Compose e ambiente local PostgreSQL configurados e verificados.
 - [ ] Implementação e testes do MVP.
 - [ ] Guia do usuário e evidências finais.

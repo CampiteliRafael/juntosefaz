@@ -247,10 +247,10 @@ A CI #392 (`46338549342`) concluiu com sucesso: migrations PostgreSQL, Prisma Cl
 
 ### Pendências para concluir FEAT-003
 
-1. Executar teste de carga/calibração Argon2id em runtime representativo, validando consumo de CPU/memória, latência e limites operacionais.
+1. Executar teste de carga/calibração Argon2id e do atraso progressivo em runtime representativo, validando consumo de CPU/memória, latência, capacidade e limites operacionais. A desconexão HTTP e liberação da capacidade já passaram na integração HTTP/PostgreSQL da CI #476.
 2. Validar rotação operacional das chaves HMAC entre múltiplas instâncias, incluindo rollout/rollback e compatibilidade de versões em ambiente representativo. Os testes PostgreSQL de concorrência entre pools e rollback transacional já passaram; a operação real multi-instância continua BLOQUEADA por ausência de ambiente.
 3. Validar a cadeia real de proxy/ingress, confiança de CIDRs e propagação do IP do cliente em ambiente representativo. Os testes automatizados de normalização e proxies confiáveis não substituem essa validação.
-4. Revisar e completar a validação automatizada dos fluxos administrativos/estados de conta e autorização em integração, conforme a matriz de critérios; não presumir aprovação onde o registro específico ainda aponta pendência.
+4. A validação de integração dos fluxos administrativos positivos, revogação de sessões, auditoria e rejeição de alvo administrativo passou na CI #392. A cobertura adicional para ator CLIENT não autorizado e repetição de transições (409) passou na CI #463 (`46341506887`), junto com 184 testes em 29 arquivos, build e 3 jornadas E2E Chromium.
 5. Concluir a revisão de segurança e do diff integral da branch, incluindo rede privada da API, configuração de secrets, cookies em HTTPS, observabilidade e comportamento fail-closed.
 6. Integrar guards/autorização às futuras operações de domínio à medida que esses módulos forem implementados; o escopo atual entrega a fundação de autenticação e as rotas administrativas descritas.
 7. Rotação/anti-reuso de sessão e invalidação por alteração futura de credenciais permanecem fora da implementação até decisão explícita sobre escopo/ADR-0014. Não implementar por inferência.
@@ -258,6 +258,31 @@ A CI #392 (`46338549342`) concluiu com sucesso: migrations PostgreSQL, Prisma Cl
 
 ### Estado GitHub
 
-- PR #24: https://github.com/CampiteliRafael/juntosefaz/pull/24 — reaberta como Draft para revisão da entrega parcial; sem merge.
+- PR #24: https://github.com/CampiteliRafael/juntosefaz/pull/24 — integrada à `main` em `c04e0be8ad2438bdf573365d76d5c3dcfe61e4ef`.
 - PRs temporárias #25 e #26: fechadas, sem merge; foram usadas apenas na investigação/validação E2E.
-- Próxima etapa: nova branch dedicada aos ajustes técnicos pendentes, baseada nesta entrega, sem integrar alterações à `main` até aprovação do responsável.
+- Ajustes complementares: `fix/FEAT-003-remaining-validation-post-merge`, criada a partir da `main` atualizada após o merge da PR #24. Nenhum ajuste complementar foi integrado.
+
+
+## Atualização pós-merge — 2026-11-30
+
+A entrega parcial da FEAT-003 foi integrada à `main` pela PR #24 (merge commit `c04e0be8ad2438bdf573365d76d5c3dcfe61e4ef`). A Feature continua `IN_PROGRESS`; o merge da implementação parcial não representa conclusão da Feature.
+
+Na revisão posterior, confirmou-se que a integração HTTP/PostgreSQL já cobria os fluxos positivos ADMIN/SUPER_ADMIN, auditoria, revogação de sessões, rejeição de login durante bloqueio, desbloqueio sem restauração de sessões e rejeição de alvo administrativo (CI #392). A branch `fix/FEAT-003-remaining-validation-post-merge` ampliou a regressão para ator CLIENT sem permissão e repetição de transições inválidas (409); os novos cenários passaram na CI #463 (`46341506887`).
+
+
+## Validação dos ajustes pós-merge — 2026-11-30
+
+Na branch `fix/FEAT-003-remaining-validation-post-merge`, a integração HTTP/PostgreSQL passou a verificar que:
+- um ator CLIENT autenticado recebe 403 ao tentar bloquear outra conta;
+- repetir um bloqueio já aplicado retorna 409;
+- repetir um desbloqueio já aplicado retorna 409;
+- as transições inválidas não geram auditoria adicional, preservando as quatro entradas esperadas dos dois ciclos válidos ADMIN/SUPER_ADMIN.
+
+**CI #463 (`46341506887`) — sucesso:** migrations PostgreSQL, Prisma Client, Prettier, ESLint, typecheck, 184 testes em 29 arquivos, build, instalação do Chromium e 3 jornadas E2E. O SHA de código validado foi `9ef7cc3924f34d1a6ec85ad104d24729681d499b`. A Feature continua `IN_PROGRESS`; esta validação não cobre testes operacionais de produção.
+
+
+## Validação de cancelamento HTTP — 2026-11-30
+
+A regressão `cancels a pending progressive login delay when the HTTP client disconnects` foi adicionada à `authentication-http.integration.spec.ts`. O teste usa API HTTP real e PostgreSQL, provoca um atraso após falhas inválidas, encerra a conexão do cliente durante a espera e confirma a liberação da capacidade pendente. **CI #476 (`46344827939`) — sucesso:** migrations PostgreSQL, Prisma Client, Prettier, ESLint, typecheck, 185 testes em 29 arquivos, build, instalação do Chromium e 3 jornadas E2E Chromium. SHA validado: `70d6b330fcc95a41d5d2c09d8d441428fb15af48`.
+
+Essa evidência fecha a validação automatizada da desconexão HTTP, mas não o teste de carga em runtime representativo. Permanecem pendentes o benchmark/calibração Argon2id e atraso progressivo, rotação operacional HMAC multi-instância, proxy/ingress real e revisão de segurança/infraestrutura. A Feature continua `IN_PROGRESS`.
