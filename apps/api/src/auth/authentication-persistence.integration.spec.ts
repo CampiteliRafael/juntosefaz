@@ -596,6 +596,7 @@ describe.skipIf(!testDatabaseUrl)(
         throw new Error('Integration setup did not run.');
       }
 
+      const suffix = randomUUID();
       const adminEmail = `${testPrefix}-admin-${suffix}@example.test`;
       const targetEmail = `${testPrefix}-target-${suffix}@example.test`;
       const [admin, user] = await Promise.all([
