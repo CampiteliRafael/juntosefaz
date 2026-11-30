@@ -7,6 +7,7 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
   ['auth/me', 'GET'],
   ['auth/logout', 'POST'],
   ['auth/sessions/close-others', 'POST'],
+  ['admin/security/alerts', 'GET'],
 ]);
 const UUID_PATTERN =
   '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
