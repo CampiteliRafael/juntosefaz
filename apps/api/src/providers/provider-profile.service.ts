@@ -178,14 +178,14 @@ export class ProviderProfileService {
     };
   }
 
-  async findPublic(userId: string) {
-    if (!UUID_PATTERN.test(userId)) {
+  async findPublic(profileId: string) {
+    if (!UUID_PATTERN.test(profileId)) {
       throw new BadRequestException('Invalid provider identifier.');
     }
 
     const profile = await this.prisma.providerProfile.findFirst({
       where: {
-        userId,
+        id: profileId,
         isActive: true,
         user: { role: 'PROVIDER', status: 'ACTIVE' },
       },
@@ -300,7 +300,7 @@ export class ProviderProfileService {
   }
 
   private readonly publicSelection = {
-    userId: true,
+    id: true,
     professionalName: true,
     servicesDescription: true,
     city: true,
