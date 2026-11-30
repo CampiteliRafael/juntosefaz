@@ -273,6 +273,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           { headers: { Cookie: sessionCookie } },
         );
         expect(firstPageResponse.status).toBe(200);
+        expect(firstPageResponse.headers.get('cache-control')).toBe('no-store');
         const firstPage = (await firstPageResponse.json()) as {
           alerts: Array<Record<string, unknown>>;
           nextCursor: string | null;
