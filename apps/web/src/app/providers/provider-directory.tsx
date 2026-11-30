@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/components/auth-provider';
 import {
@@ -20,6 +21,7 @@ const categories: Array<[ProviderServiceCategory, string]> = [
 ];
 
 export function ProviderDirectory() {
+  const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [items, setItems] = useState<PublicProviderProfile[]>([]);
   const [query, setQuery] = useState<ProviderSearch>({ page: 1, pageSize: 10 });
@@ -48,10 +50,19 @@ export function ProviderDirectory() {
   }
 
   useEffect(() => {
-    if (user?.role === 'CLIENT') void load(query);
-    // Load the first page after the authenticated role is known.
+    if (authLoading) return;
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+    if (user.role !== 'CLIENT') {
+      router.replace('/');
+      return;
+    }
+    void load({ page: 1, pageSize: 10 });
+    // Load once after the authenticated role is known.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, user?.role]);
+  }, [authLoading, user, router]);
 
   function update<K extends keyof ProviderSearch>(
     key: K,
