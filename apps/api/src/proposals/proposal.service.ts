@@ -194,6 +194,9 @@ export class ProposalService {
             status: true,
             city: true,
             state: true,
+            attachments: {
+              select: { id: true, originalName: true, sizeBytes: true },
+            },
           },
         },
       },
