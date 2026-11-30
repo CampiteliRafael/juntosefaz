@@ -6,6 +6,8 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import {
   AUTH_RETENTION_INTERVAL_MS,
   AUTH_RETENTION_JOB_NAME,
+  closeAuthRetentionQueue,
+  closeAuthRetentionWorker,
   AUTH_RETENTION_QUEUE_NAME,
   createAuthRetentionQueue,
   createAuthRetentionWorker,
@@ -28,12 +30,12 @@ async function startRetentionWorker() {
   const closeResources = async () => {
     let closeError: unknown;
     try {
-      if (worker) await worker.close();
+      if (worker) await closeAuthRetentionWorker(worker);
     } catch (error) {
       closeError = error;
     }
     try {
-      if (queue) await queue.close();
+      if (queue) await closeAuthRetentionQueue(queue);
     } catch (error) {
       closeError ??= error;
     }
