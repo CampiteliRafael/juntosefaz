@@ -99,15 +99,15 @@ export class ProviderProfileController {
     return this.profiles.setActive(session.userId, true);
   }
 
-  @Get(':providerId')
+  @Get(':profileId')
   @Header('Cache-Control', 'private, no-store')
   async findPublic(
-    @Param('providerId') providerId: string,
+    @Param('profileId') profileId: string,
     @Req() request: IncomingMessage,
   ) {
     const session = await this.requireSession(request);
     await this.requireRole(session.userId, 'CLIENT');
-    return this.profiles.findPublic(providerId);
+    return this.profiles.findPublic(profileId);
   }
 
   private async requireRole(userId: string, role: 'CLIENT' | 'PROVIDER') {
