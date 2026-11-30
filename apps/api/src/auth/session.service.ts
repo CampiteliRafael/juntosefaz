@@ -45,7 +45,7 @@ export class SessionService {
       if (!user || user.status !== 'ACTIVE') {
         throw new UnauthorizedException('Authentication required.');
       }
-      return transaction.session.create({
+      const created = await transaction.session.create({
         data: {
           userId,
           tokenHash: hashSecret(cookieValue),
@@ -56,6 +56,15 @@ export class SessionService {
         },
         select: { id: true },
       });
+      await transaction.sessionAuditEvent.create({
+        data: {
+          userId,
+          action: 'SESSION_CREATED',
+          affectedSessionCount: 1,
+          occurredAt: now,
+        },
+      });
+      return created;
     });
 
     return {
@@ -94,29 +103,48 @@ export class SessionService {
         select: { status: true },
       });
       if (!user || user.status !== 'ACTIVE') {
-        await transaction.session.updateMany({
+        const reason =
+          user?.status === 'ADMIN_BLOCKED'
+            ? 'ADMIN_BLOCK'
+            : 'ACCOUNT_DEACTIVATED';
+        const revoked = await transaction.session.updateMany({
           where: { userId: current.userId, revokedAt: null },
-          data: {
-            revokedAt: now,
-            revocationReason:
-              user?.status === 'ADMIN_BLOCKED'
-                ? 'ADMIN_BLOCK'
-                : 'ACCOUNT_DEACTIVATED',
-          },
+          data: { revokedAt: now, revocationReason: reason },
         });
+        if (revoked.count > 0) {
+          await transaction.sessionAuditEvent.create({
+            data: {
+              userId: current.userId,
+              action: 'SESSION_REVOKED',
+              revocationReason: reason,
+              affectedSessionCount: revoked.count,
+              occurredAt: now,
+            },
+          });
+        }
         return null;
       }
       if (
         current.idleExpiresAt <= now ||
         current.absoluteExpiresAt <= now
       ) {
-        await transaction.session.updateMany({
+        const expired = await transaction.session.updateMany({
           where: { id: current.id, revokedAt: null },
           data: {
             revokedAt: now,
             revocationReason: 'SESSION_EXPIRED',
           },
         });
+        if (expired.count === 1) {
+          await transaction.sessionAuditEvent.create({
+            data: {
+              userId: current.userId,
+              action: 'SESSION_EXPIRED',
+              revocationReason: 'SESSION_EXPIRED',
+              occurredAt: now,
+            },
+          });
+        }
         return null;
       }
 
@@ -136,6 +164,13 @@ export class SessionService {
         data: { lastSeenAt: now, idleExpiresAt },
       });
       if (update.count !== 1) return null;
+      await transaction.sessionAuditEvent.create({
+        data: {
+          userId: current.userId,
+          action: 'SESSION_RENEWED',
+          occurredAt: now,
+        },
+      });
 
       return transaction.session.findFirst({
         where: {
@@ -198,11 +233,28 @@ export class SessionService {
   }
 
   async logout(sessionId: string, now = new Date()): Promise<boolean> {
-    const result = await this.prisma.session.updateMany({
-      where: { id: sessionId, revokedAt: null },
-      data: { revokedAt: now, revocationReason: 'LOGOUT' },
+    return this.prisma.$transaction(async (transaction) => {
+      const current = await transaction.session.findFirst({
+        where: { id: sessionId, revokedAt: null },
+        select: { userId: true },
+      });
+      if (!current) return false;
+      const result = await transaction.session.updateMany({
+        where: { id: sessionId, revokedAt: null },
+        data: { revokedAt: now, revocationReason: 'LOGOUT' },
+      });
+      if (result.count === 1) {
+        await transaction.sessionAuditEvent.create({
+          data: {
+            userId: current.userId,
+            action: 'SESSION_LOGGED_OUT',
+            revocationReason: 'LOGOUT',
+            occurredAt: now,
+          },
+        });
+      }
+      return result.count === 1;
     });
-    return result.count === 1;
   }
 
   async revokeAll(
@@ -213,11 +265,24 @@ export class SessionService {
     >,
     now = new Date(),
   ): Promise<number> {
-    const result = await this.prisma.session.updateMany({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: now, revocationReason: reason },
+    return this.prisma.$transaction(async (transaction) => {
+      const result = await transaction.session.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: now, revocationReason: reason },
+      });
+      if (result.count > 0) {
+        await transaction.sessionAuditEvent.create({
+          data: {
+            userId,
+            action: 'SESSION_REVOKED',
+            revocationReason: reason,
+            affectedSessionCount: result.count,
+            occurredAt: now,
+          },
+        });
+      }
+      return result.count;
     });
-    return result.count;
   }
 
   async closeOtherSessions(
@@ -249,6 +314,17 @@ export class SessionService {
           revocationReason: 'OTHER_SESSIONS_CLOSED',
         },
       });
+      if (result.count > 0) {
+        await transaction.sessionAuditEvent.create({
+          data: {
+            userId,
+            action: 'OTHER_SESSIONS_CLOSED',
+            revocationReason: 'OTHER_SESSIONS_CLOSED',
+            affectedSessionCount: result.count,
+            occurredAt: now,
+          },
+        });
+      }
       return result.count;
     });
   }
