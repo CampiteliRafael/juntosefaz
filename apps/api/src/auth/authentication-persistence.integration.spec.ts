@@ -588,6 +588,129 @@ describe.skipIf(!testDatabaseUrl)(
       },
     );
 
+
+    it(
+      'allows SUPER_ADMIN to block providers but rejects non-admin actors and admin targets',
+      async () => {
+        if (!prisma || !accountStatusService) {
+          throw new Error('Integration setup did not run.');
+        }
+
+        const suffix = randomUUID();
+        const superAdminEmail = `super-admin-${suffix}@example.test`;
+        const providerEmail = `provider-${suffix}@example.test`;
+        const clientEmail = `client-${suffix}@example.test`;
+        const adminTargetEmail = `admin-target-${suffix}@example.test`;
+        const [superAdmin, provider, client, adminTarget] = await Promise.all([
+          prisma.user.create({
+            data: {
+              fullName: 'Super Admin',
+              email: superAdminEmail,
+              emailNormalized: superAdminEmail,
+              passwordHash: '$argon2id$synthetic-integration-hash',
+              role: 'SUPER_ADMIN',
+            },
+          }),
+          prisma.user.create({
+            data: {
+              fullName: 'Provider Target',
+              email: providerEmail,
+              emailNormalized: providerEmail,
+              passwordHash: '$argon2id$synthetic-integration-hash',
+              role: 'PROVIDER',
+            },
+          }),
+          prisma.user.create({
+            data: {
+              fullName: 'Client Actor',
+              email: clientEmail,
+              emailNormalized: clientEmail,
+              passwordHash: '$argon2id$synthetic-integration-hash',
+              role: 'CLIENT',
+            },
+          }),
+          prisma.user.create({
+            data: {
+              fullName: 'Admin Target',
+              email: adminTargetEmail,
+              emailNormalized: adminTargetEmail,
+              passwordHash: '$argon2id$synthetic-integration-hash',
+              role: 'ADMIN',
+            },
+          }),
+        ]);
+
+        try {
+          await expect(
+            accountStatusService.block(
+              superAdmin.id,
+              provider.id,
+              'Provider policy violation',
+            ),
+          ).resolves.toMatchObject({ status: 'ADMIN_BLOCKED' });
+
+          await expect(
+            accountStatusService.block(
+              client.id,
+              provider.id,
+              'Unauthorized actor',
+            ),
+          ).rejects.toMatchObject({ status: 403 });
+
+          await expect(
+            accountStatusService.block(
+              superAdmin.id,
+              adminTarget.id,
+              'Administrative account changes are out of scope',
+            ),
+          ).rejects.toMatchObject({ status: 403 });
+
+          const audit = await prisma.accountAdminAudit.findMany({
+            where: {
+              actorId: superAdmin.id,
+              targetUserId: provider.id,
+            },
+          });
+          expect(audit).toHaveLength(1);
+          expect(audit[0]).toMatchObject({
+            action: 'ADMIN_BLOCK',
+            reason: 'Provider policy violation',
+          });
+        } finally {
+          await prisma.accountAdminAudit.deleteMany({
+            where: {
+              OR: [
+                {
+                  actorId: {
+                    in: [superAdmin.id, provider.id, client.id, adminTarget.id],
+                  },
+                },
+                {
+                  targetUserId: {
+                    in: [superAdmin.id, provider.id, client.id, adminTarget.id],
+                  },
+                },
+              ],
+            },
+          });
+          await prisma.session.deleteMany({
+            where: {
+              userId: {
+                in: [superAdmin.id, provider.id, client.id, adminTarget.id],
+              },
+            },
+          });
+          await prisma.user.deleteMany({
+            where: {
+              id: {
+                in: [superAdmin.id, provider.id, client.id, adminTarget.id],
+              },
+            },
+          });
+        }
+      },
+    );
+
     it('persists a session with hashed cookie and CSRF tokens', async () => {
       if (!prisma || !userId) throw new Error('Integration setup did not run.');
 
