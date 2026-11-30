@@ -105,7 +105,7 @@ describe('AuthService', () => {
       ),
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
-    expect(deps.passwordHasher.hash).toHaveBeenCalledWith('some-password');
+    expect(deps.passwordHasher.hash).toHaveBeenCalledWith(\n      'some-password',\n      undefined,\n    );
     expect(deps.passwordHasher.verify).not.toHaveBeenCalled();
     expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
     expect(deps.sessions.create).not.toHaveBeenCalled();
@@ -129,6 +129,45 @@ describe('AuthService', () => {
 
     expect(deps.loginDelay.wait).toHaveBeenCalledWith(250, undefined);
     expect(deps.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it('does not create a session when the client disconnects during Argon2 verification', async () => {
+    const deps = createDependencies();
+    const controller = new AbortController();
+    deps.passwordHasher.verify.mockImplementationOnce(async () => {
+      controller.abort();
+      return true;
+    });
+
+    await expect(
+      deps.service.login(
+        { email: 'test@example.test', password: 'correct-password' },
+        '203.0.113.10',
+        controller.signal,
+      ),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    expect(deps.sessions.create).not.toHaveBeenCalled();
+    expect(deps.attempts.recordSuccessfulAttempt).not.toHaveBeenCalled();
+  });
+
+  it('revokes a newly-created session when the client disconnects during success persistence', async () => {
+    const deps = createDependencies();
+    const controller = new AbortController();
+    deps.attempts.recordSuccessfulAttempt.mockImplementationOnce(async () => {
+      controller.abort();
+    });
+
+    await expect(
+      deps.service.login(
+        { email: 'test@example.test', password: 'correct-password' },
+        '203.0.113.10',
+        controller.signal,
+      ),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    expect(deps.sessions.create).toHaveBeenCalledOnce();
+    expect(deps.sessions.logout).toHaveBeenCalledWith('session-id');
   });
 
   it('does not delay or reject correct credentials during automatic penalty', async () => {
