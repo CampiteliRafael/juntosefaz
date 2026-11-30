@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ServiceRequestService } from './service-request.service.js';
 
 const clientId = '123e4567-e89b-42d3-a456-426614174000';
+const providerId = '123e4567-e89b-42d3-a456-426614174001';
 const requestInput = {
   title: 'Instalação de rede',
   description: 'Preciso instalar pontos de rede em casa.',
@@ -75,7 +76,7 @@ describe('ServiceRequestService', () => {
     );
     const now = new Date('2026-11-30T12:00:00.000Z');
 
-    await service.create(clientId, requestInput, [], now);
+    const result = await service.create(clientId, requestInput, [], now);
 
     expect(result.status).toBe('OPEN');
     expect(result.publishedAt).toEqual(now);
