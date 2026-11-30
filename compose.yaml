@@ -52,8 +52,8 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     image: juntosefaz-api:local
-    command: ["pnpm", "--filter", "@juntosefaz/api", "prisma:migrate:deploy"]
-    restart: "no"
+    command: ['pnpm', '--filter', '@juntosefaz/api', 'prisma:migrate:deploy']
+    restart: 'no'
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-juntosefaz}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@postgres:5432/${POSTGRES_DB:-juntosefaz}?schema=public
     depends_on:
@@ -115,7 +115,7 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    command: ["pnpm", "--filter", "@juntosefaz/api", "worker:retention"]
+    command: ['pnpm', '--filter', '@juntosefaz/api', 'worker:retention']
     restart: unless-stopped
     init: true
     environment:
