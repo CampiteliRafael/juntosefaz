@@ -2125,7 +2125,9 @@ describe.skipIf(!testDatabaseUrl)(
       ).rejects.toMatchObject({ code: 'P2002' });
 
       const remainingStates = await prisma.authAttemptState.findMany({
-        where: { id: { in: [accountActive.id, accountPrevious.id, ipPrevious.id] } },
+        where: {
+          id: { in: [accountActive.id, accountPrevious.id, ipPrevious.id] },
+        },
       });
       expect(remainingStates).toHaveLength(3);
       expect(
@@ -2161,7 +2163,9 @@ describe.skipIf(!testDatabaseUrl)(
       ).resolves.toBeNull();
 
       const remainingEvents = await prisma.authAttemptEvent.findMany({
-        where: { stateId: { in: [accountActive.id, accountPrevious.id, ipPrevious.id] } },
+        where: {
+          stateId: { in: [accountActive.id, accountPrevious.id, ipPrevious.id] },
+        },
       });
       expect(remainingEvents).toHaveLength(3);
       expect(remainingEvents.map((event) => event.id).sort()).toEqual(
