@@ -83,7 +83,7 @@ export class AccountStatusService {
       }
 
       const cursorAlert = options.cursor
-        ? await transaction.securityAlert.findUnique({
+        ? await transaction.securityAlert.findFirst({
             where: {
               id: options.cursor,
               ...(options.priority ? { priority: options.priority } : {}),
