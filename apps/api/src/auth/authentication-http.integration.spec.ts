@@ -697,10 +697,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         nonAdminCookies,
         'juntosefaz_session',
       );
-      const nonAdminCsrfCookie = cookiePair(
-        nonAdminCookies,
-        'juntosefaz_csrf',
-      );
+      const nonAdminCsrfCookie = cookiePair(nonAdminCookies, 'juntosefaz_csrf');
       const nonAdminBlock = await apiFetch(
         `${baseUrl}/admin/accounts/${target.id}/block`,
         {
@@ -814,19 +811,33 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       await prisma.accountAdminAudit.deleteMany({
         where: {
           OR: [
-            { actorId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
-            { targetUserId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
+            {
+              actorId: {
+                in: [admin.id, target.id, otherAdmin.id, nonAdmin.id],
+              },
+            },
+            {
+              targetUserId: {
+                in: [admin.id, target.id, otherAdmin.id, nonAdmin.id],
+              },
+            },
           ],
         },
       });
       await prisma.sessionAuditEvent.deleteMany({
-        where: { userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
+        where: {
+          userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
+        },
       });
       await prisma.session.deleteMany({
-        where: { userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
+        where: {
+          userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
+        },
       });
       await prisma.user.deleteMany({
-        where: { id: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
+        where: {
+          id: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
+        },
       });
     }
   }, 30_000);
