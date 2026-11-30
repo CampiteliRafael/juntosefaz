@@ -870,9 +870,8 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
   it(
     'cancels a pending progressive login delay when the HTTP client disconnects',
     async () => {
-
       if (!app) throw new Error('HTTP integration app is unavailable.');
-  
+
       const delayService = app.get(ProgressiveLoginDelayService);
       const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
       expect(csrfResponse.status).toBe(200);
@@ -883,7 +882,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       );
       const requestEmail = `disconnect-${testId}@example.test`;
       let cancelledPendingRequest = false;
-  
+
       for (let attempt = 0; attempt < 8; attempt += 1) {
         const pendingBefore = delayService.pendingCount;
         let responseStatus: number | undefined;
@@ -904,55 +903,55 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
               Cookie: csrfCookie,
               'X-CSRF-Token': csrfPayload.csrfToken,
               'Content-Type': 'application/json',
+            },
           },
-        },
-        (response) => {
-          responseStatus = response.statusCode;
-          response.resume();
-          response.once('end', resolveResponse);
-        },
-      );
-      request.once('error', (error: Error) => {
-        if (intentionallyDestroyed) resolveResponse();
-        else rejectResponse(error);
-      });
-      request.end(
-        JSON.stringify({
-          email: requestEmail,
-          password: 'synthetic-invalid-password',
-        }),
-      );
+          (response) => {
+            responseStatus = response.statusCode;
+            response.resume();
+            response.once('end', resolveResponse);
+          },
+        );
+        request.once('error', (error: Error) => {
+          if (intentionallyDestroyed) resolveResponse();
+          else rejectResponse(error);
+        });
+        request.end(
+          JSON.stringify({
+            email: requestEmail,
+            password: 'synthetic-invalid-password',
+          }),
+        );
 
-      for (
-        let poll = 0;
-        poll < 150 &&
-        delayService.pendingCount === pendingBefore &&
-        responseStatus === undefined;
-        poll += 1
-      ) {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      }
-
-      if (delayService.pendingCount > pendingBefore) {
-        intentionallyDestroyed = true;
-        request.destroy();
         for (
           let poll = 0;
-          poll < 200 && delayService.pendingCount > pendingBefore;
+          poll < 150 &&
+          delayService.pendingCount === pendingBefore &&
+          responseStatus === undefined;
           poll += 1
         ) {
           await new Promise((resolve) => setTimeout(resolve, 10));
         }
-        expect(delayService.pendingCount).toBe(pendingBefore);
-        cancelledPendingRequest = true;
-        break;
+
+        if (delayService.pendingCount > pendingBefore) {
+          intentionallyDestroyed = true;
+          request.destroy();
+          for (
+            let poll = 0;
+            poll < 200 && delayService.pendingCount > pendingBefore;
+            poll += 1
+          ) {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+          }
+          expect(delayService.pendingCount).toBe(pendingBefore);
+          cancelledPendingRequest = true;
+          break;
+        }
+
+        await responseFinished;
+        expect(responseStatus).toBe(401);
       }
 
-      await responseFinished;
-      expect(responseStatus).toBe(401);
-    }
-
-    expect(cancelledPendingRequest).toBe(true);
+      expect(cancelledPendingRequest).toBe(true);
     },
     30_000,
   );
