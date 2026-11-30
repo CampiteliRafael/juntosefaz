@@ -14,7 +14,7 @@ loadEnv({ path: envPath });
 
 const developmentDatabaseUrl = process.env.DATABASE_URL;
 const testDatabaseUrl = process.env.DATABASE_URL_TEST;
-const prefix = \`feat005-\${randomUUID()}\`;
+const prefix = `feat005-${randomUUID()}`;
 
 describe.skipIf(!testDatabaseUrl)('payment persistence integration', () => {
   let prisma: PrismaService | undefined;
@@ -58,8 +58,8 @@ describe.skipIf(!testDatabaseUrl)('payment persistence integration', () => {
     const client = await prisma.user.create({
       data: {
         fullName: 'FEAT-005 Payment Client',
-        email: \`\${prefix}-client@example.test\`,
-        emailNormalized: \`\${prefix}-client@example.test\`,
+        email: `${prefix}-client@example.test`,
+        emailNormalized: `${prefix}-client@example.test`,
         passwordHash: '$argon2id$synthetic-integration-hash',
         role: 'CLIENT',
       },
@@ -68,8 +68,8 @@ describe.skipIf(!testDatabaseUrl)('payment persistence integration', () => {
     const provider = await prisma.user.create({
       data: {
         fullName: 'FEAT-005 Payment Provider',
-        email: \`\${prefix}-provider@example.test\`,
-        emailNormalized: \`\${prefix}-provider@example.test\`,
+        email: `${prefix}-provider@example.test`,
+        emailNormalized: `${prefix}-provider@example.test`,
         passwordHash: '$argon2id$synthetic-integration-hash',
         role: 'PROVIDER',
       },
@@ -184,7 +184,7 @@ describe.skipIf(!testDatabaseUrl)('payment persistence integration', () => {
         attemptNumber: 1,
         method: 'PIX',
         status: 'PENDING',
-        gatewayReference: \`\${prefix}-initial-1\`,
+        gatewayReference: `${prefix}-initial-1`,
       },
     });
     await expect(
@@ -194,7 +194,7 @@ describe.skipIf(!testDatabaseUrl)('payment persistence integration', () => {
           attemptNumber: 2,
           method: 'CARD',
           status: 'PENDING',
-          gatewayReference: \`\${prefix}-initial-2\`,
+          gatewayReference: `${prefix}-initial-2`,
         },
       }),
     ).rejects.toMatchObject({ code: 'P2002' });
@@ -209,7 +209,7 @@ describe.skipIf(!testDatabaseUrl)('payment persistence integration', () => {
         attemptNumber: 2,
         method: 'CARD',
         status: 'PENDING',
-        gatewayReference: \`\${prefix}-initial-retry\`,
+        gatewayReference: `${prefix}-initial-retry`,
       },
     });
     expect(retry.attemptNumber).toBe(2);
