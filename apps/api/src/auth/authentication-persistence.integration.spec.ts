@@ -416,7 +416,7 @@ describe.skipIf(!testDatabaseUrl)(
         const ipAddress = '198.51.100.204';
         const account = authIdentifiers.deriveForLookup(accountKey, 'ACCOUNT');
         const ip = authIdentifiers.deriveForLookup(ipAddress, 'IP');
-        const now = new Date(Date.now() + 5_000);
+        const now = new Date(Date.now() + 5 * 60_000);
         const lastFailureAt = new Date(now.getTime() - 1_000);
         const [accountState, ipState] = await Promise.all([
           prisma.authAttemptState.create({
