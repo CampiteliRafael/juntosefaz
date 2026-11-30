@@ -129,6 +129,26 @@ enum SecurityAlertPriority {
   HIGH
 }
 
+enum CancellationType {
+  CLIENT_WITHDRAWAL
+  PROVIDER_WITHDRAWAL
+  MUTUAL_AGREEMENT
+}
+
+enum CancellationStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ContractRefundStatus {
+  PENDING
+  PROCESSING
+  REFUNDED
+  FAILED
+}
+
 model User {
   id                      String                  @id @default(uuid()) @db.Uuid
   fullName                String                  @map("full_name") @db.Text
@@ -151,6 +171,9 @@ model User {
   accountAdminActions     AccountAdminAudit[]     @relation("AccountAdminActor")
   accountAdminHistory     AccountAdminAudit[]     @relation("AccountAdminTarget")
   sessionAuditEvents      SessionAuditEvent[]
+  requestedCancellations  ContractCancellation[] @relation("CancellationRequester")
+  receivedCancellations   ContractCancellation[] @relation("CancellationCounterparty")
+  requestedRefunds        ContractRefund[]       @relation("ContractRefundRequester")
 
   @@index([role, createdAt])
   @@index([status, role])
@@ -405,6 +428,8 @@ model Contract {
   client                User           @relation("ContractClient", fields: [clientId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   provider              User           @relation("ContractProvider", fields: [providerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   payments              Payment[]
+  cancellations         ContractCancellation[]
+  refunds               ContractRefund[]
 
   @@index([serviceRequestId, createdAt], map: "contracts_service_request_created_idx")
   @@index([clientId, status, createdAt], map: "contracts_client_status_created_idx")
@@ -465,4 +490,53 @@ model PaymentAttempt {
   @@unique([paymentId, attemptNumber], map: "payment_attempts_payment_number_key")
   @@index([paymentId, status], map: "payment_attempts_payment_status_idx")
   @@map("payment_attempts")
+}
+
+
+model ContractCancellation {
+  id                       String             @id @default(uuid()) @db.Uuid
+  contractId               String             @map("contract_id") @db.Uuid
+  requestedById            String             @map("requested_by_id") @db.Uuid
+  counterpartyId           String             @map("counterparty_id") @db.Uuid
+  type                     CancellationType
+  status                   CancellationStatus @default(PENDING)
+  reason                   String             @db.VarChar(1000)
+  agreedRefundAmountCents  Int?               @map("agreed_refund_amount_cents")
+  requestedAt              DateTime           @default(now()) @map("requested_at") @db.Timestamptz(3)
+  respondedAt              DateTime?          @map("responded_at") @db.Timestamptz(3)
+  createdAt                DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  contract                 Contract           @relation(fields: [contractId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  requester                User               @relation("CancellationRequester", fields: [requestedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  counterparty             User               @relation("CancellationCounterparty", fields: [counterpartyId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  refund                   ContractRefund?
+
+  @@index([contractId, requestedAt])
+  @@index([counterpartyId, status, requestedAt])
+  @@map("contract_cancellations")
+}
+
+model ContractRefund {
+  id                String               @id @default(uuid()) @db.Uuid
+  contractId        String               @map("contract_id") @db.Uuid
+  cancellationId    String?              @unique @map("cancellation_id") @db.Uuid
+  requestedById     String               @map("requested_by_id") @db.Uuid
+  amountCents       Int                  @map("amount_cents")
+  reason            String               @db.VarChar(1000)
+  status            ContractRefundStatus @default(PENDING)
+  gatewayReference  String               @unique @map("gateway_reference") @db.VarChar(160)
+  gatewayRefundId   String?              @map("gateway_refund_id") @db.VarChar(160)
+  gatewayStatus     String?              @map("gateway_status") @db.VarChar(32)
+  environment       String               @default("staging") @db.VarChar(16)
+  simulated         Boolean              @default(true)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  completedAt       DateTime?            @map("completed_at") @db.Timestamptz(3)
+  contract          Contract             @relation(fields: [contractId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  cancellation      ContractCancellation? @relation(fields: [cancellationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  requester         User                 @relation("ContractRefundRequester", fields: [requestedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([contractId, createdAt])
+  @@index([status, createdAt])
+  @@map("contract_refunds")
 }
