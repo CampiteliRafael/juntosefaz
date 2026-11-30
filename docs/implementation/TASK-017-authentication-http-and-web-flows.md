@@ -52,44 +52,44 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - [x] Consulta paginada de alertas restrita a ADMIN/SUPER_ADMIN, sem expor digest ou identificadores brutos.
 - [x] Proxy BFF same-origin com allowlist explícita de rotas/métodos, limite 1 MiB, timeout 15s, forwarding seletivo de cabeçalhos, cadeia X-Forwarded-For condicional e Set-Cookie implementado.
 - [x] API exige credencial interna em todas as requisições do bootstrap.
-- [ ] Testes unitários executados e aprovados.
-- [ ] Testes PostgreSQL de integração executados e aprovados.
-- [ ] E2E HTTP executado e aprovado.
-- [ ] Build web/API, lint, typecheck e format:check executados e aprovados.
-- [ ] Validação de segurança e revisão do diff concluídas.
+- [x] Testes unitários executados e aprovados na CI `46332834489`.
+- [x] Testes PostgreSQL/Redis de integração executados e aprovados.
+- [x] Jornadas E2E HTTP da API executadas com PostgreSQL real.
+- [x] Build web/API, lint, typecheck e format:check executados e aprovados.
+- [ ] E2E real em navegador e revisão final do diff concluídos.
 
 ## Testes criados
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Login de conta não verificada | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
-| Endpoints administrativos exigem sessão, CSRF e justificativa | Unitário | Implementado; execução pendente | `account-admin.controller.spec.ts` |
-| Consulta de alertas exige papel administrativo, pagina por prioridade e não retorna digest | Unitário/HTTP/PostgreSQL | Implementado; execução pendente | `security-alert.controller.spec.ts`; `authentication-http.integration.spec.ts` |
-| ADMIN/SUPER_ADMIN bloqueiam/desbloqueiam CLIENT/PROVIDER com auditoria e revogação; papéis não autorizados e alvos administrativos são rejeitados | Integração/PostgreSQL/HTTP | Implementado; execução pendente | `authentication-persistence.integration.spec.ts`; `authentication-http.integration.spec.ts` |
-| Login de conta bloqueada/desativada é negado mesmo com senha correta | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
-| Transições de estado revogam sessões e não restauram sessões no desbloqueio | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
-| Conta inexistente usa Argon2 e resposta genérica | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
-| Credencial inválida aplica atraso; credencial correta não | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
-| Cadastro CLIENT/PROVIDER e bloqueio de papéis administrativos | Unitário | Implementado; execução pendente | `auth.controller.spec.ts` |
-| Origin exato e CSRF ausente/divergente/duplicado | Unitário | Implementado; execução pendente | `auth-security.middleware.spec.ts` |
-| Credencial interna obrigatória e comparação segura | Unitário | Implementado; execução pendente | `internal-api-auth.middleware.spec.ts` |
-| BFF encaminha apenas cabeçalhos permitidos, cookies, Origin, CSRF e cadeia de IP | Unitário | Implementado; execução pendente | `api-proxy.spec.ts` |
-| API rejeita chamadas sem credencial interna | Integração HTTP | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
-| Cliente web executa handshake CSRF e envia cookies/headers | Unitário | Implementado; execução pendente | `auth-client.spec.ts` |
-| Cadastro, login, sessão atual, logout e cookies via HTTP | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
-| CSRF vinculado à sessão impede token forjado | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
-| Encerrar outras sessões mantém a sessão atual | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
-| Persistência de sucessos/falhas e login durante penalidade | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
+| Login de conta não verificada | Unitário/HTTP/PostgreSQL | APROVADO | `auth.service.spec.ts` |
+| Endpoints administrativos exigem sessão, CSRF e justificativa | Unitário/HTTP/PostgreSQL | APROVADO | `account-admin.controller.spec.ts` |
+| Consulta de alertas exige papel administrativo, pagina por prioridade e não retorna digest | Unitário/HTTP/PostgreSQL | APROVADO | `security-alert.controller.spec.ts`; `authentication-http.integration.spec.ts` |
+| ADMIN/SUPER_ADMIN bloqueiam/desbloqueiam CLIENT/PROVIDER com auditoria e revogação; papéis não autorizados e alvos administrativos são rejeitados | Integração/PostgreSQL/HTTP | APROVADO | `authentication-persistence.integration.spec.ts`; `authentication-http.integration.spec.ts` |
+| Login de conta bloqueada/desativada é negado mesmo com senha correta | Unitário | APROVADO | `auth.service.spec.ts` |
+| Transições de estado revogam sessões e não restauram sessões no desbloqueio | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
+| Conta inexistente usa Argon2 e resposta genérica | Unitário | APROVADO | `auth.service.spec.ts` |
+| Credencial inválida aplica atraso; credencial correta não | Unitário/Integração | APROVADO | `auth.service.spec.ts` |
+| Cadastro CLIENT/PROVIDER e bloqueio de papéis administrativos | Unitário/HTTP | APROVADO | `auth.controller.spec.ts` |
+| Origin exato e CSRF ausente/divergente/duplicado | Unitário/HTTP | APROVADO | `auth-security.middleware.spec.ts` |
+| Credencial interna obrigatória e comparação segura | Unitário/HTTP | APROVADO | `internal-api-auth.middleware.spec.ts` |
+| BFF encaminha apenas cabeçalhos permitidos, cookies, Origin, CSRF e cadeia de IP | Unitário | APROVADO | `api-proxy.spec.ts` |
+| API rejeita chamadas sem credencial interna | Integração HTTP | APROVADO | `authentication-http.integration.spec.ts` |
+| Cliente web executa handshake CSRF e envia cookies/headers | Unitário | APROVADO | `auth-client.spec.ts` |
+| Cadastro, login, sessão atual, logout e cookies via HTTP | E2E HTTP/PostgreSQL | APROVADO | `authentication-http.integration.spec.ts` |
+| CSRF vinculado à sessão impede token forjado | E2E HTTP/PostgreSQL | APROVADO | `authentication-http.integration.spec.ts` |
+| Encerrar outras sessões mantém a sessão atual | E2E HTTP/PostgreSQL | APROVADO | `authentication-http.integration.spec.ts` |
+| Persistência de sucessos/falhas e login durante penalidade | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
 
 ## Limitações e pendências
 
-- Nenhum teste foi executado nesta sessão por ausência do runtime do workspace; resultados permanecem pendentes.
+- A CI `46332834489` no SHA `d0b9b87ca8e19d249cc37fb328c4c8d533f56ae8` passou: 175 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck e build. Inclui integração Redis do worker de retenção.
 - O BFF e a autenticação interna da API estão implementados conforme ADR-0011. A rede privada/segmentação de acesso à API precisa ser validada no ambiente de implantação.
 - O estado de conta, autorização ADMIN/SUPER_ADMIN, bloqueio/desbloqueio de CLIENT/PROVIDER e auditoria transacional estão implementados; a validação automatizada ainda aguarda execução.
-- A rotina de retenção/limpeza da auditoria, rotação/anti-reuso de sessão, invalidação após mudança de senha/e-mail e testes de carga continuam pendentes.
+- A rotina de retenção/limpeza da auditoria está implementada e testada via BullMQ/Redis. Rotação/anti-reuso de sessão, E2E real de navegador e testes de carga permanecem pendentes. Alteração de senha/e-mail e recuperação/verificação reais estão desativadas nesta entrega.
 - A interface atual cobre a jornada inicial de autenticação; autorização/guards de operações de domínio devem ser integrados conforme os módulos protegidos forem implementados.
 - Não existem endpoints reais de verificação de e-mail ou recuperação de senha.
 
 ## Evidências
 
-Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection`. A PR da FEAT-003 será aberta somente após a Feature completa, validação local/CI e revisão integral.
+Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection`. A CI `46332834489` passou no SHA `d0b9b87ca8e19d249cc37fb328c4c8d533f56ae8`. A PR draft #24 foi fechada por ter sido aberta antes da conclusão; uma única PR será criada após completar os itens pendentes e revisar integralmente o diff.
