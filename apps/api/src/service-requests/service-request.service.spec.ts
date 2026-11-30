@@ -101,7 +101,7 @@ describe('ServiceRequestService', () => {
     );
     const fileBuffer = Buffer.from('%PDF-1.4');
 
-    const result = await service.create(clientId, requestInput, [
+    await service.create(clientId, requestInput, [
       {
         originalname: '../reference.pdf',
         mimetype: 'application/pdf',
