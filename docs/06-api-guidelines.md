@@ -1,6 +1,6 @@
 # Padrões e Documentação da API
 
-> Status: convenções da API e contratos das rotas efetivamente implementadas. O endpoint técnico de persistência está registrado na seção 2.1; rotas de domínio permanecem planejadas até sua implementação.
+> Status: convenções da API e contratos das rotas efetivamente implementadas, incluindo autenticação, solicitações, propostas, contratações e perfis de prestadores. Itens ainda não implementados permanecem identificados como planejados.
 
 ## 1. Objetivo
 
