@@ -119,7 +119,7 @@ describe('ServiceRequestService', () => {
                 originalName: 'reference.pdf',
                 mimeType: 'application/pdf',
                 sizeBytes: fileBuffer.byteLength,
-                content: fileBuffer,
+                content: new Uint8Array(fileBuffer),
               }),
             ],
           },
