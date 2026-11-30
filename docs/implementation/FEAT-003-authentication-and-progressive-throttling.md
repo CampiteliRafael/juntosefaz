@@ -14,7 +14,7 @@ A Feature partiu da TASK-009 (Argon2id), integrada à `main`. Na branch FEAT-003
 
 ## Implementação em andamento
 
-A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate global usa locks consultivos de sessão PostgreSQL para quatro slots de execução e oito slots de espera, com espera máxima de dois segundos e comportamento fail-closed. A PR #18 validou concorrência entre quatro instâncias/pools independentes, ocupação dos oito slots, rejeição da 13ª requisição e timeout; CI #185 passou com 40 testes em 11 arquivos. A PR #19 ampliou a regressão para falhas de conexão/consulta e liberação de locks; CI #189 passou. A CI da main #190, no SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`, também passou. O responsável confirmou `pnpm check` local aprovado após atualizar o projeto. Teste de carga e calibração no runtime oficial permanecem pendentes antes de produção. Desde o marco da TASK-012, esta branch passou a incluir as jornadas HTTP de cadastro/login/sessão/logout, proteção progressiva, BFF e bloqueio administrativo; os testes desta branch ainda não foram executados.
+A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate global usa locks consultivos de sessão PostgreSQL para quatro slots de execução e oito slots de espera, com espera máxima de dois segundos e comportamento fail-closed. A PR #18 validou concorrência entre quatro instâncias/pools independentes, ocupação dos oito slots, rejeição da 13ª requisição e timeout; CI #185 passou com 40 testes em 11 arquivos. A PR #19 ampliou a regressão para falhas de conexão/consulta e liberação de locks; CI #189 passou. A CI da main #190, no SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`, também passou. O responsável confirmou `pnpm check` local aprovado após atualizar o projeto. Teste de carga e calibração no runtime oficial permanecem pendentes antes de produção. Desde o marco da TASK-012, a branch passou a incluir jornadas HTTP de cadastro/login/sessão/logout, proteção progressiva, BFF e bloqueio administrativo; a CI `46332834489` aprovou 175 testes em 29 arquivos, incluindo PostgreSQL e Redis.
 
 ## Decisões aprovadas relevantes
 
@@ -135,7 +135,7 @@ A TASK-011 implementa somente o primitivo interno de ciclo de vida do token, sem
 
 A validação unitária e a CI existentes passaram, e o responsável também confirmou aprovação de `pnpm check` no clone local após integrar as PRs #14–#17. Antes de considerar a TASK-012 concluída, foi criada uma suíte de integração PostgreSQL para validar os quatro slots globais, os oito slots de espera e o timeout de admissão de dois segundos usando pools independentes. A aprovação desta suíte ficará vinculada à CI do SHA da PR correspondente. O teste de carga oficial permanece uma condição pré-produção.
 
-A TASK-015 adicionou o resolvedor de IP atrás de proxies confiáveis e o integrou como middleware HTTP global. A API lê `TRUSTED_PROXY_CIDRS`, valida CIDRs no startup e, por padrão, não confia em proxies. O middleware popula `request.clientIp`, aplica a cadeia da direita para a esquerda, limita 10 saltos/4 KiB e rejeita cabeçalhos inválidos. O `AuthController` encaminha o IP resolvido ao `AuthService`; o BFF preserva X-Forwarded-For somente para cadeia de ingresso confiável. A TASK-014 adicionou espera assíncrona com 32 respostas pendentes, sem fila, cancelamento por AbortSignal e timeout de 3 segundos; o `AuthService` aplica atraso apenas após senha inválida confirmada durante penalidade. A TASK-013 fornece HMAC versionado para conta/IP; a TASK-016 consome candidatos ativo/anterior sob advisory locks, migra/reconcilia estados e grava eventos de falha/sucesso. Os testes unitários e PostgreSQL foram criados, mas ainda não executados. Migração concorrente entre pools, rotação operacional, retenção/limpeza e teste de carga permanecem pendentes.
+A TASK-015 adicionou o resolvedor de IP atrás de proxies confiáveis e o integrou como middleware HTTP global. A API lê `TRUSTED_PROXY_CIDRS`, valida CIDRs no startup e, por padrão, não confia em proxies. O middleware popula `request.clientIp`, aplica a cadeia da direita para a esquerda, limita 10 saltos/4 KiB e rejeita cabeçalhos inválidos. O BFF só encaminha X-Forwarded-For quando `BFF_TRUSTED_INGRESS=true`. A TASK-014 adicionou espera assíncrona com 32 respostas pendentes, sem fila, cancelamento por AbortSignal e timeout de 3 segundos. A TASK-013 fornece HMAC versionado e a TASK-016 consome candidatos ativo/anterior sob advisory locks. Os testes unitários, HTTP, PostgreSQL e Redis passaram na CI `46332834489`; migração HMAC concorrente entre pools, rotação operacional e teste de carga permanecem pendentes.
 
 
 ## Encerramento da TASK-012 — 2026-11-29
@@ -152,15 +152,15 @@ As propostas abaixo foram aprovadas pelo responsável e incorporadas aos ADRs 00
 - Retenção de estado de penalidade (48h sem falha e sem penalidade ativa), eventos de autenticação (90 dias), alertas (180 dias), sessões expiradas/revogadas (30 dias), tokens usados/expirados (7 dias) e auditoria (180 dias).
 - Limites independentes para solicitação/reenvio de verificação de e-mail (3/h por conta e 10/h por IP) e recuperação de senha (3/h por conta e 10/h por IP).
 
-**Contexto histórico:** no momento em que as decisões foram registradas, esta atualização era documental. Nas etapas seguintes da mesma branch foram implementados os endpoints de autenticação, persistência de tentativas/alertas, atraso integrado ao login, resolução de IP, HMAC versionado e endpoints administrativos. A execução dos testes, migração concorrente/rotação operacional e rotinas de retenção continuam pendentes.
+**Estado atual:** os endpoints de autenticação, persistência de tentativas/alertas, atraso integrado ao login, resolução de IP, HMAC versionado, endpoints administrativos e worker de retenção foram implementados e validados pela CI. Permanecem pendentes migração HMAC concorrente entre pools, rotação operacional, carga e E2E real de navegador.
 
 ## Pendências técnicas remanescentes
 
 - Definir/validar timeouts e limites de latência do PostgreSQL nos fluxos obrigatórios.
-- Validar Prisma Client e migrations em PostgreSQL real; os modelos, índices, migrations e coordenação transacional já foram adicionados.
+- Prisma Client e migrations foram validados em PostgreSQL real na CI.
 - Não implementar mecanismo local de disponibilização de links/tokens nem envio de e-mails. Verificação e recuperação são apenas simulações desativadas conforme decisão do responsável; qualquer ativação real depende de aprovação futura.
-- Configurar `AUTH_ALLOWED_ORIGINS` por ambiente e validar a topologia de rede privada do BFF; nomes de cookie/cabeçalho e endpoint CSRF já foram definidos e implementados.
-- Concluir auditoria de sessões e observabilidade, além da limpeza/retensão automática dos alertas e auditorias, sem registrar identificadores brutos ou segredos.
+- `AUTH_ALLOWED_ORIGINS`, credencial interna, BFF same-origin, allowlist de rotas e forwarding condicional de IP foram implementados; a topologia real de proxy/ingress ainda precisa de smoke/E2E.
+- Auditoria de sessões/admin e limpeza automática via BullMQ/Redis foram implementadas e testadas; monitoramento em staging/produção permanece pendente.
 - Executar testes de carga e calibração do Argon2id/admissão em runtime representativo antes de produção.
 
 Nenhuma pendência acima autoriza presumir comportamento não aprovado; decisões que alterem regras de negócio ou arquitetura devem ser submetidas ao responsável.
@@ -170,12 +170,12 @@ Nenhuma pendência acima autoriza presumir comportamento não aprovado; decisõe
 
 A modelagem física foi aprovada e materializada na branch. O Prisma agora descreve Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert; a migration `20261129220000_authentication_session_abuse_persistence` cria as tabelas, enums, índices, constraints e relações. A migration `20261129240000_security_alert_query_index` adiciona índice composto para paginação por prioridade/instante/ID. O modelo não persiste cookie/token CSRF original, e-mail ou IP bruto. Estados HMAC têm unicidade por tipo/versão/digest; eventos individuais sobrevivem à limpeza do estado por referência UUID opaca sem FK; alertas mantêm snapshot HMAC e retenção independente de 180 dias. Foi criada a suíte `apps/api/src/auth/authentication-persistence.integration.spec.ts` para validar constraints, unicidade, preservação de eventos e idempotência de alertas.
 
-A TASK-016 permanece IN_PROGRESS: Prisma validate/generate, aplicação das migrations em PostgreSQL real, testes de integração e verificações de qualidade ainda não foram executados nesta sessão. Os serviços de login, sessão, contadores, penalidades, alertas e migração HMAC sob demanda já estão integrados; faltam validação automatizada, concorrência entre pools e operação de rotação/limpeza.
+A TASK-016 permanece IN_PROGRESS: Prisma, migrations, testes PostgreSQL/Redis, format, lint, typecheck e build passaram na CI `46332834489`. Os serviços de login, sessão, contadores, penalidades, alertas, auditoria e retenção estão integrados. Faltam testes de concorrência/rollback da migração HMAC entre pools, rotação operacional e validação em staging/produção.
 
 
 ## Progresso — coordenação de identidades — 2026-11-29
 
-Criado e registrado no módulo NestJS o `AuthAttemptTransactionService`, com locks consultivos transacionais por identidade HMAC e aquisição em ordem numérica determinística. Testes unitários cobrem ordenação, deduplicação, isolamento por tipo/versão e falha fechada. O coordenador está integrado aos serviços de autenticação e migração HMAC sob demanda; testes reais de concorrência PostgreSQL entre pools ainda permanecem pendentes. A suíte não foi executada nesta sessão.
+Criado e registrado no módulo NestJS o `AuthAttemptTransactionService`, com locks consultivos transacionais por identidade HMAC e aquisição em ordem numérica determinística. Testes unitários cobrem ordenação, deduplicação, isolamento por tipo/versão e falha fechada. O coordenador está integrado aos serviços de autenticação e migração HMAC sob demanda. A CI aprovou concorrência PostgreSQL entre pools independentes para contadores conta/IP; concorrência específica da migração HMAC continua pendente.
 
 
 ## Progresso — persistência de tentativas e proteção progressiva — 2026-11-29
@@ -184,13 +184,13 @@ Foi criado `AuthAttemptStateService`, registrado no módulo NestJS. O serviço g
 
 A consulta também migra/reconcilia estado da versão HMAC anterior para a ativa sob locks que incluem ambas as versões, preservando eventos, progressão, prazo de penalidade, cadência e snapshots de alertas. Foram adicionados testes de integração PostgreSQL para limiar inicial, atraso pós-penalidade e concorrência de cinco falhas simultâneas no mesmo par conta/IP.
 
-**Não está concluído:** testes ainda não foram executados; o serviço está integrado ao login/Argon2id/atraso HTTP e registra eventos SUCCESS/INVALID_CREDENTIALS. Limpeza agendada/rotação operacional, concorrência entre pools independentes, coexistência de versões e rollback ainda precisam de testes reais.
+**Validação:** os testes de limiares, reset de 24h, não extensão de penalidade, atraso e concorrência conta/IP passaram na CI. O serviço está integrado ao login/Argon2id/atraso HTTP e registra eventos SUCCESS/INVALID_CREDENTIALS. A limpeza agendada BullMQ/Redis também passou; concorrência/rollback específicos da migração HMAC entre pools e rotação operacional continuam pendentes.
 
 ## Progresso — serviço de sessões — 2026-11-29
 
 Foi criado `SessionService` para persistir sessões com hashes SHA-256 do cookie e token CSRF, validar/renovar inatividade até o limite absoluto de 24 horas, validar token CSRF em tempo constante, executar logout, revogação em lote e encerramento de outras sessões preservando a atual. Foram adicionados testes de integração PostgreSQL para ciclo de vida, CSRF, logout, encerramento de outras sessões e expiração absoluta.
 
-**Pendente:** execução dos testes, auditoria de sessões, rotação/anti-reuso e limpeza agendada. O serviço está conectado aos endpoints HTTP, cookies, middleware de autenticação/CSRF e jornadas de login/logout.
+**Validação:** os testes de ciclo de vida, CSRF, logout, encerramento de outras sessões, expiração absoluta, auditoria e retenção passaram na CI. Rotação/anti-reuso de sessão e invalidação após futuras mudanças de senha/e-mail continuam pendentes; os fluxos de alteração/reset estão desativados nesta entrega.
 
 ## Progresso — integração de autenticação HTTP e frontend — 2026-11-29
 
@@ -211,14 +211,12 @@ Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, se
 
 **Validação atual:** os testes unitários, HTTP/PostgreSQL, Redis, format, lint, typecheck e build passaram na CI `46332834489` (175 testes/29 arquivos). As páginas de login/cadastro, provider de autenticação, logout e encerramento de outras sessões estão implementados. Permanecem pendentes E2E real de navegador, rotação/anti-reuso de sessão, invalidação em futuras mudanças de senha/e-mail, carga Argon2id e rotação HMAC entre pools. Não abrir PR até concluir as validações e decisões pendentes da FEAT-003.
 
-## Checkpoint de continuidade — PR #24 — 2026-11-29
-
-A implementação integrada foi publicada em uma PR **draft** para checkpoint e continuidade do trabalho: https://github.com/CampiteliRafael/juntosefaz/pull/24. A PR não está pronta para merge e não autoriza deploy.
+## Checkpoint de continuidade — 2026-11-30
 
 - Branch: `feat/FEAT-003-authentication-session-abuse-protection`.
-- SHA do checkpoint: `d92bfc5439864a66c8059d8e5f5950b72ce9f830`.
-- A CI do checkpoint (run `46332719373`) aplicou migrations, gerou Prisma Client e passou por format, lint e typecheck; a etapa de testes estava em execução no momento deste registro.
-- Os testes não devem ser alterados apenas para passar. Qualquer falha deve ser investigada contra os requisitos e corrigida na implementação ou, se houver defeito demonstrável no próprio teste, corrigida preservando a verificação do comportamento de negócio.
-- Permanecem pendentes E2E real no navegador, testes de concorrência/rollback da rotação HMAC, calibração de carga Argon2id, monitoramento em staging/produção e revisão final do diff.
-
-Este checkpoint registra a evidência de CI e substitui as anotações históricas de testes não executados. A Feature permanece IN_PROGRESS; não há PR aberta e nenhuma alteração foi integrada à main.
+- HEAD documental atual: `64917f8644b2078c8e637cf4ed63196dcf0a2f79`.
+- CI `46332834489` passou no SHA `d0b9b87ca8e19d249cc37fb328c4c8d533f56ae8`: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 175 testes em 29 arquivos e build.
+- A PR draft #24 foi fechada intencionalmente por ter sido criada antes da conclusão da Feature. Não houve merge; não existe PR aberta.
+- A próxima PR será única para FEAT-003 e só será aberta após concluir os itens pendentes e revisar o diff completo.
+- Os testes não devem ser alterados apenas para passar. Falhas devem ser investigadas contra requisitos e corrigidas na implementação ou, se houver defeito demonstrável no próprio teste, corrigidas preservando a verificação do comportamento de negócio.
+- Permanecem pendentes E2E real no navegador, teste de carga Argon2id, concorrência/rollback da rotação HMAC entre pools, validação de proxy/ingress real e monitoramento em staging/produção.
