@@ -7,6 +7,7 @@ import {
 import type {
   AccountAdminAuditAction,
   AccountStatus,
+  SecurityAlertPriority,
 } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -42,6 +43,90 @@ export class AccountStatusService {
       reason,
       now,
     );
+  }
+
+  async listSecurityAlerts(
+    actorId: string,
+    options: {
+      limit: number;
+      cursor?: string;
+      priority?: SecurityAlertPriority;
+    },
+  ) {
+    if (
+      !actorId ||
+      !Number.isInteger(options.limit) ||
+      options.limit < 1 ||
+      options.limit > 100 ||
+      (options.cursor !== undefined && options.cursor.length === 0) ||
+      (options.priority !== undefined &&
+        options.priority !== 'STANDARD' &&
+        options.priority !== 'HIGH')
+    ) {
+      throw new TypeError('Valid security alert query options are required.');
+    }
+
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "users" WHERE "id" = ${actorId}::uuid FOR UPDATE
+      `;
+      const actor = await transaction.user.findUnique({
+        where: { id: actorId },
+        select: { role: true, status: true },
+      });
+      if (
+        !actor ||
+        actor.status !== 'ACTIVE' ||
+        (actor.role !== 'ADMIN' && actor.role !== 'SUPER_ADMIN')
+      ) {
+        throw new ForbiddenException('Administrative access required.');
+      }
+
+      const cursorAlert = options.cursor
+        ? await transaction.securityAlert.findUnique({
+            where: { id: options.cursor },
+            select: { id: true, triggeredAt: true },
+          })
+        : null;
+      if (options.cursor && !cursorAlert) {
+        throw new NotFoundException('Security alert cursor not found.');
+      }
+
+      const alerts = await transaction.securityAlert.findMany({
+        where: {
+          ...(options.priority ? { priority: options.priority } : {}),
+          ...(cursorAlert
+            ? {
+                OR: [
+                  { triggeredAt: { lt: cursorAlert.triggeredAt } },
+                  {
+                    triggeredAt: cursorAlert.triggeredAt,
+                    id: { lt: cursorAlert.id },
+                  },
+                ],
+              }
+            : {}),
+        },
+        orderBy: [{ triggeredAt: 'desc' }, { id: 'desc' }],
+        take: options.limit + 1,
+        select: {
+          id: true,
+          identifierType: true,
+          alertType: true,
+          priority: true,
+          failedAttemptCount: true,
+          windowStartedAt: true,
+          windowEndedAt: true,
+          triggeredAt: true,
+        },
+      });
+      const hasMore = alerts.length > options.limit;
+      const page = hasMore ? alerts.slice(0, options.limit) : alerts;
+      return {
+        alerts: page,
+        nextCursor: hasMore ? (page.at(-1)?.id ?? null) : null,
+      };
+    });
   }
 
   private async applyAdministrativeAction(
