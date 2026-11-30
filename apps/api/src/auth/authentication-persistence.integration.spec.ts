@@ -1068,9 +1068,11 @@ describe.skipIf(!testDatabaseUrl)(
               userId,
               tokenHash: expiredSessionHash,
               csrfTokenHash: randomBytes(32).toString('hex'),
-              lastSeenAt: old30Days,
+              lastSeenAt: new Date(old30Days.getTime() - 60 * 60_000),
               idleExpiresAt: old30Days,
-              absoluteExpiresAt: old30Days,
+              absoluteExpiresAt: new Date(
+                old30Days.getTime() + 24 * 60 * 60_000,
+              ),
             },
           }),
           prisma.session.create({
