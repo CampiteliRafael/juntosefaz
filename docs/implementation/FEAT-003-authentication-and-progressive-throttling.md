@@ -50,7 +50,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - [x] Controles de admissão/concorrência protegem o custo Argon2id sem contradizer a alternativa B (TASK-012 validada na main; teste de carga pendente).
 - [x] Atraso progressivo é aplicado somente a credenciais inválidas confirmadas durante penalidade automática, sem atrasar credenciais válidas; testes unitários/integração aprovados.
 - [x] O atraso é assíncrono, limitado e não permite acúmulo ilimitado de requisições/respostas pendentes (32 por instância, sem fila, timeout 3s e 503).
-- [ ] O estado de cadência não prolonga nem avança a penalidade do ADR-0013 e não permite enumeração de contas (implementação testada; falta teste dedicado do reset de cadência após 15 min).
+- [x] O estado de cadência reinicia após 15 min sem falhas durante penalidade sem alterar nível ou prazo do ADR-0013; teste PostgreSQL dedicado aprovado.
 - [x] Respostas genéricas não permitem enumeração de contas ou identificação da chave penalizada; testes unitários e HTTP aprovados.
 - [x] Alertas são persistidos e consultáveis separadamente das penalidades por endpoint paginado ADMIN/SUPER_ADMIN, sem digest HMAC; integração Redis/PostgreSQL/HTTP aprovada.
 - [x] Nenhum endpoint de verificação/recuperação ativo; a interface identifica as operações como simulações desativadas.
@@ -83,7 +83,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 | Senha inválida durante penalidade recebe atraso progressivo; senha válida não recebe atraso | ADR-0016 | Integração HTTP/PostgreSQL | APROVADO | `auth.service.spec.ts`; `authentication-persistence.integration.spec.ts` |
 | Capacidade de 32 respostas, sem fila, com cancelamento | ADR-0016 | Unitário | APROVADO; carga pendente | `progressive-login-delay.service.spec.ts`; CI `46332834489` |
 | Atraso não bloqueia event loop nem acumula respostas pendentes sem limite | ADR-0016 | Unitário/Integração | APROVADO; benchmark de carga pendente | `progressive-login-delay.service.spec.ts` |
-| Cadência do atraso não altera níveis ou prazo da penalidade | ADR-0013/0016 | Unitário/Integração | PARCIAL; falta teste de reset após 15 min | `auth-attempt-state.service.ts` |
+| Cadência do atraso não altera níveis ou prazo da penalidade; reset após 15 min | ADR-0013/0016 | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
 | Conta e IP penalizados simultaneamente; maior penalidade/atraso prevalece | ADR-0013/0016 | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
 | Todos os limiares/durações e reset após 24h | ADR-0013 | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
 | Concorrência não ultrapassa limiares | ADR-0013 | Integração PostgreSQL entre pools | APROVADO para contadores; migração HMAC entre pools pendente | `authentication-persistence.integration.spec.ts` |
