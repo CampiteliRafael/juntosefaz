@@ -41,6 +41,13 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - `stateId` é uma referência UUID opaca sem FK: o estado pode ser limpo após 48 horas sem falha e sem penalidade ativa, enquanto os eventos permanecem por 90 dias.
 - Eventos não armazenam senha, token, e-mail ou IP bruto.
 
+### SessionAuditEvent
+
+- Registra criação, renovação, logout, expiração, revogação e encerramento de outras sessões.
+- Armazena usuário, ação, instante, motivo de revogação e quantidade agregada de sessões afetadas.
+- Não armazena cookie, token, identificador bruto ou UUID interno de sessão.
+- Retenção aprovada de 180 dias; limpeza agendada ainda pendente.
+
 ### SecurityAlert
 
 - Snapshot de identidade HMAC, tipo de limiar, prioridade, UUID do evento disparador, contagem e janela observada.
@@ -62,17 +69,17 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [x] Criado coordenador de transações com locks consultivos PostgreSQL por identidade HMAC, aquisição determinística e escopo transacional.
 - [x] Integrado o coordenador ao serviço persistente de tentativas, progressão, alertas e migração sob demanda.
 - [x] Criado SessionService para criação, validação/renovação, CSRF, logout e revogação de sessões.
-- [x] Criados testes de integração para ciclo de vida de sessão, limite absoluto e proteção CSRF.
+- [x] Criados testes de integração para ciclo de vida de sessão, limite absoluto, proteção CSRF e auditoria transacional dos eventos de sessão.
+- [x] Adicionado `SessionAuditEvent` e migration `20261129234500_session_lifecycle_audit`; eventos de sessão e revogações administrativas são gravados na mesma transação da operação.
 - [ ] Formatação, lint, typecheck, testes e build.
 - [ ] Validar compatibilidade da migration com a base atual e CI oficial.
 
 ## Fora do escopo desta Task
 
 - Interface HTTP de autenticação e integração frontend (entregues na camada da FEAT-003; não fazem parte da persistência desta Task).
-- Limpeza agendada dos estados/eventos/alertas e integração com futuras mudanças de credenciais.
-- Rotina de limpeza agendada.
+- Limpeza agendada dos estados/eventos/alertas/sessões/auditorias e integração com futuras mudanças de credenciais.
 - Rotação do token de sessão e estratégia anti-reuso.
-- Definição de Origins, CORS, nome de cabeçalho CSRF e endpoint de obtenção do token.
+- Configuração por ambiente de Origins, CORS, nome de cabeçalho CSRF e endpoint de obtenção do token (materializados na TASK-017).
 - Estados administrativos e revogação por bloqueio/desativação foram materializados; os endpoints de bloqueio/desbloqueio e auditoria administrativa foram entregues na TASK-017. O fluxo de desativação permanece fora desta entrega.
 - Verificação real de e-mail ou recuperação real de senha; permanecem desativadas e simuladas.
 
@@ -94,7 +101,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - O schema/migration foi escrito via GitHub e não foi executado localmente nesta sessão; não declarar validação de Prisma ou PostgreSQL.
 - A migration deverá ser validada em PostgreSQL 17 pela CI antes de marcar a Task como DONE.
 - A migração HMAC deverá incluir os snapshots de SecurityAlert, além de estados e eventos, antes de remover uma chave anterior.
-- O estado administrativo da conta está modelado e integrado ao login/sessões; endpoints administrativos e auditoria atômica foram implementados conforme autorização aprovada em RF-7.13. A migration `20261129233000_account_admin_audit` cria a trilha de auditoria.
+- O estado administrativo da conta está modelado e integrado ao login/sessões; endpoints administrativos e auditoria atômica foram implementados conforme autorização aprovada em RF-7.13. As migrations `20261129233000_account_admin_audit` e `20261129234500_session_lifecycle_audit` criam as trilhas administrativas e de ciclo de vida, respectivamente.
 - A Task não habilita qualquer fluxo de autenticação em produção.
 
 ## Arquivos
