@@ -18,6 +18,71 @@ export interface GatewayPaymentResponse {
   method?: string;
 }
 
+export interface GatewayRefundResponse {
+  id: string;
+  status:
+    | 'pending'
+    | 'approved'
+    | 'declined'
+    | 'failed'
+    | 'cancelled'
+    | 'refunded'
+    | 'confirmed';
+  environment: 'staging';
+  simulated: true;
+  createdAt: string;
+  amount?: number;
+  currency?: string;
+  reference?: string;
+}
+
+function parseGatewayRefundResponse(value: unknown): GatewayRefundResponse {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new ServiceUnavailableException(
+      'Invalid response from refund gateway.',
+    );
+  }
+  const payload = value as Record<string, unknown>;
+  const statuses = [
+    'pending',
+    'approved',
+    'declined',
+    'failed',
+    'cancelled',
+    'refunded',
+    'confirmed',
+  ];
+  if (
+    typeof payload.id !== 'string' ||
+    payload.id.length === 0 ||
+    payload.id.length > 160 ||
+    typeof payload.status !== 'string' ||
+    !statuses.includes(payload.status) ||
+    payload.environment !== 'staging' ||
+    payload.simulated !== true ||
+    typeof payload.created_at !== 'string' ||
+    !Number.isFinite(Date.parse(payload.created_at))
+  ) {
+    throw new ServiceUnavailableException(
+      'Unexpected refund gateway response.',
+    );
+  }
+  return {
+    id: payload.id,
+    status: payload.status as GatewayRefundResponse['status'],
+    environment: 'staging',
+    simulated: true,
+    createdAt: payload.created_at,
+    ...(typeof payload.amount === 'number' ? { amount: payload.amount } : {}),
+    ...(typeof payload.currency === 'string'
+      ? { currency: payload.currency }
+      : {}),
+    ...(typeof payload.reference === 'string'
+      ? { reference: payload.reference }
+      : {}),
+  };
+}
+
 function parseGatewayResponse(value: unknown): GatewayPaymentResponse {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new ServiceUnavailableException(
@@ -109,10 +174,70 @@ export class PaymentGatewayService {
     );
   }
 
+  async createRefund(input: {
+    amountCents: number;
+    reference: string;
+  }): Promise<GatewayRefundResponse> {
+    if (!Number.isSafeInteger(input.amountCents) || input.amountCents <= 0) {
+      throw new TypeError(
+        'Gateway refund amount must be a positive integer in cents.',
+      );
+    }
+    const expectedAmount = input.amountCents / 100;
+    const response = await this.requestRefund('/refunds', {
+      method: 'POST',
+      body: JSON.stringify({
+        amount: expectedAmount,
+        currency: 'BRL',
+        reference: input.reference,
+      }),
+    });
+    if (
+      response.amount !== expectedAmount ||
+      response.currency !== 'BRL' ||
+      response.reference !== input.reference
+    ) {
+      throw new ServiceUnavailableException(
+        'Refund gateway Staging returned mismatched refund details.',
+      );
+    }
+    return response;
+  }
+
+  async performRefundAction(
+    refundId: string,
+    action: 'refund' | 'decline',
+  ): Promise<GatewayRefundResponse> {
+    if (!refundId || refundId.length > 160) {
+      throw new TypeError('Gateway refund identifier is invalid.');
+    }
+    return this.requestRefund(
+      `/refunds/${encodeURIComponent(refundId)}/${action}`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason: 'Juntos e Faz Staging demonstration' }),
+      },
+    );
+  }
+
   private async request(
     path: string,
     init: { method: 'POST'; body: string },
   ): Promise<GatewayPaymentResponse> {
+    return parseGatewayResponse(await this.requestPayload(path, init));
+  }
+
+  private async requestRefund(
+    path: string,
+    init: { method: 'POST'; body: string },
+  ): Promise<GatewayRefundResponse> {
+    return parseGatewayRefundResponse(await this.requestPayload(path, init));
+  }
+
+  private async requestPayload(
+    path: string,
+    init: { method: 'POST'; body: string },
+  ): Promise<unknown> {
     const token = process.env.JUNTOS_SE_FAZ_API_TOKEN;
     if (!token || token.trim().length === 0) {
       throw new ServiceUnavailableException(
@@ -150,6 +275,6 @@ export class PaymentGatewayService {
         'Payment gateway Staging returned an invalid response.',
       );
     }
-    return parseGatewayResponse(payload);
+    return payload;
   }
 }
