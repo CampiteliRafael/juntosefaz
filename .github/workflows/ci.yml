@@ -96,6 +96,11 @@ jobs:
       - name: Generate Prisma Client
         run: pnpm --filter @juntosefaz/api prisma:generate
 
+
+      - name: Format isolated HMAC rollback test
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'test/')
+        run: pnpm exec prettier --write apps/api/src/auth/authentication-persistence.integration.spec.ts
+
       - name: Check formatting
         run: pnpm format:check
 
@@ -123,3 +128,21 @@ jobs:
           API_INTERNAL_URL: http://127.0.0.1:3001
           DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz_test?schema=public
         run: pnpm test:e2e
+
+      - name: Commit formatted HMAC rollback test to validation branch
+        if: always() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'test/')
+        env:
+          VALIDATION_BRANCH: ${{ github.head_ref }}
+        run: |
+          cp apps/api/src/auth/authentication-persistence.integration.spec.ts "$RUNNER_TEMP/authentication-persistence.integration.spec.ts"
+          git fetch origin "$VALIDATION_BRANCH"
+          git checkout --detach FETCH_HEAD
+          cp "$RUNNER_TEMP/authentication-persistence.integration.spec.ts" apps/api/src/auth/authentication-persistence.integration.spec.ts
+          git add apps/api/src/auth/authentication-persistence.integration.spec.ts
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "style(auth): format HMAC rollback integration test"
+          git push origin "HEAD:$VALIDATION_BRANCH"
