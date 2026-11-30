@@ -144,6 +144,7 @@ Para cada Task, manter neste registro ou no arquivo específico:
 A branch de trabalho deve ser criada a partir da referência atualizada da base. O merge só ocorre após a revisão do diff e a validação oficial aplicável. O estado remoto deve ser consultado novamente no início de cada nova etapa ou conversa.
 ## Features em andamento
 
+- [FEAT-006 — Perfil público e descoberta de prestadores](./FEAT-006-provider-profiles-and-discovery.md) — IN_PROGRESS.
 - [FEAT-005 — Contratação, execução e pagamentos Staging](./FEAT-005-payments-and-contract-lifecycle.md) — IN_PROGRESS.
 - [FEAT-004 — Solicitações, propostas e aceite inicial](./FEAT-004-service-requests.md) — IN_PROGRESS.
 
