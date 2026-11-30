@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/components/auth-provider';
 import {
@@ -19,6 +20,7 @@ const labels: Record<ProviderServiceCategory, string> = {
 };
 
 export function ProviderPublicProfile({ providerId }: { providerId: string }) {
+  const router = useRouter();
   const { user, loading } = useAuth();
   const [profile, setProfile] = useState<PublicProviderProfile | null>(null);
   const [error, setError] = useState('');
