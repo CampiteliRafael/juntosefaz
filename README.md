@@ -2,7 +2,7 @@
 
 Aplicação Full Stack desenvolvida como solução para um desafio técnico de Desenvolvedor Full Stack Júnior.
 
-  > **Status:** FEAT-001 e FEAT-002 concluídas; a FEAT-002 foi encerrada documentalmente após a integração da PR #12. TASK-005 a TASK-008 concluídas: PostgreSQL local com volume persistente, Prisma 7.10.1, healthcheck HTTP via consulta real e integração PostgreSQL automatizada na CI. FEAT-003 permanece em andamento: TASK-009 Argon2id, TASK-010 persistência de contas/perfis e TASK-011 tokens de verificação de e-mail concluídas e validadas. As decisões complementares de proteção de autenticação estão documentadas nos ADRs 0013, 0016, 0017 e 0018. A TASK-013 está em implementação: serviço de derivação HMAC-SHA-256 com chaves versionadas, separação de finalidade e compatibilidade de chave anterior. Persistência/migração dos estados de falha e normalização canônica de IP permanecem em etapas próprias. A TASK-012 implementou e concluiu o gate global de verificações Argon2id coordenado pelo PostgreSQL pelas PRs #14–#19. A suíte de integração com pools independentes validou quatro slots ativos, oito posições de espera, rejeição da 13ª requisição, timeout de dois segundos, falhas de conexão/consulta e liberação dos locks. CI da PR #18 (#185), PR #19 (#189) e main (#190) passaram; o responsável confirmou `pnpm check` local aprovado. Teste de carga e calibração de produção permanecem pendentes. Login, penalidades, atraso progressivo, alertas e sessões continuam não implementados.
+  > **Status:** FEAT-001 e FEAT-002 concluídas. FEAT-003 permanece em andamento na branch `feat/FEAT-003-authentication-session-abuse-protection`: cadastro/login, sessões PostgreSQL, CSRF/Origin, proteção progressiva, BFF Next.js com credencial interna e bloqueio/desbloqueio administrativo auditado foram implementados parcialmente. Testes foram adicionados, mas ainda não executados nesta sessão; migrations, Prisma generate/validate, format, lint, typecheck, builds e testes PostgreSQL precisam ser validados antes da PR.
 
 ## 1. Visão do produto
 
@@ -87,7 +87,7 @@ Também foi aprovada a organização em monorepo com pnpm workspaces: `apps/web`
 As decisões abaixo complementam e prevalecem sobre menções anteriores a detalhes ainda pendentes nos documentos relacionados:
 
 - Cookie de sessão: `HttpOnly`, `SameSite=Lax`, `Path=/`, sem atributo `Domain`; `Secure` em ambientes HTTPS/produção e desativado somente no desenvolvimento HTTP local. O backend aplica 30 minutos de inatividade e limite absoluto de 24 horas.
-- Verificação de e-mail e recuperação de senha: desativadas/simuladas nesta entrega. Não gerar tokens, links, endpoints de emissão/reenvio/confirmacão, nem disponibilizar mecanismos locais de depuração. Não alterar `emailVerifiedAt` ou senha por essas jornadas.
+- Verificação de e-mail e recuperação de senha: desativadas/simuladas nesta entrega. Não gerar tokens, links, endpoints de emissão/reenvio/confirmação, nem disponibilizar mecanismos locais de depuração. Não alterar `emailVerifiedAt` ou senha por essas jornadas.
 - Links de verificação/recuperação: não serão gerados ou disponibilizados, inclusive em desenvolvimento local. Não haverá envio de e-mails.
 - CSRF: token associado à sessão, válido durante sua vida; nova sessão recebe token novo; logout/revogação invalida o token. Exigir token e `Origin` autorizado em POST, PUT, PATCH e DELETE. Requisições mutáveis sem `Origin` são rejeitadas, sem fallback para `Referer`.
 - Origens: allowlist explícita por ambiente, sem curingas.
@@ -189,7 +189,7 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Escolha do banco de dados: PostgreSQL.
 - [x] Escolha do ORM e ferramenta de migrações: Prisma ORM e Prisma Migrate.
 - [x] Definição do gerenciador de pacotes e estrutura do repositório (pnpm workspaces; monorepo com `apps/web` e `apps/api`).
-- [x] Definição da estratégia de autenticação, sessões, cookies, tokens locais, CSRF e comunicação BFF/API (implementação ainda pendente).
+- [x] Definição e implementação parcial da autenticação, sessões, cookies, CSRF e comunicação BFF/API (FEAT-003; testes pendentes).
 - [x] Definição do PostgreSQL para persistência de sessões.
 - [x] Definição de BullMQ + Redis para filas assíncronas.
 - [x] Definição documental da proteção CSRF, validação de Origin e política para ausência de Origin.
