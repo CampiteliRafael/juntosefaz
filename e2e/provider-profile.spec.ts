@@ -14,6 +14,7 @@ async function register(
   await page.getByLabel('Senha').fill('E2e!SecurePassword2026');
 
   if (role === 'PROVIDER') {
+    await page.getByLabel('Telefone (opcional)').fill('67999990000');
     await page.getByLabel('Nome profissional ou comercial').fill('Perfil E2E Inicial');
     await page.getByLabel('Descrição dos serviços').fill('Serviços profissionais para teste.');
     await page.getByLabel('Tecnologia e informática').check();
@@ -89,8 +90,10 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
   await expect(
     clientPage.getByRole('heading', { name: professionalName }),
   ).toBeVisible();
-  await expect(clientPage.getByText('Serviços profissionais para teste.')).toHaveCount(0);
-  await expect(clientPage.getByText('Telefone', { exact: true })).toHaveCount(0);
+  await expect(
+    clientPage.getByText('Instalação, configuração e manutenção de redes empresariais.'),
+  ).toBeVisible();
+  await expect(clientPage.getByText('67999990000', { exact: true })).toHaveCount(0);
 
   await clientContext.close();
   await providerContext.close();
