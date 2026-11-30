@@ -188,3 +188,14 @@ A arquitetura deve refletir o código existente. Propostas futuras devem estar i
 - Rate limiting geral inicial: 100 requisições/minuto/IP; paginação padrão de 20 e máximo de 100 registros por página.
 
 Estes parâmetros registram decisões aprovadas, não implementação concluída. Permanecem para implementação os detalhes de Route Handlers versus rewrites, configuração concreta da rede/proxy confiável, CORS conforme a topologia, limites específicos de anexos, medição de custo e controles de admissão/concorrência do Argon2id, além dos demais itens operacionais não decididos.
+
+## 9.2. Contratação, execução e pagamentos (FEAT-005)
+
+- ContractService lista contratações por participante e permite que somente o prestador da contratação marque como concluído um serviço IN_PROGRESS.
+- PaymentService controla uma etapa INITIAL e uma FINAL por contratação, tentativas separadas, autorização por cliente, prazos e transições de estado.
+- PaymentGatewayService encapsula a API externa; token Bearer e URL do gateway são configurados exclusivamente no backend. O navegador nunca chama o gateway diretamente.
+- O aceite cria Payment INITIAL na mesma transação do contrato. A aprovação Staging validada e explicitamente simulada move o contrato para IN_PROGRESS.
+- A conclusão pelo prestador cria Payment FINAL com vencimento em 24 horas. A aprovação simulada final move a contratação para PAID.
+- O worker recorrente existente processa expiração do INITIAL e lembrete do FINAL. O cancelamento externo só é registrado depois de resposta Staging válida; falha de integração mantém o estado local pendente para nova execução.
+- O painel /contracts apresenta estado, método e histórico de tentativas. A UI informa que o Staging é simulado e não movimenta dinheiro.
+- A aplicação persiste o histórico no PostgreSQL porque o Staging não persiste recursos. Não há webhook confiável ou processamento real de liquidação implementado.
