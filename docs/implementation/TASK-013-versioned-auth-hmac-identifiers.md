@@ -75,7 +75,7 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 | Versões duplicadas, segredo repetido, Base64 inválido ou menor que 256 bits | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
 | Entrada vazia e finalidade inválida | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
 | Erro de configuração não revela segredo ou identificador bruto | Regressão | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
-| Formatação, lint, typecheck, testes e build | Qualidade/CI | Pendente | Aguardando PR |
+| Formatação, lint, typecheck, testes e build | Qualidade/CI | APROVADO | CI `46333149680`; 175 testes/29 arquivos |
 
 ## Arquivos criados ou modificados
 
@@ -94,23 +94,23 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 
 - Esta Task fornece os identificadores e candidatos de consulta. A leitura, migração e reconciliação dos estados persistidos são implementadas pela TASK-016, que consome o serviço sob advisory locks.
 - A chave anterior não poderá ser removida antes de 24 horas após a rotação nem enquanto houver registros que ainda a referenciem.
-- Normalização canônica de IP implementada no serviço e coberta por testes ainda não executados. A resolução de proxy confiável, a persistência/migração e a retenção/limpeza permanecem pendentes.
+- Normalização canônica de IP, derivação e configuração HMAC cobertas por testes unitários aprovados. A resolução de proxy e a persistência/migração são tratadas nas TASK-015/016.
 - O serviço não deve ser tratado como controle funcional completo enquanto a persistência de estados e o fluxo de autenticação não estiverem implementados.
 - Os limites de admissão Argon2id da TASK-012 continuam sujeitos a teste de carga antes de produção.
 
 ## Evidências e continuidade
 
-Validação remota registrada no HEAD `64917f8644b2078c8e637cf4ed63196dcf0a2f79`: CI `46333149680` aprovou migrations PostgreSQL, Prisma generate, formatação, lint, typecheck, suíte de testes e build. Os testes unitários de derivação/configuração passaram. A Task permanece IN_PROGRESS porque a migração/reconciliação entre versões HMAC ainda não possui cobertura dedicada de concorrência entre pools, rollback e rotação operacional.
+Validação remota registrada no HEAD `64917f8644b2078c8e637cf4ed63196dcf0a2f79`: CI `46333149680` aprovou migrations PostgreSQL, Prisma generate, formatação, lint, typecheck, suíte de testes e build. Os testes unitários de derivação/configuração passaram. A Task permanece IN_PROGRESS por depender de validação de rollback/falha, rotação operacional coordenada, verificação de ausência de registros dependentes da chave anterior e validação pré-produção.
 
 
 ## Integração com persistência — 2026-11-29
 
 A TASK-016 agora utiliza os candidatos ativo/anterior do `AuthIdentifierService` sob advisory locks transacionais para localizar e migrar estados de autenticação sob demanda. Quando há apenas estado anterior, sua identidade é atualizada para a versão ativa; quando ambas existem, eventos são reconciliados sem duplicar a mesma tentativa/estado, snapshots de alertas são migrados e o estado mais restritivo é preservado. A remoção de chave anterior continua proibida enquanto houver qualquer registro dependente.
 
-A migração sob demanda ainda não foi executada em PostgreSQL real nem validada sob concorrência entre pools independentes. A rotação operacional, verificação de ausência de registros remanescentes e testes de rollback permanecem pendentes; portanto, a TASK-013 continua IN_PROGRESS.
+A migração sob demanda foi executada em PostgreSQL real e validada sob concorrência entre dois pools independentes no teste `reconciles previous and active HMAC states without losing events or alerts`, incluindo preservação/reconciliação de estados, eventos e alertas. Permanecem pendentes testes explícitos de rollback/falha, rotação operacional, verificação de ausência de registros dependentes e validação pré-produção; portanto, a TASK-013 continua IN_PROGRESS.
 
 ## Integração ao fluxo de autenticação — 2026-11-29
 
 O serviço HMAC agora é consumido pelo `AuthService`: e-mail normalizado e IP resolvido pelo middleware geram candidatos ativo/anterior para falhas e sucessos de autenticação. `AuthAttemptStateService` adquire locks para ambas as versões, migra/reconcilia estado/eventos/alertas sob demanda e grava novos eventos somente na versão ativa.
 
-O uso no login e a persistência relacionada passaram nos testes PostgreSQL/HTTP da CI; permanecem sem validação dedicada os cenários de concorrência entre pools independentes para migração/reconciliação HMAC e rollback. A rotação operacional, limpeza/retention e testes de rollback permanecem pendentes. A Task segue IN_PROGRESS até Prisma/integração/CI aprovados.
+O uso no login e a persistência passaram nos testes PostgreSQL/HTTP. A reconciliação HMAC ativo/anterior foi exercitada concorrentemente entre dois pools independentes, preservando eventos e alertas. Permanecem pendentes testes explícitos de rollback/falha e rotação operacional coordenada. A Task segue IN_PROGRESS até Prisma/integração/CI aprovados.
