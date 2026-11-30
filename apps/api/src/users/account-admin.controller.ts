@@ -16,6 +16,8 @@ import { SessionService } from '../auth/session.service.js';
 import { AccountStatusService } from './account-status.service.js';
 
 const SESSION_COOKIE_NAME = 'juntosefaz_session';
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type AccountActionRequest = IncomingMessage;
 
@@ -66,11 +68,7 @@ export class AccountAdminController {
     body: { reason?: unknown },
     request: AccountActionRequest,
   ) {
-    if (
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-        userId,
-      )
-    ) {
+    if (!UUID_PATTERN.test(userId)) {
       throw new BadRequestException('Invalid account identifier.');
     }
     if (
