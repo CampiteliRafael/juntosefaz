@@ -163,3 +163,29 @@ Toda alteração de endpoint deve atualizar a especificação OpenAPI, exemplos 
 - O navegador chama somente o BFF Next.js. A API NestJS é privada no MVP e recebe chamadas server-to-server autenticadas por credencial interna.
 
 Os detalhes exatos dos schemas OpenAPI, DTOs, cabeçalhos, endpoints e limites específicos de anexos serão definidos junto à implementação. Esta seção não declara endpoints implementados.
+
+## 13. Contratações e pagamentos — FEAT-005
+
+As rotas abaixo são expostas ao navegador exclusivamente pelo BFF Next.js e executadas no NestJS. Todas as rotas exigem sessão válida; operações mutáveis também exigem CSRF e Origin autorizado.
+
+| Método | Rota | Autorização | Comportamento |
+|---|---|---|---|
+| GET | /api/v1/contracts/mine | CLIENT/PROVIDER participante + sessão | Lista somente as contratações em que o usuário é cliente ou prestador; inclui etapas e histórico de tentativas. |
+| POST | /api/v1/contracts/:contractId/service-completed | PROVIDER participante + sessão + CSRF | Registra conclusão somente quando a contratação está IN_PROGRESS; cria pagamento FINAL e prazo de 24 horas. |
+| POST | /api/v1/contracts/:contractId/payments/:stage/attempts | CLIENT proprietário + sessão + CSRF | Cria tentativa INITIAL ou FINAL com método PIX/CARD, depois de validar estado, prazo e ausência de tentativa ativa. |
+| POST | /api/v1/payments/:paymentId/attempts/:attemptId/simulate-approval | CLIENT proprietário + sessão + CSRF | Executa a ação de aprovação simulada do Staging; a resposta precisa identificar environment=staging e simulated=true. |
+| POST | /api/v1/payments/:paymentId/attempts/:attemptId/simulate-decline | CLIENT proprietário + sessão + CSRF | Executa a ação de recusa simulada do Staging; preserva a tentativa e permite nova tentativa. |
+
+### Contrato interno e regras
+
+- A API recebe somente o método de pagamento; não recebe nem persiste dados de cartão.
+- O valor é calculado no backend em centavos inteiros. INITIAL = floor(total / 2); FINAL = total - INITIAL.
+- Uma etapa possui um Payment e histórico de PaymentAttempt. O índice único parcial no PostgreSQL impede duas tentativas PENDING/PROCESSING para o mesmo pagamento.
+- Uma resposta de criação pending não autoriza execução. Somente uma resposta validada approved do Staging, com simulated=true, avança o fluxo demonstrativo.
+- A interface nunca envia um estado financeiro para o backend. A ação de simulação chama o endpoint do gateway no servidor.
+- Falhas/recusas permanecem no histórico; nova tentativa reutiliza o Payment da mesma etapa e gera outro PaymentAttempt.
+- A aprovação INITIAL move o contrato para IN_PROGRESS. A conclusão pelo prestador cria o pagamento FINAL. A aprovação FINAL move o contrato para PAID.
+- O worker processa prazos vencidos. O INITIAL é cancelado somente após a ação de cancelamento do Staging ser validada quando existe tentativa externa; a solicitação é reaberta apenas se ainda estiver dentro dos sete dias originais.
+- O vencimento do FINAL registra um marcador de lembrete e mantém contrato/pagamento pendentes, sem cancelamento automático.
+- Não há endpoint de webhook implementado: a documentação do gateway não comprova entrega automática, assinatura ou retry.
+- O histórico e as referências técnicas são persistidos no PostgreSQL local; listagem/consulta externa do Staging não é fonte de reconciliação porque o ambiente não persiste recursos.
