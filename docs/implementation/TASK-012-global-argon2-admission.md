@@ -13,7 +13,7 @@ Aplicar o limite aprovado de quatro verificações Argon2id simultâneas, oito r
 
 ## Escopo implementado
 
-- Serviço Argon2AdmissionService usando locks consultivos de sessão PostgreSQL para quatro slots globais de execução e oito slots globais de espera.
+- Serviço Argon2AdmissionService usando locks consultivos de sessão PostgreSQL para quatro slots globais de execução e oito slots globais de espera.\n- O `AbortSignal` cancela requisições antes da admissão ou enquanto aguardam slot, liberando lock de fila e conexão; uma operação Argon2 nativa já iniciada não pode ser interrompida.
 - Recusa genérica quando não há slot de espera ou quando o prazo de admissão expira.
 - Liberação dos locks em finally; o PostgreSQL libera locks de sessão quando a conexão é encerrada.
 - Pool dedicado limitado a doze conexões verificadas por processo e fail-closed em erros de persistência/coordenação.
@@ -69,7 +69,7 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 
 ## Critérios de aceite
 
-- [x] No máximo quatro operações Argon2id verificadoras simultâneas entre instâncias/pools independentes (CI #185).
+- [x] No máximo quatro operações Argon2id verificadoras simultâneas entre instâncias/pools independentes (CI #185).\n- [x] Cancelamento de requisições aguardando admissão e liberação do lock global de fila (CI #392).\n- [x] Login abortado durante verificação não cria sessão; abort durante persistência de sucesso revoga a sessão recém-criada (CI #392).
 - [x] No máximo oito requisições aguardando admissão global (CI #185).
 - [x] Espera máxima de dois segundos, validada com PostgreSQL real (CI #185).
 - [x] Saturação/erro do PostgreSQL falha de forma fechada e genérica (testes unitários da PR #19 e CI #189).
