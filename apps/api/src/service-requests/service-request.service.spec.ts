@@ -266,7 +266,7 @@ describe('ServiceRequestService', () => {
     prisma.serviceRequest.findUnique.mockResolvedValue({
       clientId,
       status: 'CANCELLED',
-      contract: null,
+      contracts: [],
     });
 
     await expect(
