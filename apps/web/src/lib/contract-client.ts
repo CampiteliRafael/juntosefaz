@@ -98,7 +98,7 @@ async function getCsrfToken(): Promise<string> {
 
 async function mutate<T>(path: string, body?: unknown): Promise<T> {
   const token = await getCsrfToken();
-  const response = await fetch(\`/api/\${path}\`, {
+  const response = await fetch(`/api/${path}`, {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',
@@ -121,7 +121,7 @@ export async function listMyContracts(): Promise<Contract[]> {
 
 export function completeContractService(contractId: string) {
   return mutate(
-    \`contracts/\${encodeURIComponent(contractId)}/service-completed\`,
+    `contracts/${encodeURIComponent(contractId)}/service-completed`,
   );
 }
 
@@ -131,7 +131,7 @@ export function createPaymentAttempt(
   method: PaymentMethod,
 ) {
   return mutate(
-    \`contracts/\${encodeURIComponent(contractId)}/payments/\${stage}/attempts\`,
+    `contracts/${encodeURIComponent(contractId)}/payments/${stage}/attempts`,
     { method },
   );
 }
@@ -142,6 +142,6 @@ export function simulatePaymentAction(
   action: 'approval' | 'decline',
 ) {
   return mutate(
-    \`payments/\${encodeURIComponent(paymentId)}/attempts/\${encodeURIComponent(attemptId)}/simulate-\${action}\`,
+    `payments/${encodeURIComponent(paymentId)}/attempts/${encodeURIComponent(attemptId)}/simulate-${action}`,
   );
 }
