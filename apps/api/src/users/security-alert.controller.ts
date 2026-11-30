@@ -21,7 +21,10 @@ function readSessionCookie(request: IncomingMessage): string | null {
   let value: string | null = null;
   for (const part of header.split(';')) {
     const separator = part.indexOf('=');
-    if (separator < 0 || part.slice(0, separator).trim() !== SESSION_COOKIE_NAME) {
+    if (
+      separator < 0 ||
+      part.slice(0, separator).trim() !== SESSION_COOKIE_NAME
+    ) {
       continue;
     }
     if (value !== null) return null;
@@ -53,14 +56,16 @@ export class SecurityAlertController {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
       throw new BadRequestException('Limit must be an integer from 1 to 100.');
     }
-    if (cursor !== undefined && (typeof cursor !== 'string' || !UUID_PATTERN.test(cursor))) {
+    if (
+      cursor !== undefined &&
+      (typeof cursor !== 'string' || !UUID_PATTERN.test(cursor))
+    ) {
       throw new BadRequestException('Invalid security alert cursor.');
     }
     if (
       priority !== undefined &&
       (typeof priority !== 'string' ||
-        (priority !== 'STANDARD' &&
-          priority !== 'HIGH'))
+        (priority !== 'STANDARD' && priority !== 'HIGH'))
     ) {
       throw new BadRequestException('Invalid security alert priority.');
     }
