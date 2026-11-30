@@ -447,6 +447,11 @@ describe.skipIf(!testDatabaseUrl)(
           randomUUID(),
           now,
         );
+        const events = await prisma.authAttemptEvent.findMany({
+          where: { stateId: { in: [accountState.id, ipState.id] } },
+          select: { id: true },
+        });
+        eventIds.push(...events.map((event) => event.id));
         expect(result.penaltyActive).toBe(true);
         expect(result.penaltyUntil?.getTime()).toBe(now.getTime() + 30_000);
         expect(result.delayMs).toBe(2_000);
@@ -463,11 +468,6 @@ describe.skipIf(!testDatabaseUrl)(
             ?.delayFailureCount,
         ).toBe(4);
 
-        const events = await prisma.authAttemptEvent.findMany({
-          where: { stateId: { in: [accountState.id, ipState.id] } },
-          select: { id: true },
-        });
-        eventIds.push(...events.map((event) => event.id));
       },
     );
 
