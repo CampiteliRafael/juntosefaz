@@ -122,7 +122,7 @@ O navegador navega pelas rotas Next.js abaixo; isso é independente dos caminhos
 | `/providers`, `/providers/:providerId` | CLIENT | Busca e consulta perfis públicos ativos. |
 | `/profile` | PROVIDER | Edita e ativa/desativa o próprio perfil público. |
 
-As páginas atualmente apresentam uma mensagem de acesso com link para login quando não existe sessão e uma mensagem de área indisponível quando o papel não é compatível; não executam redirecionamento automático. Essa é a experiência implementada e não deve ser confundida com autorização: o NestJS valida sessão, papel, estado e participação em todas as rotas protegidas. O BFF permite somente os caminhos/métodos explicitamente listados ou reconhecidos por padrões validados; novas rotas de domínio exigem atualização da allowlist.
+As rotas protegidas redirecionam para `/login` quando não existe sessão. Quando o papel não é compatível, redirecionam para `/`. CLIENT e PROVIDER podem acessar `/requests` e `/contracts`; somente PROVIDER acessa `/proposals` e `/profile`; somente CLIENT acessa `/providers` e `/providers/:providerId`. O redirecionamento é uma conveniência de navegação e não substitui autorização: o NestJS valida sessão, papel, estado e participação em todas as rotas protegidas. O BFF permite somente os caminhos/métodos explicitamente listados ou reconhecidos por padrões validados; novas rotas de domínio exigem atualização da allowlist.
 
 ## 5. Comunicação web por BFF
 
