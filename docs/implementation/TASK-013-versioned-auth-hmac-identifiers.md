@@ -57,7 +57,8 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 - [x] IP utiliza normalização canônica IPv4/IPv6 aprovada antes da derivação.
 - [x] Testes unitários de derivação/configuração e integração PostgreSQL de migração/rollback executados e aprovados na CI #335.
 - [x] Formatação, lint, typecheck, 177 testes em 29 arquivos, build e 3 jornadas E2E aprovados na CI #335 (`46336699682`).
-- [x] Documentação e registros da FEAT-003 atualizados.\n- [x] Migração/reconciliação HMAC concorrente entre pools e rollback transacional validados com PostgreSQL real na CI #335.
+- [x] Documentação e registros da FEAT-003 atualizados.
+- [x] Migração/reconciliação HMAC concorrente entre pools e rollback transacional validados com PostgreSQL real na CI #335.
 
 ## Testes da Task
 
