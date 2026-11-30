@@ -33,7 +33,10 @@ test.describe('autenticação web', () => {
     await page.getByLabel('Senha').fill(account.password);
     await page.getByRole('button', { name: 'Entrar' }).click();
 
-    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+    ).toBeVisible();
+    await page.goto('/');
     await expect(page.getByText(`Olá, ${account.fullName}.`)).toBeVisible();
     await expect(
       page.getByText(/A verificação de e-mail está desativada/),
@@ -94,6 +97,7 @@ test.describe('autenticação web', () => {
     await page.getByLabel('E-mail').fill(account.email);
     await page.getByLabel('Senha').fill(account.password);
     await page.getByRole('button', { name: 'Entrar' }).click();
+    await page.goto('/');
     await expect(page.getByText(`Olá, ${account.fullName}.`)).toBeVisible();
 
     await page.reload();
@@ -105,6 +109,10 @@ test.describe('autenticação web', () => {
     await secondPage.getByLabel('E-mail').fill(account.email);
     await secondPage.getByLabel('Senha').fill(account.password);
     await secondPage.getByRole('button', { name: 'Entrar' }).click();
+    await expect(
+      secondPage.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+    ).toBeVisible();
+    await secondPage.goto('/');
     await expect(
       secondPage.getByText(`Olá, ${account.fullName}.`),
     ).toBeVisible();
