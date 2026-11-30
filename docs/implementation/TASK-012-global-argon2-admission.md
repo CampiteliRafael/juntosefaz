@@ -117,3 +117,5 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 
 
 Validação isolada de cancelamento de requisições desconectadas durante admissão Argon2; branch temporária baseada no estado atual da FEAT-003.
+
+Validação repetida após ajuste de lint na rotina de cancelamento.
