@@ -87,7 +87,11 @@ export default defineConfig({
           process.env.AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION,
         AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64:
           process.env.AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64,
-        JUNTOS_SE_FAZ_API_TOKEN: process.env.JUNTOS_SE_FAZ_API_TOKEN,
+        ...(process.env.JUNTOS_SE_FAZ_API_TOKEN !== undefined
+          ? {
+              JUNTOS_SE_FAZ_API_TOKEN: process.env.JUNTOS_SE_FAZ_API_TOKEN,
+            }
+          : {}),
       },
     },
     {
