@@ -8,7 +8,6 @@ on:
   pull_request:
     branches:
       - main
-      - 'feat/FEAT-003-authentication-session-abuse-protection'
 
 permissions:
   contents: write
