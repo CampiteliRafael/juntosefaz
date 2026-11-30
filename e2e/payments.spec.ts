@@ -97,6 +97,7 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
 
   test.setTimeout(180_000);
 
+  const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000';
   const client = credentials('PagamentoCliente');
   const provider = credentials('PagamentoPrestador');
   const title = `Serviço com pagamento ${randomUUID().slice(0, 8)}`;
@@ -105,7 +106,7 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
   await registerClient(page, client);
   await createRequest(page, title);
 
-  const providerContext = await browser.newContext();
+  const providerContext = await browser.newContext({ baseURL });
   const providerPage = await providerContext.newPage();
   await registerProvider(providerPage, provider, professionalName);
   await providerPage.goto('/requests');
