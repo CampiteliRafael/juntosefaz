@@ -247,7 +247,7 @@ A CI #392 (`46338549342`) concluiu com sucesso: migrations PostgreSQL, Prisma Cl
 
 ### Pendências para concluir FEAT-003
 
-1. Executar teste de carga/calibração Argon2id em runtime representativo, validando consumo de CPU/memória, latência e limites operacionais.
+1. Executar teste de carga/calibração Argon2id e do atraso progressivo em runtime representativo, validando consumo de CPU/memória, latência, capacidade e limites operacionais. A desconexão HTTP e liberação da capacidade já passaram na integração HTTP/PostgreSQL da CI #476.
 2. Validar rotação operacional das chaves HMAC entre múltiplas instâncias, incluindo rollout/rollback e compatibilidade de versões em ambiente representativo. Os testes PostgreSQL de concorrência entre pools e rollback transacional já passaram; a operação real multi-instância continua BLOQUEADA por ausência de ambiente.
 3. Validar a cadeia real de proxy/ingress, confiança de CIDRs e propagação do IP do cliente em ambiente representativo. Os testes automatizados de normalização e proxies confiáveis não substituem essa validação.
 4. A validação de integração dos fluxos administrativos positivos, revogação de sessões, auditoria e rejeição de alvo administrativo passou na CI #392. A cobertura adicional para ator CLIENT não autorizado e repetição de transições (409) passou na CI #463 (`46341506887`), junto com 184 testes em 29 arquivos, build e 3 jornadas E2E Chromium.
@@ -279,3 +279,10 @@ Na branch `fix/FEAT-003-remaining-validation-post-merge`, a integração HTTP/Po
 - as transições inválidas não geram auditoria adicional, preservando as quatro entradas esperadas dos dois ciclos válidos ADMIN/SUPER_ADMIN.
 
 **CI #463 (`46341506887`) — sucesso:** migrations PostgreSQL, Prisma Client, Prettier, ESLint, typecheck, 184 testes em 29 arquivos, build, instalação do Chromium e 3 jornadas E2E. O SHA de código validado foi `9ef7cc3924f34d1a6ec85ad104d24729681d499b`. A Feature continua `IN_PROGRESS`; esta validação não cobre testes operacionais de produção.
+
+
+## Validação de cancelamento HTTP — 2026-11-30
+
+A regressão `cancels a pending progressive login delay when the HTTP client disconnects` foi adicionada à `authentication-http.integration.spec.ts`. O teste usa API HTTP real e PostgreSQL, provoca um atraso após falhas inválidas, encerra a conexão do cliente durante a espera e confirma a liberação da capacidade pendente. **CI #476 (`46344827939`) — sucesso:** migrations PostgreSQL, Prisma Client, Prettier, ESLint, typecheck, 185 testes em 29 arquivos, build, instalação do Chromium e 3 jornadas E2E Chromium. SHA validado: `70d6b330fcc95a41d5d2c09d8d441428fb15af48`.
+
+Essa evidência fecha a validação automatizada da desconexão HTTP, mas não o teste de carga em runtime representativo. Permanecem pendentes o benchmark/calibração Argon2id e atraso progressivo, rotação operacional HMAC multi-instância, proxy/ingress real e revisão de segurança/infraestrutura. A Feature continua `IN_PROGRESS`.
