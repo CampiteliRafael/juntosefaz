@@ -17,6 +17,7 @@ const input = {
 describe('ProposalService', () => {
   let prisma: {
     user: { findUnique: ReturnType<typeof vi.fn> };
+    providerProfile: { findUnique: ReturnType<typeof vi.fn> };
     $transaction: ReturnType<typeof vi.fn>;
   };
   let transaction: {
@@ -61,6 +62,9 @@ describe('ProposalService', () => {
     };
     prisma = {
       user: { findUnique: vi.fn() },
+      providerProfile: {
+        findUnique: vi.fn().mockResolvedValue({ isActive: true }),
+      },
       $transaction: vi.fn(
         async (callback: (tx: typeof transaction) => unknown) =>
           callback(transaction),
@@ -100,6 +104,21 @@ describe('ProposalService', () => {
         }),
       }),
     );
+  });
+
+  it('rejects new proposals when the provider public profile is inactive', async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      id: providerId,
+      role: 'PROVIDER',
+      status: 'ACTIVE',
+    });
+    prisma.providerProfile.findUnique.mockResolvedValue({ isActive: false });
+
+    await expect(
+      service.create(providerId, requestId, input, now),
+    ).rejects.toThrow('Activate your public profile before sending new proposals.');
+    expect(transaction.proposal.create).not.toHaveBeenCalled();
+    expect(transaction.serviceRequest.findUnique).not.toHaveBeenCalled();
   });
 
   it('rejects proposals when the request is no longer open', async () => {
