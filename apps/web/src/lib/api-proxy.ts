@@ -7,6 +7,7 @@ const FORWARDED_REQUEST_HEADERS = [
   'cookie',
   'origin',
   'x-csrf-token',
+  'x-forwarded-for',
 ] as const;
 const FORWARDED_RESPONSE_HEADERS = [
   'cache-control',
