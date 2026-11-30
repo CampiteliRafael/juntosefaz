@@ -43,7 +43,7 @@ describe('Next.js API BFF proxy', () => {
           'X-CSRF-Token': 'csrf',
           'Content-Type': 'application/json',
           Authorization: 'Bearer untrusted-browser-token',
-          Connection: 'close',
+          'X-Forwarded-User': 'forged-admin',
         },
         body: JSON.stringify({
           email: 'client@example.test',
@@ -66,7 +66,7 @@ describe('Next.js API BFF proxy', () => {
     expect(headers.get('cookie')).toContain('juntosefaz_session=opaque');
     expect(headers.get('x-csrf-token')).toBe('csrf');
     expect(headers.has('authorization')).toBe(false);
-    expect(headers.has('connection')).toBe(false);
+    expect(headers.has('x-forwarded-user')).toBe(false);
     expect(init?.cache).toBe('no-store');
     expect(init?.redirect).toBe('manual');
     expect(init?.signal).toBeInstanceOf(AbortSignal);
