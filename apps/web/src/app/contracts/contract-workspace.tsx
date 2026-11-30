@@ -17,6 +17,7 @@ import {
   respondToContractCancellation,
   withdrawContractCancellation,
 } from '@/lib/contract-client';
+import { openOccurrence } from '@/lib/occurrence-client';
 
 function formatMoney(amountCents: number): string {
   return new Intl.NumberFormat('pt-BR', {
@@ -73,6 +74,12 @@ export function ContractWorkspace() {
     Record<string, string>
   >({});
   const [agreedRefundAmounts, setAgreedRefundAmounts] = useState<
+    Record<string, string>
+  >({});
+  const [occurrenceReasons, setOccurrenceReasons] = useState<
+    Record<string, string>
+  >({});
+  const [occurrenceDescriptions, setOccurrenceDescriptions] = useState<
     Record<string, string>
   >({});
 
@@ -167,6 +174,12 @@ export function ContractWorkspace() {
           href={user.role === 'CLIENT' ? '/requests' : '/proposals'}
         >
           {user.role === 'CLIENT' ? 'Minhas solicitações' : 'Minhas propostas'}
+        </Link>
+        <Link
+          className="auth-button auth-button-secondary auth-button-link"
+          href="/occurrences"
+        >
+          Ocorrências
         </Link>
       </header>
 
@@ -404,6 +417,72 @@ export function ContractWorkspace() {
                         type="button"
                       >
                         Propor encerramento consensual
+                      </button>
+                    </section>
+                  ) : null}
+
+                  {[
+                    'AWAITING_INITIAL_PAYMENT',
+                    'IN_PROGRESS',
+                    'AWAITING_FINAL_PAYMENT',
+                  ].includes(contract.status) ||
+                  (contract.status === 'PAID' &&
+                    contract.completedAt !== null &&
+                    Date.now() <=
+                      new Date(contract.completedAt).getTime() +
+                        7 * 24 * 60 * 60_000) ? (
+                    <section className="contracts-payment-stage">
+                      <h4>Abrir ocorrência</h4>
+                      <label htmlFor={`occurrence-reason-${contract.id}`}>
+                        Motivo
+                      </label>
+                      <input
+                        id={`occurrence-reason-${contract.id}`}
+                        maxLength={160}
+                        value={occurrenceReasons[contract.id] ?? ''}
+                        onChange={(event) =>
+                          setOccurrenceReasons((current) => ({
+                            ...current,
+                            [contract.id]: event.target.value,
+                          }))
+                        }
+                      />
+                      <label htmlFor={`occurrence-description-${contract.id}`}>
+                        Descrição
+                      </label>
+                      <textarea
+                        id={`occurrence-description-${contract.id}`}
+                        rows={3}
+                        maxLength={5000}
+                        value={occurrenceDescriptions[contract.id] ?? ''}
+                        onChange={(event) =>
+                          setOccurrenceDescriptions((current) => ({
+                            ...current,
+                            [contract.id]: event.target.value,
+                          }))
+                        }
+                      />
+                      <button
+                        className="auth-button auth-button-secondary"
+                        disabled={
+                          busy ||
+                          !(occurrenceReasons[contract.id] ?? '').trim() ||
+                          !(occurrenceDescriptions[contract.id] ?? '').trim()
+                        }
+                        onClick={() =>
+                          void runAction(
+                            () =>
+                              openOccurrence(contract.id, {
+                                reason: occurrenceReasons[contract.id] ?? '',
+                                description:
+                                  occurrenceDescriptions[contract.id] ?? '',
+                              }),
+                            'Ocorrência aberta. A outra parte tem 48 horas para apresentar sua manifestação.',
+                          )
+                        }
+                        type="button"
+                      >
+                        Registrar ocorrência
                       </button>
                     </section>
                   ) : null}
