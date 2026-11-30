@@ -97,7 +97,8 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 | Idempotência de alerta por evento/tipo | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46338549342` |
 | Reconciliação HMAC ativo/anterior concorrente entre dois pools independentes | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #392 |
 | Rollback transacional preserva estados/eventos/alertas quando a gravação posterior falha | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #392 |
-| Cancelamento da fila Argon2 libera lock/conexão sem iniciar operação | Unitário | APROVADO | `argon2-admission.service.spec.ts`; CI #392 |\n| Conta bloqueada/deativada informa indisponibilidade somente após senha válida; senha inválida mantém resposta genérica | Unitário/HTTP PostgreSQL | APROVADO | `auth.service.spec.ts`, `authentication-http.integration.spec.ts` |
+| Cancelamento da fila Argon2 libera lock/conexão sem iniciar operação | Unitário | APROVADO | `argon2-admission.service.spec.ts`; CI #392 |
+| Conta bloqueada/deativada informa indisponibilidade somente após senha válida; senha inválida mantém resposta genérica | Unitário/HTTP PostgreSQL | APROVADO | `auth.service.spec.ts`, `authentication-http.integration.spec.ts` |
 | Login abortado após hash válido não cria sessão; abort durante persistência revoga sessão recém-criada | Unitário | APROVADO | `auth.service.spec.ts`; CI #392 |
 | Prisma schema valida e Client gera | Prisma | APROVADO | `46338549342` |
 | Format, lint, typecheck, testes e build | Qualidade | APROVADO | CI #392 (`46338549342`); 182 testes/29 arquivos |
