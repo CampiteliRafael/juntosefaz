@@ -30,6 +30,12 @@ export class AuthService {
   ) {}
 
   async login(input: LoginInput, clientIp: string, signal?: AbortSignal) {
+    if (signal?.aborted) {
+      throw new ServiceUnavailableException(
+        'Authentication is temporarily unavailable.',
+      );
+    }
+
     if (typeof clientIp !== 'string' || clientIp.length === 0) {
       throw new ServiceUnavailableException(
         'Authentication is temporarily unavailable.',
