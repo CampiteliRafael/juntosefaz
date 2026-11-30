@@ -26,17 +26,34 @@ export function ProviderPublicProfile({ providerId }: { providerId: string }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (user?.role !== 'CLIENT') return;
+    if (loading) return;
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+    if (user.role !== 'CLIENT') {
+      router.replace('/');
+      return;
+    }
+
+    let active = true;
     void getPublicProvider(providerId)
-      .then(setProfile)
+      .then((result) => {
+        if (active) setProfile(result);
+      })
       .catch((cause: unknown) => {
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : 'Não foi possível carregar o perfil.',
-        );
+        if (active) {
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : 'Não foi possível carregar o perfil.',
+          );
+        }
       });
-  }, [providerId, user?.role]);
+    return () => {
+      active = false;
+    };
+  }, [loading, providerId, router, user]);
 
   if (loading)
     return (
