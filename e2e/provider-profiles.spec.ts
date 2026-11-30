@@ -37,6 +37,13 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000';
   const suffix = randomUUID();
   const providerName = `Redes Profissionais ${suffix.slice(0, 6)}`;
+  const anonymousContext = await browser.newContext({ baseURL });
+  const anonymousPage = await anonymousContext.newPage();
+  await anonymousPage.goto('/providers');
+  await expect(anonymousPage.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible();
+  await expect(anonymousPage.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login');
+  await anonymousContext.close();
+
   const providerContext = await browser.newContext({ baseURL });
   const providerPage = await providerContext.newPage();
   await registerAndLogin(
@@ -46,6 +53,8 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
     providerName,
   );
 
+  await providerPage.goto('/providers');
+  await expect(providerPage.getByRole('heading', { name: 'Área indisponível' })).toBeVisible();
   await providerPage.goto('/profile');
   await expect(providerPage.getByRole('heading', { name: 'Meu perfil profissional' })).toBeVisible();
   await providerPage.getByLabel('Cidade de atuação (opcional)').fill('Campo Grande');
@@ -60,6 +69,8 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
     'CLIENT',
     `client-provider-search-${suffix}@juntosefaz.test`,
   );
+  await clientPage.goto('/profile');
+  await expect(clientPage.getByRole('heading', { name: 'Área indisponível' })).toBeVisible();
   await clientPage.goto('/providers');
   await expect(clientPage.getByRole('heading', { name: 'Encontrar prestadores' })).toBeVisible();
   await clientPage.getByLabel('Nome profissional').fill(providerName);
