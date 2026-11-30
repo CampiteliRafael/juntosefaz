@@ -188,7 +188,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         randomBytes(32).toString('hex'),
         randomBytes(32).toString('hex'),
       ];
-      const now = new Date();
+      const now = new Date(Date.now() + 365 * 24 * 60 * 60_000);
       try {
         await prisma.securityAlert.createMany({
           data: [
