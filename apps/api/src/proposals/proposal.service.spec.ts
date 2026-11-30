@@ -34,6 +34,7 @@ describe('ProposalService', () => {
     };
     proposalVersion: { create: ReturnType<typeof vi.fn> };
     contract: { create: ReturnType<typeof vi.fn> };
+    payment: { create: ReturnType<typeof vi.fn> };
   };
   let serviceRequests: { expireDueRequests: ReturnType<typeof vi.fn> };
   let service: ProposalService;
@@ -54,6 +55,7 @@ describe('ProposalService', () => {
       },
       proposalVersion: { create: vi.fn().mockResolvedValue({}) },
       contract: { create: vi.fn().mockResolvedValue({ id: 'contract-id' }) },
+      payment: { create: vi.fn().mockResolvedValue({ id: 'initial-payment-id' }) },
     };
     prisma = {
       user: { findUnique: vi.fn() },
@@ -241,6 +243,15 @@ describe('ProposalService', () => {
       new Date(now.getTime() + 24 * 60 * 60_000),
     );
     expect(result.contract.totalAmountCents).toBe(125_500);
+    expect(transaction.payment.create).toHaveBeenCalledWith({
+      data: {
+        contractId: 'contract-id',
+        stage: 'INITIAL',
+        amountCents: 62_750,
+        status: 'PENDING',
+        dueAt: result.contract.initialPaymentDueAt,
+      },
+    });
   });
 
   it('allows the owning client to reject a pending proposal', async () => {
