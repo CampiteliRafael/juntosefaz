@@ -37,12 +37,31 @@ A API disponibiliza `GET /api/v1/health/database` para verificar a conectividade
 
 Estratégia aprovada: cadastro/login por e-mail e senha e sessão identificada por cookie `HttpOnly`, `SameSite=Lax`, `Path=/`, sem atributo `Domain` e com `Secure` habilitado em produção/HTTPS (desabilitado somente no desenvolvimento local por HTTP). A sessão expira após 30 minutos de inatividade, respeitando duração absoluta máxima de 24 horas. O NestJS autentica credenciais, valida sessões e executa autorização; o Next.js apresenta as interfaces de autenticação. A política de invalidação está definida no ADR-0014. A implementação técnica da revogação e os endpoints concretos ainda serão desenvolvidos.
 
-- Endpoints privados exigem sessão/token válido conforme estratégia de autenticação adotada.
-- A autorização é aplicada no backend em cada operação e recurso.
+- Endpoints privados exigem sessão válida; operações mutáveis também exigem CSRF vinculado à sessão e Origin permitido.
+- A autorização é aplicada no backend em cada operação e recurso. Os endpoints administrativos desta Feature permitem ADMIN/SUPER_ADMIN bloquear ou desbloquear somente CLIENT/PROVIDER, com justificativa obrigatória e auditoria transacional.
 - Verificar o papel do usuário e a relação de propriedade/participação com o recurso.
 - A interface pode ocultar ações, mas isso nunca substitui autorização no servidor.
 - Credenciais e tokens nunca devem aparecer em respostas, logs ou mensagens de erro.
 
+## 4.1. Endpoints de autenticação e administração implementados
+
+Todos os caminhos abaixo são acessados pelo navegador por meio do BFF same-origin `/api/*`; a API NestJS permanece privada e exige a credencial interna do BFF.
+
+| Método | Caminho na API | Acesso | Comportamento |
+|---|---|---|---|
+| POST | `/api/v1/auth/register` | Público + CSRF | Cria conta CLIENT ou PROVIDER; papéis administrativos são rejeitados. |
+| GET | `/api/v1/auth/csrf` | Público/sessão | Obtém ou renova token CSRF. |
+| POST | `/api/v1/auth/login` | Público + CSRF | Autentica e cria sessão persistida. |
+| GET | `/api/v1/auth/me` | Sessão | Retorna a conta autenticada e renova o prazo ocioso. |
+| POST | `/api/v1/auth/logout` | Sessão + CSRF | Revoga a sessão atual. |
+| POST | `/api/v1/auth/sessions/close-others` | Sessão + CSRF | Revoga outras sessões da conta. |
+| POST | `/api/v1/admin/accounts/:userId/block` | ADMIN/SUPER_ADMIN + CSRF | Bloqueia CLIENT/PROVIDER, revoga sessões e registra justificativa/auditoria. |
+| POST | `/api/v1/admin/accounts/:userId/unblock` | ADMIN/SUPER_ADMIN + CSRF | Desbloqueia CLIENT/PROVIDER; sessões antigas não são restauradas. |
+| GET | `/api/v1/admin/security/alerts` | ADMIN/SUPER_ADMIN | Consulta alertas paginados, sem expor digest HMAC ou IP/e-mail bruto. |
+
+A consulta de alertas aceita `limit` (padrão 50, máximo 100), `cursor` (UUID do último alerta recebido) e `priority` (`STANDARD` ou `HIGH`). A resposta contém `alerts` e `nextCursor`; os itens incluem tipo da identidade, tipo/prioridade do alerta, quantidade de falhas e limites temporais, mas não incluem digest/versionamento HMAC. O cursor é vinculado ao filtro de prioridade aplicado.
+
+O BFF mantém allowlist explícita de caminhos e métodos; rotas novas não ficam acessíveis automaticamente. Os testes foram criados, mas a execução integrada permanece pendente.
 ## 5. Comunicação web por BFF
 
 O navegador acessará exclusivamente o Next.js, que atuará como BFF/Proxy e encaminhará requisições server-to-server à API NestJS, conforme ADR-0011. A API NestJS permanecerá privada na rede interna no MVP, protegida também por credencial compartilhada configurada em variável de ambiente no servidor. O BFF não será uma segunda camada de regras de negócio ou autorização: o NestJS continuará validando sessão, permissões, dados, CSRF e operações.
