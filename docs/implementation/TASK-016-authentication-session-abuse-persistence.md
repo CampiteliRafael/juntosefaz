@@ -113,7 +113,7 @@ Foi criado `AuthAttemptTransactionService`, que recebe identificadores HMAC vers
 
 Foram adicionados testes unitários para ordenação independente da ordem de entrada, deduplicação, separação por tipo/versão, validação de digest, execução somente após aquisição e falha fechada. O serviço foi registrado no módulo NestJS.
 
-**Limite atual:** o coordenador ainda não foi conectado aos fluxos de autenticação, atualização dos estados, criação de eventos/alertas ou migração HMAC. A suíte não foi executada; os testes de concorrência PostgreSQL real continuam pendentes. Chamadores durante rotação devem fornecer candidatos ativo e anterior para cada identidade lógica.
+**Limite atual:** o coordenador está conectado aos fluxos de autenticação, atualização dos estados, criação de eventos/alertas e migração HMAC sob demanda. A suíte não foi executada; os testes de concorrência PostgreSQL real continuam pendentes. Chamadores durante rotação fornecem candidatos ativo e anterior para cada identidade lógica.
 
 
 ## Progresso — persistência das tentativas — 2026-11-29
