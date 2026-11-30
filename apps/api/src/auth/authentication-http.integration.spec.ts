@@ -13,7 +13,9 @@ import { createClientIpMiddleware } from './client-ip.middleware.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 import { SessionService } from './session.service.js';
-import { createInternalApiAuthMiddleware } from './internal-api-auth.middleware.js';
+import {
+  createInternalApiAuthMiddleware,
+} from './internal-api-auth.middleware.js';
 
 const envPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -252,7 +254,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         });
 
         const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
-        const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
+        const csrfPayload = (await csrfResponse.json()) as {
+        csrfToken: string;
+      };
         const csrfCookie = cookiePair(
           csrfResponse.headers.getSetCookie(),
           'juntosefaz_csrf',
@@ -755,7 +759,8 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           superAdminCookies,
           'juntosefaz_csrf',
         );
-        const superAdminCookie = `${superAdminSessionCookie}; ${superAdminCsrfCookie}`;
+        const superAdminCookie =
+          `${superAdminSessionCookie}; ${superAdminCsrfCookie}`;
         const superAdminCsrf = cookieValue(superAdminCsrfCookie);
 
         const superAdminBlock = await apiFetch(
@@ -854,7 +859,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           },
         });
         await prisma.user.deleteMany({
-          where: { id: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
+          where: {
+            id: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
+          },
         });
       }
     },
