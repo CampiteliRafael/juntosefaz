@@ -218,7 +218,7 @@ Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, se
 - Branch: `feat/FEAT-003-authentication-session-abuse-protection`.
 - Branch de implementação: `feat/FEAT-003-authentication-session-abuse-protection`.
 - CI #392 (`46338549342`) passou: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 182 testes em 29 arquivos, build e 3 jornadas E2E Chromium.
-- A PR draft #24 foi fechada intencionalmente por ter sido criada antes da conclusão da Feature. Não houve merge; não existe PR aberta.
+- A PR #24 foi reaberta como Draft para entregar o estado parcial à revisão do responsável. Não houve merge.
 - A próxima PR será única para FEAT-003 e só será aberta após concluir os itens pendentes e revisar o diff completo.
 - Os testes não devem ser alterados apenas para passar. Falhas devem ser investigadas contra requisitos e corrigidas na implementação ou, se houver defeito demonstrável no próprio teste, corrigidas preservando a verificação do comportamento de negócio.
 - BLOQUEADOS até haver ambiente representativo: teste de carga Argon2id, rotação operacional HMAC multi-instância e E2E com proxy/ingress real. Monitoramento em staging/produção também não foi executado.
@@ -250,7 +250,7 @@ A CI #392 (`46338549342`) concluiu com sucesso: migrations PostgreSQL, Prisma Cl
 1. Executar teste de carga/calibração Argon2id em runtime representativo, validando consumo de CPU/memória, latência e limites operacionais.
 2. Validar rotação operacional das chaves HMAC entre múltiplas instâncias, incluindo rollout/rollback e compatibilidade de versões em ambiente representativo. Os testes PostgreSQL de concorrência entre pools e rollback transacional já passaram; a operação real multi-instância continua BLOQUEADA por ausência de ambiente.
 3. Validar a cadeia real de proxy/ingress, confiança de CIDRs e propagação do IP do cliente em ambiente representativo. Os testes automatizados de normalização e proxies confiáveis não substituem essa validação.
-4. Revisar e completar a validação automatizada dos fluxos administrativos/estados de conta e autorização em integração, conforme a matriz de critérios; não presumir aprovação onde o registro específico ainda aponta pendência.
+4. A validação de integração dos fluxos administrativos positivos, revogação de sessões, auditoria e rejeição de alvo administrativo já passou na CI #392. A branch de ajustes adiciona cobertura para ator CLIENT não autorizado e repetição de transições (409); aguardar a CI dessa branch antes de marcar esses novos cenários como aprovados.
 5. Concluir a revisão de segurança e do diff integral da branch, incluindo rede privada da API, configuração de secrets, cookies em HTTPS, observabilidade e comportamento fail-closed.
 6. Integrar guards/autorização às futuras operações de domínio à medida que esses módulos forem implementados; o escopo atual entrega a fundação de autenticação e as rotas administrativas descritas.
 7. Rotação/anti-reuso de sessão e invalidação por alteração futura de credenciais permanecem fora da implementação até decisão explícita sobre escopo/ADR-0014. Não implementar por inferência.
@@ -260,4 +260,9 @@ A CI #392 (`46338549342`) concluiu com sucesso: migrations PostgreSQL, Prisma Cl
 
 - PR #24: https://github.com/CampiteliRafael/juntosefaz/pull/24 — reaberta como Draft para revisão da entrega parcial; sem merge.
 - PRs temporárias #25 e #26: fechadas, sem merge; foram usadas apenas na investigação/validação E2E.
-- Próxima etapa: nova branch dedicada aos ajustes técnicos pendentes, baseada nesta entrega, sem integrar alterações à `main` até aprovação do responsável.
+- Ajustes complementares: `fix/FEAT-003-remaining-validation`, criada a partir da entrega documentada. Nenhuma alteração foi integrada à `main`.
+
+
+## Atualização de revisão — regressão administrativa — 2026-11-30
+
+A inspeção do teste `apps/api/src/auth/authentication-http.integration.spec.ts` confirmou que o fluxo ADMIN/SUPER_ADMIN de bloqueio/desbloqueio, auditoria, revogação de sessões, rejeição de login enquanto bloqueado, não restauração de sessões e rejeição de alvo administrativo já estava coberto e aprovado na CI #392. O registro anterior que dizia que essa validação aguardava execução estava desatualizado e foi corrigido. A branch `fix/FEAT-003-remaining-validation` adiciona dois cenários de regressão ainda não validados pela CI: ator CLIENT sem permissão e repetição de transições de bloqueio/desbloqueio.
