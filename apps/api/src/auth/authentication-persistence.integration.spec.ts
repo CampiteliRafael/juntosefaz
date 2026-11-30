@@ -588,7 +588,6 @@ describe.skipIf(!testDatabaseUrl)(
       },
     );
 
-
     it(
       'allows SUPER_ADMIN to block providers but rejects non-admin actors and admin targets',
       async () => {
