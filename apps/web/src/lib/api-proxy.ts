@@ -12,17 +12,7 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
 const UUID_PATTERN =
   '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
 const ADMIN_ACCOUNT_ROUTE = new RegExp(
-  `^admin/accounts/${UUID_PATTERN}/(block|unblock)const MAX_REQUEST_BODY_BYTES = 1_048_576;
-const UPSTREAM_TIMEOUT_MS = 15_000;
-const EXPOSED_API_ROUTES = new Map<string, string>([
-  ['auth/csrf', 'GET'],
-  ['auth/register', 'POST'],
-  ['auth/login', 'POST'],
-  ['auth/me', 'GET'],
-  ['auth/logout', 'POST'],
-  ['auth/sessions/close-others', 'POST'],
-]);
-,
+  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
   'i',
 );
 const FORWARDED_REQUEST_HEADERS = [
