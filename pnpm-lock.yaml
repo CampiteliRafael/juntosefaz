@@ -172,6 +172,9 @@ importers:
       '@swc/core':
         specifier: ^1.16.22
         version: 1.16.22(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
       eslint:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)

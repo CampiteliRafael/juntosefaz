@@ -6,13 +6,7 @@ import { fileURLToPath } from 'node:url';
 const configDirectory = dirname(fileURLToPath(import.meta.url));
 loadEnv({ path: resolve(configDirectory, '../../.env') });
 
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  throw new Error(
-    'DATABASE_URL is required. Configure it in the repository root .env file.',
-  );
-}
+const databaseUrl = process.env.DATABASE_URL ?? '';
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',

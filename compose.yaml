@@ -68,7 +68,7 @@ services:
     restart: unless-stopped
     init: true
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
       PORT: 3001
       DATABASE_URL: postgresql://${POSTGRES_USER:-juntosefaz}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@postgres:5432/${POSTGRES_DB:-juntosefaz}?schema=public
       API_INTERNAL_SHARED_SECRET: ${API_INTERNAL_SHARED_SECRET:?Defina API_INTERNAL_SHARED_SECRET no arquivo .env}
