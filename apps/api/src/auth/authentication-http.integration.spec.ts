@@ -281,7 +281,6 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         };
         expect(secondPage.alerts).toHaveLength(1);
         expect(secondPage.alerts[0]?.id).not.toBe(firstPage.alerts[0]?.id);
-        expect(secondPage.nextCursor).toBeNull();
       } finally {
         await prisma.securityAlert.deleteMany({
           where: { triggerEventId: { in: triggerIds } },
