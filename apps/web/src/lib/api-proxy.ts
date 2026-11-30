@@ -8,9 +8,23 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
   ['auth/logout', 'POST'],
   ['auth/sessions/close-others', 'POST'],
   ['admin/security/alerts', 'GET'],
+  ['service-requests', 'GET,POST'],
+  ['proposals/mine', 'GET'],
 ]);
 const UUID_PATTERN =
   '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
+const SERVICE_REQUEST_ROUTE = new RegExp(
+  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
+  'i',
+);
+const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
+  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
+  'i',
+);
+const PROPOSAL_ROUTE = new RegExp(
+  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
+  'i',
+);
 const ADMIN_ACCOUNT_ROUTE = new RegExp(
   `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
   'i',
@@ -30,6 +44,7 @@ const FORWARDED_RESPONSE_HEADERS = [
   'last-modified',
   'retry-after',
   'www-authenticate',
+  'x-content-type-options',
 ] as const;
 
 class RequestBodyTooLargeError extends Error {}
@@ -71,12 +86,15 @@ function getInternalApiConfig(): {
   }
 }
 
-async function readLimitedBody(request: Request): Promise<Uint8Array> {
+async function readLimitedBody(
+  request: Request,
+  maxBytes = MAX_REQUEST_BODY_BYTES,
+): Promise<Uint8Array> {
   const declaredLength = request.headers.get('content-length');
   if (
     declaredLength &&
     /^\d+$/.test(declaredLength) &&
-    Number(declaredLength) > MAX_REQUEST_BODY_BYTES
+    Number(declaredLength) > maxBytes
   ) {
     throw new RequestBodyTooLargeError();
   }
@@ -90,7 +108,7 @@ async function readLimitedBody(request: Request): Promise<Uint8Array> {
       const { done, value } = await reader.read();
       if (done) break;
       total += value.byteLength;
-      if (total > MAX_REQUEST_BODY_BYTES) {
+      if (total > maxBytes) {
         await reader.cancel();
         throw new RequestBodyTooLargeError();
       }
@@ -131,13 +149,28 @@ export async function proxyToApi(
     return jsonError(400, 'Invalid API path.');
   }
   const routePath = pathSegments.join('/');
-  const expectedMethod =
+  const allowedMethods =
     EXPOSED_API_ROUTES.get(routePath) ??
-    (ADMIN_ACCOUNT_ROUTE.test(routePath) ? 'POST' : undefined);
-  if (expectedMethod === undefined) {
+    (SERVICE_REQUEST_ROUTE.test(routePath)
+      ? routePath.endsWith('/cancel')
+        ? 'POST'
+        : routePath.endsWith('/proposals')
+          ? 'GET,POST'
+          : 'GET'
+      : SERVICE_REQUEST_ATTACHMENT_ROUTE.test(routePath)
+        ? 'GET'
+        : PROPOSAL_ROUTE.test(routePath)
+          ? /(?:withdraw|reject|accept)$/i.test(routePath)
+            ? 'POST'
+            : 'PATCH'
+          : ADMIN_ACCOUNT_ROUTE.test(routePath)
+            ? 'POST'
+            : undefined);
+  const expectedMethods = allowedMethods?.split(',');
+  if (expectedMethods === undefined) {
     return jsonError(404, 'API route not found.');
   }
-  if (request.method.toUpperCase() !== expectedMethod) {
+  if (!expectedMethods.includes(request.method.toUpperCase())) {
     return jsonError(405, 'Method not allowed.');
   }
 
@@ -149,10 +182,14 @@ export async function proxyToApi(
   let body: Uint8Array | undefined;
   if (request.method !== 'GET') {
     try {
-      body = await readLimitedBody(request);
+      const maxBodyBytes =
+        routePath === 'service-requests' && request.method === 'POST'
+          ? 16 * 1024 * 1024
+          : MAX_REQUEST_BODY_BYTES;
+      body = await readLimitedBody(request, maxBodyBytes);
     } catch (error) {
       if (error instanceof RequestBodyTooLargeError) {
-        return jsonError(413, 'Request body exceeds the 1 MB limit.');
+        return jsonError(413, 'Request body exceeds the allowed size limit.');
       }
       return jsonError(400, 'Invalid request body.');
     }

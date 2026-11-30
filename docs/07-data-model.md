@@ -1,6 +1,6 @@
 # Modelo de Dados
 
-> Status: modelo conceitual do domínio. PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. User, perfis, tokens técnicos, sessões, estados/eventos de autenticação e alertas já possuem modelos Prisma e migrations; as demais entidades continuam conceituais e terão seus detalhes físicos definidos conforme cada Feature.
+> Status: modelo conceitual do domínio. PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. User, perfis, tokens técnicos, sessões, estados/eventos de autenticação, alertas, solicitações, anexos, propostas, versões de propostas e contratações já possuem modelos Prisma e migrations; pagamentos e execução do serviço permanecem conceituais para as próximas Features.
 
 ## 1. Tecnologia de persistência aprovada
 
@@ -118,6 +118,45 @@ A tabela `security_alerts` registra ocorrências de alerta independentes das pen
 - Timestamps de criação.
 
 O alerta mantém um snapshot HMAC para consulta administrativa e retenção de 180 dias, sem FK para o estado de 48 horas ou evento de 90 dias. A unicidade por evento disparador + tipo torna a gravação idempotente para o mesmo cruzamento de limiar. Não há envio externo nem estado de acknowledgement definido nesta entrega; a consulta é administrativa conforme ADR-0013.
+
+## 3.7. Solicitações de serviço (FEAT-004)
+
+A tabela física `service_requests` implementa a primeira etapa do marketplace:
+
+- `clientId`: usuário CLIENT proprietário; FK para `users` com exclusão restrita.
+- `title` e `description`: descrição pública do serviço, limitadas a 120 e 5000 caracteres.
+- `category` e `mode`: enums compartilhados `ServiceCategory` e `ServiceMode`.
+- `city` e `state`: localização resumida; obrigatórias para `IN_PERSON` por constraint PostgreSQL e opcionais para `REMOTE`. Endereço completo não é armazenado nem exposto.
+- `desiredExecutionAt`: expectativa de prazo do cliente, independente da validade da publicação.
+- `status`: `OPEN`, `CONTRACTED`, `CANCELLED` ou `EXPIRED`; esta Feature cria OPEN e implementa CANCELLED/EXPIRED. CONTRACTED será acionado junto à aceitação de proposta.
+- `publishedAt` e `expiresAt`: publicação e validade padrão de sete dias, calculada no backend.
+- `cancelledAt`: instante do cancelamento pelo proprietário.
+
+Índices apoiam listagem por cliente/data, descoberta por estado/categoria/data, expiração e filtros de localização. A expiração é processada pelo worker BullMQ em recorrência horária e reconciliada antes de listagens/ações. Anexos ficam em `service_request_attachments`, com `originalName`, `mimeType`, `sizeBytes` e conteúdo `BYTEA`; a FK usa exclusão restrita para preservar o histórico.
+
+## 3.7.1. Anexos de solicitação
+
+A tabela `service_request_attachments` armazena os bytes do arquivo no PostgreSQL para evitar dependência de storage externo neste MVP. O backend limita a três arquivos por solicitação e 5 MB por arquivo, permite somente JPEG, PNG, WEBP e PDF, confere assinatura binária, sanitiza o nome e exige autorização do cliente proprietário ou do prestador que consulta uma solicitação OPEN/contratada para download.
+
+## 3.8. Propostas (FEAT-004)
+
+A tabela física `proposals` registra cada oferta do prestador:
+
+- `serviceRequestId` e `providerId`: solicitação e prestador autores, ambos com FK e exclusão restrita.
+- `amountCents`: valor total em centavos inteiros; constraint impede valor não positivo.
+- `description`, `estimatedCompletionAt` e `notes`: descrição obrigatória, prazo estimado e observações opcionais.
+- `status`: `PENDING`, `ACCEPTED`, `REJECTED`, `WITHDRAWN`, `CANCELLED` ou `EXPIRED`.
+- `version`: versão vigente, iniciando em 1.
+
+Um índice único parcial PostgreSQL garante uma única proposta `PENDING` ou `ACCEPTED` por solicitação/prestador. A retirada/recusa/cancelamento/expiração libera o par para novo envio quando as regras do fluxo permitirem.
+
+## 3.9. Histórico de versões de proposta
+
+`proposal_versions` preserva snapshots imutáveis das versões anteriores: número, valor, descrição, prazo estimado, observações e instante da alteração. A gravação do snapshot e a atualização da proposta ocorrem na mesma transação. A chave única `(proposal_id, version_number)` evita versões duplicadas.
+
+## 3.10. Contratação inicial (FEAT-004)
+
+`contracts` é criada no aceite da proposta e possui relação 1:N histórica com `service_requests` e 1:1 com `proposals`. Um índice único parcial permite somente um contrato não cancelado por solicitação, preservando a possibilidade de uma nova contratação após cancelamento por ausência de pagamento. Registra `clientId`, `providerId`, `totalAmountCents`, `acceptedAt`, `initialPaymentDueAt` e status. O estado inicial é `AWAITING_INITIAL_PAYMENT`; o prazo é calculado como 24 horas após o aceite. A Feature não inicia nem confirma transações financeiras. As etapas INITIAL/FINAL e tentativas do gateway serão implementadas separadamente.
 
 ## 4. Relações conceituais
 

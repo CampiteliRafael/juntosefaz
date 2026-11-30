@@ -35,6 +35,8 @@ Para cada camada não aplicável, registrar N/A e a justificativa no check-in. T
 - Comportamento de workers quando Redis ou dependências externas estão indisponíveis.
 - Isolamento dos dados de clientes, prestadores e administradores.
 - Criação, edição, publicação e cancelamento de solicitações.
+- Upload, validação e download autorizado de anexos; arquivos inválidos, tipos não permitidos e limites de tamanho.
+- Criação, edição versionada, retirada, recusa e aceite de propostas; aceite concorrente e criação única de contratação.
 - Envio, alteração, aceite e recusa de propostas.
 - Criação e ciclo de vida da contratação.
 - Cálculo do pagamento inicial e saldo em centavos, inclusive valores ímpares.
