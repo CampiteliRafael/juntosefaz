@@ -179,7 +179,9 @@ export function ProviderDirectory() {
           <h2>Prestadores disponíveis</h2>
           <span>{items.length} resultado(s)</span>
         </div>
-        {items.length === 0 && !busy ? (
+        {busy ? (
+          <p role="status">Buscando prestadores...</p>
+        ) : items.length === 0 ? (
           <p className="auth-muted">
             Nenhum prestador encontrado para os filtros informados.
           </p>
