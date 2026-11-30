@@ -3,6 +3,7 @@ import { config as loadEnv } from 'dotenv';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Argon2AdmissionService } from '../auth/argon2-admission.service.js';
 import { PasswordHasherService } from '../auth/password-hasher.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UserProfileService } from './user-profile.service.js';
@@ -30,6 +31,7 @@ describe.skipIf(!testDatabaseUrl)(
   () => {
     let prisma: PrismaService | undefined;
     let verification: EmailVerificationService | undefined;
+    let admission: Argon2AdmissionService | undefined;
     let profiles: UserProfileService | undefined;
     let originalDatabaseUrl: string | undefined;
     const createdUserIds: string[] = [];
@@ -66,7 +68,8 @@ describe.skipIf(!testDatabaseUrl)(
       process.env.DATABASE_URL = testDatabaseUrl;
       prisma = new PrismaService();
       await prisma.$connect();
-      const passwordHasher = new PasswordHasherService();
+      admission = new Argon2AdmissionService();
+      const passwordHasher = new PasswordHasherService(admission);
       profiles = new UserProfileService(prisma, passwordHasher);
       verification = new EmailVerificationService(prisma);
     }, 20_000);
@@ -88,6 +91,7 @@ describe.skipIf(!testDatabaseUrl)(
           });
         }
 
+        await admission?.onModuleDestroy();
         await prisma.$disconnect();
       }
 
