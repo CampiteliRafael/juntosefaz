@@ -233,7 +233,7 @@ export function ProviderProfileWorkspace() {
               {profile.isActive ? (
                 <Link
                   className="auth-button auth-button-secondary auth-button-link"
-                  href={`/providers/${profile.userId}`}
+                  href={`/providers/${profile.id}`}
                 >
                   Visualizar perfil público
                 </Link>
