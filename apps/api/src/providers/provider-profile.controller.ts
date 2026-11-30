@@ -14,10 +14,6 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { IncomingMessage } from 'node:http';
-import type {
-  ServiceCategory,
-  ServiceMode,
-} from '../generated/prisma/client.js';
 import { CSRF_COOKIE_NAME } from '../auth/auth-security.middleware.js';
 import { SessionService } from '../auth/session.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
