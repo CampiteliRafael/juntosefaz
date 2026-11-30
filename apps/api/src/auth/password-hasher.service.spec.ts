@@ -48,10 +48,7 @@ describe('PasswordHasherService', () => {
     await service.verify(password, anotherHash, controller.signal);
 
     expect(run).toHaveBeenCalledTimes(2);
-    expect(forwardedSignals).toEqual([
-      controller.signal,
-      controller.signal,
-    ]);
+    expect(forwardedSignals).toEqual([controller.signal, controller.signal]);
   });
 
   it('rejects an incorrect password', async () => {
