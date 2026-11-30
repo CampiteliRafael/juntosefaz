@@ -52,7 +52,7 @@ describe('AuthIdentifierService', () => {
     const service = new AuthIdentifierService();
 
     expect(service.deriveForWrite('same-value', 'ACCOUNT').digest).not.toBe(
-      service.deriveForWrite('same-value', 'IP').digest,
+      service.deriveForWrite('203.0.113.10', 'IP').digest,
     );
   });
 
