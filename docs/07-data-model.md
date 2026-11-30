@@ -156,7 +156,7 @@ Um índice único parcial PostgreSQL garante uma única proposta `PENDING` ou `A
 
 ## 3.10. Contratação inicial (FEAT-004)
 
-`contracts` é criada no aceite da proposta e possui relação 1:1 com `service_requests` e `proposals`. Registra `clientId`, `providerId`, `totalAmountCents`, `acceptedAt`, `initialPaymentDueAt` e status. O estado inicial é `AWAITING_INITIAL_PAYMENT`; o prazo é calculado como 24 horas após o aceite. A Feature não inicia nem confirma transações financeiras. As etapas INITIAL/FINAL e tentativas do gateway serão implementadas separadamente.
+`contracts` é criada no aceite da proposta e possui relação 1:N histórica com `service_requests` e 1:1 com `proposals`. Um índice único parcial permite somente um contrato não cancelado por solicitação, preservando a possibilidade de uma nova contratação após cancelamento por ausência de pagamento. Registra `clientId`, `providerId`, `totalAmountCents`, `acceptedAt`, `initialPaymentDueAt` e status. O estado inicial é `AWAITING_INITIAL_PAYMENT`; o prazo é calculado como 24 horas após o aceite. A Feature não inicia nem confirma transações financeiras. As etapas INITIAL/FINAL e tentativas do gateway serão implementadas separadamente.
 
 ## 4. Relações conceituais
 
