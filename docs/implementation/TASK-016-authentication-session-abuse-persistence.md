@@ -8,7 +8,7 @@
 
 ## Objetivo
 
-Materializar no PostgreSQL a estrutura persistente necessária às sessões, tentativas de autenticação, progressão/cadência e alertas de segurança. Esta Task prepara o armazenamento para os serviços e fluxos de autenticação seguintes; não declara login, logout, penalidades ou alertas funcionais.
+Materializar no PostgreSQL a estrutura persistente necessária às sessões, tentativas de autenticação, progressão/cadência e alertas de segurança, integrando-a ao login e ao ciclo de vida das sessões da FEAT-003.
 
 ## Modelo técnico aprovado
 
@@ -140,7 +140,7 @@ Foi criado e registrado/exportado o `SessionService`. Ele gera identificadores o
 
 Foram adicionados cenários de integração PostgreSQL para criação e hashes, CSRF correto/incorreto, renovação de inatividade, encerramento de outras sessões, logout e limite absoluto com revogação por expiração.
 
-**Limites:** os testes ainda não foram executados. O serviço não está conectado a endpoints HTTP, cookies, middleware de autenticação/CSRF ou aos eventos de mudança de senha/e-mail/bloqueio. Auditoria, rotação/anti-reuso e limpeza agendada permanecem pendentes.
+**Limites:** os testes ainda não foram executados. O serviço está conectado a endpoints HTTP, cookies, middleware de autenticação/CSRF e bloqueio administrativo. Auditoria de sessões, rotação/anti-reuso, invalidação após futuras mudanças de credenciais e limpeza agendada permanecem pendentes.
 
 ## Integração HTTP — 2026-11-29
 
