@@ -80,7 +80,6 @@ describe('Next.js API BFF proxy', () => {
     expect(forwardedCookies[1]).toContain('juntosefaz_csrf=csrf');
   });
 
-
   it('does not forward browser-supplied client IP headers without trusted ingress', async () => {
     const fetchMock = vi.fn(
       async () => new Response(JSON.stringify({ success: true }), { status: 200 }),
@@ -165,7 +164,6 @@ describe('Next.js API BFF proxy', () => {
     expect(invalidUrl.status).toBe(503);
     expect(fetchMock).not.toHaveBeenCalled();
   });
-
 
   it('requires HTTPS for the internal API in production', async () => {
     const fetchMock = vi.fn(
