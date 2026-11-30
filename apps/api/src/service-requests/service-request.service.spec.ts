@@ -279,6 +279,32 @@ describe('ServiceRequestService', () => {
     expect(prisma.serviceRequestAttachment.findFirst).not.toHaveBeenCalled();
   });
 
+  it('allows the contracted provider to download request attachments', async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      role: 'PROVIDER',
+      status: 'ACTIVE',
+    });
+    prisma.serviceRequest.findUnique.mockResolvedValue({
+      clientId,
+      status: 'CONTRACTED',
+      contracts: [{ id: 'active-contract-id' }],
+    });
+    prisma.serviceRequestAttachment.findFirst.mockResolvedValue({
+      originalName: 'reference.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 8,
+      content: Buffer.from('%PDF-1.4'),
+    });
+
+    const result = await service.getAttachment(
+      providerId,
+      '123e4567-e89b-42d3-a456-426614174099',
+      '123e4567-e89b-42d3-a456-426614174098',
+    );
+
+    expect(result.originalName).toBe('reference.pdf');
+  });
+
   it('revokes provider attachment access when its contract is cancelled', async () => {
     prisma.user.findUnique.mockResolvedValue({
       role: 'PROVIDER',
