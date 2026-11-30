@@ -356,6 +356,7 @@ export function ServiceRequestWorkspace() {
             <input
               key={attachments.length}
               id="request-attachments"
+              className="requests-file-input"
               accept="image/jpeg,image/png,image/webp,application/pdf"
               multiple
               onChange={(event) => {
