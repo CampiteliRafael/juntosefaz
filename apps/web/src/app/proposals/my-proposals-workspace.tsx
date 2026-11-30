@@ -271,6 +271,22 @@ export function MyProposalsWorkspace() {
                       ))}
                     </details>
                   ) : null}
+                  {proposal.serviceRequest?.attachments.length ? (
+                    <div>
+                      <h4>Arquivos de referência</h4>
+                      <ul className="requests-attachment-list">
+                        {proposal.serviceRequest.attachments.map((attachment) => (
+                          <li key={attachment.id}>
+                            <a
+                              href={`/api/service-requests/${proposal.serviceRequest?.id}/attachments/${attachment.id}`}
+                            >
+                              {attachment.originalName}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                   <dl>
                     <div>
                       <dt>Prazo estimado</dt>
