@@ -17,6 +17,10 @@ import { AccountStatusService } from './users/account-status.service.js';
 import { AccountAdminController } from './users/account-admin.controller.js';
 import { SecurityAlertController } from './users/security-alert.controller.js';
 import { EmailVerificationService } from './users/email-verification.service.js';
+import { ServiceRequestController } from './service-requests/service-request.controller.js';
+import { ServiceRequestService } from './service-requests/service-request.service.js';
+import { ProposalController } from './proposals/proposal.controller.js';
+import { ProposalService } from './proposals/proposal.service.js';
 
 @Module({
   controllers: [
@@ -25,6 +29,8 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     AuthController,
     AccountAdminController,
     SecurityAlertController,
+    ServiceRequestController,
+    ProposalController,
   ],
   providers: [
     PrismaService,
@@ -43,6 +49,8 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     UserProfileService,
     AccountStatusService,
     EmailVerificationService,
+    ServiceRequestService,
+    ProposalService,
   ],
   exports: [
     PrismaService,
@@ -58,6 +66,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     UserProfileService,
     AccountStatusService,
     EmailVerificationService,
+    ServiceRequestService,
   ],
 })
 export class AppModule {}

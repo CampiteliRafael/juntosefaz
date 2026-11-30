@@ -48,6 +48,31 @@ enum ServiceMode {
   REMOTE
 }
 
+enum ServiceRequestStatus {
+  OPEN
+  CONTRACTED
+  CANCELLED
+  EXPIRED
+}
+
+enum ProposalStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  CANCELLED
+  EXPIRED
+}
+
+enum ContractStatus {
+  AWAITING_INITIAL_PAYMENT
+  IN_PROGRESS
+  COMPLETED
+  AWAITING_FINAL_PAYMENT
+  PAID
+  CANCELLED
+}
+
 enum SessionRevocationReason {
   LOGOUT
   PASSWORD_CHANGED
@@ -94,6 +119,10 @@ model User {
   providerProfile         ProviderProfile?
   emailVerificationTokens EmailVerificationToken[]
   sessions                Session[]
+  serviceRequests         ServiceRequest[]
+  proposals               Proposal[]
+  clientContracts         Contract[]              @relation("ContractClient")
+  providerContracts       Contract[]              @relation("ContractProvider")
   accountAdminActions     AccountAdminAudit[]     @relation("AccountAdminActor")
   accountAdminHistory     AccountAdminAudit[]     @relation("AccountAdminTarget")
   sessionAuditEvents      SessionAuditEvent[]
@@ -249,4 +278,107 @@ model SecurityAlert {
   @@index([priority, triggeredAt, id])
   @@index([identifierType, identifierVersion, identifierDigest, triggeredAt])
   @@map("security_alerts")
+}
+
+model ServiceRequest {
+  id                 String               @id @default(uuid()) @db.Uuid
+  clientId           String               @map("client_id") @db.Uuid
+  title              String               @db.VarChar(120)
+  description        String               @db.VarChar(5000)
+  category           ServiceCategory
+  mode               ServiceMode
+  city               String?              @db.VarChar(120)
+  state              String?              @db.VarChar(80)
+  desiredExecutionAt DateTime             @map("desired_execution_at") @db.Timestamptz(3)
+  status             ServiceRequestStatus @default(OPEN)
+  publishedAt        DateTime             @default(now()) @map("published_at") @db.Timestamptz(3)
+  expiresAt          DateTime             @map("expires_at") @db.Timestamptz(3)
+  cancelledAt        DateTime?            @map("cancelled_at") @db.Timestamptz(3)
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  client             User                 @relation(fields: [clientId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  proposals          Proposal[]
+  contract           Contract?
+  attachments        ServiceRequestAttachment[]
+
+  @@index([clientId, publishedAt, id], map: "service_requests_client_published_idx")
+  @@index([status, category, publishedAt, id], map: "service_requests_status_category_published_idx")
+  @@index([status, expiresAt], map: "service_requests_status_expires_idx")
+  @@index([city, state])
+  @@map("service_requests")
+}
+
+model Proposal {
+  id                     String         @id @default(uuid()) @db.Uuid
+  serviceRequestId       String         @map("service_request_id") @db.Uuid
+  providerId             String         @map("provider_id") @db.Uuid
+  amountCents            Int            @map("amount_cents")
+  description            String         @db.VarChar(5000)
+  estimatedCompletionAt  DateTime       @map("estimated_completion_at") @db.Timestamptz(3)
+  notes                  String?        @db.VarChar(1000)
+  status                 ProposalStatus @default(PENDING)
+  version                Int            @default(1)
+  createdAt              DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  serviceRequest         ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  provider               User           @relation(fields: [providerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  versions               ProposalVersion[]
+  contract               Contract?
+
+  @@index([serviceRequestId, status, createdAt], map: "proposals_request_status_created_idx")
+  @@index([providerId, createdAt], map: "proposals_provider_created_idx")
+  @@map("proposals")
+}
+
+model ProposalVersion {
+  id                    String   @id @default(uuid()) @db.Uuid
+  proposalId            String   @map("proposal_id") @db.Uuid
+  versionNumber         Int      @map("version_number")
+  amountCents           Int      @map("amount_cents")
+  description           String   @db.VarChar(5000)
+  estimatedCompletionAt DateTime @map("estimated_completion_at") @db.Timestamptz(3)
+  notes                 String?  @db.VarChar(1000)
+  changedAt             DateTime @default(now()) @map("changed_at") @db.Timestamptz(3)
+  proposal              Proposal @relation(fields: [proposalId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([proposalId, versionNumber], map: "proposal_versions_proposal_version_key")
+  @@index([proposalId, changedAt], map: "proposal_versions_proposal_changed_idx")
+  @@map("proposal_versions")
+}
+
+model Contract {
+  id                    String         @id @default(uuid()) @db.Uuid
+  serviceRequestId      String         @unique @map("service_request_id") @db.Uuid
+  proposalId            String         @unique @map("proposal_id") @db.Uuid
+  clientId              String         @map("client_id") @db.Uuid
+  providerId            String         @map("provider_id") @db.Uuid
+  totalAmountCents      Int            @map("total_amount_cents")
+  status                ContractStatus @default(AWAITING_INITIAL_PAYMENT)
+  acceptedAt            DateTime       @map("accepted_at") @db.Timestamptz(3)
+  initialPaymentDueAt   DateTime       @map("initial_payment_due_at") @db.Timestamptz(3)
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  serviceRequest        ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  proposal              Proposal       @relation(fields: [proposalId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  client                User           @relation("ContractClient", fields: [clientId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  provider              User           @relation("ContractProvider", fields: [providerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([clientId, status, createdAt], map: "contracts_client_status_created_idx")
+  @@index([providerId, status, createdAt], map: "contracts_provider_status_created_idx")
+  @@index([initialPaymentDueAt, status], map: "contracts_initial_payment_due_status_idx")
+  @@map("contracts")
+}
+
+model ServiceRequestAttachment {
+  id               String         @id @default(uuid()) @db.Uuid
+  serviceRequestId String         @map("service_request_id") @db.Uuid
+  originalName     String         @map("original_name") @db.VarChar(255)
+  mimeType         String         @map("mime_type") @db.VarChar(100)
+  sizeBytes        Int            @map("size_bytes")
+  content          Bytes
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([serviceRequestId, createdAt], map: "service_request_attachments_request_created_idx")
+  @@map("service_request_attachments")
 }

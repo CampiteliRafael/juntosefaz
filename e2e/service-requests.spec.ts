@@ -1,0 +1,220 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test, type Page } from '@playwright/test';
+
+function credentials(prefix: string) {
+  return {
+    fullName: `Pessoa ${prefix} E2E`,
+    email: `e2e-${prefix.toLowerCase()}-${randomUUID()}@juntosefaz.test`,
+    password: 'E2e!SecurePassword2026',
+  };
+}
+
+function futureLocalDateTime(daysAhead: number): string {
+  const date = new Date(Date.now() + daysAhead * 24 * 60 * 60_000);
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 16);
+}
+
+async function registerAndLoginClient(
+  page: Page,
+  account: ReturnType<typeof credentials>,
+) {
+  await page.goto('/register');
+  await page.getByLabel('Tipo de conta').selectOption('CLIENT');
+  await page.getByLabel('Nome completo').fill(account.fullName);
+  await page.getByLabel('E-mail').fill(account.email);
+  await page.getByLabel('Senha').fill(account.password);
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await page.getByRole('link', { name: 'Ir para login' }).click();
+  await page.getByLabel('E-mail').fill(account.email);
+  await page.getByLabel('Senha').fill(account.password);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+}
+
+async function registerAndLoginProvider(
+  page: Page,
+  account: ReturnType<typeof credentials>,
+  professionalName: string,
+) {
+  await page.goto('/register');
+  await page.getByLabel('Tipo de conta').selectOption('PROVIDER');
+  await page.getByLabel('Nome completo').fill(account.fullName);
+  await page.getByLabel('E-mail').fill(account.email);
+  await page.getByLabel('Senha').fill(account.password);
+  await page
+    .getByLabel('Nome profissional ou comercial')
+    .fill(professionalName);
+  await page
+    .getByLabel('Descrição dos serviços')
+    .fill('Instalação e manutenção de redes.');
+  await page.getByLabel('Tecnologia e informática').check();
+  await page.getByLabel('Presencial').check();
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await page.getByRole('link', { name: 'Ir para login' }).click();
+  await page.getByLabel('E-mail').fill(account.email);
+  await page.getByLabel('Senha').fill(account.password);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+}
+
+async function signOut(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Sair' }).click();
+}
+
+async function openRequestDetails(page: Page, title: string) {
+  const card = page.locator('.request-card').filter({
+    has: page.getByRole('heading', { name: title }),
+  });
+  await card.getByRole('link', { name: 'Ver detalhes' }).click();
+}
+
+async function createClientRequest(
+  page: Page,
+  title: string,
+  description: string,
+  daysAhead: number,
+) {
+  await page.getByLabel('Título').fill(title);
+  await page.getByLabel('Descrição do serviço').fill(description);
+  await page.getByLabel('Categoria').selectOption('TECHNOLOGY');
+  await page.getByLabel('Modalidade').selectOption('IN_PERSON');
+  await page.getByLabel('Cidade').fill('Campo Grande');
+  await page.getByLabel('Estado').fill('MS');
+  await page.locator('#request-attachments').setInputFiles({
+    name: 'referencia.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4'),
+  });
+  await page
+    .getByLabel('Prazo desejado para execução')
+    .fill(futureLocalDateTime(daysAhead));
+  await page.getByRole('button', { name: 'Publicar solicitação' }).click();
+}
+
+async function sendProposal(page: Page, amount: string) {
+  await page.getByLabel('Valor total (R$)').fill(amount);
+  await page
+    .getByLabel('Descrição do serviço proposto')
+    .fill('Instalação dos pontos, configuração e testes de conectividade.');
+  await page
+    .getByLabel('Prazo estimado para conclusão')
+    .fill(futureLocalDateTime(5));
+  await page
+    .getByLabel('Observações (opcional)')
+    .fill('Materiais básicos incluídos.');
+  await page.getByRole('button', { name: 'Enviar proposta' }).click();
+  await expect(page.getByRole('status')).toContainText('Proposta enviada');
+}
+
+test('cliente e prestadores concluem o ciclo de solicitações e propostas', async ({
+  page,
+}) => {
+  const client = credentials('Cliente');
+  const providerOne = credentials('PrestadorUm');
+  const providerTwo = credentials('PrestadorDois');
+  const visibleTitle = `Instalação de rede ${randomUUID().slice(0, 8)}`;
+  const cancelledTitle = `Reparo cancelado ${randomUUID().slice(0, 8)}`;
+  const rejectedTitle = `Configuração de computadores ${randomUUID().slice(0, 8)}`;
+
+  await registerAndLoginClient(page, client);
+  await page.goto('/requests');
+
+  await createClientRequest(
+    page,
+    visibleTitle,
+    'Instalar quatro pontos de rede e organizar o cabeamento.',
+    14,
+  );
+  await expect(page.getByRole('heading', { name: visibleTitle })).toBeVisible();
+
+  await createClientRequest(
+    page,
+    cancelledTitle,
+    'Reparo simples em uma tomada.',
+    15,
+  );
+  await createClientRequest(
+    page,
+    rejectedTitle,
+    'Configuração de três computadores.',
+    16,
+  );
+
+  page.once('dialog', (dialog) => dialog.accept());
+  const cancelledCard = page.locator('.request-card').filter({
+    has: page.getByRole('heading', { name: cancelledTitle }),
+  });
+  await cancelledCard
+    .getByRole('button', { name: 'Cancelar solicitação' })
+    .click();
+  await expect(page.getByRole('status')).toContainText('Solicitação cancelada');
+
+  await signOut(page);
+  await registerAndLoginProvider(page, providerOne, 'Rede e Tecnologia');
+  await page.goto('/requests');
+  await openRequestDetails(page, visibleTitle);
+  const attachmentLink = page.getByRole('link', { name: 'referencia.pdf' });
+  await expect(attachmentLink).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    attachmentLink.click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('referencia.pdf');
+  await sendProposal(page, '1255.00');
+
+  await page.goto('/proposals');
+  await expect(page.getByRole('heading', { name: visibleTitle })).toBeVisible();
+  await page.getByLabel('Valor total (R$)').fill('1300.00');
+  await page.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(page.getByRole('status')).toContainText('Proposta atualizada');
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Retirar proposta' }).click();
+  await expect(page.getByRole('status')).toContainText('Proposta retirada');
+
+  await page.goto('/requests');
+  await openRequestDetails(page, visibleTitle);
+  await sendProposal(page, '1350.00');
+  await signOut(page);
+
+  await registerAndLoginProvider(page, providerTwo, 'Outra Tecnologia');
+  await page.goto('/requests');
+  await openRequestDetails(page, rejectedTitle);
+  await sendProposal(page, '900.00');
+  await page.goto('/requests');
+  await openRequestDetails(page, visibleTitle);
+  await sendProposal(page, '1400.00');
+  await signOut(page);
+
+  await page.goto('/login');
+  await page.getByLabel('E-mail').fill(client.email);
+  await page.getByLabel('Senha').fill(client.password);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+
+  await page.goto('/requests');
+  await openRequestDetails(page, rejectedTitle);
+  const proposalToReject = page.locator('.request-card').filter({
+    has: page.getByRole('heading', { name: 'Outra Tecnologia' }),
+  });
+  await proposalToReject
+    .getByRole('button', { name: 'Recusar proposta' })
+    .click();
+  await expect(page.getByRole('status')).toContainText('Proposta recusada');
+
+  await page.goto('/requests');
+  await openRequestDetails(page, visibleTitle);
+  const winningProposal = page.locator('.request-card').filter({
+    has: page.getByRole('heading', { name: 'Rede e Tecnologia' }),
+  });
+  await winningProposal
+    .getByRole('button', { name: 'Aceitar proposta' })
+    .click();
+
+  await expect(page.getByRole('status')).toContainText(
+    'A contratação foi criada',
+  );
+  await expect(page.getByText('Aceita', { exact: true })).toBeVisible();
+  await expect(page.getByText('Recusada', { exact: true })).toBeVisible();
+  await winningProposal.getByText('Histórico de versões').click();
+  await expect(winningProposal.getByText('Versão 1')).toBeVisible();
+});

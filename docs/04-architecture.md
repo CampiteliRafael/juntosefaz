@@ -166,6 +166,15 @@ Revisar este documento quando uma mudança:
 
 A arquitetura deve refletir o código existente. Propostas futuras devem estar identificadas como propostas.
 
+## 9.1. Módulos do marketplace (FEAT-004)
+
+- `ServiceRequestService` é responsável pela publicação, descoberta, autorização por papel/propriedade, cancelamento e expiração.
+- `ProposalService` controla envio, edição versionada, retirada, recusa e aceite das propostas.
+- A aceitação bloqueia a solicitação e realiza as transições de proposta/solicitação e a criação do contrato em uma única transação PostgreSQL.
+- O worker recorrente existente executa a expiração de solicitações; as propostas PENDING associadas são encerradas na mesma transação. Listagens e ações também reconciliam registros vencidos.
+- O Next.js expõe somente as rotas do BFF allowlist; o NestJS permanece responsável pela validação, sessão, CSRF, autorização e regras de domínio.
+- Anexos opcionais usam armazenamento BYTEA no PostgreSQL, com limites rígidos, validação de assinatura e download autenticado; não há URLs públicas ou dependência de bucket externo no MVP.
+
 ## 10. Decisões complementares aprovadas em 2026-11-28
 
 - O navegador acessa somente o Next.js; o BFF encaminha chamadas server-to-server ao NestJS.

@@ -62,11 +62,41 @@ Todos os caminhos abaixo são acessados pelo navegador por meio do BFF same-orig
 A consulta de alertas aceita `limit` (padrão 50, máximo 100), `cursor` (UUID do último alerta recebido) e `priority` (`STANDARD` ou `HIGH`). A resposta contém `alerts` e `nextCursor`; os itens incluem tipo da identidade, tipo/prioridade do alerta, quantidade de falhas e limites temporais, mas não incluem digest/versionamento HMAC. O cursor é vinculado ao filtro de prioridade aplicado.
 
 O BFF mantém allowlist explícita de caminhos e métodos; rotas novas não ficam acessíveis automaticamente. Os testes foram criados, mas a execução integrada permanece pendente.
+## 4.2. Solicitações de serviço (FEAT-004)
+
+Todas as rotas abaixo são acessadas pelo navegador via BFF same-origin `/api/*`; o NestJS valida a sessão, papel, propriedade, filtros e transições. Respostas de listagem e detalhe usam `Cache-Control: no-store`.
+
+| Método | Caminho na API | Acesso | Comportamento |
+|---|---|---|---|
+| POST | `/api/v1/service-requests` | CLIENT + sessão + CSRF | Cria solicitação OPEN via multipart/form-data; validade de sete dias calculada no servidor. Aceita até três anexos JPG/PNG/WEBP/PDF de até 5 MB cada. |
+| GET | `/api/v1/service-requests` | CLIENT/PROVIDER + sessão | CLIENT lista somente as próprias; PROVIDER lista somente OPEN. Paginação padrão 20/máximo 100. |
+| GET | `/api/v1/service-requests/:requestId` | CLIENT proprietário / PROVIDER para OPEN | Consulta detalhes sem expor `clientId` ou endereço completo. |
+| POST | `/api/v1/service-requests/:requestId/cancel` | CLIENT proprietário + sessão + CSRF | Cancela solicitação OPEN antes da contratação, preservando registro. |
+| GET | `/api/v1/service-requests/:requestId/attachments/:attachmentId` | CLIENT proprietário / PROVIDER enquanto OPEN ou prestador contratado | Download privado com `Content-Disposition: attachment`, `no-store` e validação de participação. |
+
+Filtros de descoberta PROVIDER: `category`, `mode`, `city` e `state`. O backend rejeita enums e paginação inválidos. Anexos têm MIME e assinatura do arquivo validados, nome sanitizado e conteúdo armazenado em BYTEA; o endpoint de download nunca é público. `IN_PERSON` exige cidade e estado; `REMOTE` permite ausência de localização. O status EXPIRED é aplicado pelo worker e reconciliado em consultas. Não há endpoint de edição ou exclusão definitiva nesta entrega.
+
+## 4.3. Propostas e criação da contratação (FEAT-004)
+
+| Método | Caminho na API | Acesso | Comportamento |
+|---|---|---|---|
+| POST | `/api/v1/service-requests/:requestId/proposals` | PROVIDER + sessão + CSRF | Cria proposta PENDING para solicitação OPEN e não expirada. Recebe `amountCents` inteiro, descrição, prazo estimado e observações opcionais. |
+| GET | `/api/v1/service-requests/:requestId/proposals` | CLIENT proprietário + sessão | Lista propostas recebidas e versões anteriores, sem expor e-mail ou identificador privado do prestador. |
+| GET | `/api/v1/proposals/mine` | PROVIDER + sessão | Lista somente as propostas do prestador autenticado e os dados resumidos das solicitações. |
+| PATCH | `/api/v1/proposals/:proposalId` | PROVIDER autor + sessão + CSRF | Edita somente proposta PENDING ligada a solicitação OPEN; grava snapshot da versão anterior na mesma transação. |
+| POST | `/api/v1/proposals/:proposalId/withdraw` | PROVIDER autor + sessão + CSRF | Retira proposta PENDING. Uma nova proposta poderá ser criada enquanto a solicitação continuar OPEN. |
+| POST | `/api/v1/proposals/:proposalId/reject` | CLIENT proprietário + sessão + CSRF | Recusa proposta PENDING de solicitação própria. |
+| POST | `/api/v1/proposals/:proposalId/accept` | CLIENT proprietário + sessão + CSRF | Aceite transacional: proposta ACCEPTED, demais PENDING REJECTED, solicitação CONTRACTED e contrato AWAITING_INITIAL_PAYMENT com prazo inicial de 24 horas. |
+
+O valor é enviado e persistido em centavos inteiros; o backend rejeita valores não inteiros, não positivos ou fora da capacidade do tipo PostgreSQL. Índice único parcial impede mais de uma proposta PENDING/ACCEPTED por par solicitação/prestador. Todas as operações mutáveis verificam CSRF e autorização no NestJS; o BFF mantém allowlist explícita de rotas e métodos.
+
+A aceitação bloqueia a linha da solicitação com `SELECT ... FOR UPDATE`, valida novamente o estado dentro da transação e cria o contrato na mesma transação. O endpoint não inicia cobrança nem confirma pagamento. O contrato apenas registra o estado inicial e o deadline de 24 horas para a Feature de pagamentos.
+
 ## 5. Comunicação web por BFF
 
 O navegador acessará exclusivamente o Next.js, que atuará como BFF/Proxy e encaminhará requisições server-to-server à API NestJS, conforme ADR-0011. A API NestJS permanecerá privada na rede interna no MVP, protegida também por credencial compartilhada configurada em variável de ambiente no servidor. O BFF não será uma segunda camada de regras de negócio ou autorização: o NestJS continuará validando sessão, permissões, dados, CSRF e operações.
 
-O BFF deverá encaminhar explicitamente somente os elementos necessários, incluindo cookie de sessão, `Origin` original e cabeçalho CSRF; deverá repassar `Set-Cookie` quando aplicável, não confiar em cabeçalhos de identidade enviados pelo navegador e não encaminhar indiscriminadamente cabeçalhos hop-by-hop. O timeout padrão de chamadas Next.js → NestJS é de 15 segundos e o limite geral do corpo é de 1 MB. Uploads/anexos terão limites específicos definidos quando o módulo for implementado. Operações mutáveis não deverão ser repetidas automaticamente após timeout. CORS deverá refletir o acesso same-origin do navegador ao Next.js, sem expor a API privada.
+O BFF deverá encaminhar explicitamente somente os elementos necessários, incluindo cookie de sessão, `Origin` original e cabeçalho CSRF; deverá repassar `Set-Cookie` quando aplicável, não confiar em cabeçalhos de identidade enviados pelo navegador e não encaminhar indiscriminadamente cabeçalhos hop-by-hop. O timeout padrão de chamadas Next.js → NestJS é de 15 segundos e o limite geral do corpo é de 1 MB. A criação multipart de solicitações tem exceção explícita de 16 MB no BFF, limitada a três anexos de até 5 MB cada pelo interceptor e pela validação de domínio. Operações mutáveis não deverão ser repetidas automaticamente após timeout. CORS deverá refletir o acesso same-origin do navegador ao Next.js, sem expor a API privada.
 
 ## 6. Formato de erro
 

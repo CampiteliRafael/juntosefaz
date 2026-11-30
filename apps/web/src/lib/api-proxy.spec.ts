@@ -164,6 +164,69 @@ describe('Next.js API BFF proxy', () => {
     expect(rejected.status).toBe(405);
     expect(fetchMock).toHaveBeenCalledOnce();
   });
+  it('allows only the methods required by the request and proposal workflow', async () => {
+    const fetchMock = createFetchMock(
+      () => new Response(JSON.stringify({ success: true }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const requestId = '123e4567-e89b-42d3-a456-426614174000';
+    const proposalId = '123e4567-e89b-42d3-a456-426614174001';
+
+    const createProposal = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/service-requests/${requestId}/proposals`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ amountCents: 10000 }),
+        },
+      ),
+      ['service-requests', requestId, 'proposals'],
+    );
+    expect(createProposal.status).toBe(200);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
+      `/api/v1/service-requests/${requestId}/proposals`,
+    );
+
+    const attachment = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/service-requests/${requestId}/attachments/${proposalId}`,
+        { method: 'GET' },
+      ),
+      ['service-requests', requestId, 'attachments', proposalId],
+    );
+    expect(attachment.status).toBe(200);
+
+    const acceptProposal = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/proposals/${proposalId}/accept`,
+        {
+          method: 'POST',
+          body: '{}',
+        },
+      ),
+      ['proposals', proposalId, 'accept'],
+    );
+    expect(acceptProposal.status).toBe(200);
+
+    const updateProposal = await proxyToApi(
+      new Request(`https://web.example.test/api/proposals/${proposalId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ amountCents: 12000 }),
+      }),
+      ['proposals', proposalId],
+    );
+    expect(updateProposal.status).toBe(200);
+
+    const wrongMethod = await proxyToApi(
+      new Request(`https://web.example.test/api/proposals/${proposalId}`, {
+        method: 'POST',
+      }),
+      ['proposals', proposalId],
+    );
+    expect(wrongMethod.status).toBe(405);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
   it('enforces the 1 MB request body limit before calling the API', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

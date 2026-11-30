@@ -24,6 +24,15 @@ export function HomeContent() {
               ? 'E-mail verificado.'
               : 'A verificação de e-mail está desativada. Sua conta pode ser usada normalmente.'}
           </p>
+          <nav className="home-actions" aria-label="Área de trabalho">
+            <Link className="auth-button auth-button-link" href="/requests">
+              {user.role === 'CLIENT'
+                ? 'Minhas solicitações'
+                : user.role === 'PROVIDER'
+                  ? 'Explorar solicitações'
+                  : 'Solicitações'}
+            </Link>
+          </nav>
           {notice ? <p role="status">{notice}</p> : null}
           {error ? (
             <p className="auth-error" role="alert">

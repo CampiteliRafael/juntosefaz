@@ -1,6 +1,5 @@
 import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
-import type { AuthRetentionCleanupResult } from '../auth/auth-retention.service.js';
 
 export const AUTH_RETENTION_QUEUE_NAME = 'auth-retention';
 export const AUTH_RETENTION_JOB_NAME = 'cleanup-expired-auth-records';
@@ -96,7 +95,7 @@ export async function closeAuthRetentionQueue(queue: Queue) {
 
 export function createAuthRetentionWorker(
   redisUrl: string,
-  cleanup: () => Promise<AuthRetentionCleanupResult>,
+  cleanup: () => Promise<unknown>,
   queueName = AUTH_RETENTION_QUEUE_NAME,
 ) {
   const connection = new Redis(parseRedisConnectionOptions(redisUrl, null));
