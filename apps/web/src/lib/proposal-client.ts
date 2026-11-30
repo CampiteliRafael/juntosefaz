@@ -37,6 +37,11 @@ export interface Proposal {
     status: string;
     city: string | null;
     state: string | null;
+    attachments: Array<{
+      id: string;
+      originalName: string;
+      sizeBytes: number;
+    }>;
   };
 }
 
