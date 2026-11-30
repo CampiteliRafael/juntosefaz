@@ -284,8 +284,6 @@ describe.skipIf(!testDatabaseUrl)(
       },
     );
 
-
-
     it(
       'applies every approved progressive penalty duration and resets only after 24 hours',
       async () => {
@@ -403,7 +401,6 @@ describe.skipIf(!testDatabaseUrl)(
       },
       60_000,
     );
-
 
     it(
       'applies the most restrictive active penalty and maximum account/IP delay',
