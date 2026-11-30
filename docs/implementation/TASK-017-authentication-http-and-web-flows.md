@@ -86,14 +86,14 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 
 - A CI #392 (`46338549342`) passou: 182 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck, build e 3 jornadas E2E. Inclui integração Redis do worker de retenção.
 - O BFF e a autenticação interna da API estão implementados conforme ADR-0011. A rede privada/segmentação de acesso à API precisa ser validada no ambiente de implantação.
-- O estado de conta, autorização ADMIN/SUPER_ADMIN, bloqueio/desbloqueio de CLIENT/PROVIDER e auditoria transacional estão implementados; a validação automatizada ainda aguarda execução.
+- O estado de conta, autorização ADMIN/SUPER_ADMIN, bloqueio/desbloqueio de CLIENT/PROVIDER e auditoria transacional estão implementados e validados por integração HTTP/PostgreSQL na CI #392 (`46338549342`), incluindo revogação de sessões e impossibilidade de bloquear contas administrativas. A branch `fix/FEAT-003-remaining-validation` amplia a regressão para ator CLIENT não autorizado e transições repetidas; esses novos cenários aguardam CI.
 - A rotina de retenção/limpeza da auditoria está implementada e testada via BullMQ/Redis. Rotação/anti-reuso de sessão aguardam aprovação explícita de escopo (ADR-0014); testes de carga estão bloqueados até existir runtime representativo. A suíte E2E de autenticação no navegador foi aprovada na CI #392. Alteração de senha/e-mail e recuperação/verificação reais estão desativadas nesta entrega.
 - A interface atual cobre a jornada inicial de autenticação; autorização/guards de operações de domínio devem ser integrados conforme os módulos protegidos forem implementados.
 - Não existem endpoints reais de verificação de e-mail ou recuperação de senha.
 
 ## Evidências
 
-Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection`. A CI #392 (`46338549342`) passou com 182 testes e 3 jornadas E2E. A PR draft #24 foi fechada por ter sido aberta antes da conclusão; uma única PR será criada após completar os itens pendentes e revisar integralmente o diff.
+Implementação principal na branch `feat/FEAT-003-authentication-session-abuse-protection`. A CI #392 (`46338549342`) passou com 182 testes e 3 jornadas E2E. A PR #24 foi reaberta como Draft para revisão desta entrega parcial; não houve merge. Os ajustes complementares seguem na branch `fix/FEAT-003-remaining-validation` e terão CI própria antes de atualização da PR principal.
 
 
 ## Testes E2E com Playwright
@@ -113,3 +113,8 @@ Execução local: `pnpm test:e2e`. O comando inicia API e Next.js; requer Postgr
 - Jornadas cobertas: cadastro de CLIENT, login com e-mail não verificado, cookie HttpOnly, rejeição de credenciais inválidas, persistência após reload, logout e revogação de outra sessão autenticada.
 - Regra aprovada preservada: `emailVerifiedAt = null` não bloqueia login/uso autorizado; verificação e recuperação reais continuam desativadas.
 - Pendências relacionadas: validação de proxy/ingress real, revisão completa de segurança/diff e validações operacionais descritas no registro da FEAT-003. Não marcar a Feature como DONE até fechar os critérios integrados.
+
+
+### Regressão adicional — autorização administrativa
+
+A suíte de integração HTTP/PostgreSQL já cobre o caminho positivo de bloqueio/desbloqueio por ADMIN/SUPER_ADMIN, auditoria, revogação de sessões, rejeição de login durante bloqueio, não restauração de sessões após desbloqueio e rejeição de alvo administrativo (CI #392). Na branch `fix/FEAT-003-remaining-validation`, foram acrescentados cenários para ator CLIENT sem permissão e repetição de transições inválidas (409). **Esses cenários adicionais ainda aguardam execução da CI; não são considerados aprovados até a execução no SHA correspondente.**
