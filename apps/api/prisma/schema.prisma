@@ -149,6 +149,35 @@ enum ContractRefundStatus {
   FAILED
 }
 
+enum OccurrenceStatus {
+  OPEN
+  UNDER_REVIEW
+  DECIDED
+  UNDER_REVISION
+  CLOSED
+}
+
+enum OccurrenceResult {
+  PROCEDENT
+  PARTIALLY_PROCEDENT
+  UNFOUNDED
+  INCONCLUSIVE
+}
+
+enum OccurrenceAuditAction {
+  OPENED
+  RESPONSE_RECEIVED
+  MESSAGE_ADDED
+  DECISION_RECORDED
+  REVIEW_REQUESTED
+  REVIEW_DECIDED
+  CLOSED
+  CONTENT_MODERATED
+  REFUND_CREATED
+  REFUND_CONFIRMED
+  REFUND_FAILED
+}
+
 model User {
   id                      String                  @id @default(uuid()) @db.Uuid
   fullName                String                  @map("full_name") @db.Text
@@ -174,6 +203,16 @@ model User {
   requestedCancellations  ContractCancellation[] @relation("CancellationRequester")
   receivedCancellations   ContractCancellation[] @relation("CancellationCounterparty")
   requestedRefunds        ContractRefund[]       @relation("ContractRefundRequester")
+  openedOccurrences       Occurrence[]           @relation("OccurrenceOpener")
+  receivedOccurrences     Occurrence[]           @relation("OccurrenceCounterparty")
+  assignedOccurrences     Occurrence[]           @relation("OccurrenceAssignee")
+  decidedOccurrences      Occurrence[]           @relation("OccurrenceDecider")
+  reviewRequestedOccurrences Occurrence[]        @relation("OccurrenceReviewRequester")
+  reviewedOccurrences     Occurrence[]           @relation("OccurrenceReviewer")
+  occurrenceMessages      OccurrenceMessage[]    @relation("OccurrenceMessageAuthor")
+  moderatedOccurrenceMessages OccurrenceMessage[] @relation("OccurrenceMessageModerator")
+  uploadedOccurrenceAttachments OccurrenceAttachment[] @relation("OccurrenceAttachmentUploader")
+  occurrenceAuditEvents   OccurrenceAudit[]      @relation("OccurrenceAuditActor")
 
   @@index([role, createdAt])
   @@index([status, role])
@@ -430,6 +469,7 @@ model Contract {
   payments              Payment[]
   cancellations         ContractCancellation[]
   refunds               ContractRefund[]
+  occurrences           Occurrence[]
 
   @@index([serviceRequestId, createdAt], map: "contracts_service_request_created_idx")
   @@index([clientId, status, createdAt], map: "contracts_client_status_created_idx")
@@ -520,6 +560,7 @@ model ContractRefund {
   id                String               @id @default(uuid()) @db.Uuid
   contractId        String               @map("contract_id") @db.Uuid
   cancellationId    String?              @unique @map("cancellation_id") @db.Uuid
+  occurrenceId      String?              @map("occurrence_id") @db.Uuid
   requestedById     String               @map("requested_by_id") @db.Uuid
   amountCents       Int                  @map("amount_cents")
   reason            String               @db.VarChar(1000)
@@ -534,9 +575,106 @@ model ContractRefund {
   completedAt       DateTime?            @map("completed_at") @db.Timestamptz(3)
   contract          Contract             @relation(fields: [contractId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   cancellation      ContractCancellation? @relation(fields: [cancellationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  occurrence        Occurrence?           @relation(fields: [occurrenceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   requester         User                 @relation("ContractRefundRequester", fields: [requestedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([contractId, createdAt])
   @@index([status, createdAt])
   @@map("contract_refunds")
+}
+
+
+model Occurrence {
+  id                       String           @id @default(uuid()) @db.Uuid
+  contractId               String           @map("contract_id") @db.Uuid
+  openedById               String           @map("opened_by_id") @db.Uuid
+  counterpartyId           String           @map("counterparty_id") @db.Uuid
+  reason                   String           @db.VarChar(160)
+  description              String           @db.VarChar(5000)
+  status                   OccurrenceStatus @default(OPEN)
+  responseDueAt            DateTime         @map("response_due_at") @db.Timestamptz(3)
+  counterpartyRespondedAt  DateTime?        @map("counterparty_responded_at") @db.Timestamptz(3)
+  assignedAdminId          String?          @map("assigned_admin_id") @db.Uuid
+  decisionResult           OccurrenceResult? @map("decision_result")
+  decisionReason           String?          @map("decision_reason") @db.VarChar(5000)
+  decidedById              String?          @map("decided_by_id") @db.Uuid
+  decisionPublishedAt      DateTime?        @map("decision_published_at") @db.Timestamptz(3)
+  reviewRequestedById      String?          @map("review_requested_by_id") @db.Uuid
+  reviewRequestReason      String?          @map("review_request_reason") @db.VarChar(3000)
+  reviewRequestedAt        DateTime?        @map("review_requested_at") @db.Timestamptz(3)
+  reviewDueAt               DateTime?        @map("review_due_at") @db.Timestamptz(3)
+  reviewResult             OccurrenceResult? @map("review_result")
+  reviewDecisionReason     String?          @map("review_decision_reason") @db.VarChar(5000)
+  reviewedById             String?          @map("reviewed_by_id") @db.Uuid
+  reviewedAt               DateTime?        @map("reviewed_at") @db.Timestamptz(3)
+  closedAt                 DateTime?        @map("closed_at") @db.Timestamptz(3)
+  duplicateOfId            String?          @map("duplicate_of_id") @db.Uuid
+  duplicateReason          String?          @map("duplicate_reason") @db.VarChar(1000)
+  createdAt                DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  contract                 Contract         @relation(fields: [contractId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  opener                   User             @relation("OccurrenceOpener", fields: [openedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  counterparty              User             @relation("OccurrenceCounterparty", fields: [counterpartyId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  assignedAdmin             User?            @relation("OccurrenceAssignee", fields: [assignedAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  decider                   User?            @relation("OccurrenceDecider", fields: [decidedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  reviewRequester           User?            @relation("OccurrenceReviewRequester", fields: [reviewRequestedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  reviewer                  User?            @relation("OccurrenceReviewer", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  messages                  OccurrenceMessage[]
+  auditEvents               OccurrenceAudit[]
+  refunds                   ContractRefund[]
+
+  @@index([contractId, createdAt])
+  @@index([counterpartyId, status, responseDueAt])
+  @@index([assignedAdminId, status, createdAt])
+  @@index([status, createdAt])
+  @@map("occurrences")
+}
+
+model OccurrenceMessage {
+  id                 String               @id @default(uuid()) @db.Uuid
+  occurrenceId       String               @map("occurrence_id") @db.Uuid
+  authorId           String               @map("author_id") @db.Uuid
+  body               String               @db.VarChar(5000)
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  hiddenAt           DateTime?            @map("hidden_at") @db.Timestamptz(3)
+  hiddenByAdminId    String?              @map("hidden_by_admin_id") @db.Uuid
+  moderationReason   String?              @map("moderation_reason") @db.VarChar(1000)
+  occurrence         Occurrence           @relation(fields: [occurrenceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  author             User                 @relation("OccurrenceMessageAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  hiddenByAdmin      User?                @relation("OccurrenceMessageModerator", fields: [hiddenByAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  attachments        OccurrenceAttachment[]
+
+  @@index([occurrenceId, createdAt])
+  @@map("occurrence_messages")
+}
+
+model OccurrenceAttachment {
+  id               String            @id @default(uuid()) @db.Uuid
+  messageId        String            @map("message_id") @db.Uuid
+  uploadedById     String            @map("uploaded_by_id") @db.Uuid
+  originalName     String            @map("original_name") @db.VarChar(255)
+  mimeType         String            @map("mime_type") @db.VarChar(100)
+  sizeBytes        Int               @map("size_bytes")
+  content          Bytes
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  message          OccurrenceMessage @relation(fields: [messageId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  uploader         User              @relation("OccurrenceAttachmentUploader", fields: [uploadedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([messageId, createdAt])
+  @@map("occurrence_attachments")
+}
+
+model OccurrenceAudit {
+  id           String                @id @default(uuid()) @db.Uuid
+  occurrenceId String                @map("occurrence_id") @db.Uuid
+  actorId      String                @map("actor_id") @db.Uuid
+  action       OccurrenceAuditAction
+  reason       String?               @db.VarChar(5000)
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  occurrence   Occurrence            @relation(fields: [occurrenceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  actor        User                  @relation("OccurrenceAuditActor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([occurrenceId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("occurrence_audits")
 }
