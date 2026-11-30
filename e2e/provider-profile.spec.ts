@@ -46,7 +46,8 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
   const anonymousContext = await browser.newContext({ baseURL });
   const anonymousPage = await anonymousContext.newPage();
   await anonymousPage.goto('/providers');
-  await expect(anonymousPage).toHaveURL(/\\/login$/);
+  await anonymousPage.waitForURL('**/login');
+  expect(new URL(anonymousPage.url()).pathname).toBe('/login');
   await anonymousContext.close();
 
   const providerContext = await browser.newContext({ baseURL });
@@ -59,7 +60,8 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
   );
 
   await providerPage.goto('/providers');
-  await expect(providerPage).toHaveURL(/\\/$/);
+  await providerPage.waitForURL('**/');
+  expect(new URL(providerPage.url()).pathname).toBe('/');
 
   await providerPage.goto('/profile');
   await expect(
@@ -83,7 +85,8 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
   const clientPage = await clientContext.newPage();
   await register(clientPage, 'CLIENT', clientEmail, 'Cliente Busca E2E');
   await clientPage.goto('/profile');
-  await expect(clientPage).toHaveURL(/\\/$/);
+  await clientPage.waitForURL('**/');
+  expect(new URL(clientPage.url()).pathname).toBe('/');
 
   await clientPage.goto('/providers');
   await expect(
