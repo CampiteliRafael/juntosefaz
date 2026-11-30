@@ -40,6 +40,7 @@ import { ProviderProfileService } from './providers/provider-profile.service.js'
     ProposalController,
     PaymentController,
     ContractController,
+    ProviderProfileController,
   ],
   providers: [
     PrismaService,
@@ -63,6 +64,7 @@ import { ProviderProfileService } from './providers/provider-profile.service.js'
     PaymentGatewayService,
     PaymentService,
     ContractService,
+    ProviderProfileService,
   ],
   exports: [
     PrismaService,
