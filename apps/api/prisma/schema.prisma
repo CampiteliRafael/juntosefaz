@@ -25,6 +25,14 @@ enum AccountAdminAuditAction {
   ADMIN_UNBLOCK
 }
 
+enum SessionAuditAction {
+  SESSION_CREATED
+  SESSION_LOGGED_OUT
+  SESSION_EXPIRED
+  SESSION_REVOKED
+  OTHER_SESSIONS_CLOSED
+}
+
 enum ServiceCategory {
   TECHNOLOGY
   HOME_REPAIRS
@@ -87,6 +95,7 @@ model User {
   sessions                Session[]
   accountAdminActions     AccountAdminAudit[]     @relation("AccountAdminActor")
   accountAdminHistory     AccountAdminAudit[]     @relation("AccountAdminTarget")
+  sessionAuditEvents      SessionAuditEvent[]
 
   @@index([role, createdAt])
   @@index([status, role])
@@ -135,6 +144,21 @@ model EmailVerificationToken {
   @@index([userId, createdAt])
   @@index([expiresAt])
   @@map("email_verification_tokens")
+}
+
+model SessionAuditEvent {
+  id               String                 @id @default(uuid()) @db.Uuid
+  userId           String                 @map("user_id") @db.Uuid
+  sessionId        String                 @map("session_id") @db.Uuid
+  action           SessionAuditAction
+  revocationReason SessionRevocationReason? @map("revocation_reason")
+  occurredAt       DateTime               @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  user             User                   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, occurredAt])
+  @@index([sessionId, occurredAt])
+  @@index([occurredAt])
+  @@map("session_audit_events")
 }
 
 model AccountAdminAudit {
