@@ -1,15 +1,22 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth-provider';
 import { login } from '@/lib/auth-client';
 
 export function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { user, refresh, signOut } = useAuth();
+  const { user, loading, refresh } = useAuth();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (loading || !user) return;
+    router.replace(user.role === 'CLIENT' || user.role === 'PROVIDER' ? '/requests' : '/');
+  }, [loading, user, router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,38 +37,10 @@ export function LoginForm() {
     }
   }
 
-  if (user) {
+  if (loading || user) {
     return (
       <div className="auth-feedback" role="status">
-        <h2>Você entrou com sucesso.</h2>
-        <p>Olá, {user.fullName}.</p>
-        <p>
-          {user.emailVerifiedAt
-            ? 'Seu endereço de e-mail está verificado.'
-            : 'A verificação de e-mail está desativada nesta versão. Você pode usar a plataforma normalmente.'}
-        </p>
-        {error ? (
-          <p className="auth-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <button
-          className="auth-button auth-button-secondary"
-          type="button"
-          onClick={async () => {
-            try {
-              await signOut();
-            } catch (cause) {
-              setError(
-                cause instanceof Error
-                  ? cause.message
-                  : 'Não foi possível encerrar a sessão.',
-              );
-            }
-          }}
-        >
-          Sair
-        </button>
+        Redirecionando para sua área...
       </div>
     );
   }
