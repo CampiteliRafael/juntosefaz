@@ -17,7 +17,6 @@ const input = {
 describe('ProposalService', () => {
   let prisma: {
     user: { findUnique: ReturnType<typeof vi.fn> };
-    providerProfile: { findUnique: ReturnType<typeof vi.fn> };
     $transaction: ReturnType<typeof vi.fn>;
   };
   let transaction: {
@@ -66,9 +65,6 @@ describe('ProposalService', () => {
     };
     prisma = {
       user: { findUnique: vi.fn() },
-      providerProfile: {
-        findUnique: vi.fn().mockResolvedValue({ isActive: true }),
-      },
       $transaction: vi.fn(
         async (callback: (tx: typeof transaction) => unknown) =>
           callback(transaction),
