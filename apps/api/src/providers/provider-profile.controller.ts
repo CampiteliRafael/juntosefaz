@@ -81,24 +81,10 @@ export class ProviderProfileController {
   }
 
   @Patch('me')
-  async update(
-    @Body() body: Record<string, unknown>,
-    @Req() request: IncomingMessage,
-  ) {
+  async update(@Body() body: unknown, @Req() request: IncomingMessage) {
     const session = await this.requireSession(request, true);
     await this.requireRole(session.userId, 'PROVIDER');
-    return this.profiles.update(
-      session.userId,
-      body as {
-        professionalName: string;
-        servicesDescription: string;
-        phone?: string | null;
-        city?: string | null;
-        state?: string | null;
-        serviceCategories: ServiceCategory[];
-        serviceModes: ServiceMode[];
-      },
-    );
+    return this.profiles.update(session.userId, body);
   }
 
   @Post('me/deactivate')
