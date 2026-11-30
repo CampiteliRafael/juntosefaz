@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - 'feat/**'
+      - 'test/**'
   pull_request:
     branches:
       - main
@@ -110,3 +111,15 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        env:
+          API_INTERNAL_SHARED_SECRET: e2e-only-internal-secret-change-me-32
+          AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION: e2e-v1
+          AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+          AUTH_ALLOWED_ORIGINS: http://127.0.0.1:3000
+          API_INTERNAL_URL: http://127.0.0.1:3001
+        run: pnpm test:e2e
