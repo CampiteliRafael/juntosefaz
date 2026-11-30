@@ -46,12 +46,8 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   const anonymousContext = await browser.newContext({ baseURL });
   const anonymousPage = await anonymousContext.newPage();
   await anonymousPage.goto('/providers');
-  await expect(
-    anonymousPage.getByRole('heading', { name: 'Acesse sua conta' }),
-  ).toBeVisible();
-  await expect(
-    anonymousPage.getByRole('link', { name: 'Entrar' }),
-  ).toHaveAttribute('href', '/login');
+  await anonymousPage.waitForURL('**/login');
+  expect(new URL(anonymousPage.url()).pathname).toBe('/login');
   await anonymousContext.close();
 
   const providerContext = await browser.newContext({ baseURL });
@@ -64,9 +60,8 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   );
 
   await providerPage.goto('/providers');
-  await expect(
-    providerPage.getByRole('heading', { name: 'Área indisponível' }),
-  ).toBeVisible();
+  await providerPage.waitForURL('**/');
+  expect(new URL(providerPage.url()).pathname).toBe('/');
   await providerPage.goto('/profile');
   await expect(
     providerPage.getByRole('heading', { name: 'Meu perfil profissional' }),
@@ -88,9 +83,8 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
     `client-provider-search-${suffix}@juntosefaz.test`,
   );
   await clientPage.goto('/profile');
-  await expect(
-    clientPage.getByRole('heading', { name: 'Área indisponível' }),
-  ).toBeVisible();
+  await clientPage.waitForURL('**/');
+  expect(new URL(clientPage.url()).pathname).toBe('/');
   await clientPage.goto('/providers');
   await expect(
     clientPage.getByRole('heading', { name: 'Encontrar prestadores' }),
@@ -115,6 +109,12 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   ).toBeVisible();
 
   await providerPage.goto('/profile');
+  providerPage.once('dialog', async (dialog) => {
+    expect(dialog.message()).toContain(
+      'Propostas e contratações existentes serão preservadas',
+    );
+    await dialog.accept();
+  });
   await providerPage
     .getByRole('button', { name: 'Desativar perfil público' })
     .click();
