@@ -118,6 +118,14 @@ export function ProviderProfileWorkspace() {
 
   async function toggleActive() {
     if (!profile) return;
+    if (
+      profile.isActive &&
+      !window.confirm(
+        'Desativar o perfil público? Ele deixará de aparecer nas buscas e não poderá enviar novas propostas. Propostas e contratações existentes serão preservadas.',
+      )
+    ) {
+      return;
+    }
     setBusy(true);
     setError('');
     setNotice('');
