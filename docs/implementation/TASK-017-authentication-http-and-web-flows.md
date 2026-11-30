@@ -142,3 +142,13 @@ A integração HTTP/PostgreSQL agora cobre a desconexão do cliente durante uma 
   - acesso anônimo direto à rota protegida;
   - persistência da sessão e revogação de sessão secundária, adaptados ao novo destino.
 - **Validação:** código e testes atualizados no GitHub. Execução local indisponível neste fluxo remoto; os cenários E2E dependem da CI da PR. Não declarar aprovação antes da execução correspondente ao SHA final.
+
+### Diagnóstico da CI da PR #43 — regressões nos helpers E2E
+
+- Execução #878, run 46536102886, SHA 79fdf3437d0c11787531a2e22fda7324faa86947.
+- Migrations, geração do Prisma Client, Prettier, ESLint, typecheck, testes, build, validação/build Docker e smoke test passaram.
+- A etapa E2E executou 9 testes e falhou em 5. A causa comum foi a expectativa antiga de que o login exibiria o heading 'Você entrou com sucesso.'; o comportamento aprovado agora é redirecionar CLIENT/PROVIDER diretamente para /requests.
+- A suíte de autenticação também verificava um link 'Entrar' após logout, embora a tela de login renderize o formulário com heading e campos.
+- Corrigidos os helpers de login em e2e/payments.spec.ts, e2e/provider-profiles.spec.ts e e2e/service-requests.spec.ts para aguardar /requests e validar o conteúdo correspondente ao papel. Em e2e/auth.spec.ts, a verificação pós-logout agora valida o heading e os campos do formulário.
+- Os padrões reutilizáveis para esse tipo de regressão foram consolidados em docs/11-development-guidelines.md e docs/08-testing-and-ci.md.
+- Estado: correções publicadas na branch da PR; aguardando nova execução E2E da CI. Não considerar a PR aprovada até todos os cenários passarem no SHA final.
