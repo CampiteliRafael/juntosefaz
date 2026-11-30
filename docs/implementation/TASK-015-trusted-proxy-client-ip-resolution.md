@@ -60,7 +60,7 @@ Resolver o IP do cliente sem confiar em cabeçalhos encaminhados arbitrários, u
 
 ## Limitações
 
-O resolvedor está integrado como middleware HTTP global e o `AuthController` encaminha `request.clientIp` ao `AuthService`, que deriva a identidade HMAC de IP para cada tentativa. `TRUSTED_PROXY_CIDRS` permanece vazio por padrão; ambientes atrás de proxy devem configurar somente os CIDRs controlados pela infraestrutura. Testes unitários e de integração foram executados e aprovados na CI `46336699682` (HEAD `CI #335`). E2E/segurança e validação da configuração real de proxy continuam pendentes.
+O resolvedor está integrado como middleware HTTP global e o `AuthController` encaminha `request.clientIp` ao `AuthService`, que deriva a identidade HMAC de IP para cada tentativa. `TRUSTED_PROXY_CIDRS` permanece vazio por padrão; ambientes atrás de proxy devem configurar somente os CIDRs controlados pela infraestrutura. Testes unitários e de integração foram executados e aprovados na CI `46336699682` (HEAD `CI #335`). BLOQUEADO: E2E/segurança com proxy real e validação dos CIDRs dependem da topologia de ingress/proxy do ambiente de staging, que não está disponível nesta execução.
 
 
 ## Integração ao login — 2026-11-29
