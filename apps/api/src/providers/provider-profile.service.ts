@@ -113,18 +113,6 @@ export class ProviderProfileService {
     if (query.mode && !MODES.has(query.mode as ServiceMode)) {
       throw new BadRequestException('Invalid service mode filter.');
     }
-    for (const [value, field, max] of [
-      [query.name, 'name', 160],
-      [query.city, 'city', 120],
-      [query.state, 'state', 80],
-    ] as const) {
-      if (value !== undefined && value.trim().length > max) {
-        throw new BadRequestException(`Invalid ${field} filter.`);
-      }
-    }
-    const name = query.name?.trim();
-    const city = query.city?.trim();
-    const state = query.state?.trim();
     const where = {
       isActive: true,
       user: { role: 'PROVIDER' as const, status: 'ACTIVE' as const },
