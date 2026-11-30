@@ -1,3 +1,6 @@
+import { config } from 'dotenv';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { AuthRetentionService } from '../auth/auth-retention.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
@@ -8,6 +11,10 @@ import {
   createAuthRetentionWorker,
   registerAuthRetentionScheduler,
 } from './auth-retention.worker.js';
+
+config({
+  path: resolve(dirname(fileURLToPath(import.meta.url)), '../../../../.env'),
+});
 
 async function startRetentionWorker() {
   const redisUrl = process.env.REDIS_URL;
