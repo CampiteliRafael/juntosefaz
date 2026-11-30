@@ -18,7 +18,6 @@ CREATE TABLE "payments" (
   "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updated_at" TIMESTAMPTZ(3) NOT NULL,
   CONSTRAINT "payments_pkey" PRIMARY KEY ("id"),
-  CONSTRAINT "payments_amount_positive_check" CHECK ("amount_cents" > 0),
   CONSTRAINT "payments_paid_at_consistency_check"
     CHECK (("status" = 'PAID' AND "paid_at" IS NOT NULL) OR ("status" <> 'PAID' AND "paid_at" IS NULL)),
   CONSTRAINT "payments_contract_id_fkey"
