@@ -75,7 +75,9 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 | Ausência de chave ativa e par anterior incompleto | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
 | Versões duplicadas, segredo repetido, Base64 inválido ou menor que 256 bits | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
 | Entrada vazia e finalidade inválida | Unitário | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
-| Erro de configuração não revela segredo ou identificador bruto | Regressão | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |\n| Reconciliação HMAC ativo/anterior entre dois pools independentes | Integração PostgreSQL | APROVADO na CI #335 (`46336699682`) | `authentication-persistence.integration.spec.ts` |\n| Rollback atômico após falha de inserção de evento durante migração | Integração PostgreSQL | APROVADO na CI #335 (`46336699682`) | `authentication-persistence.integration.spec.ts` |
+| Erro de configuração não revela segredo ou identificador bruto | Regressão | APROVADO na CI #335 (`46336699682`) | `auth-identifier.service.spec.ts` |
+| Reconciliação HMAC ativo/anterior entre dois pools independentes | Integração PostgreSQL | APROVADO na CI #335 (`46336699682`) | `authentication-persistence.integration.spec.ts` |
+| Rollback atômico após falha de inserção de evento durante migração | Integração PostgreSQL | APROVADO na CI #335 (`46336699682`) | `authentication-persistence.integration.spec.ts` |
 | Formatação, lint, typecheck, testes e build | Qualidade/CI | APROVADO | CI #335 (`46336699682`); 177 testes/29 arquivos |
 
 ## Arquivos criados ou modificados
