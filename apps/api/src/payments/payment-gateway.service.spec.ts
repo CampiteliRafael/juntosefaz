@@ -24,9 +24,12 @@ afterEach(() => {
 describe('PaymentGatewayService', () => {
   it('creates a BRL payment with the backend credential and integer-cent conversion', async () => {
     vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
-    const fetchMock = vi.fn(
-      async (_input: RequestInfo | URL, _init?: RequestInit) =>
-        response('pending'),
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      response('pending', {
+        amount: 125.5,
+        reference: 'contract-payment-attempt-1',
+        method: 'pix',
+      }),
     );
     vi.stubGlobal('fetch', fetchMock);
     const result = await new PaymentGatewayService().createPayment({
@@ -52,10 +55,7 @@ describe('PaymentGatewayService', () => {
 
   it('performs documented Staging payment actions', async () => {
     vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
-    const fetchMock = vi.fn(
-      async (_input: RequestInfo | URL, _init?: RequestInit) =>
-        response('approved'),
-    );
+    const fetchMock = vi.fn<typeof fetch>(async () => response('approved'));
     vi.stubGlobal('fetch', fetchMock);
     await new PaymentGatewayService().performAction('payments_demo', 'approve');
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
@@ -64,6 +64,7 @@ describe('PaymentGatewayService', () => {
   });
 
   it('fails closed when the token is missing', async () => {
+    vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', '');
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     await expect(
@@ -97,10 +98,7 @@ describe('PaymentGatewayService', () => {
     vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
     vi.stubGlobal(
       'fetch',
-      vi.fn(
-        async (_input: RequestInfo | URL, _init?: RequestInit) =>
-          new Response(null, { status: 401 }),
-      ),
+      vi.fn<typeof fetch>(async () => new Response(null, { status: 401 })),
     );
     await expect(
       new PaymentGatewayService().createPayment({
