@@ -31,6 +31,10 @@ function formatDate(value: string): string {
   }).format(new Date(value));
 }
 
+function requestAttachmentUrl(requestId: string, attachmentId: string): string {
+  return `/api/service-requests/${requestId}/attachments/${attachmentId}`;
+}
+
 function localDateTime(value: string): string {
   const date = new Date(value);
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
@@ -275,15 +279,20 @@ export function MyProposalsWorkspace() {
                     <div>
                       <h4>Arquivos de referência</h4>
                       <ul className="requests-attachment-list">
-                        {proposal.serviceRequest.attachments.map((attachment) => (
-                          <li key={attachment.id}>
-                            <a
-                              href={`/api/service-requests/${proposal.serviceRequest?.id}/attachments/${attachment.id}`}
-                            >
-                              {attachment.originalName}
-                            </a>
-                          </li>
-                        ))}
+                        {proposal.serviceRequest.attachments.map(
+                          (attachment) => (
+                            <li key={attachment.id}>
+                              <a
+                                href={requestAttachmentUrl(
+                                  proposal.serviceRequest?.id ?? '',
+                                  attachment.id,
+                                )}
+                              >
+                                {attachment.originalName}
+                              </a>
+                            </li>
+                          ),
+                        )}
                       </ul>
                     </div>
                   ) : null}
