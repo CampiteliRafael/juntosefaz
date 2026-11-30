@@ -17,7 +17,7 @@
 
 Estratégia geral aprovada: cadastro e login por e-mail e senha, com sessão identificada por cookie `HttpOnly`, `SameSite=Lax`, `Path=/`, sem atributo `Domain` e com `Secure` habilitado em produção/HTTPS (desabilitado somente no desenvolvimento local por HTTP). O Next.js fornece as interfaces; o NestJS autentica, valida sessões e aplica autorização no backend.
 
-Os registros de sessão serão persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. O navegador acessará a API por um BFF/Proxy no Next.js; esse encaminhamento não transfere ao BFF a autoridade de autenticação ou autorização, que permanece no NestJS. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. A política aprovada é expirar sessões após 30 minutos de inatividade, com duração máxima absoluta de 24 horas desde a criação; atividade válida renova somente o prazo de inatividade.
+Os registros de sessão são persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. O navegador acessará a API por um BFF/Proxy no Next.js; esse encaminhamento não transfere ao BFF a autoridade de autenticação ou autorização, que permanece no NestJS. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. A política aprovada é expirar sessões após 30 minutos de inatividade, com duração máxima absoluta de 24 horas desde a criação; atividade válida renova somente o prazo de inatividade.
 
 ### Verificação de e-mail e recuperação de senha
 
@@ -134,16 +134,18 @@ Este documento não representa certificação ou auditoria formal de segurança.
 - Requisições mutáveis sem `Origin` são rejeitadas; não há fallback automático para `Referer`.
 
 ### BFF e API
-- O navegador acessa somente o Next.js por `/api/*); Route Handler BFF same-origin encaminha chamadas server-to-server ao NestJS.
+- O navegador acessa somente o Next.js por `/api/*`; Route Handler BFF same-origin encaminha chamadas server-to-server ao NestJS.
 - A API NestJS permanece privada na rede interna e exige `X-Internal-Api-Key`, validado em tempo constante contra `API_INTERNAL_SHARED_SECRET`.
 - `API_INTERNAL_URL` e a credencial são configurações exclusivas do servidor; a mesma credencial é fornecida à API e ao Next.js. Em produção, a URL interna deve usar HTTPS.
-- Encaminhar somente cookies, `Set-Cookie`, `Origin`, CSRF, conteúdo e `X-Forwarded-For) necessários; não confiar em cabeçalhos de identidade enviados pelo cliente. O ingresso diante do Next.js deve sobrescrever/anexar o IP real, e a API só confia no peer BFF se estiver em `TRUSTED_PROXY_CIDRS`.
+- Encaminhar somente cookies, `Set-Cookie`, `Origin`, CSRF, conteúdo e `X-Forwarded-For` necessários; não confiar em cabeçalhos de identidade enviados pelo cliente. O ingresso diante do Next.js deve sobrescrever/anexar o IP real, e a API só confia no peer BFF se estiver em `TRUSTED_PROXY_CIDRS`.
 - Timeout padrão: 15 segundos; limite geral do corpo: 1 MiB no BFF e parser JSON da API. Sem retry automático. Uploads terão limites próprios.
 - Rate limiting geral: 100 requisições/minuto/IP; excesso retorna HTTP 429. Rotas de autenticação e tokens mantêm limites específicos.
 - Paginação: padrão de 20 e máximo de 100 registros por página, processada no backend.
 
 ### Auditoria e alertas
 - Gerar alerta para 5 tentativas negadas em 5 minutos e alerta de prioridade elevada para 10 tentativas negadas em 15 minutos.
+- Bloqueio/desbloqueio de conta exige ADMIN/SUPER_ADMIN ativo, alvo CLIENT/PROVIDER e justificativa obrigatória; estado, revogação de sessões e auditoria são gravados na mesma transação.
+- Auditoria administrativa registra ator, alvo, ação, justificativa e instante, com retenção aprovada de 180 dias. Rotina de limpeza ainda pendente.
 - A contagem é independente por usuário e por IP.
 - Registrar alertas no PostgreSQL e disponibilizá-los na área administrativa, sem notificações externas no MVP.
 - A política progressiva de bloqueio temporário permanece definida no ADR-0013; parâmetros numéricos de progressão que não estejam expressos nesta documentação não devem ser presumidos.
