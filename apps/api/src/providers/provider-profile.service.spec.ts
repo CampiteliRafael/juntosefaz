@@ -15,6 +15,7 @@ describe('ProviderProfileService', () => {
       update: ReturnType<typeof vi.fn>;
     };
     providerProfileAudit: { create: ReturnType<typeof vi.fn> };
+    $queryRaw: ReturnType<typeof vi.fn>;
     $transaction: ReturnType<typeof vi.fn>;
   };
   let service: ProviderProfileService;
@@ -118,6 +119,10 @@ describe('ProviderProfileService', () => {
     });
 
     prisma.providerProfile.findUnique.mockResolvedValueOnce({ id: profileId, isActive: false });
+    prisma.providerProfile.findUnique.mockResolvedValueOnce({
+      id: profileId,
+      isActive: false,
+    });
     prisma.providerProfile.update.mockResolvedValue({
       id: profileId,
       isActive: true,
