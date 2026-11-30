@@ -110,6 +110,29 @@ jobs:
       - name: Build
         run: pnpm build
 
+
+      - name: Validate Docker Compose configuration
+        env:
+          POSTGRES_DB: juntosefaz
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-local-only
+          REDIS_PASSWORD: redis-ci-local-only
+          API_INTERNAL_SHARED_SECRET: ci-internal-secret-change-me-32-characters
+          AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION: ci-v1
+          AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+        run: docker compose config --quiet
+
+      - name: Build Docker application images
+        env:
+          POSTGRES_DB: juntosefaz
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-local-only
+          REDIS_PASSWORD: redis-ci-local-only
+          API_INTERNAL_SHARED_SECRET: ci-internal-secret-change-me-32-characters
+          AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION: ci-v1
+          AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+        run: docker compose build api web worker migrate
+
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
