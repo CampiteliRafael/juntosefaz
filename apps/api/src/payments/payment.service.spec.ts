@@ -18,9 +18,40 @@ const pendingGatewayResponse = {
 };
 
 describe('PaymentService', () => {
-  let prisma: Record<string, any>;
-  let transaction: Record<string, any>;
-  let gateway: Record<string, any>;
+  type MockFunction = ReturnType<typeof vi.fn>;
+  let prisma: {
+    user: { findUnique: MockFunction };
+    payment: { findUniqueOrThrow: MockFunction };
+    paymentAttempt: { findFirst: MockFunction; updateMany: MockFunction };
+    contract: { findMany: MockFunction; updateMany: MockFunction };
+    $transaction: MockFunction;
+  };
+  let transaction: {
+    $queryRaw: MockFunction;
+    payment: {
+      findUnique: MockFunction;
+      update: MockFunction;
+      updateMany: MockFunction;
+    };
+    paymentAttempt: {
+      create: MockFunction;
+      findUnique: MockFunction;
+      findUniqueOrThrow: MockFunction;
+      update: MockFunction;
+      updateMany: MockFunction;
+    };
+    contract: {
+      updateMany: MockFunction;
+      update: MockFunction;
+      findUnique: MockFunction;
+    };
+    proposal: { update: MockFunction };
+    serviceRequest: { update: MockFunction };
+  };
+  let gateway: {
+    createPayment: MockFunction;
+    performAction: MockFunction;
+  };
   let service: PaymentService;
 
   beforeEach(() => {
