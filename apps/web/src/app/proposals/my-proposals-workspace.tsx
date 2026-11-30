@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/components/auth-provider';
 import {
@@ -54,6 +55,7 @@ function statusLabel(status: Proposal['status']): string {
 }
 
 export function MyProposalsWorkspace() {
+  const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [drafts, setDrafts] = useState<Record<string, ProposalDraft>>({});
@@ -101,8 +103,17 @@ export function MyProposalsWorkspace() {
   }, [user]);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+    if (user.role !== 'PROVIDER') {
+      router.replace('/');
+      return;
+    }
     void refresh();
-  }, [refresh]);
+  }, [authLoading, user, router, refresh]);
 
   function updateDraft(
     proposalId: string,
@@ -174,33 +185,26 @@ export function MyProposalsWorkspace() {
     }
   }
 
-  if (authLoading || loading) {
+  if (authLoading) {
+    return (
+      <main className="requests-page">
+        <p role="status">Verificando sua sessão...</p>
+      </main>
+    );
+  }
+
+  if (!user || user.role !== 'PROVIDER') {
+    return (
+      <main className="requests-page">
+        <p role="status">Redirecionando...</p>
+      </main>
+    );
+  }
+
+  if (loading) {
     return (
       <main className="requests-page">
         <p role="status">Carregando suas propostas...</p>
-      </main>
-    );
-  }
-
-  if (!user) {
-    return (
-      <main className="requests-page">
-        <section className="requests-panel">
-          <h1>Acesse sua conta</h1>
-          <Link href="/login">Entrar</Link>
-        </section>
-      </main>
-    );
-  }
-
-  if (user.role !== 'PROVIDER') {
-    return (
-      <main className="requests-page">
-        <section className="requests-panel">
-          <h1>Área indisponível</h1>
-          <p>Esta área é destinada aos prestadores.</p>
-          <Link href="/requests">Voltar às solicitações</Link>
-        </section>
       </main>
     );
   }
