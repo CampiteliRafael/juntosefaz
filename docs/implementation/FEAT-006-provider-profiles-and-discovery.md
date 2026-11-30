@@ -41,7 +41,7 @@ Fora do escopo: avaliações, chat, upload de portfólio, geolocalização, reco
 - [ ] Propostas e contratações existentes permanecem preservadas após desativação.
 - [ ] Eventos de alteração/ativação/desativação ficam registrados.
 - [ ] API valida sessão, papel e CSRF; BFF encaminha as requisições sem duplicar regras de negócio ou autorização.
-- [ ] Rotas web exibem controles coerentes com o papel e estado de autenticação.
+- [ ] Rotas web redirecionam sessão ausente para login e papel incompatível para a página inicial; backend mantém a autorização independente.
 
 ## Rotas e autorização
 
@@ -68,9 +68,9 @@ O BFF aplica allowlist de rotas/métodos e encaminha cookies, Origin e token CSR
 | Busca aplica filtros e retorna somente perfil ativo | 5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts`, `provider-profiles.spec.ts` |
 | Perfil privado não aparece na consulta pública | 5.3/5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts` |
 | Atualização registra auditoria | 5.3 | Unitário/Integração | Pendente | `provider-profile.service.spec.ts` |
-| Desativação remove da busca e reativação restaura visibilidade | 5.8 | E2E | Pendente | `provider-profiles.spec.ts` |
+| Desativação remove da busca e reativação restaura visibilidade; perfil público não expõe telefone | 5.8 | E2E | Pendente | `provider-profile.spec.ts`, `provider-profiles.spec.ts` |
 | Prestador inativo não envia novas propostas | 5.8 | Unitário/Regressão | Pendente | `proposal.service.spec.ts` |
-| Cadastro de prestador funciona isoladamente | 5.2 | E2E | Pendente | `provider-registration.spec.ts` |
+| Cadastro de prestador funciona isoladamente | 5.2 | E2E | Pendente | `provider-registration.spec.ts` |\n| Rotas protegidas redirecionam conforme sessão e papel | 5.2/5.4 | E2E | Pendente | `provider-profile.spec.ts`, `provider-profiles.spec.ts` |
 
 ## Verificações da Feature
 
