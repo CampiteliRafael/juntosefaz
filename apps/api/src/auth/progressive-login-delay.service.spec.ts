@@ -70,6 +70,23 @@ describe('ProgressiveLoginDelayService', () => {
     expect(service.pendingCount).toBe(0);
   });
 
+  it('handles abort between the initial check and listener registration', async () => {
+    const service = new ProgressiveLoginDelayService();
+    const signal = {
+      aborted: false,
+      addEventListener: vi.fn(() => {
+        signal.aborted = true;
+      }),
+      removeEventListener: vi.fn(),
+    } as unknown as AbortSignal;
+
+    await expect(service.wait(250, signal)).rejects.toBeInstanceOf(
+      LoginDelayCancelledError,
+    );
+    expect(service.pendingCount).toBe(0);
+    expect(signal.removeEventListener).toHaveBeenCalledOnce();
+  });
+
   it('rejects unsupported delay values', () => {
     const service = new ProgressiveLoginDelayService();
 
