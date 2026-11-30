@@ -118,7 +118,6 @@ describe('ProviderProfileService', () => {
       data: { providerProfileId: profileId, action: 'PROFILE_DEACTIVATED' },
     });
 
-    prisma.providerProfile.findUnique.mockResolvedValueOnce({ id: profileId, isActive: false });
     prisma.providerProfile.findUnique.mockResolvedValueOnce({
       id: profileId,
       isActive: false,
@@ -131,6 +130,19 @@ describe('ProviderProfileService', () => {
     expect(prisma.providerProfileAudit.create).toHaveBeenLastCalledWith({
       data: { providerProfileId: profileId, action: 'PROFILE_ACTIVATED' },
     });
+  });
+
+  it('does not duplicate audit events when the requested status is unchanged', async () => {
+    prisma.providerProfile.findUnique.mockResolvedValueOnce({
+      id: profileId,
+      isActive: true,
+    });
+
+    const result = await service.setActive(providerId, true);
+
+    expect(result).toEqual({ id: profileId, isActive: true });
+    expect(prisma.providerProfile.update).not.toHaveBeenCalled();
+    expect(prisma.providerProfileAudit.create).not.toHaveBeenCalled();
   });
 
   it('rejects profile management for non-provider or inactive accounts', async () => {
