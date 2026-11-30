@@ -59,6 +59,15 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
     'Prestador Perfil E2E',
   );
 
+  const providerDirectoryApiStatus = await providerPage.evaluate(async () =>
+    (await fetch('/api/providers')).status,
+  );
+  expect(providerDirectoryApiStatus).toBe(403);
+  const providerOwnProfileApiStatus = await providerPage.evaluate(async () =>
+    (await fetch('/api/providers/me')).status,
+  );
+  expect(providerOwnProfileApiStatus).toBe(200);
+
   await providerPage.goto('/providers');
   await providerPage.waitForURL('**/');
   expect(new URL(providerPage.url()).pathname).toBe('/');
@@ -87,6 +96,11 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
   await clientPage.goto('/profile');
   await clientPage.waitForURL('**/');
   expect(new URL(clientPage.url()).pathname).toBe('/');
+
+  const clientOwnProfileApiStatus = await clientPage.evaluate(async () =>
+    (await fetch('/api/providers/me')).status,
+  );
+  expect(clientOwnProfileApiStatus).toBe(403);
 
   await clientPage.goto('/providers');
   await expect(
