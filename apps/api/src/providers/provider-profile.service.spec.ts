@@ -86,8 +86,17 @@ describe('ProviderProfileService', () => {
 
   it('does not return inactive profiles publicly', async () => {
     prisma.providerProfile.findFirst.mockResolvedValue(null);
-    await expect(service.findPublic(providerId)).rejects.toThrow(
+    await expect(service.findPublic(profileId)).rejects.toThrow(
       'Provider profile not found.',
+    );
+    expect(prisma.providerProfile.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          id: profileId,
+          isActive: true,
+          user: { role: 'PROVIDER', status: 'ACTIVE' },
+        },
+      }),
     );
   });
 
