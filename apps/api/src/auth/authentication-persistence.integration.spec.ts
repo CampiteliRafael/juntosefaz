@@ -316,7 +316,7 @@ describe.skipIf(!testDatabaseUrl)(
         ];
         let cursor = new Date(Date.now() - 2 * 60 * 60_000);
         try {
-          for (const [level, threshold] of thresholds.entries()) {
+          for (const threshold of thresholds) {
             let finalResult: Awaited<
               ReturnType<AuthAttemptStateService['recordInvalidAttempt']>
             > | undefined;
@@ -334,7 +334,6 @@ describe.skipIf(!testDatabaseUrl)(
             );
             expect(finalResult?.delayMs).toBe(0);
             cursor = new Date(finalResult!.penaltyUntil!.getTime() + 1);
-            expect(level).toBeGreaterThanOrEqual(0);
           }
 
           cursor = new Date(cursor.getTime() + 24 * 60 * 60_000);
