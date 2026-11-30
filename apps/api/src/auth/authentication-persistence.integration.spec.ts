@@ -138,6 +138,10 @@ describe.skipIf(!testDatabaseUrl)(
           });
         }
 
+        if (userId) {
+          await prisma.sessionAuditEvent.deleteMany({ where: { userId } });
+        }
+
         if (sessionIds.length > 0) {
           await prisma.session.deleteMany({
             where: { id: { in: sessionIds } },
@@ -557,6 +561,15 @@ describe.skipIf(!testDatabaseUrl)(
             'ADMIN_UNBLOCK',
           ]);
           expect(audit.every((entry) => entry.actorId === admin.id)).toBe(true);
+          await expect(
+            prisma.sessionAuditEvent.findFirst({
+              where: {
+                userId: user.id,
+                action: 'SESSION_REVOKED',
+                revocationReason: 'ADMIN_BLOCK',
+              },
+            }),
+          ).resolves.toMatchObject({ affectedSessionCount: 1 });
           expect(audit.map((entry) => entry.reason)).toEqual([
             'Integration test block reason',
             'Integration test unblock reason',
@@ -570,6 +583,16 @@ describe.skipIf(!testDatabaseUrl)(
             ),
           ).rejects.toMatchObject({ status: 403 });
         } finally {
+          await prisma.sessionAuditEvent.deleteMany({
+            where: { userId: { in: [admin.id, user.id] } },
+          });
+          await prisma.sessionAuditEvent.deleteMany({
+            where: {
+              userId: {
+                in: [superAdmin.id, provider.id, client.id, adminTarget.id],
+              },
+            },
+          });
           await prisma.accountAdminAudit.deleteMany({
             where: {
               OR: [
@@ -757,6 +780,16 @@ describe.skipIf(!testDatabaseUrl)(
         const created = await sessionService.create(userId, now);
         sessionIds.push(created.sessionId);
 
+        const creationAudit = await prisma.sessionAuditEvent.findFirst({
+          where: { userId, action: 'SESSION_CREATED' },
+          orderBy: { occurredAt: 'desc' },
+        });
+        expect(creationAudit).toMatchObject({
+          affectedSessionCount: 1,
+          revocationReason: null,
+        });
+        expect(creationAudit).not.toHaveProperty('sessionId');
+
         const stored = await prisma.session.findUniqueOrThrow({
           where: { id: created.sessionId },
         });
@@ -809,6 +842,11 @@ describe.skipIf(!testDatabaseUrl)(
         expect(touched?.idleExpiresAt).toEqual(
           new Date(now.getTime() + 35 * 60_000),
         );
+        expect(
+          await prisma.sessionAuditEvent.count({
+            where: { userId, action: 'SESSION_RENEWED' },
+          }),
+        ).toBeGreaterThanOrEqual(1);
 
         const other = await sessionService.create(
           userId,
@@ -821,6 +859,14 @@ describe.skipIf(!testDatabaseUrl)(
           new Date(now.getTime() + 7 * 60_000),
         );
         expect(closedCount).toBeGreaterThanOrEqual(1);
+        await expect(
+          prisma.sessionAuditEvent.findFirst({
+            where: { userId, action: 'OTHER_SESSIONS_CLOSED' },
+          }),
+        ).resolves.toMatchObject({
+          affectedSessionCount: closedCount,
+          revocationReason: 'OTHER_SESSIONS_CLOSED',
+        });
 
         await expect(
           sessionService.validateAndTouch(
@@ -841,6 +887,11 @@ describe.skipIf(!testDatabaseUrl)(
             new Date(now.getTime() + 9 * 60_000),
           ),
         ).resolves.toBe(true);
+        await expect(
+          prisma.sessionAuditEvent.findFirst({
+            where: { userId, action: 'SESSION_LOGGED_OUT' },
+          }),
+        ).resolves.toMatchObject({ revocationReason: 'LOGOUT' });
         await expect(
           sessionService.validateAndTouch(
             created.cookieValue,
@@ -888,6 +939,14 @@ describe.skipIf(!testDatabaseUrl)(
           where: { id: created.sessionId },
         });
         expect(expired.revocationReason).toBe('SESSION_EXPIRED');
+        await expect(
+          prisma!.sessionAuditEvent.findFirst({
+            where: { userId, action: 'SESSION_EXPIRED' },
+          }),
+        ).resolves.toMatchObject({
+          revocationReason: 'SESSION_EXPIRED',
+          affectedSessionCount: 1,
+        });
       },
     );
 
