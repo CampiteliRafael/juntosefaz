@@ -55,26 +55,26 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 - [x] Configuração sem chave necessária falha de forma fechada.
 - [x] E-mail de conta utiliza a normalização compartilhada existente.
 - [x] IP utiliza normalização canônica IPv4/IPv6 aprovada antes da derivação.
-- [ ] Testes automatizados executados e aprovados na CI do SHA final.
-- [ ] Formatação, lint, typecheck, testes e build aprovados.
+- [x] Testes unitários de derivação/configuração executados e aprovados na CI do HEAD `64917f8644b2078c8e637cf4ed63196dcf0a2f79`.
+- [x] Formatação, lint, typecheck, suíte de testes e build aprovados na CI `46333149680` (HEAD `64917f8644b2078c8e637cf4ed63196dcf0a2f79`).
 - [x] Documentação e registros da FEAT-003 atualizados.
 
 ## Testes da Task
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Digest determinístico para mesma entrada, finalidade e versão | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| E-mail de conta normalizado antes da derivação | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| Representações equivalentes de IPv6 geram o mesmo identificador | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| IPv4 mapeado em IPv6 converge para o identificador IPv4 | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| IP inválido, zone ID e IPv4 ambíguo são rejeitados | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| Separação criptográfica entre ACCOUNT e IP | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| Digests distintos entre versões | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| Derivação ativa/anterior para lookup; ativa para write | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| Ausência de chave ativa e par anterior incompleto | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| Versões duplicadas, segredo repetido, Base64 inválido ou menor que 256 bits | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| Entrada vazia e finalidade inválida | Unitário | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
-| Erro de configuração não revela segredo ou identificador bruto | Regressão | Implementado; execução pendente | `auth-identifier.service.spec.ts` |
+| Digest determinístico para mesma entrada, finalidade e versão | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| E-mail de conta normalizado antes da derivação | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| Representações equivalentes de IPv6 geram o mesmo identificador | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| IPv4 mapeado em IPv6 converge para o identificador IPv4 | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| IP inválido, zone ID e IPv4 ambíguo são rejeitados | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| Separação criptográfica entre ACCOUNT e IP | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| Digests distintos entre versões | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| Derivação ativa/anterior para lookup; ativa para write | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| Ausência de chave ativa e par anterior incompleto | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| Versões duplicadas, segredo repetido, Base64 inválido ou menor que 256 bits | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| Entrada vazia e finalidade inválida | Unitário | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
+| Erro de configuração não revela segredo ou identificador bruto | Regressão | APROVADO na CI `46333149680` | `auth-identifier.service.spec.ts` |
 | Formatação, lint, typecheck, testes e build | Qualidade/CI | Pendente | Aguardando PR |
 
 ## Arquivos criados ou modificados
@@ -100,7 +100,7 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 
 ## Evidências e continuidade
 
-A implementação foi feita remotamente na branch indicada. Nenhum comando local foi executado nesta sessão. O resultado de formatação, lint, typecheck, testes, build e CI será registrado após a abertura da PR e a execução do workflow no SHA exato. Não marcar TASK-013 como DONE até essas validações e a revisão do diff serem concluídas.
+Validação remota registrada no HEAD `64917f8644b2078c8e637cf4ed63196dcf0a2f79`: CI `46333149680` aprovou migrations PostgreSQL, Prisma generate, formatação, lint, typecheck, suíte de testes e build. Os testes unitários de derivação/configuração passaram. A Task permanece IN_PROGRESS porque a migração/reconciliação entre versões HMAC ainda não possui cobertura dedicada de concorrência entre pools, rollback e rotação operacional.
 
 
 ## Integração com persistência — 2026-11-29
@@ -113,4 +113,4 @@ A migração sob demanda ainda não foi executada em PostgreSQL real nem validad
 
 O serviço HMAC agora é consumido pelo `AuthService`: e-mail normalizado e IP resolvido pelo middleware geram candidatos ativo/anterior para falhas e sucessos de autenticação. `AuthAttemptStateService` adquire locks para ambas as versões, migra/reconcilia estado/eventos/alertas sob demanda e grava novos eventos somente na versão ativa.
 
-A migração e o uso no login ainda não foram validados em PostgreSQL real nem sob concorrência entre pools independentes. A rotação operacional, limpeza/retention e testes de rollback permanecem pendentes. A Task segue IN_PROGRESS até Prisma/integração/CI aprovados.
+O uso no login e a persistência relacionada passaram nos testes PostgreSQL/HTTP da CI; permanecem sem validação dedicada os cenários de concorrência entre pools independentes para migração/reconciliação HMAC e rollback. A rotação operacional, limpeza/retention e testes de rollback permanecem pendentes. A Task segue IN_PROGRESS até Prisma/integração/CI aprovados.
