@@ -5,9 +5,12 @@ import { Argon2AdmissionService } from './argon2-admission.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 
 describe('PasswordHasherService', () => {
+  const forwardedSignals: Array<AbortSignal | undefined> = [];
   const run = vi.fn(
-    async <T>(operation: () => Promise<T>, _signal?: AbortSignal) =>
-      operation(),
+    async <T>(operation: () => Promise<T>, signal?: AbortSignal) => {
+      forwardedSignals.push(signal);
+      return operation();
+    },
   );
   const admission = { run } as unknown as Argon2AdmissionService;
   const service = new PasswordHasherService(admission);
@@ -36,6 +39,7 @@ describe('PasswordHasherService', () => {
   it('forwards request cancellation to global admission for hash and verify', async () => {
     const controller = new AbortController();
     run.mockClear();
+    forwardedSignals.length = 0;
 
     const anotherHash = await service.hash(
       'another-synthetic-password',
@@ -43,16 +47,11 @@ describe('PasswordHasherService', () => {
     );
     await service.verify(password, anotherHash, controller.signal);
 
-    expect(run).toHaveBeenNthCalledWith(
-      1,
-      expect.any(Function),
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(forwardedSignals).toEqual([
       controller.signal,
-    );
-    expect(run).toHaveBeenNthCalledWith(
-      2,
-      expect.any(Function),
       controller.signal,
-    );
+    ]);
   });
 
   it('rejects an incorrect password', async () => {
