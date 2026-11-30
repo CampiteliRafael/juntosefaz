@@ -487,7 +487,8 @@ describe.skipIf(!testDatabaseUrl)(
         expect(
           events.filter((event) => event.outcome === 'INVALID_CREDENTIALS'),
         ).toHaveLength(
-          thresholds.reduce((total, item) => total + item.failures, 0) + 1,
+          (thresholds.reduce((total, item) => total + item.failures, 0) + 1) *
+            identities.length,
         );
 
         const alerts = await prisma.securityAlert.findMany({
@@ -1066,6 +1067,7 @@ describe.skipIf(!testDatabaseUrl)(
           prisma.session.create({
             data: {
               userId,
+              createdAt: new Date(old30Days.getTime() - 48 * 60 * 60_000),
               tokenHash: expiredSessionHash,
               csrfTokenHash: randomBytes(32).toString('hex'),
               lastSeenAt: new Date(old30Days.getTime() - 60 * 60_000),
@@ -1078,6 +1080,7 @@ describe.skipIf(!testDatabaseUrl)(
           prisma.session.create({
             data: {
               userId,
+              createdAt: new Date(old30Days.getTime() - 48 * 60 * 60_000),
               tokenHash: revokedSessionHash,
               csrfTokenHash: randomBytes(32).toString('hex'),
               lastSeenAt: old30Days,
