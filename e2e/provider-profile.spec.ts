@@ -42,7 +42,8 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
   const clientEmail = `e2e-provider-search-${suffix}@juntosefaz.test`;
   const professionalName = `Profissional E2E ${suffix.slice(0, 8)}`;
 
-  const providerContext = await browser.newContext();
+  const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000';
+  const providerContext = await browser.newContext({ baseURL });
   const providerPage = await providerContext.newPage();
   await register(
     providerPage,
@@ -65,7 +66,7 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
   await providerPage.getByRole('button', { name: 'Desativar perfil público' }).click();
   await expect(providerPage.getByRole('status')).toContainText('Perfil público desativado.');
 
-  const clientContext = await browser.newContext();
+  const clientContext = await browser.newContext({ baseURL });
   const clientPage = await clientContext.newPage();
   await register(clientPage, 'CLIENT', clientEmail, 'Cliente Busca E2E');
   await clientPage.goto('/providers');
