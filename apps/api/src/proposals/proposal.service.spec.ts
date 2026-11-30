@@ -22,6 +22,7 @@ describe('ProposalService', () => {
   };
   let transaction: {
     $queryRaw: ReturnType<typeof vi.fn>;
+    providerProfile: { findUnique: ReturnType<typeof vi.fn> };
     user: { findUnique: ReturnType<typeof vi.fn> };
     serviceRequest: {
       findUnique: ReturnType<typeof vi.fn>;
@@ -43,6 +44,7 @@ describe('ProposalService', () => {
   beforeEach(() => {
     transaction = {
       $queryRaw: vi.fn().mockResolvedValue([]),
+      providerProfile: { findUnique: vi.fn().mockResolvedValue({ isActive: true }) },
       user: { findUnique: vi.fn() },
       serviceRequest: {
         findUnique: vi.fn(),
@@ -112,7 +114,7 @@ describe('ProposalService', () => {
       role: 'PROVIDER',
       status: 'ACTIVE',
     });
-    prisma.providerProfile.findUnique.mockResolvedValue({ isActive: false });
+    transaction.providerProfile.findUnique.mockResolvedValue({ isActive: false });
 
     await expect(
       service.create(providerId, requestId, input, now),
