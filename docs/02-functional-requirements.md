@@ -492,6 +492,8 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O back-end deverá validar os parâmetros de busca e retornar somente informações públicas autorizadas.
 - Regras de combinação dos filtros, ordenação, limites de página e desempenho serão definidas na especificação técnica, respeitando os requisitos da seção 11.
 
+**Especificação técnica adotada na FEAT-006:** filtros informados são combinados com AND; nome profissional usa correspondência parcial sem diferenciar maiúsculas/minúsculas; cidade e estado usam igualdade sem diferenciar maiúsculas/minúsculas; categoria e modalidade verificam se o valor está entre as opções do perfil. A ordenação padrão é por nome profissional e ID. A paginação usa padrão de 20 e máximo de 100 registros. Resultados públicos não incluem nome civil, e-mail, telefone ou dados de autenticação.
+
 ### 5.5. Recuperação de senha
 
 - A interface poderá apresentar a opção de recuperação de senha somente como simulação desativada.
