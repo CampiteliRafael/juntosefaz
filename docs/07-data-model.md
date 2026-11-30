@@ -1,6 +1,6 @@
 # Modelo de Dados
 
-> Status: modelo conceitual do domínio. PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. User, perfis, tokens técnicos, sessões, estados/eventos de autenticação, alertas, solicitações, anexos, propostas, versões de propostas e contratações já possuem modelos Prisma e migrations; pagamentos e execução do serviço permanecem conceituais para as próximas Features.
+> Status: modelo físico implementado para contas/perfis, tokens técnicos, sessões, controles de autenticação, solicitações, anexos, propostas, versões, contratações, pagamentos e tentativas. Ocorrências, mensagens, notificações e demais domínios ainda conceituais permanecem sujeitos às Features correspondentes.
 
 ## 1. Tecnologia de persistência aprovada
 
