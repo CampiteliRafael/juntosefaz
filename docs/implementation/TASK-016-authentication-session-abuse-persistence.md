@@ -94,7 +94,9 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 | Sessão respeita expiração ociosa/absoluta e consistência de revogação | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
 | Unicidade de estado HMAC por tipo/versão/digest | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
 | Evento sobrevive à limpeza do estado mantendo referência UUID opaca | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
-| Idempotência de alerta por evento/tipo | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |\n| Reconciliação HMAC ativo/anterior concorrente entre dois pools independentes | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #335 |\n| Rollback transacional preserva estados/eventos/alertas quando a gravação posterior falha | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #335 |
+| Idempotência de alerta por evento/tipo | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
+| Reconciliação HMAC ativo/anterior concorrente entre dois pools independentes | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #335 |
+| Rollback transacional preserva estados/eventos/alertas quando a gravação posterior falha | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #335 |
 | Prisma schema valida e Client gera | Prisma | APROVADO | `46336699682` |
 | Format, lint, typecheck, testes e build | Qualidade | APROVADO | CI #335 (`46336699682`); 177 testes/29 arquivos |
 
