@@ -68,12 +68,6 @@ async function registerProvider(
   ).toBeVisible();
 }
 
-async function signOut(page: Page) {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Sair' }).click();
-  await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible();
-}
-
 async function createRequest(page: Page, title: string) {
   await page.goto('/requests');
   await expect(page.getByLabel('Título')).toBeVisible();
@@ -94,6 +88,7 @@ async function createRequest(page: Page, title: string) {
 
 test('cliente e prestador concluem contratação e as duas etapas simuladas do Staging', async ({
   page,
+  browser,
 }) => {
   test.skip(
     !process.env.JUNTOS_SE_FAZ_API_TOKEN,
@@ -109,29 +104,29 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
 
   await registerClient(page, client);
   await createRequest(page, title);
-  await signOut(page);
 
-  await registerProvider(page, provider, professionalName);
-  await page.goto('/requests');
-  const requestCard = page.locator('.request-card').filter({
-    has: page.getByRole('heading', { name: title }),
+  const providerContext = await browser.newContext();
+  const providerPage = await providerContext.newPage();
+  await registerProvider(providerPage, provider, professionalName);
+  await providerPage.goto('/requests');
+  const requestCard = providerPage.locator('.request-card').filter({
+    has: providerPage.getByRole('heading', { name: title }),
   });
   await requestCard.getByRole('link', { name: 'Ver detalhes' }).click();
-  await page.getByLabel('Valor total (R$)').fill('1255.01');
-  await page
+  await providerPage.getByLabel('Valor total (R$)').fill('1255.01');
+  await providerPage
     .getByLabel('Descrição do serviço proposto')
     .fill('Instalação dos pontos, configuração e testes.');
-  await page
+  await providerPage
     .getByLabel('Prazo estimado para conclusão')
     .fill(futureLocalDateTime(4));
-  await page.getByRole('button', { name: 'Enviar proposta' }).click();
-  await expect(page.getByRole('status')).toContainText('Proposta enviada');
-  await signOut(page);
+  await providerPage
+    .getByRole('button', { name: 'Enviar proposta' })
+    .click();
+  await expect(providerPage.getByRole('status')).toContainText(
+    'Proposta enviada',
+  );
 
-  await page.goto('/login');
-  await page.getByLabel('E-mail').fill(client.email);
-  await page.getByLabel('Senha').fill(client.password);
-  await page.getByRole('button', { name: 'Entrar' }).click();
   await page.goto('/requests');
   const clientRequest = page.locator('.request-card').filter({
     has: page.getByRole('heading', { name: title }),
@@ -162,25 +157,17 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
     'Aprovação simulada do sinal registrada',
   );
 
-  await signOut(page);
-  await page.goto('/login');
-  await page.getByLabel('E-mail').fill(provider.email);
-  await page.getByLabel('Senha').fill(provider.password);
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.goto('/contracts');
-  const providerContract = page.locator('.contract-card').filter({
-    has: page.getByRole('heading', { name: title }),
+  await providerPage.goto('/contracts');
+  const providerContract = providerPage.locator('.contract-card').filter({
+    has: providerPage.getByRole('heading', { name: title }),
   });
   await providerContract
     .getByRole('button', { name: 'Marcar serviço como concluído' })
     .click();
-  await expect(page.getByRole('status')).toContainText('Conclusão registrada');
+  await expect(providerPage.getByRole('status')).toContainText(
+    'Conclusão registrada',
+  );
 
-  await signOut(page);
-  await page.goto('/login');
-  await page.getByLabel('E-mail').fill(client.email);
-  await page.getByLabel('Senha').fill(client.password);
-  await page.getByRole('button', { name: 'Entrar' }).click();
   await page.goto('/contracts');
   const finalContract = page.locator('.contract-card').filter({
     has: page.getByRole('heading', { name: title }),
@@ -198,4 +185,6 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
     'Aprovação simulada do saldo registrada',
   );
   await expect(finalContract.getByText('Quitado')).toBeVisible();
+
+  await providerContext.close();
 });
