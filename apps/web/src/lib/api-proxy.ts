@@ -172,23 +172,23 @@ export async function proxyToApi(
           ? 'GET,PATCH'
           : 'POST'
       : SERVICE_REQUEST_ROUTE.test(routePath)
-      ? routePath.endsWith('/cancel')
-        ? 'POST'
-        : routePath.endsWith('/proposals')
-          ? 'GET,POST'
-          : 'GET'
-      : SERVICE_REQUEST_ATTACHMENT_ROUTE.test(routePath)
-        ? 'GET'
-        : PROPOSAL_ROUTE.test(routePath)
-          ? /(?:withdraw|reject|accept)$/i.test(routePath)
-            ? 'POST'
-            : 'PATCH'
-          : ADMIN_ACCOUNT_ROUTE.test(routePath)
-            ? 'POST'
-            : CONTRACT_ACTION_ROUTE.test(routePath) ||
-                PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath)
+        ? routePath.endsWith('/cancel')
+          ? 'POST'
+          : routePath.endsWith('/proposals')
+            ? 'GET,POST'
+            : 'GET'
+        : SERVICE_REQUEST_ATTACHMENT_ROUTE.test(routePath)
+          ? 'GET'
+          : PROPOSAL_ROUTE.test(routePath)
+            ? /(?:withdraw|reject|accept)$/i.test(routePath)
               ? 'POST'
-              : undefined);
+              : 'PATCH'
+            : ADMIN_ACCOUNT_ROUTE.test(routePath)
+              ? 'POST'
+              : CONTRACT_ACTION_ROUTE.test(routePath) ||
+                  PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath)
+                ? 'POST'
+                : undefined);
   const expectedMethods = allowedMethods?.split(',');
   if (expectedMethods === undefined) {
     return jsonError(404, 'API route not found.');

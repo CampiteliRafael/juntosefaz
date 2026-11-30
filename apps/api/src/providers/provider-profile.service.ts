@@ -4,7 +4,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { ServiceCategory, ServiceMode } from '../generated/prisma/client.js';
+import type {
+  ServiceCategory,
+  ServiceMode,
+} from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 const CATEGORIES = new Set<ServiceCategory>([
@@ -34,7 +37,11 @@ function requiredText(value: unknown, field: string, max: number): string {
   return value.trim();
 }
 
-function optionalText(value: unknown, field: string, max: number): string | null {
+function optionalText(
+  value: unknown,
+  field: string,
+  max: number,
+): string | null {
   if (value === undefined || value === null || value === '') return null;
   return requiredText(value, field, max);
 }
@@ -64,8 +71,16 @@ function parseInput(input: ProviderProfileInput) {
     throw new BadRequestException('Invalid provider categories or modes.');
   }
   return {
-    professionalName: requiredText(input.professionalName, 'Professional name', 160),
-    servicesDescription: requiredText(input.servicesDescription, 'Services description', 5000),
+    professionalName: requiredText(
+      input.professionalName,
+      'Professional name',
+      160,
+    ),
+    servicesDescription: requiredText(
+      input.servicesDescription,
+      'Services description',
+      5000,
+    ),
     phone: optionalText(input.phone, 'Phone', 32),
     city: optionalText(input.city, 'City', 120),
     state: optionalText(input.state, 'State', 80),
@@ -110,11 +125,19 @@ export class ProviderProfileService {
     const where = {
       isActive: true,
       user: { role: 'PROVIDER' as const, status: 'ACTIVE' as const },
-      ...(query.category ? { serviceCategories: { has: query.category as ServiceCategory } } : {}),
-      ...(query.mode ? { serviceModes: { has: query.mode as ServiceMode } } : {}),
+      ...(query.category
+        ? { serviceCategories: { has: query.category as ServiceCategory } }
+        : {}),
+      ...(query.mode
+        ? { serviceModes: { has: query.mode as ServiceMode } }
+        : {}),
       ...(city ? { city: { equals: city, mode: 'insensitive' as const } } : {}),
-      ...(state ? { state: { equals: state, mode: 'insensitive' as const } } : {}),
-      ...(name ? { professionalName: { contains: name, mode: 'insensitive' as const } } : {}),
+      ...(state
+        ? { state: { equals: state, mode: 'insensitive' as const } }
+        : {}),
+      ...(name
+        ? { professionalName: { contains: name, mode: 'insensitive' as const } }
+        : {}),
     };
     const [items, total] = await this.prisma.$transaction([
       this.prisma.providerProfile.findMany({
@@ -128,12 +151,21 @@ export class ProviderProfileService {
     ]);
     return {
       items,
-      pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages: Math.ceil(total / pageSize),
+      },
     };
   }
 
   async findPublic(userId: string) {
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        userId,
+      )
+    ) {
       throw new BadRequestException('Invalid provider identifier.');
     }
     const profile = await this.prisma.providerProfile.findFirst({
@@ -207,13 +239,21 @@ export class ProviderProfileService {
       select: { role: true, status: true },
     });
     if (!user || user.role !== 'PROVIDER' || user.status !== 'ACTIVE') {
-      throw new ForbiddenException('Only active providers can manage their profile.');
+      throw new ForbiddenException(
+        'Only active providers can manage their profile.',
+      );
     }
   }
 
-  private parseInteger(value: string | undefined, fallback: number, max: number, field: string) {
+  private parseInteger(
+    value: string | undefined,
+    fallback: number,
+    max: number,
+    field: string,
+  ) {
     if (value === undefined) return fallback;
-    if (!/^\d+$/.test(value)) throw new BadRequestException(`Invalid ${field}.`);
+    if (!/^\d+$/.test(value))
+      throw new BadRequestException(`Invalid ${field}.`);
     const parsed = Number(value);
     if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > max) {
       throw new BadRequestException(`Invalid ${field}.`);

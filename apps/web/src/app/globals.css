@@ -468,7 +468,6 @@ p {
   }
 }
 
-
 /* Accessible, consistent native file picker for service-request attachments. */
 .requests-form input[type='file'] {
   width: 100%;
@@ -502,7 +501,6 @@ p {
   outline: 2px solid #64748b;
   outline-offset: 2px;
 }
-
 
 .providers-filters {
   display: grid;

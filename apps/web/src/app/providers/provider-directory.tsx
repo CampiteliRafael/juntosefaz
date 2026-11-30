@@ -37,7 +37,11 @@ export function ProviderDirectory() {
       setTotalPages(result.pagination.totalPages);
       setPage(result.pagination.page);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível buscar prestadores.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível buscar prestadores.',
+      );
     } finally {
       setBusy(false);
     }
@@ -49,7 +53,10 @@ export function ProviderDirectory() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, user?.role]);
 
-  function update<K extends keyof ProviderSearch>(key: K, value: ProviderSearch[K]) {
+  function update<K extends keyof ProviderSearch>(
+    key: K,
+    value: ProviderSearch[K],
+  ) {
     setQuery((current) => ({ ...current, [key]: value, page: 1 }));
   }
 
@@ -58,48 +65,199 @@ export function ProviderDirectory() {
     void load({ ...query, page: 1 });
   }
 
-  if (authLoading) return <main className="requests-page"><p role="status">Verificando sua sessão...</p></main>;
-  if (!user) return <main className="requests-page"><section className="requests-panel"><h1>Acesse sua conta</h1><Link href="/login">Entrar</Link></section></main>;
-  if (user.role !== 'CLIENT') return <main className="requests-page"><section className="requests-panel"><h1>Área indisponível</h1><p>A busca de prestadores está disponível para clientes.</p><Link href="/">Voltar ao início</Link></section></main>;
+  if (authLoading)
+    return (
+      <main className="requests-page">
+        <p role="status">Verificando sua sessão...</p>
+      </main>
+    );
+  if (!user)
+    return (
+      <main className="requests-page">
+        <section className="requests-panel">
+          <h1>Acesse sua conta</h1>
+          <Link href="/login">Entrar</Link>
+        </section>
+      </main>
+    );
+  if (user.role !== 'CLIENT')
+    return (
+      <main className="requests-page">
+        <section className="requests-panel">
+          <h1>Área indisponível</h1>
+          <p>A busca de prestadores está disponível para clientes.</p>
+          <Link href="/">Voltar ao início</Link>
+        </section>
+      </main>
+    );
 
   return (
     <main className="requests-page">
       <header className="requests-header">
-        <div><Link className="auth-brand" href="/">Juntos e Faz</Link><h1>Encontrar prestadores</h1><p>Busque profissionais por serviço, localização e modalidade.</p></div>
-        <Link className="auth-button auth-button-secondary auth-button-link" href="/requests">Minhas solicitações</Link>
+        <div>
+          <Link className="auth-brand" href="/">
+            Juntos e Faz
+          </Link>
+          <h1>Encontrar prestadores</h1>
+          <p>Busque profissionais por serviço, localização e modalidade.</p>
+        </div>
+        <Link
+          className="auth-button auth-button-secondary auth-button-link"
+          href="/requests"
+        >
+          Minhas solicitações
+        </Link>
       </header>
       <section className="requests-panel">
         <form className="auth-form providers-filters" onSubmit={submit}>
-          <label>Nome profissional<input value={query.name ?? ''} onChange={(event) => update('name', event.target.value)} /></label>
-          <label>Categoria<select value={query.category ?? ''} onChange={(event) => update('category', event.target.value as ProviderServiceCategory | '')}><option value="">Todas</option>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-          <label>Modalidade<select value={query.mode ?? ''} onChange={(event) => update('mode', event.target.value as 'IN_PERSON' | 'REMOTE' | '')}><option value="">Todas</option><option value="IN_PERSON">Presencial</option><option value="REMOTE">Remoto</option></select></label>
-          <label>Cidade<input value={query.city ?? ''} onChange={(event) => update('city', event.target.value)} /></label>
-          <label>Estado<input maxLength={80} value={query.state ?? ''} onChange={(event) => update('state', event.target.value)} /></label>
-          <button className="auth-button" disabled={busy} type="submit">{busy ? 'Buscando...' : 'Buscar prestadores'}</button>
+          <label>
+            Nome profissional
+            <input
+              value={query.name ?? ''}
+              onChange={(event) => update('name', event.target.value)}
+            />
+          </label>
+          <label>
+            Categoria
+            <select
+              value={query.category ?? ''}
+              onChange={(event) =>
+                update(
+                  'category',
+                  event.target.value as ProviderServiceCategory | '',
+                )
+              }
+            >
+              <option value="">Todas</option>
+              {categories.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Modalidade
+            <select
+              value={query.mode ?? ''}
+              onChange={(event) =>
+                update(
+                  'mode',
+                  event.target.value as 'IN_PERSON' | 'REMOTE' | '',
+                )
+              }
+            >
+              <option value="">Todas</option>
+              <option value="IN_PERSON">Presencial</option>
+              <option value="REMOTE">Remoto</option>
+            </select>
+          </label>
+          <label>
+            Cidade
+            <input
+              value={query.city ?? ''}
+              onChange={(event) => update('city', event.target.value)}
+            />
+          </label>
+          <label>
+            Estado
+            <input
+              maxLength={80}
+              value={query.state ?? ''}
+              onChange={(event) => update('state', event.target.value)}
+            />
+          </label>
+          <button className="auth-button" disabled={busy} type="submit">
+            {busy ? 'Buscando...' : 'Buscar prestadores'}
+          </button>
         </form>
       </section>
-      {error ? <p className="auth-error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="auth-error" role="alert">
+          {error}
+        </p>
+      ) : null}
       <section className="requests-panel">
-        <div className="requests-list-heading"><h2>Prestadores disponíveis</h2><span>{items.length} resultado(s)</span></div>
-        {items.length === 0 && !busy ? <p className="auth-muted">Nenhum prestador encontrado para os filtros informados.</p> : null}
+        <div className="requests-list-heading">
+          <h2>Prestadores disponíveis</h2>
+          <span>{items.length} resultado(s)</span>
+        </div>
+        {items.length === 0 && !busy ? (
+          <p className="auth-muted">
+            Nenhum prestador encontrado para os filtros informados.
+          </p>
+        ) : null}
         <div className="requests-list">
           {items.map((item) => (
             <article className="request-card" key={item.userId}>
-              <div className="request-card-heading"><h3>{item.professionalName}</h3><span className="request-status request-status-open">Perfil ativo</span></div>
+              <div className="request-card-heading">
+                <h3>{item.professionalName}</h3>
+                <span className="request-status request-status-open">
+                  Perfil ativo
+                </span>
+              </div>
               <p>{item.servicesDescription}</p>
               <dl>
-                <div><dt>Atuação</dt><dd>{[item.city, item.state].filter(Boolean).join(' - ') || 'Localização não informada'}</dd></div>
-                <div><dt>Modalidades</dt><dd>{item.serviceModes.map((mode) => mode === 'IN_PERSON' ? 'Presencial' : 'Remoto').join(', ') || 'Não informadas'}</dd></div>
-                <div><dt>Categorias</dt><dd>{item.serviceCategories.map((category) => categories.find(([value]) => value === category)?.[1] ?? category).join(', ') || 'Não informadas'}</dd></div>
+                <div>
+                  <dt>Atuação</dt>
+                  <dd>
+                    {[item.city, item.state].filter(Boolean).join(' - ') ||
+                      'Localização não informada'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Modalidades</dt>
+                  <dd>
+                    {item.serviceModes
+                      .map((mode) =>
+                        mode === 'IN_PERSON' ? 'Presencial' : 'Remoto',
+                      )
+                      .join(', ') || 'Não informadas'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Categorias</dt>
+                  <dd>
+                    {item.serviceCategories
+                      .map(
+                        (category) =>
+                          categories.find(
+                            ([value]) => value === category,
+                          )?.[1] ?? category,
+                      )
+                      .join(', ') || 'Não informadas'}
+                  </dd>
+                </div>
               </dl>
-              <Link className="auth-button auth-button-secondary auth-button-link" href={`/providers/${item.userId}`}>Ver perfil</Link>
+              <Link
+                className="auth-button auth-button-secondary auth-button-link"
+                href={`/providers/${item.userId}`}
+              >
+                Ver perfil
+              </Link>
             </article>
           ))}
         </div>
         <div className="requests-pagination">
-          <button className="auth-button auth-button-secondary" disabled={busy || page <= 1} onClick={() => void load({ ...query, page: page - 1 })} type="button">Anterior</button>
-          <span>Página {page} de {Math.max(totalPages, 1)}</span>
-          <button className="auth-button auth-button-secondary" disabled={busy || page >= totalPages} onClick={() => void load({ ...query, page: page + 1 })} type="button">Próxima</button>
+          <button
+            className="auth-button auth-button-secondary"
+            disabled={busy || page <= 1}
+            onClick={() => void load({ ...query, page: page - 1 })}
+            type="button"
+          >
+            Anterior
+          </button>
+          <span>
+            Página {page} de {Math.max(totalPages, 1)}
+          </span>
+          <button
+            className="auth-button auth-button-secondary"
+            disabled={busy || page >= totalPages}
+            onClick={() => void load({ ...query, page: page + 1 })}
+            type="button"
+          >
+            Próxima
+          </button>
         </div>
       </section>
     </main>

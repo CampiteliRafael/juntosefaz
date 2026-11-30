@@ -44,7 +44,9 @@ describe('ProposalService', () => {
   beforeEach(() => {
     transaction = {
       $queryRaw: vi.fn().mockResolvedValue([]),
-      providerProfile: { findUnique: vi.fn().mockResolvedValue({ isActive: true }) },
+      providerProfile: {
+        findUnique: vi.fn().mockResolvedValue({ isActive: true }),
+      },
       user: { findUnique: vi.fn() },
       serviceRequest: {
         findUnique: vi.fn(),
@@ -114,11 +116,15 @@ describe('ProposalService', () => {
       role: 'PROVIDER',
       status: 'ACTIVE',
     });
-    transaction.providerProfile.findUnique.mockResolvedValue({ isActive: false });
+    transaction.providerProfile.findUnique.mockResolvedValue({
+      isActive: false,
+    });
 
     await expect(
       service.create(providerId, requestId, input, now),
-    ).rejects.toThrow('Activate your public profile before sending new proposals.');
+    ).rejects.toThrow(
+      'Activate your public profile before sending new proposals.',
+    );
     expect(transaction.proposal.create).not.toHaveBeenCalled();
     expect(transaction.serviceRequest.findUnique).not.toHaveBeenCalled();
   });

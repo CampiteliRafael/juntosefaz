@@ -14,7 +14,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { IncomingMessage } from 'node:http';
-import type { ServiceCategory, ServiceMode } from '../generated/prisma/client.js';
+import type {
+  ServiceCategory,
+  ServiceMode,
+} from '../generated/prisma/client.js';
 import { CSRF_COOKIE_NAME } from '../auth/auth-security.middleware.js';
 import { SessionService } from '../auth/session.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -58,7 +61,15 @@ export class ProviderProfileController {
   ) {
     const session = await this.requireSession(request);
     await this.requireRole(session.userId, 'CLIENT');
-    return this.profiles.listPublic({ page, pageSize, category, mode, city, state, name });
+    return this.profiles.listPublic({
+      page,
+      pageSize,
+      category,
+      mode,
+      city,
+      state,
+      name,
+    });
   }
 
   @Get('me')
@@ -70,18 +81,24 @@ export class ProviderProfileController {
   }
 
   @Patch('me')
-  async update(@Body() body: Record<string, unknown>, @Req() request: IncomingMessage) {
+  async update(
+    @Body() body: Record<string, unknown>,
+    @Req() request: IncomingMessage,
+  ) {
     const session = await this.requireSession(request, true);
     await this.requireRole(session.userId, 'PROVIDER');
-    return this.profiles.update(session.userId, body as {
-      professionalName: string;
-      servicesDescription: string;
-      phone?: string | null;
-      city?: string | null;
-      state?: string | null;
-      serviceCategories: ServiceCategory[];
-      serviceModes: ServiceMode[];
-    });
+    return this.profiles.update(
+      session.userId,
+      body as {
+        professionalName: string;
+        servicesDescription: string;
+        phone?: string | null;
+        city?: string | null;
+        state?: string | null;
+        serviceCategories: ServiceCategory[];
+        serviceModes: ServiceMode[];
+      },
+    );
   }
 
   @Post('me/deactivate')
@@ -102,7 +119,10 @@ export class ProviderProfileController {
 
   @Get(':providerId')
   @Header('Cache-Control', 'private, no-store')
-  async findPublic(@Param('providerId') providerId: string, @Req() request: IncomingMessage) {
+  async findPublic(
+    @Param('providerId') providerId: string,
+    @Req() request: IncomingMessage,
+  ) {
     const session = await this.requireSession(request);
     await this.requireRole(session.userId, 'CLIENT');
     return this.profiles.findPublic(providerId);
@@ -114,7 +134,9 @@ export class ProviderProfileController {
       select: { role: true, status: true },
     });
     if (!user || user.role !== role || user.status !== 'ACTIVE') {
-      throw new ForbiddenException('This operation is not available for this account.');
+      throw new ForbiddenException(
+        'This operation is not available for this account.',
+      );
     }
   }
 

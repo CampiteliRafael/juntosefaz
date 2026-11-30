@@ -28,8 +28,12 @@ export function ProviderProfileWorkspace() {
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
-  const [serviceCategories, setServiceCategories] = useState<ProviderServiceCategory[]>([]);
-  const [serviceModes, setServiceModes] = useState<Array<'IN_PERSON' | 'REMOTE'>>([]);
+  const [serviceCategories, setServiceCategories] = useState<
+    ProviderServiceCategory[]
+  >([]);
+  const [serviceModes, setServiceModes] = useState<
+    Array<'IN_PERSON' | 'REMOTE'>
+  >([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -46,7 +50,11 @@ export function ProviderProfileWorkspace() {
       setServiceCategories(result.serviceCategories);
       setServiceModes(result.serviceModes);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível carregar seu perfil.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível carregar seu perfil.',
+      );
     }
   }, []);
 
@@ -55,10 +63,18 @@ export function ProviderProfileWorkspace() {
   }, [user?.id, user?.role, load]);
 
   function toggleCategory(value: ProviderServiceCategory) {
-    setServiceCategories((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
+    setServiceCategories((current) =>
+      current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value],
+    );
   }
   function toggleMode(value: 'IN_PERSON' | 'REMOTE') {
-    setServiceModes((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
+    setServiceModes((current) =>
+      current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value],
+    );
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -79,7 +95,11 @@ export function ProviderProfileWorkspace() {
       setNotice('Perfil atualizado.');
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível atualizar o perfil.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível atualizar o perfil.',
+      );
     } finally {
       setBusy(false);
     }
@@ -92,49 +112,241 @@ export function ProviderProfileWorkspace() {
     setNotice('');
     try {
       const result = await setMyProviderProfileActive(!profile.isActive);
-      setProfile((current) => current ? { ...current, isActive: result.isActive } : current);
-      setNotice(result.isActive ? 'Perfil público ativado.' : 'Perfil público desativado. Você não receberá novas oportunidades enquanto estiver inativo.');
+      setProfile((current) =>
+        current ? { ...current, isActive: result.isActive } : current,
+      );
+      setNotice(
+        result.isActive
+          ? 'Perfil público ativado.'
+          : 'Perfil público desativado. Você não receberá novas oportunidades enquanto estiver inativo.',
+      );
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível alterar a disponibilidade do perfil.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível alterar a disponibilidade do perfil.',
+      );
     } finally {
       setBusy(false);
     }
   }
 
-  if (authLoading) return <main className="requests-page"><p role="status">Verificando sua sessão...</p></main>;
-  if (!user) return <main className="requests-page"><section className="requests-panel"><h1>Acesse sua conta</h1><Link href="/login">Entrar</Link></section></main>;
-  if (user.role !== 'PROVIDER') return <main className="requests-page"><section className="requests-panel"><h1>Área indisponível</h1><p>Somente prestadores podem gerenciar este perfil.</p><Link href="/">Voltar ao início</Link></section></main>;
+  if (authLoading)
+    return (
+      <main className="requests-page">
+        <p role="status">Verificando sua sessão...</p>
+      </main>
+    );
+  if (!user)
+    return (
+      <main className="requests-page">
+        <section className="requests-panel">
+          <h1>Acesse sua conta</h1>
+          <Link href="/login">Entrar</Link>
+        </section>
+      </main>
+    );
+  if (user.role !== 'PROVIDER')
+    return (
+      <main className="requests-page">
+        <section className="requests-panel">
+          <h1>Área indisponível</h1>
+          <p>Somente prestadores podem gerenciar este perfil.</p>
+          <Link href="/">Voltar ao início</Link>
+        </section>
+      </main>
+    );
 
   return (
     <main className="requests-page">
-      <header className="requests-header"><div><Link className="auth-brand" href="/">Juntos e Faz</Link><h1>Meu perfil profissional</h1><p>Gerencie as informações exibidas aos clientes na busca de prestadores.</p></div><Link className="auth-button auth-button-secondary auth-button-link" href="/requests">Solicitações disponíveis</Link></header>
-      {error ? <p className="auth-error" role="alert">{error}</p> : null}
-      {notice ? <p className="requests-notice" role="status">{notice}</p> : null}
-      {profile ? <>
+      <header className="requests-header">
+        <div>
+          <Link className="auth-brand" href="/">
+            Juntos e Faz
+          </Link>
+          <h1>Meu perfil profissional</h1>
+          <p>
+            Gerencie as informações exibidas aos clientes na busca de
+            prestadores.
+          </p>
+        </div>
+        <Link
+          className="auth-button auth-button-secondary auth-button-link"
+          href="/requests"
+        >
+          Solicitações disponíveis
+        </Link>
+      </header>
+      {error ? (
+        <p className="auth-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {notice ? (
+        <p className="requests-notice" role="status">
+          {notice}
+        </p>
+      ) : null}
+      {profile ? (
+        <>
+          <section className="requests-panel">
+            <div className="request-card-heading">
+              <h2>Visibilidade pública</h2>
+              <span
+                className={
+                  profile.isActive
+                    ? 'request-status request-status-open'
+                    : 'request-status'
+                }
+              >
+                {profile.isActive ? 'Ativo' : 'Inativo'}
+              </span>
+            </div>
+            <p>
+              {profile.isActive
+                ? 'Seu perfil aparece na busca de prestadores e você pode enviar novas propostas.'
+                : 'Seu perfil não aparece nas buscas e você não pode enviar novas propostas. Propostas existentes e contratações são preservadas.'}
+            </p>
+            <div className="contracts-actions">
+              <button
+                className={
+                  profile.isActive
+                    ? 'auth-button auth-button-secondary'
+                    : 'auth-button'
+                }
+                disabled={busy}
+                onClick={() => void toggleActive()}
+                type="button"
+              >
+                {profile.isActive
+                  ? 'Desativar perfil público'
+                  : 'Reativar perfil público'}
+              </button>
+              {profile.isActive ? (
+                <Link
+                  className="auth-button auth-button-secondary auth-button-link"
+                  href={`/providers/${profile.userId}`}
+                >
+                  Visualizar perfil público
+                </Link>
+              ) : null}
+            </div>
+          </section>
+          <section className="requests-panel">
+            <h2>Informações profissionais</h2>
+            <form className="auth-form" onSubmit={submit}>
+              <label htmlFor="professional-name">
+                Nome profissional ou comercial
+              </label>
+              <input
+                id="professional-name"
+                maxLength={160}
+                required
+                value={professionalName}
+                onChange={(event) => setProfessionalName(event.target.value)}
+              />
+              <label htmlFor="services-description">
+                Descrição dos serviços oferecidos
+              </label>
+              <textarea
+                id="services-description"
+                maxLength={5000}
+                required
+                rows={5}
+                value={servicesDescription}
+                onChange={(event) => setServicesDescription(event.target.value)}
+              />
+              <label htmlFor="provider-phone">Telefone (opcional)</label>
+              <input
+                id="provider-phone"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+              />
+              <label htmlFor="provider-city">
+                Cidade de atuação (opcional)
+              </label>
+              <input
+                id="provider-city"
+                maxLength={120}
+                value={city}
+                onChange={(event) => setCity(event.target.value)}
+              />
+              <label htmlFor="provider-state">
+                Estado de atuação (opcional)
+              </label>
+              <input
+                id="provider-state"
+                maxLength={80}
+                value={state}
+                onChange={(event) => setState(event.target.value)}
+              />
+              <fieldset className="auth-fieldset">
+                <legend>Categorias atendidas</legend>
+                {categories.map(([value, label]) => (
+                  <label className="auth-check" key={value}>
+                    <input
+                      type="checkbox"
+                      checked={serviceCategories.includes(value)}
+                      onChange={() => toggleCategory(value)}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+              <fieldset className="auth-fieldset">
+                <legend>Modalidades de atendimento</legend>
+                <label className="auth-check">
+                  <input
+                    type="checkbox"
+                    checked={serviceModes.includes('IN_PERSON')}
+                    onChange={() => toggleMode('IN_PERSON')}
+                  />
+                  Presencial
+                </label>
+                <label className="auth-check">
+                  <input
+                    type="checkbox"
+                    checked={serviceModes.includes('REMOTE')}
+                    onChange={() => toggleMode('REMOTE')}
+                  />
+                  Remoto
+                </label>
+              </fieldset>
+              <button className="auth-button" disabled={busy} type="submit">
+                {busy ? 'Salvando...' : 'Salvar alterações'}
+              </button>
+            </form>
+          </section>
+          <section className="requests-panel">
+            <h2>Histórico recente do perfil</h2>
+            {profile.auditEvents.length ? (
+              <ol className="contracts-attempt-list">
+                {profile.auditEvents.map((event, index) => (
+                  <li key={`${event.action}-${event.occurredAt}-${index}`}>
+                    {event.action === 'PROFILE_UPDATED'
+                      ? 'Perfil atualizado'
+                      : event.action === 'PROFILE_ACTIVATED'
+                        ? 'Perfil ativado'
+                        : 'Perfil desativado'}{' '}
+                    ·{' '}
+                    {new Intl.DateTimeFormat('pt-BR', {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    }).format(new Date(event.occurredAt))}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="auth-muted">Nenhum evento registrado.</p>
+            )}
+          </section>
+        </>
+      ) : (
         <section className="requests-panel">
-          <div className="request-card-heading"><h2>Visibilidade pública</h2><span className={profile.isActive ? 'request-status request-status-open' : 'request-status'}>{profile.isActive ? 'Ativo' : 'Inativo'}</span></div>
-          <p>{profile.isActive ? 'Seu perfil aparece na busca de prestadores e você pode enviar novas propostas.' : 'Seu perfil não aparece nas buscas e você não pode enviar novas propostas. Propostas existentes e contratações são preservadas.'}</p>
-          <div className="contracts-actions">
-            <button className={profile.isActive ? 'auth-button auth-button-secondary' : 'auth-button'} disabled={busy} onClick={() => void toggleActive()} type="button">{profile.isActive ? 'Desativar perfil público' : 'Reativar perfil público'}</button>
-            {profile.isActive ? <Link className="auth-button auth-button-secondary auth-button-link" href={`/providers/${profile.userId}`}>Visualizar perfil público</Link> : null}
-          </div>
+          <p role="status">Carregando perfil...</p>
         </section>
-        <section className="requests-panel">
-          <h2>Informações profissionais</h2>
-          <form className="auth-form" onSubmit={submit}>
-            <label htmlFor="professional-name">Nome profissional ou comercial</label><input id="professional-name" maxLength={160} required value={professionalName} onChange={(event) => setProfessionalName(event.target.value)} />
-            <label htmlFor="services-description">Descrição dos serviços oferecidos</label><textarea id="services-description" maxLength={5000} required rows={5} value={servicesDescription} onChange={(event) => setServicesDescription(event.target.value)} />
-            <label htmlFor="provider-phone">Telefone (opcional)</label><input id="provider-phone" value={phone} onChange={(event) => setPhone(event.target.value)} />
-            <label htmlFor="provider-city">Cidade de atuação (opcional)</label><input id="provider-city" maxLength={120} value={city} onChange={(event) => setCity(event.target.value)} />
-            <label htmlFor="provider-state">Estado de atuação (opcional)</label><input id="provider-state" maxLength={80} value={state} onChange={(event) => setState(event.target.value)} />
-            <fieldset className="auth-fieldset"><legend>Categorias atendidas</legend>{categories.map(([value, label]) => <label className="auth-check" key={value}><input type="checkbox" checked={serviceCategories.includes(value)} onChange={() => toggleCategory(value)} />{label}</label>)}</fieldset>
-            <fieldset className="auth-fieldset"><legend>Modalidades de atendimento</legend><label className="auth-check"><input type="checkbox" checked={serviceModes.includes('IN_PERSON')} onChange={() => toggleMode('IN_PERSON')} />Presencial</label><label className="auth-check"><input type="checkbox" checked={serviceModes.includes('REMOTE')} onChange={() => toggleMode('REMOTE')} />Remoto</label></fieldset>
-            <button className="auth-button" disabled={busy} type="submit">{busy ? 'Salvando...' : 'Salvar alterações'}</button>
-          </form>
-        </section>
-        <section className="requests-panel"><h2>Histórico recente do perfil</h2>{profile.auditEvents.length ? <ol className="contracts-attempt-list">{profile.auditEvents.map((event, index) => <li key={`${event.action}-${event.occurredAt}-${index}`}>{event.action === 'PROFILE_UPDATED' ? 'Perfil atualizado' : event.action === 'PROFILE_ACTIVATED' ? 'Perfil ativado' : 'Perfil desativado'} · {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(event.occurredAt))}</li>)}</ol> : <p className="auth-muted">Nenhum evento registrado.</p>}</section>
-      </> : <section className="requests-panel"><p role="status">Carregando perfil...</p></section>}
+      )}
     </main>
   );
 }

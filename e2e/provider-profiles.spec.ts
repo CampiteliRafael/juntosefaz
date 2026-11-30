@@ -15,8 +15,12 @@ async function registerAndLogin(
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(password);
   if (role === 'PROVIDER') {
-    await page.getByLabel('Nome profissional ou comercial').fill(professionalName!);
-    await page.getByLabel('Descrição dos serviços').fill('Instalação e manutenção de redes.');
+    await page
+      .getByLabel('Nome profissional ou comercial')
+      .fill(professionalName!);
+    await page
+      .getByLabel('Descrição dos serviços')
+      .fill('Instalação e manutenção de redes.');
     await page.getByLabel('Tecnologia e informática').check();
     await page.getByLabel('Remoto').check();
   }
@@ -27,7 +31,9 @@ async function registerAndLogin(
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(password);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('heading', { name: 'Você entrou com sucesso.' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+  ).toBeVisible();
 }
 
 test('cliente encontra perfil público e prestador controla sua visibilidade', async ({
@@ -40,8 +46,12 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   const anonymousContext = await browser.newContext({ baseURL });
   const anonymousPage = await anonymousContext.newPage();
   await anonymousPage.goto('/providers');
-  await expect(anonymousPage.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible();
-  await expect(anonymousPage.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login');
+  await expect(
+    anonymousPage.getByRole('heading', { name: 'Acesse sua conta' }),
+  ).toBeVisible();
+  await expect(
+    anonymousPage.getByRole('link', { name: 'Entrar' }),
+  ).toHaveAttribute('href', '/login');
   await anonymousContext.close();
 
   const providerContext = await browser.newContext({ baseURL });
@@ -54,13 +64,21 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   );
 
   await providerPage.goto('/providers');
-  await expect(providerPage.getByRole('heading', { name: 'Área indisponível' })).toBeVisible();
+  await expect(
+    providerPage.getByRole('heading', { name: 'Área indisponível' }),
+  ).toBeVisible();
   await providerPage.goto('/profile');
-  await expect(providerPage.getByRole('heading', { name: 'Meu perfil profissional' })).toBeVisible();
-  await providerPage.getByLabel('Cidade de atuação (opcional)').fill('Campo Grande');
+  await expect(
+    providerPage.getByRole('heading', { name: 'Meu perfil profissional' }),
+  ).toBeVisible();
+  await providerPage
+    .getByLabel('Cidade de atuação (opcional)')
+    .fill('Campo Grande');
   await providerPage.getByLabel('Estado de atuação (opcional)').fill('MS');
   await providerPage.getByRole('button', { name: 'Salvar alterações' }).click();
-  await expect(providerPage.getByRole('status')).toContainText('Perfil atualizado');
+  await expect(providerPage.getByRole('status')).toContainText(
+    'Perfil atualizado',
+  );
 
   const clientContext = await browser.newContext({ baseURL });
   const clientPage = await clientContext.newPage();
@@ -70,9 +88,13 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
     `client-provider-search-${suffix}@juntosefaz.test`,
   );
   await clientPage.goto('/profile');
-  await expect(clientPage.getByRole('heading', { name: 'Área indisponível' })).toBeVisible();
+  await expect(
+    clientPage.getByRole('heading', { name: 'Área indisponível' }),
+  ).toBeVisible();
   await clientPage.goto('/providers');
-  await expect(clientPage.getByRole('heading', { name: 'Encontrar prestadores' })).toBeVisible();
+  await expect(
+    clientPage.getByRole('heading', { name: 'Encontrar prestadores' }),
+  ).toBeVisible();
   await clientPage.getByLabel('Nome profissional').fill(providerName);
   await clientPage.getByLabel('Categoria').selectOption('TECHNOLOGY');
   await clientPage.getByLabel('Modalidade').selectOption('REMOTE');
@@ -85,12 +107,20 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   });
   await expect(result).toBeVisible();
   await result.getByRole('link', { name: 'Ver perfil' }).click();
-  await expect(clientPage.getByRole('heading', { name: providerName })).toBeVisible();
-  await expect(clientPage.getByText('Instalação e manutenção de redes.')).toBeVisible();
+  await expect(
+    clientPage.getByRole('heading', { name: providerName }),
+  ).toBeVisible();
+  await expect(
+    clientPage.getByText('Instalação e manutenção de redes.'),
+  ).toBeVisible();
 
   await providerPage.goto('/profile');
-  await providerPage.getByRole('button', { name: 'Desativar perfil público' }).click();
-  await expect(providerPage.getByRole('status')).toContainText('Perfil público desativado');
+  await providerPage
+    .getByRole('button', { name: 'Desativar perfil público' })
+    .click();
+  await expect(providerPage.getByRole('status')).toContainText(
+    'Perfil público desativado',
+  );
 
   await clientPage.goto('/providers');
   await clientPage.getByLabel('Nome profissional').fill(providerName);
@@ -102,8 +132,12 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   ).toHaveCount(0);
 
   await providerPage.goto('/profile');
-  await providerPage.getByRole('button', { name: 'Reativar perfil público' }).click();
-  await expect(providerPage.getByRole('status')).toContainText('Perfil público ativado');
+  await providerPage
+    .getByRole('button', { name: 'Reativar perfil público' })
+    .click();
+  await expect(providerPage.getByRole('status')).toContainText(
+    'Perfil público ativado',
+  );
 
   await clientContext.close();
   await providerContext.close();

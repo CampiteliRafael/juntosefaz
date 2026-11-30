@@ -40,7 +40,10 @@ async function readResponse<T>(response: Response): Promise<T> {
     const message = Array.isArray(payload?.message)
       ? payload.message.join(', ')
       : payload?.message;
-    throw new AuthApiError(message ?? 'Não foi possível concluir a operação.', response.status);
+    throw new AuthApiError(
+      message ?? 'Não foi possível concluir a operação.',
+      response.status,
+    );
   }
   return payload as T;
 }
@@ -53,7 +56,11 @@ async function csrfToken() {
   return (await readResponse<{ csrfToken: string }>(response)).csrfToken;
 }
 
-async function mutate<T>(path: string, method: 'PATCH' | 'POST', body?: unknown) {
+async function mutate<T>(
+  path: string,
+  method: 'PATCH' | 'POST',
+  body?: unknown,
+) {
   const token = await csrfToken();
   const response = await fetch(path, {
     method,
@@ -79,7 +86,12 @@ export async function searchProviders(query: ProviderSearch) {
   });
   return readResponse<{
     items: PublicProviderProfile[];
-    pagination: { page: number; pageSize: number; total: number; totalPages: number };
+    pagination: {
+      page: number;
+      pageSize: number;
+      total: number;
+      totalPages: number;
+    };
   }>(response);
 }
 
@@ -99,12 +111,14 @@ export async function getMyProviderProfile() {
   return readResponse<ProviderProfile>(response);
 }
 
-export async function updateMyProviderProfile(input: Omit<ProviderProfile, 'userId' | 'isActive' | 'auditEvents'>) {
-  return mutate<{ id: string; professionalName: string; servicesDescription: string }>(
-    '/api/providers/me',
-    'PATCH',
-    input,
-  );
+export async function updateMyProviderProfile(
+  input: Omit<ProviderProfile, 'userId' | 'isActive' | 'auditEvents'>,
+) {
+  return mutate<{
+    id: string;
+    professionalName: string;
+    servicesDescription: string;
+  }>('/api/providers/me', 'PATCH', input);
 }
 
 export async function setMyProviderProfileActive(active: boolean) {

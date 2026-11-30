@@ -33,11 +33,17 @@ export function HomeContent() {
                   : 'Solicitações'}
             </Link>
             {user.role === 'CLIENT' ? (
-              <Link className="auth-button auth-button-secondary auth-button-link" href="/providers">
+              <Link
+                className="auth-button auth-button-secondary auth-button-link"
+                href="/providers"
+              >
                 Encontrar prestadores
               </Link>
             ) : user.role === 'PROVIDER' ? (
-              <Link className="auth-button auth-button-secondary auth-button-link" href="/profile">
+              <Link
+                className="auth-button auth-button-secondary auth-button-link"
+                href="/profile"
+              >
                 Meu perfil profissional
               </Link>
             ) : null}

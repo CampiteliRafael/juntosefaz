@@ -21,7 +21,11 @@ describe('ProviderProfileService', () => {
 
   beforeEach(() => {
     prisma = {
-      user: { findUnique: vi.fn().mockResolvedValue({ role: 'PROVIDER', status: 'ACTIVE' }) },
+      user: {
+        findUnique: vi
+          .fn()
+          .mockResolvedValue({ role: 'PROVIDER', status: 'ACTIVE' }),
+      },
       providerProfile: {
         findMany: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValue(0),
@@ -122,7 +126,10 @@ describe('ProviderProfileService', () => {
   });
 
   it('rejects profile management for non-provider or inactive accounts', async () => {
-    prisma.user.findUnique.mockResolvedValue({ role: 'CLIENT', status: 'ACTIVE' });
+    prisma.user.findUnique.mockResolvedValue({
+      role: 'CLIENT',
+      status: 'ACTIVE',
+    });
     await expect(service.setActive(providerId, false)).rejects.toThrow(
       'Only active providers can manage their profile.',
     );
