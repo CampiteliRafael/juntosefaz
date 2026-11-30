@@ -220,3 +220,8 @@ Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, se
 - A próxima PR será única para FEAT-003 e só será aberta após concluir os itens pendentes e revisar o diff completo.
 - Os testes não devem ser alterados apenas para passar. Falhas devem ser investigadas contra requisitos e corrigidas na implementação ou, se houver defeito demonstrável no próprio teste, corrigidas preservando a verificação do comportamento de negócio.
 - Permanecem pendentes E2E real no navegador, teste de carga Argon2id, concorrência/rollback da rotação HMAC entre pools, validação de proxy/ingress real e monitoramento em staging/produção.
+
+
+## Testes E2E de navegador
+
+A adoção do Playwright foi aprovada. A suíte cobre jornadas reais de cadastro, login, sessão persistente, logout e revogação de outra sessão autenticada em Chromium. A execução na CI, incluindo migrations, testes de integração e jornadas de navegador, é obrigatória para concluir a validação de FEAT-003; a existência dos testes ou a configuração do workflow não equivale a aprovação. A suíte também verifica o comportamento aprovado de contas com `emailVerifiedAt = null`: login e uso normal permanecem permitidos.
