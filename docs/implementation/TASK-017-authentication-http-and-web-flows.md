@@ -24,7 +24,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - `POST /api/v1/auth/logout`: valida CSRF vinculado à sessão, revoga a sessão atual e limpa cookies.
 - `POST /api/v1/auth/sessions/close-others`: encerra outras sessões preservando a atual.
 - `POST /api/v1/admin/accounts/:userId/block` e `/unblock`: exigem sessão ativa, CSRF vinculado à sessão e justificativa; somente ADMIN/SUPER_ADMIN podem agir sobre CLIENT/PROVIDER.
-- `GET /api/v1/admin/security/alerts`: consulta paginada de alertas, somente ADMIN/SUPER_ADMIN; não retorna digest HMAC ou identificadores brutos.
+- `GET /api/v1/admin/security/alerts`: consulta paginada de alertas, somente ADMIN/SUPER_ADMIN; não retorna digest HMAC ou identificadores brutos. Cursor é validado no filtro de prioridade e usa índice PostgreSQL dedicado.
 - Middleware global exige Origin exato permitido e double-submit CSRF em POST/PUT/PATCH/DELETE. Rotas autenticadas verificam também o hash CSRF persistido.
 - API privada exige `X-Internal-Api-Key`; o BFF preserva Origin e CSRF originais. CORS não é habilitado no bootstrap da API.
 
@@ -64,8 +64,8 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 |---|---|---|---|
 | Login de conta não verificada | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Endpoints administrativos exigem sessão, CSRF e justificativa | Unitário | Implementado; execução pendente | `account-admin.controller.spec.ts` |
-| Consulta de alertas exige papel administrativo e pagina resultados sem digest | Unitário/HTTP | Implementado; execução pendente | `security-alert.controller.spec.ts`; `authentication-http.integration.spec.ts` |
-| ADMIN bloqueia/desbloqueia CLIENT/PROVIDER com auditoria e revogação | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
+| Consulta de alertas exige papel administrativo, pagina por prioridade e não retorna digest | Unitário/HTTP/PostgreSQL | Implementado; execução pendente | `security-alert.controller.spec.ts`; `authentication-http.integration.spec.ts` |
+| ADMIN/SUPER_ADMIN bloqueiam/desbloqueiam CLIENT/PROVIDER com auditoria e revogação; papéis não autorizados e alvos administrativos são rejeitados | Integração/PostgreSQL/HTTP | Implementado; execução pendente | `authentication-persistence.integration.spec.ts`; `authentication-http.integration.spec.ts` |
 | Login de conta bloqueada/desativada é negado mesmo com senha correta | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Transições de estado revogam sessões e não restauram sessões no desbloqueio | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
 | Conta inexistente usa Argon2 e resposta genérica | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
