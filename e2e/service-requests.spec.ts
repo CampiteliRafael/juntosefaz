@@ -89,6 +89,7 @@ async function createClientRequest(
     .getByLabel('Prazo desejado para execução')
     .fill(futureLocalDateTime(daysAhead));
   await page.getByRole('button', { name: 'Publicar solicitação' }).click();
+  await expect(page.getByRole('status')).toContainText('Solicitação publicada');
 }
 
 async function sendProposal(page: Page, amount: string) {
