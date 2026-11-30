@@ -142,7 +142,16 @@ describe.skipIf(!testDatabaseUrl)(
         }
 
         if (userId) {
+          await prisma.emailVerificationToken.deleteMany({
+            where: { userId },
+          });
+          await prisma.accountAdminAudit.deleteMany({
+            where: {
+              OR: [{ actorId: userId }, { targetUserId: userId }],
+            },
+          });
           await prisma.sessionAuditEvent.deleteMany({ where: { userId } });
+          await prisma.session.deleteMany({ where: { userId } });
         }
 
         if (sessionIds.length > 0) {
