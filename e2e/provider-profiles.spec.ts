@@ -46,7 +46,13 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   const providerName = `Redes Profissionais ${suffix.slice(0, 6)}`;
   const anonymousContext = await browser.newContext({ baseURL });
   const anonymousPage = await anonymousContext.newPage();
-  for (const route of ['/requests', '/proposals', '/contracts', '/providers', '/profile']) {
+  for (const route of [
+    '/requests',
+    '/proposals',
+    '/contracts',
+    '/providers',
+    '/profile',
+  ]) {
     await anonymousPage.goto(route);
     await anonymousPage.waitForURL('**/login');
     expect(new URL(anonymousPage.url()).pathname).toBe('/login');
@@ -65,12 +71,12 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   await providerPage.goto('/providers');
   await providerPage.waitForURL('**/');
   expect(new URL(providerPage.url()).pathname).toBe('/');
-  const providerDirectoryApiStatus = await providerPage.evaluate(async () =>
-    (await fetch('/api/providers')).status,
+  const providerDirectoryApiStatus = await providerPage.evaluate(
+    async () => (await fetch('/api/providers')).status,
   );
   expect(providerDirectoryApiStatus).toBe(403);
-  const providerOwnProfileApiStatus = await providerPage.evaluate(async () =>
-    (await fetch('/api/providers/me')).status,
+  const providerOwnProfileApiStatus = await providerPage.evaluate(
+    async () => (await fetch('/api/providers/me')).status,
   );
   expect(providerOwnProfileApiStatus).toBe(200);
 
@@ -97,8 +103,8 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
     'CLIENT',
     `client-provider-search-${suffix}@juntosefaz.test`,
   );
-  const clientOwnProfileApiStatus = await clientPage.evaluate(async () =>
-    (await fetch('/api/providers/me')).status,
+  const clientOwnProfileApiStatus = await clientPage.evaluate(
+    async () => (await fetch('/api/providers/me')).status,
   );
   expect(clientOwnProfileApiStatus).toBe(403);
   await clientPage.goto('/profile');
@@ -127,9 +133,13 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
     clientPage.getByRole('heading', { name: providerName }),
   ).toBeVisible();
   await expect(
-    clientPage.getByText('Instalação, configuração e manutenção de redes empresariais.'),
+    clientPage.getByText(
+      'Instalação, configuração e manutenção de redes empresariais.',
+    ),
   ).toBeVisible();
-  await expect(clientPage.getByText('67999990000', { exact: true })).toHaveCount(0);
+  await expect(
+    clientPage.getByText('67999990000', { exact: true }),
+  ).toHaveCount(0);
 
   await providerPage.goto('/profile');
   providerPage.once('dialog', async (dialog) => {

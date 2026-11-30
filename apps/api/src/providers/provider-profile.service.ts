@@ -74,7 +74,9 @@ function parseInput(input: unknown) {
   }
   if (
     !Array.isArray(record.serviceCategories) ||
-    record.serviceCategories.some((value) => !CATEGORIES.has(value as ServiceCategory)) ||
+    record.serviceCategories.some(
+      (value) => !CATEGORIES.has(value as ServiceCategory),
+    ) ||
     !Array.isArray(record.serviceModes) ||
     record.serviceModes.some((value) => !MODES.has(value as ServiceMode))
   ) {
@@ -95,7 +97,9 @@ function parseInput(input: unknown) {
     phone: optionalText(record.phone, 'Phone', 32),
     city: optionalText(record.city, 'City', 120),
     state: optionalText(record.state, 'State', 80),
-    serviceCategories: [...new Set(record.serviceCategories as ServiceCategory[])],
+    serviceCategories: [
+      ...new Set(record.serviceCategories as ServiceCategory[]),
+    ],
     serviceModes: [...new Set(record.serviceModes as ServiceMode[])],
   };
 }
