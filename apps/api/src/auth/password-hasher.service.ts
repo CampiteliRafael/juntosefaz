@@ -10,8 +10,8 @@ export class PasswordHasherService {
   async hash(password: string, signal?: AbortSignal): Promise<string> {
     this.assertPassword(password);
 
-    return this.admission.run(() =>
-      argon2.hash(password, PASSWORD_HASH_OPTIONS),
+    return this.admission.run(
+      () => argon2.hash(password, PASSWORD_HASH_OPTIONS),
       signal,
     );
   }
