@@ -25,6 +25,29 @@ CREATE TABLE "payments" (
     ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
+INSERT INTO "payments" (
+  "id",
+  "contract_id",
+  "stage",
+  "amount_cents",
+  "status",
+  "due_at",
+  "created_at",
+  "updated_at"
+)
+SELECT
+  gen_random_uuid(),
+  "id",
+  'INITIAL',
+  FLOOR("total_amount_cents"::numeric / 2)::INTEGER,
+  'PENDING',
+  "initial_payment_due_at",
+  CURRENT_TIMESTAMP,
+  CURRENT_TIMESTAMP
+FROM "contracts"
+WHERE "status" = 'AWAITING_INITIAL_PAYMENT'
+ON CONFLICT ("contract_id", "stage") DO NOTHING;
+
 CREATE TABLE "payment_attempts" (
   "id" UUID NOT NULL,
   "payment_id" UUID NOT NULL,
