@@ -227,3 +227,37 @@ Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, se
 ## Testes E2E de navegador
 
 A adoção do Playwright foi aprovada. A suíte cobre cadastro, login de conta sem e-mail verificado, cookie HttpOnly, logout, rejeição de credenciais inválidas, persistência de sessão e revogação de outra sessão autenticada. As 3 jornadas passaram na CI #392 (`46338549342`), junto com 182 testes em 29 arquivos, format, lint, typecheck e build. A mesma CI aprovou os testes PostgreSQL de reconciliação concorrente e rollback transacional HMAC. A suíte confirma que contas com `emailVerifiedAt = null` podem fazer login e usar normalmente a plataforma.
+
+
+## Checkpoint de entrega parcial — 2026-11-30
+
+**Estado mantido: IN_PROGRESS.** Este checkpoint entrega o que está implementado e validado até aqui; não declara a Feature concluída.
+
+### Entrega disponível para revisão
+
+- API: cadastro público CLIENT/PROVIDER, login, sessão atual, logout, encerramento de outras sessões, Origin/CSRF, autenticação interna da API e endpoints administrativos de bloqueio/desbloqueio e consulta de alertas.
+- Segurança e persistência: Argon2id com admissão global, sessões PostgreSQL, cookies, proteção progressiva por conta/IP, normalização IPv4/IPv6 e proxies confiáveis, eventos/alertas auditáveis e retenção BullMQ/Redis.
+- Web: BFF same-origin e jornadas de cadastro/login, sessão, logout e encerramento de outras sessões.
+- Regras preservadas: contas com `emailVerifiedAt = null` podem autenticar e usar recursos permitidos; verificação de e-mail e recuperação de senha permanecem simulações desativadas, sem envio de mensagens, tokens/links ou mutação real de estado/senha.
+- Testes: unitários, integração PostgreSQL/Redis e Playwright Chromium.
+
+### Evidência de CI
+
+A CI #392 (`46338549342`) concluiu com sucesso: migrations PostgreSQL, Prisma Client, format, lint, typecheck, 182 testes em 29 arquivos, build e 3 jornadas E2E Chromium. Os testes de reconciliação concorrente HMAC entre pools e rollback transacional também foram aprovados. Isso valida o SHA executado naquela CI; não substitui testes operacionais em infraestrutura representativa.
+
+### Pendências para concluir FEAT-003
+
+1. Executar teste de carga/calibração Argon2id em runtime representativo, validando consumo de CPU/memória, latência e limites operacionais.
+2. Validar rotação operacional das chaves HMAC entre múltiplas instâncias, incluindo rollout/rollback e compatibilidade de versões em ambiente representativo. Os testes PostgreSQL de concorrência entre pools e rollback transacional já passaram; a operação real multi-instância continua BLOQUEADA por ausência de ambiente.
+3. Validar a cadeia real de proxy/ingress, confiança de CIDRs e propagação do IP do cliente em ambiente representativo. Os testes automatizados de normalização e proxies confiáveis não substituem essa validação.
+4. Revisar e completar a validação automatizada dos fluxos administrativos/estados de conta e autorização em integração, conforme a matriz de critérios; não presumir aprovação onde o registro específico ainda aponta pendência.
+5. Concluir a revisão de segurança e do diff integral da branch, incluindo rede privada da API, configuração de secrets, cookies em HTTPS, observabilidade e comportamento fail-closed.
+6. Integrar guards/autorização às futuras operações de domínio à medida que esses módulos forem implementados; o escopo atual entrega a fundação de autenticação e as rotas administrativas descritas.
+7. Rotação/anti-reuso de sessão e invalidação por alteração futura de credenciais permanecem fora da implementação até decisão explícita sobre escopo/ADR-0014. Não implementar por inferência.
+8. Verificação de e-mail e recuperação reais continuam fora do escopo aprovado; permanecem simulações desativadas.
+
+### Estado GitHub
+
+- PR #24: https://github.com/CampiteliRafael/juntosefaz/pull/24 — reaberta como Draft para revisão da entrega parcial; sem merge.
+- PRs temporárias #25 e #26: fechadas, sem merge; foram usadas apenas na investigação/validação E2E.
+- Próxima etapa: nova branch dedicada aos ajustes técnicos pendentes, baseada nesta entrega, sem integrar alterações à `main` até aprovação do responsável.
