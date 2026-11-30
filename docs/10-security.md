@@ -89,6 +89,16 @@ Registrar ator, ação, recurso, instante e resultado para eventos relevantes. N
 
 Logs devem permitir diagnóstico sem revelar segredos. Definir retenção e acesso restrito.
 
+### Administração de contas e alertas de segurança — FEAT-003
+
+- Somente contas `ACTIVE` com papel `ADMIN` ou `SUPER_ADMIN` podem bloquear/desbloquear contas `CLIENT` e `PROVIDER`.
+- Justificativa é obrigatória (1–1000 caracteres após trim) em toda operação. A alteração de estado, revogação das sessões e trilha de auditoria são persistidas na mesma transação PostgreSQL.
+- Contas administrativas não podem ser alvo desses endpoints. A gestão de contas `ADMIN`/`SUPER_ADMIN` fica fora deste escopo.
+- Bloqueio permanece ativo até desbloqueio explícito. Desbloqueio não reativa sessões antigas. `DEACTIVATED` permanece terminal e não é exposto por esses endpoints.
+- A consulta `GET /api/v1/admin/security/alerts` exige sessão de administrador ativa, paginação limitada e filtro de prioridade. Retorna apenas metadados do alerta; digest HMAC, e-mail e IP bruto não são expostos.
+- A rotina de retenção/limpeza de auditoria e alertas (180 dias) ainda precisa ser implementada e validada. Até lá, não há exclusão automática por prazo.
+
+
 ## 7. Uploads e conteúdo do usuário
 
 Caso uploads sejam implementados:
