@@ -70,6 +70,35 @@ export class ContractService {
             },
           },
         },
+        cancellations: {
+          orderBy: { requestedAt: 'desc' },
+          select: {
+            id: true,
+            requestedById: true,
+            counterpartyId: true,
+            type: true,
+            status: true,
+            reason: true,
+            agreedRefundAmountCents: true,
+            requestedAt: true,
+            respondedAt: true,
+          },
+        },
+        refunds: {
+          orderBy: { createdAt: 'desc' },
+          select: {
+            id: true,
+            cancellationId: true,
+            amountCents: true,
+            reason: true,
+            status: true,
+            environment: true,
+            simulated: true,
+            gatewayStatus: true,
+            createdAt: true,
+            completedAt: true,
+          },
+        },
       },
     });
   }
