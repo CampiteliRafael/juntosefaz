@@ -131,10 +131,8 @@ export class Argon2AdmissionService implements OnModuleDestroy {
 
     return new Promise<void>((resolve, reject) => {
       let settled = false;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-
       const cleanup = (): void => {
-        if (timer !== undefined) clearTimeout(timer);
+        clearTimeout(timer);
         signal?.removeEventListener('abort', onAbort);
       };
       const finish = (error?: Error): void => {
@@ -146,7 +144,7 @@ export class Argon2AdmissionService implements OnModuleDestroy {
       };
       const onAbort = (): void => finish(new Argon2AdmissionCancelledError());
 
-      timer = setTimeout(() => finish(), delayMs);
+      const timer = setTimeout(() => finish(), delayMs);
       signal?.addEventListener('abort', onAbort, { once: true });
       if (signal?.aborted) onAbort();
     });
