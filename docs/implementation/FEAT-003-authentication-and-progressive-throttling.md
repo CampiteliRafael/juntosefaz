@@ -105,7 +105,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 ## Evidências e pendências
 
 - Especificação documental consolidada em 2026-11-29.
-- A CI `46336699682` no SHA `64917f8644b2078c8e637cf4ed63196dcf0a2f79` passou: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 177 testes em 29 arquivos e build. A suíte inclui PostgreSQL e Redis reais, testes HTTP, concorrência e worker BullMQ.
+- A CI #335 (`46336699682`) passou: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 177 testes em 29 arquivos, build e 3 jornadas E2E Chromium. A suíte inclui PostgreSQL e Redis reais, testes HTTP, concorrência e worker BullMQ.
 - ADR-0016 aprovada (`Accepted`) após definição da capacidade de respostas em espera, timeout, saturação, cancelamento e liberação de recursos.
 - Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, capacidade de 32 respostas em atraso por instância e timeout de 3 segundos, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, normalização IPv4/IPv6, proxy confiável, HMAC-SHA-256, retenção/limpeza e limites próprios de verificação/recuperação. Nesta branch também foram implementados e validados a persistência/migração HMAC sob demanda, progressão e alertas, cadastro/login/sessão, BFF, estados administrativos e limpeza BullMQ/Redis. Permanecem pendentes rollback/falha da migração HMAC, calibração de carga e E2E com proxy/ingress real.
 
@@ -216,8 +216,8 @@ Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, se
 ## Checkpoint de continuidade — 2026-11-30
 
 - Branch: `feat/FEAT-003-authentication-session-abuse-protection`.
-- HEAD documental atual: `64917f8644b2078c8e637cf4ed63196dcf0a2f79`.
-- CI `46336699682` passou no SHA `64917f8644b2078c8e637cf4ed63196dcf0a2f79`: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 177 testes em 29 arquivos e build.
+- Branch de implementação: `feat/FEAT-003-authentication-session-abuse-protection`.
+- CI #335 (`46336699682`) passou: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 177 testes em 29 arquivos, build e 3 jornadas E2E Chromium.
 - A PR draft #24 foi fechada intencionalmente por ter sido criada antes da conclusão da Feature. Não houve merge; não existe PR aberta.
 - A próxima PR será única para FEAT-003 e só será aberta após concluir os itens pendentes e revisar o diff completo.
 - Os testes não devem ser alterados apenas para passar. Falhas devem ser investigadas contra requisitos e corrigidas na implementação ou, se houver defeito demonstrável no próprio teste, corrigidas preservando a verificação do comportamento de negócio.
