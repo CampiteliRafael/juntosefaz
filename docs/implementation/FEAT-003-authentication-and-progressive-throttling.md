@@ -250,7 +250,7 @@ A CI #392 (`46338549342`) concluiu com sucesso: migrations PostgreSQL, Prisma Cl
 1. Executar teste de carga/calibração Argon2id em runtime representativo, validando consumo de CPU/memória, latência e limites operacionais.
 2. Validar rotação operacional das chaves HMAC entre múltiplas instâncias, incluindo rollout/rollback e compatibilidade de versões em ambiente representativo. Os testes PostgreSQL de concorrência entre pools e rollback transacional já passaram; a operação real multi-instância continua BLOQUEADA por ausência de ambiente.
 3. Validar a cadeia real de proxy/ingress, confiança de CIDRs e propagação do IP do cliente em ambiente representativo. Os testes automatizados de normalização e proxies confiáveis não substituem essa validação.
-4. Revisar e completar a validação automatizada dos fluxos administrativos/estados de conta e autorização em integração, conforme a matriz de critérios; não presumir aprovação onde o registro específico ainda aponta pendência.
+4. A validação de integração dos fluxos administrativos positivos, revogação de sessões, auditoria e rejeição de alvo administrativo já passou na CI #392. A branch `fix/FEAT-003-remaining-validation-post-merge` adiciona cobertura para ator CLIENT não autorizado e repetição de transições (409); aguardar a CI dessa branch antes de marcar esses novos cenários como aprovados.
 5. Concluir a revisão de segurança e do diff integral da branch, incluindo rede privada da API, configuração de secrets, cookies em HTTPS, observabilidade e comportamento fail-closed.
 6. Integrar guards/autorização às futuras operações de domínio à medida que esses módulos forem implementados; o escopo atual entrega a fundação de autenticação e as rotas administrativas descritas.
 7. Rotação/anti-reuso de sessão e invalidação por alteração futura de credenciais permanecem fora da implementação até decisão explícita sobre escopo/ADR-0014. Não implementar por inferência.
@@ -258,6 +258,13 @@ A CI #392 (`46338549342`) concluiu com sucesso: migrations PostgreSQL, Prisma Cl
 
 ### Estado GitHub
 
-- PR #24: https://github.com/CampiteliRafael/juntosefaz/pull/24 — reaberta como Draft para revisão da entrega parcial; sem merge.
+- PR #24: https://github.com/CampiteliRafael/juntosefaz/pull/24 — integrada à `main` em `c04e0be8ad2438bdf573365d76d5c3dcfe61e4ef`.
 - PRs temporárias #25 e #26: fechadas, sem merge; foram usadas apenas na investigação/validação E2E.
-- Próxima etapa: nova branch dedicada aos ajustes técnicos pendentes, baseada nesta entrega, sem integrar alterações à `main` até aprovação do responsável.
+- Ajustes complementares: `fix/FEAT-003-remaining-validation-post-merge`, criada a partir da `main` atualizada após o merge da PR #24. Nenhum ajuste complementar foi integrado.
+
+
+## Atualização pós-merge — 2026-11-30
+
+A entrega parcial da FEAT-003 foi integrada à `main` pela PR #24 (merge commit `c04e0be8ad2438bdf573365d76d5c3dcfe61e4ef`). A Feature continua `IN_PROGRESS`; o merge da implementação parcial não representa conclusão da Feature.
+
+Na revisão posterior, confirmou-se que a integração HTTP/PostgreSQL já cobria os fluxos positivos ADMIN/SUPER_ADMIN, auditoria, revogação de sessões, rejeição de login durante bloqueio, desbloqueio sem restauração de sessões e rejeição de alvo administrativo (CI #392). A branch `fix/FEAT-003-remaining-validation-post-merge` amplia a regressão para ator CLIENT sem permissão e repetição de transições inválidas (409). Esses cenários aguardam CI própria.
