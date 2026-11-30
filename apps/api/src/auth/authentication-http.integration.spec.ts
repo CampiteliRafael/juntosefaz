@@ -295,6 +295,13 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         };
         expect(secondPage.alerts).toHaveLength(1);
         expect(secondPage.alerts[0]?.id).not.toBe(firstPage.alerts[0]?.id);
+        expect(secondPage.nextCursor).toBeNull();
+
+        const mismatchedCursorResponse = await apiFetch(
+          `${baseUrl}/admin/security/alerts?priority=STANDARD&cursor=${firstPage.nextCursor}`,
+          { headers: { Cookie: sessionCookie } },
+        );
+        expect(mismatchedCursorResponse.status).toBe(404);
 
         const clientResponse = await apiFetch(
           `${baseUrl}/admin/security/alerts`,
