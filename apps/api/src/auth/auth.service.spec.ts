@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  ForbiddenException,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -201,7 +202,10 @@ describe('AuthService', () => {
           { email: 'test@example.test', password: 'correct-password' },
           '203.0.113.10',
         ),
-      ).rejects.toBeInstanceOf(UnauthorizedException);
+      ).rejects.toMatchObject({
+        constructor: ForbiddenException,
+        message: 'Esta conta está temporariamente indisponível. Entre em contato com o suporte.',
+      });
 
       expect(deps.passwordHasher.verify).toHaveBeenCalledOnce();
       expect(deps.attempts.recordSuccessfulAttempt).not.toHaveBeenCalled();
@@ -210,6 +214,21 @@ describe('AuthService', () => {
       expect(deps.loginDelay.wait).not.toHaveBeenCalled();
     },
   );
+
+  it('does not disclose blocked account status when the password is invalid', async () => {
+    const deps = createDependencies();
+    deps.user.status = 'ADMIN_BLOCKED';
+    deps.passwordHasher.verify.mockResolvedValueOnce(false);
+
+    await expect(
+      deps.service.login(
+        { email: 'test@example.test', password: 'incorrect-password' },
+        '203.0.113.10',
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+
+    expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
+  });
 
   it('fails closed when the client IP is unavailable', async () => {
     const deps = createDependencies();
