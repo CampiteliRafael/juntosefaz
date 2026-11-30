@@ -132,7 +132,6 @@ jobs:
           AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
         run: docker compose build api web worker migrate
 
-
       - name: Start full Docker Compose stack
         env:
           POSTGRES_DB: juntosefaz
