@@ -27,10 +27,15 @@ async function registerClient(
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await page.getByRole('link', { name: 'Ir para login' }).click();
   await page.waitForURL('**/login');
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByLabel('E-mail')).toBeVisible();
   await expect(page.getByLabel('Senha')).toBeVisible();
   await page.getByLabel('E-mail').fill(account.email);
   await page.getByLabel('Senha').fill(account.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+  ).toBeVisible();
 }
 
 async function registerProvider(
@@ -54,19 +59,26 @@ async function registerProvider(
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await page.getByRole('link', { name: 'Ir para login' }).click();
   await page.waitForURL('**/login');
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByLabel('E-mail')).toBeVisible();
   await expect(page.getByLabel('Senha')).toBeVisible();
   await page.getByLabel('E-mail').fill(account.email);
   await page.getByLabel('Senha').fill(account.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+  ).toBeVisible();
 }
 
 async function signOut(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible();
 }
 
 async function createRequest(page: Page, title: string) {
   await page.goto('/requests');
+  await expect(page.getByLabel('Título')).toBeVisible();
   await page.getByLabel('Título').fill(title);
   await page
     .getByLabel('Descrição do serviço')
