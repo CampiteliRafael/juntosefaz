@@ -16,9 +16,7 @@ afterEach(() => {
 });
 
 describe('Next.js API BFF proxy', () => {
-  it(
-    'forwards only approved headers and preserves cookies, Origin, CSRF and query',
-    async () => {
+  it('forwards approved headers and cookies', async () => {
     const upstream = new Response(JSON.stringify({ success: true }), {
       status: 201,
       headers: { 'Content-Type': 'application/json' },
@@ -82,9 +80,7 @@ describe('Next.js API BFF proxy', () => {
     expect(forwardedCookies[1]).toContain('juntosefaz_csrf=csrf');
   });
 
-  it(
-    'does not forward browser-supplied client IP headers without trusted ingress',
-    async () => {
+  it('omits forwarded IP without trusted ingress', async () => {
     const fetchMock = vi.fn(
       async () => new Response(JSON.stringify({ success: true }), { status: 200 }),
     );
