@@ -121,8 +121,12 @@ describe.skipIf(!testDatabaseUrl)('payment persistence integration', () => {
   afterAll(async () => {
     if (prisma) {
       if (contractId) {
+        const payments = await prisma.payment.findMany({
+          where: { contractId },
+          select: { id: true },
+        });
         await prisma.paymentAttempt.deleteMany({
-          where: { payment: { contractId } },
+          where: { paymentId: { in: payments.map((payment) => payment.id) } },
         });
         await prisma.payment.deleteMany({ where: { contractId } });
         await prisma.contract.deleteMany({ where: { id: contractId } });
