@@ -15,7 +15,10 @@ export function LoginForm() {
 
   useEffect(() => {
     if (loading || !user) return;
-    router.replace(user.role === 'CLIENT' || user.role === 'PROVIDER' ? '/requests' : '/');
+
+    router.replace(
+      user.role === 'CLIENT' || user.role === 'PROVIDER' ? '/requests' : '/',
+    );
   }, [loading, user, router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
