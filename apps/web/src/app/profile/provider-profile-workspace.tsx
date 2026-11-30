@@ -230,14 +230,6 @@ export function ProviderProfileWorkspace() {
                   ? 'Desativar perfil público'
                   : 'Reativar perfil público'}
               </button>
-              {profile.isActive ? (
-                <Link
-                  className="auth-button auth-button-secondary auth-button-link"
-                  href={`/providers/${profile.id}`}
-                >
-                  Visualizar perfil público
-                </Link>
-              ) : null}
             </div>
           </section>
           <section className="requests-panel">
