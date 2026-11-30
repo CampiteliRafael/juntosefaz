@@ -141,8 +141,8 @@ describe.skipIf(!testDatabaseUrl)('payment persistence integration', () => {
         });
         await prisma.serviceRequest.deleteMany({ where: { id: requestId } });
       }
-      const userIds = [clientId, providerId].filter(
-        (value): value is string => Boolean(value),
+      const userIds = [clientId, providerId].filter((value): value is string =>
+        Boolean(value),
       );
       if (userIds.length > 0) {
         await prisma.user.deleteMany({ where: { id: { in: userIds } } });

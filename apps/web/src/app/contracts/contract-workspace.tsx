@@ -159,7 +159,8 @@ export function ContractWorkspace() {
 
       <p className="contracts-simulation-note">
         Gateway Juntos Se Faz Staging: as aprovações exibidas nesta demonstração
-        são simuladas e não representam recebimento ou movimentação financeira real.
+        são simuladas e não representam recebimento ou movimentação financeira
+        real.
       </p>
       {error ? (
         <p className="auth-error" role="alert">
@@ -182,7 +183,10 @@ export function ContractWorkspace() {
               const initialPayment = getPayment(contract, 'INITIAL');
               const finalPayment = getPayment(contract, 'FINAL');
               return (
-                <article className="request-card contract-card" key={contract.id}>
+                <article
+                  className="request-card contract-card"
+                  key={contract.id}
+                >
                   <div className="request-card-heading">
                     <h3>{contract.serviceRequest.title}</h3>
                     <span className="request-status">
@@ -232,11 +236,7 @@ export function ContractWorkspace() {
                       onSimulate={(paymentId, attemptId, action) =>
                         void runAction(
                           () =>
-                            simulatePaymentAction(
-                              paymentId,
-                              attemptId,
-                              action,
-                            ),
+                            simulatePaymentAction(paymentId, attemptId, action),
                           action === 'approval'
                             ? 'Aprovação simulada do sinal registrada.'
                             : 'Recusa simulada registrada. Você pode iniciar uma nova tentativa.',
@@ -262,11 +262,7 @@ export function ContractWorkspace() {
                       onSimulate={(paymentId, attemptId, action) =>
                         void runAction(
                           () =>
-                            simulatePaymentAction(
-                              paymentId,
-                              attemptId,
-                              action,
-                            ),
+                            simulatePaymentAction(paymentId, attemptId, action),
                           action === 'approval'
                             ? 'Aprovação simulada do saldo registrada.'
                             : 'Recusa simulada registrada. Você pode iniciar uma nova tentativa.',
@@ -296,8 +292,8 @@ export function ContractWorkspace() {
                   contract.status === 'AWAITING_FINAL_PAYMENT' &&
                   contract.finalPaymentReminderAt ? (
                     <p className="contracts-overdue-note" role="status">
-                      O prazo de 24 horas para o pagamento do saldo terminou.
-                      O pagamento continua pendente e a contratação não é
+                      O prazo de 24 horas para o pagamento do saldo terminou. O
+                      pagamento continua pendente e a contratação não é
                       cancelada automaticamente.
                     </p>
                   ) : null}
@@ -338,9 +334,7 @@ function PaymentStageCard({
     latestAttempt?.status === 'PENDING' ||
     latestAttempt?.status === 'PROCESSING';
   const expectedContractStatus =
-    stage === 'INITIAL'
-      ? 'AWAITING_INITIAL_PAYMENT'
-      : 'AWAITING_FINAL_PAYMENT';
+    stage === 'INITIAL' ? 'AWAITING_INITIAL_PAYMENT' : 'AWAITING_FINAL_PAYMENT';
   const canStart =
     role === 'CLIENT' &&
     contract.status === expectedContractStatus &&
@@ -391,9 +385,7 @@ function PaymentStageCard({
           <button
             className="auth-button"
             disabled={busy}
-            onClick={() =>
-              onSimulate(payment.id, latestAttempt.id, 'approval')
-            }
+            onClick={() => onSimulate(payment.id, latestAttempt.id, 'approval')}
             type="button"
           >
             Simular aprovação no Staging
@@ -438,7 +430,8 @@ function PaymentStageCard({
           Etapa aprovada pelo ambiente Staging (simulação).
         </p>
       ) : null}
-      {payment.status === 'PENDING' && latestAttempt?.status === 'PROCESSING' ? (
+      {payment.status === 'PENDING' &&
+      latestAttempt?.status === 'PROCESSING' ? (
         <p className="auth-muted">Aguardando resposta do gateway...</p>
       ) : null}
     </section>

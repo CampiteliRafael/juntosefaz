@@ -216,7 +216,13 @@ describe('PaymentService', () => {
       status: 'approved',
     });
 
-    await service.simulateAction(clientId, paymentId, attemptId, 'approve', now);
+    await service.simulateAction(
+      clientId,
+      paymentId,
+      attemptId,
+      'approve',
+      now,
+    );
 
     expect(prisma.paymentAttempt.updateMany).toHaveBeenCalledWith({
       where: { id: attemptId, paymentId, status: 'PENDING' },
@@ -254,11 +260,13 @@ describe('PaymentService', () => {
         expiresAt: dueAt,
       },
       proposal: { id: 'proposal-id', status: 'ACCEPTED' },
-      payments: [{
-        id: paymentId,
-        status: 'PENDING',
-        attempts: [],
-      }],
+      payments: [
+        {
+          id: paymentId,
+          status: 'PENDING',
+          attempts: [],
+        },
+      ],
     });
     prisma.contract.updateMany.mockResolvedValue({ count: 0 });
 

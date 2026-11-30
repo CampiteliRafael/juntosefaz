@@ -380,5 +380,4 @@ describe('Next.js API BFF proxy', () => {
     expect(unsupported.status).toBe(405);
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
-
 });

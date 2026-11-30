@@ -46,7 +46,12 @@ export class PaymentController {
     @Req() request: IncomingMessage,
   ) {
     const session = await this.requireSession(request, true);
-    return this.payments.createAttempt(session.userId, contractId, stage, body?.method);
+    return this.payments.createAttempt(
+      session.userId,
+      contractId,
+      stage,
+      body?.method,
+    );
   }
 
   @Post('payments/:paymentId/attempts/:attemptId/simulate-approval')
@@ -57,7 +62,12 @@ export class PaymentController {
     @Req() request: IncomingMessage,
   ) {
     const session = await this.requireSession(request, true);
-    return this.payments.simulateAction(session.userId, paymentId, attemptId, 'approve');
+    return this.payments.simulateAction(
+      session.userId,
+      paymentId,
+      attemptId,
+      'approve',
+    );
   }
 
   @Post('payments/:paymentId/attempts/:attemptId/simulate-decline')
@@ -68,7 +78,12 @@ export class PaymentController {
     @Req() request: IncomingMessage,
   ) {
     const session = await this.requireSession(request, true);
-    return this.payments.simulateAction(session.userId, paymentId, attemptId, 'decline');
+    return this.payments.simulateAction(
+      session.userId,
+      paymentId,
+      attemptId,
+      'decline',
+    );
   }
 
   private async requireSession(request: IncomingMessage, requireCsrf = false) {

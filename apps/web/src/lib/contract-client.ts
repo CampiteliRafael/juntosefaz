@@ -8,12 +8,7 @@ export type ContractStatus =
 
 export type PaymentStage = 'INITIAL' | 'FINAL';
 export type PaymentStatus =
-  | 'PENDING'
-  | 'PROCESSING'
-  | 'PAID'
-  | 'FAILED'
-  | 'CANCELLED'
-  | 'EXPIRED';
+  'PENDING' | 'PROCESSING' | 'PAID' | 'FAILED' | 'CANCELLED' | 'EXPIRED';
 export type PaymentMethod = 'PIX' | 'CARD';
 
 export interface PaymentAttempt {

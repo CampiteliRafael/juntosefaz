@@ -6,7 +6,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import type { PaymentStatus, PaymentStage } from '../generated/prisma/client.js';
+import type {
+  PaymentStatus,
+  PaymentStage,
+} from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   PaymentGatewayService,
@@ -18,7 +21,9 @@ const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ACTIVE_STATUSES = ['PENDING', 'PROCESSING'] as const;
 
-function mapGatewayStatus(status: GatewayPaymentResponse['status']): PaymentStatus {
+function mapGatewayStatus(
+  status: GatewayPaymentResponse['status'],
+): PaymentStatus {
   if (status === 'approved') return 'PAID';
   if (status === 'declined' || status === 'failed') return 'FAILED';
   if (status === 'cancelled') return 'CANCELLED';

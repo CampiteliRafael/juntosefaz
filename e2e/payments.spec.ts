@@ -15,7 +15,10 @@ function futureLocalDateTime(daysAhead: number): string {
   return date.toISOString().slice(0, 16);
 }
 
-async function registerClient(page: Page, account: ReturnType<typeof credentials>) {
+async function registerClient(
+  page: Page,
+  account: ReturnType<typeof credentials>,
+) {
   await page.goto('/register');
   await page.getByLabel('Tipo de conta').selectOption('CLIENT');
   await page.getByLabel('Nome completo').fill(account.fullName);
@@ -38,8 +41,12 @@ async function registerProvider(
   await page.getByLabel('Nome completo').fill(account.fullName);
   await page.getByLabel('E-mail').fill(account.email);
   await page.getByLabel('Senha').fill(account.password);
-  await page.getByLabel('Nome profissional ou comercial').fill(professionalName);
-  await page.getByLabel('Descrição dos serviços').fill('Instalação e manutenção de redes.');
+  await page
+    .getByLabel('Nome profissional ou comercial')
+    .fill(professionalName);
+  await page
+    .getByLabel('Descrição dos serviços')
+    .fill('Instalação e manutenção de redes.');
   await page.getByLabel('Tecnologia e informática').check();
   await page.getByLabel('Presencial').check();
   await page.getByRole('button', { name: 'Criar conta' }).click();
@@ -57,12 +64,16 @@ async function signOut(page: Page) {
 async function createRequest(page: Page, title: string) {
   await page.goto('/requests');
   await page.getByLabel('Título').fill(title);
-  await page.getByLabel('Descrição do serviço').fill('Instalar quatro pontos de rede e testar a conectividade.');
+  await page
+    .getByLabel('Descrição do serviço')
+    .fill('Instalar quatro pontos de rede e testar a conectividade.');
   await page.getByLabel('Categoria').selectOption('TECHNOLOGY');
   await page.getByLabel('Modalidade').selectOption('IN_PERSON');
   await page.getByLabel('Cidade').fill('Campo Grande');
   await page.getByLabel('Estado').fill('MS');
-  await page.getByLabel('Prazo desejado para execução').fill(futureLocalDateTime(5));
+  await page
+    .getByLabel('Prazo desejado para execução')
+    .fill(futureLocalDateTime(5));
   await page.getByRole('button', { name: 'Publicar solicitação' }).click();
   await expect(page.getByRole('status')).toContainText('Solicitação publicada');
 }
@@ -114,13 +125,17 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
     has: page.getByRole('heading', { name: professionalName }),
   });
   await proposal.getByRole('button', { name: 'Aceitar proposta' }).click();
-  await expect(page.getByRole('status')).toContainText('A contratação foi criada');
+  await expect(page.getByRole('status')).toContainText(
+    'A contratação foi criada',
+  );
 
   await page.goto('/contracts');
   const contract = page.locator('.contract-card').filter({
     has: page.getByRole('heading', { name: title }),
   });
-  await contract.getByRole('button', { name: 'Iniciar pagamento via PIX' }).click();
+  await contract
+    .getByRole('button', { name: 'Iniciar pagamento via PIX' })
+    .click();
   await expect(page.getByRole('status')).toContainText(
     'Tentativa do sinal registrada',
   );
@@ -143,9 +158,7 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
   await providerContract
     .getByRole('button', { name: 'Marcar serviço como concluído' })
     .click();
-  await expect(page.getByRole('status')).toContainText(
-    'Conclusão registrada',
-  );
+  await expect(page.getByRole('status')).toContainText('Conclusão registrada');
 
   await signOut(page);
   await page.goto('/login');

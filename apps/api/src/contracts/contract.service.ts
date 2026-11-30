@@ -48,7 +48,11 @@ export class ContractService {
     });
   }
 
-  async completeService(providerId: string, contractId: string, now = new Date()) {
+  async completeService(
+    providerId: string,
+    contractId: string,
+    now = new Date(),
+  ) {
     if (!UUID_PATTERN.test(contractId)) {
       throw new BadRequestException('Invalid contract identifier.');
     }
