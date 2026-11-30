@@ -133,6 +133,31 @@ describe('Next.js API BFF proxy', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+
+  it('requires HTTPS for the internal API in production', async () => {
+    const fetchMock = vi.fn(
+      async () => new Response(JSON.stringify({ success: true }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('API_INTERNAL_URL', 'http://api.internal:3001');
+
+    const insecure = await proxyToApi(
+      new Request('https://web.example.test/api/auth/me'),
+      ['auth', 'me'],
+    );
+    expect(insecure.status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    vi.stubEnv('API_INTERNAL_URL', 'https://api.internal:3001');
+    const secure = await proxyToApi(
+      new Request('https://web.example.test/api/auth/me'),
+      ['auth', 'me'],
+    );
+    expect(secure.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it('maps upstream timeout to a generic gateway timeout without retry', async () => {
     const fetchMock = vi.fn(async () => {
       throw new DOMException('upstream timeout', 'TimeoutError');
