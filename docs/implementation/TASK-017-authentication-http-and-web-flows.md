@@ -25,11 +25,11 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - `POST /api/v1/auth/sessions/close-others`: encerra outras sessões preservando a atual.
 - `POST /api/v1/admin/accounts/:userId/block` e `/unblock`: exigem sessão ativa, CSRF vinculado à sessão e justificativa; somente ADMIN/SUPER_ADMIN podem agir sobre CLIENT/PROVIDER.
 - Middleware global exige Origin exato permitido e double-submit CSRF em POST/PUT/PATCH/DELETE. Rotas autenticadas verificam também o hash CSRF persistido.
-- CORS com credenciais usa a mesma allowlist `AUTH_ALLOWED_ORIGINS`.
+- API privada exige `X-Internal-Api-Key`; o BFF preserva Origin e CSRF originais. CORS não é habilitado no bootstrap da API.
 
 ### Frontend
 
-- Cliente de API com `credentials: include` e handshake CSRF.
+- Cliente de API com `credentials: include`, caminhos same-origin `/api/*` e handshake CSRF. Route Handler Next.js encaminha para NestJS com credencial interna.
 - Provider React consulta `GET /auth/me` e mantém o estado de sessão entre rotas.
 - Páginas/formulários de login e cadastro CLIENT/PROVIDER.
 - Página inicial exibe usuário autenticado, logout e encerramento de outras sessões.
@@ -43,12 +43,12 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - [x] Login genérico para credenciais inválidas e contas inexistentes.
 - [x] Hash Argon2id, registro HMAC e penalidade/atraso conectados ao fluxo de login.
 - [x] Cookies de sessão/CSRF com flags aprovadas.
-- [x] Origin allowlist e CORS configuráveis por ambiente.
+- [x] Origin allowlist e autenticação interna BFF/API configuráveis por ambiente.
 - [x] CSRF double-submit e verificação do hash vinculado à sessão.
 - [x] Cliente web, provider de sessão, páginas e formulários implementados.
 - [x] Interface permite logout e encerrar outras sessões.
 - [x] Endpoints administrativos de bloqueio/desbloqueio com autorização por papel, justificativa obrigatória e auditoria transacional.
-- [ ] Testes unitários executados e aprovados.
+- [x] Proxy BFF same-origin com limite 1 MiB, timeout 15s, forwarding seletivo de cabeçalhos e Set-Cookie implementado.\n- [x] API exige credencial interna em todas as requisições do bootstrap.\n- [ ] Testes unitários executados e aprovados.
 - [ ] Testes PostgreSQL de integração executados e aprovados.
 - [ ] E2E HTTP executado e aprovado.
 - [ ] Build web/API, lint, typecheck e format:check executados e aprovados.
@@ -66,7 +66,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 | Conta inexistente usa Argon2 e resposta genérica | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Credencial inválida aplica atraso; credencial correta não | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Cadastro CLIENT/PROVIDER e bloqueio de papéis administrativos | Unitário | Implementado; execução pendente | `auth.controller.spec.ts` |
-| Origin exato e CSRF ausente/divergente/duplicado | Unitário | Implementado; execução pendente | `auth-security.middleware.spec.ts` |
+| Origin exato e CSRF ausente/divergente/duplicado | Unitário | Implementado; execução pendente | `auth-security.middleware.spec.ts` |\n| Credencial interna obrigatória e comparação segura | Unitário | Implementado; execução pendente | `internal-api-auth.middleware.spec.ts` |\n| BFF encaminha apenas cabeçalhos permitidos, cookies, Origin e CSRF | Unitário | Implementado; execução pendente | `api-proxy.spec.ts` |
 | Cliente web executa handshake CSRF e envia cookies/headers | Unitário | Implementado; execução pendente | `auth-client.spec.ts` |
 | Cadastro, login, sessão atual, logout e cookies via HTTP | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
 | CSRF vinculado à sessão impede token forjado | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
@@ -76,7 +76,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 ## Limitações e pendências
 
 - Nenhum teste foi executado nesta sessão por ausência do runtime do workspace; resultados permanecem pendentes.
-- A estratégia de comunicação Next.js ↔ NestJS está implementada atualmente como chamadas diretas do browser para a API com CORS/credentials. Confirmar se essa topologia é a desejada antes de fechar o ADR-0008; cookies SameSite=Lax exigem implantação same-site.
+- O BFF e a autenticação interna da API estão implementados conforme ADR-0011. A rede privada/segmentação de acesso à API precisa ser validada no ambiente de implantação.
 - O estado de conta, autorização ADMIN/SUPER_ADMIN, bloqueio/desbloqueio de CLIENT/PROVIDER e auditoria transacional estão implementados; a validação automatizada ainda aguarda execução.
 - A rotina de retenção/limpeza da auditoria, rotação/anti-reuso de sessão, invalidação após mudança de senha/e-mail e testes de carga continuam pendentes.
 - A interface atual cobre a jornada inicial de autenticação; autorização/guards de operações de domínio devem ser integrados conforme os módulos protegidos forem implementados.
