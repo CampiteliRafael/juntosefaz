@@ -188,6 +188,31 @@ describe('PaymentService', () => {
     expect(gateway.createPayment).not.toHaveBeenCalled();
   });
 
+  it('allows the client to pay the final balance after its reminder deadline', async () => {
+    transaction.payment.findUnique.mockResolvedValueOnce({
+      id: paymentId,
+      contractId,
+      stage: 'FINAL',
+      amountCents: 62_751,
+      status: 'PENDING',
+      dueAt: new Date(now.getTime() - 1),
+      contract: { clientId, status: 'AWAITING_FINAL_PAYMENT' },
+      attempts: [],
+    });
+    prisma.payment.findUniqueOrThrow.mockResolvedValueOnce({
+      amountCents: 62_751,
+    });
+
+    await service.createAttempt(clientId, contractId, 'FINAL', 'CARD', now);
+
+    expect(gateway.createPayment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amountCents: 62_751,
+        method: 'card',
+      }),
+    );
+  });
+
   it('requires the owning client before simulating an approval', async () => {
     prisma.paymentAttempt.findFirst.mockResolvedValue({
       id: attemptId,
@@ -285,6 +310,59 @@ describe('PaymentService', () => {
       where: { id: requestId },
       data: { status: 'OPEN' },
     });
+  });
+
+  it('cancels a pending Staging attempt before expiring its initial contract', async () => {
+    prisma.contract.findMany.mockResolvedValue([{ id: contractId }]);
+    transaction.contract.findUnique.mockResolvedValue({
+      id: contractId,
+      status: 'AWAITING_INITIAL_PAYMENT',
+      initialPaymentDueAt: new Date(now.getTime() - 1),
+      serviceRequest: {
+        id: '123e4567-e89b-42d3-a456-426614174005',
+        status: 'CONTRACTED',
+        expiresAt: dueAt,
+      },
+      proposal: { id: 'proposal-id', status: 'ACCEPTED' },
+      payments: [
+        {
+          id: paymentId,
+          status: 'PENDING',
+          attempts: [
+            {
+              id: attemptId,
+              status: 'PENDING',
+              gatewayPaymentId: 'payments_demo',
+            },
+          ],
+        },
+      ],
+    });
+    gateway.performAction.mockResolvedValue({
+      id: 'payments_demo',
+      status: 'cancelled',
+      environment: 'staging',
+      simulated: true,
+      createdAt: now.toISOString(),
+    });
+
+    const result = await service.processDueDeadlines(now);
+
+    expect(result.initialPaymentsExpired).toBe(1);
+    expect(gateway.performAction).toHaveBeenCalledWith(
+      'payments_demo',
+      'cancel',
+    );
+    expect(transaction.paymentAttempt.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: attemptId },
+        data: expect.objectContaining({
+          status: 'CANCELLED',
+          gatewayStatus: 'cancelled',
+          simulated: true,
+        }),
+      }),
+    );
   });
 
   it('records a one-time reminder marker for overdue final payments without cancelling them', async () => {
