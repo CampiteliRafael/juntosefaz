@@ -186,7 +186,9 @@ export class AccountStatusService {
       const expectedStatus: AccountStatus =
         action === 'ADMIN_BLOCK' ? 'ACTIVE' : 'ADMIN_BLOCKED';
       if (target.status !== expectedStatus) {
-        throw new ConflictException('Account status transition is not allowed.');
+        throw new ConflictException(
+          'Account status transition is not allowed.',
+        );
       }
 
       await transaction.user.update({
