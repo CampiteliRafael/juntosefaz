@@ -36,9 +36,7 @@ describe('PasswordHasherService', () => {
     await expect(service.verify(password, encodedHash)).resolves.toBe(true);
   });
 
-  it(
-    'forwards request cancellation to global admission for hash and verify',
-    async () => {
+  it('forwards request cancellation to global admission for hash and verify', async () => {
     const controller = new AbortController();
     run.mockClear();
     forwardedSignals.length = 0;
@@ -50,10 +48,7 @@ describe('PasswordHasherService', () => {
     await service.verify(password, anotherHash, controller.signal);
 
     expect(run).toHaveBeenCalledTimes(2);
-    expect(forwardedSignals).toEqual([
-      controller.signal,
-      controller.signal,
-    ]);
+    expect(forwardedSignals).toEqual([controller.signal, controller.signal]);
   });
 
   it('rejects an incorrect password', async () => {

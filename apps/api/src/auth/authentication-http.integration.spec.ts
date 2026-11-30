@@ -700,10 +700,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         nonAdminCookies,
         'juntosefaz_session',
       );
-      const nonAdminCsrfCookie = cookiePair(
-        nonAdminCookies,
-        'juntosefaz_csrf',
-      );
+      const nonAdminCsrfCookie = cookiePair(nonAdminCookies, 'juntosefaz_csrf');
       const nonAdminBlock = await apiFetch(
         `${baseUrl}/admin/accounts/${target.id}/block`,
         {
