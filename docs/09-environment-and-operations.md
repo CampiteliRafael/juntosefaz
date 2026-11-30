@@ -92,7 +92,7 @@ Requisitos para a evolução do Compose:
 - Serviços com versões controladas.
 - Separar criação de migrações em desenvolvimento da aplicação controlada de migrações versionadas.
 
-Redis está configurado como infraestrutura do BullMQ. O worker de retenção usa a fila `auth-retention`, scheduler estável com execução inicial imediata e recorrência horária, concorrência 1, cinco tentativas com backoff exponencial e retenção limitada dos jobs concluídos/falhos. Cada execução limpa até 500 registros por tabela em uma transação; execuções subsequentes drenam o backlog sem excluir estados/sessões ativos. Em produção, execute `pnpm --filter @juntosefaz/api worker:retention` como processo separado da API e configure `REDIS_URL` com autenticação e TLS. Não adicionar outros serviços sem requisito concreto.
+Redis está configurado como infraestrutura do BullMQ. O worker de retenção usa a fila `auth-retention`, scheduler estável com execução inicial imediata e recorrência horária, concorrência 1, cinco tentativas com backoff exponencial e retenção limitada dos jobs concluídos/falhos. Cada execução limpa até 500 registros por tabela em uma transação; execuções subsequentes drenam o backlog sem excluir estados/sessões ativos. Execute `pnpm --filter @juntosefaz/api build` antes de `pnpm --filter @juntosefaz/api worker:retention`; em produção, mantenha o worker como processo separado da API e configure `REDIS_URL` com autenticação e TLS. Caracteres especiais na senha devem ser percent-encoded na URL. Não adicionar outros serviços sem requisito concreto.
 
 ## 6. Persistência e migrações
 
