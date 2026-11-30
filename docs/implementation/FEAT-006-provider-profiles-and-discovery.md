@@ -43,6 +43,24 @@ Fora do escopo: avaliações, chat, upload de portfólio, geolocalização, reco
 - [ ] API valida sessão, papel e CSRF; BFF encaminha as requisições sem duplicar regras de negócio ou autorização.
 - [ ] Rotas web exibem controles coerentes com o papel e estado de autenticação.
 
+## Rotas e autorização
+
+| Rota web | Perfil permitido | Comportamento para sessão ausente/perfil incompatível |
+|---|---|---|
+| /providers | CLIENT | Redireciona para /login ou / |
+| /providers/:providerId | CLIENT | Redireciona para /login ou / |
+| /profile | PROVIDER | Redireciona para /login ou / |
+
+| Endpoint via BFF | Método | Papel |
+|---|---|---|
+| /api/providers | GET | CLIENT |
+| /api/providers/:providerId | GET | CLIENT |
+| /api/providers/me | GET, PATCH | PROVIDER |
+| /api/providers/me/activate | POST | PROVIDER |
+| /api/providers/me/deactivate | POST | PROVIDER |
+
+O BFF aplica allowlist de rotas/métodos e encaminha cookies, Origin e token CSRF; a API NestJS valida sessão, papel, estado da conta e CSRF nas operações mutáveis. A interface não substitui a autorização do backend.
+
 ## Cenários de validação integrada
 
 | Cenário | Requisito | Tipo | Resultado | Evidência |
