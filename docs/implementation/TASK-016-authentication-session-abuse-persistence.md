@@ -129,7 +129,7 @@ Para cada identidade, o serviço:
 - registra alertas de 5/5 min e 10/15 min independentemente da progressão;
 - mantém cadência de atraso separada e retorna o maior atraso entre conta/IP, limitado a 2 segundos.
 
-Foi adicionado cenário de integração PostgreSQL para verificar o primeiro limiar (5 falhas), a duração de 1 minuto, a não extensão da penalidade e o atraso de 250 ms somente na falha seguinte durante penalidade. O teste também verifica dois estados, dois alertas e os 12 eventos esperados. Cenários adicionais cobrem cinco falhas simultâneas serializadas pelo lock e reconciliação entre versões HMAC com estado duplicado, eventos e alertas preservados.
+Os cenários de integração PostgreSQL cobrem o primeiro limiar, todos os limiares/durações aprovados (5/7/10/12/15 e ciclos 15/120), reset após 24 horas, não extensão da penalidade, atraso progressivo, penalidades simultâneas conta/IP com aplicação do maior atraso, alertas 5/5 e 10/15, cinco falhas concorrentes serializadas por advisory lock e reconciliação HMAC ativo/anterior preservando eventos e alertas. Também há cenários de sessão, CSRF, expiração absoluta, logout, encerramento de outras sessões e bloqueio/desbloqueio administrativo.
 
 **Limites atuais:** os testes ainda não foram executados. O serviço está integrado ao login, Argon2id, atraso HTTP e registro de eventos SUCCESS; a migração foi implementada no caminho de consulta, mas ainda precisa de testes dedicados para coexistência de versões, concorrência entre pools e falhas/rollback. A rotina de limpeza, auditoria e o processo operacional de rotação da chave anterior continuam pendentes.
 
