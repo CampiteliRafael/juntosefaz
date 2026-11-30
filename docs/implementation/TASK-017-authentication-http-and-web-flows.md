@@ -66,7 +66,8 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 | Login de conta não verificada | Unitário/HTTP/PostgreSQL | APROVADO | `auth.service.spec.ts` |
 | Endpoints administrativos exigem sessão, CSRF e justificativa | Unitário/HTTP/PostgreSQL | APROVADO | `account-admin.controller.spec.ts` |
 | Consulta de alertas exige papel administrativo, pagina por prioridade e não retorna digest | Unitário/HTTP/PostgreSQL | APROVADO | `security-alert.controller.spec.ts`; `authentication-http.integration.spec.ts` |
-| ADMIN/SUPER_ADMIN bloqueiam/desbloqueiam CLIENT/PROVIDER com auditoria e revogação; papéis não autorizados e alvos administrativos são rejeitados | Integração/PostgreSQL/HTTP | APROVADO | `authentication-persistence.integration.spec.ts`; `authentication-http.integration.spec.ts` |
+| ADMIN/SUPER_ADMIN bloqueiam/desbloqueiam CLIENT/PROVIDER com auditoria e revogação; alvos administrativos são rejeitados | Integração/PostgreSQL/HTTP | APROVADO na CI #392 | `authentication-http.integration.spec.ts`; `authentication-persistence.integration.spec.ts` |
+| Ator CLIENT não autorizado e repetição de bloqueio/desbloqueio | Integração/PostgreSQL/HTTP | PENDENTE — branch de ajustes | `authentication-http.integration.spec.ts` |
 | Login de conta bloqueada/desativada é negado mesmo com senha correta | Unitário | APROVADO | `auth.service.spec.ts` |
 | Transições de estado revogam sessões e não restauram sessões no desbloqueio | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
 | Conta inexistente usa Argon2 e resposta genérica | Unitário | APROVADO | `auth.service.spec.ts` |
