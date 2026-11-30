@@ -47,7 +47,8 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 | Atraso assíncrono e liberação da posição | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
 | 33ª resposta rejeitada sem fila e status HTTP 503 | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
 | Cancelamento libera capacidade imediatamente | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
-| Sinal já cancelado não reserva capacidade | Unitário | APROVADO na CI #392 | `progressive-login-delay.service.spec.ts` |\n| Abort entre checagem inicial e registro do listener libera capacidade | Unitário | APROVADO na CI #392 | `progressive-login-delay.service.spec.ts` |
+| Sinal já cancelado não reserva capacidade | Unitário | APROVADO na CI #392 | `progressive-login-delay.service.spec.ts` |
+| Abort entre checagem inicial e registro do listener libera capacidade | Unitário | APROVADO na CI #392 | `progressive-login-delay.service.spec.ts` |
 | Intervalos inválidos rejeitados | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
 | Encerramento cancela esperas pendentes | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
 
