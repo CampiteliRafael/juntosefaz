@@ -125,3 +125,20 @@ A suíte de integração HTTP/PostgreSQL já cobre o caminho positivo de bloquei
 ### Regressão adicional — cancelamento por desconexão HTTP
 
 A integração HTTP/PostgreSQL agora cobre a desconexão do cliente durante uma espera de atraso progressivo: o teste aguarda uma posição pendente real, destrói a conexão e verifica a liberação da capacidade. O cenário passou na CI #476 (`46344827939`), junto com migrations PostgreSQL, Prettier, ESLint, typecheck, 185 testes em 29 arquivos, build e 3 jornadas E2E Chromium. O teste de carga em runtime representativo permanece pendente.
+
+
+## Regressão — navegação após autenticação (2026-11-30)
+
+- **Branch:** `fix/authentication-role-based-navigation`
+- **Comportamento corrigido:** após autenticação válida, contas CLIENT e PROVIDER são encaminhadas para `/requests`, que apresenta a experiência correspondente ao papel (Minhas solicitações para CLIENT; Solicitações disponíveis para PROVIDER). Contas administrativas permanecem na página inicial, pois `/requests` é uma área exclusiva de CLIENT/PROVIDER.
+- **Sessão já autenticada:** acessar `/login` redireciona para a área adequada, sem exibir novamente o formulário.
+- **Logout:** após revogar a sessão no backend e limpar o estado de autenticação, o navegador é direcionado a `/login`. Se a chamada de logout falhar, a navegação não ocorre e o erro permanece visível no fluxo chamador.
+- **Rota protegida:** acesso anônimo direto a `/requests` continua redirecionando para `/login`.
+- **Cobertura E2E adicionada/ajustada em `e2e/auth.spec.ts`:**
+  - cadastro/login CLIENT e destino `/requests` com conteúdo de cliente;
+  - cadastro/login PROVIDER e destino `/requests` com conteúdo de oportunidades;
+  - visita autenticada a `/login` e redirecionamento;
+  - logout e destino `/login`, verificando remoção do cookie de sessão;
+  - acesso anônimo direto à rota protegida;
+  - persistência da sessão e revogação de sessão secundária, adaptados ao novo destino.
+- **Validação:** código e testes atualizados no GitHub. Execução local indisponível neste fluxo remoto; os cenários E2E dependem da CI da PR. Não declarar aprovação antes da execução correspondente ao SHA final.
