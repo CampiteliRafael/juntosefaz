@@ -129,11 +129,14 @@ function parseAttachments(files: UploadedServiceRequestAttachment[]) {
       throw new BadRequestException('Attachment filename is invalid.');
     }
 
+    const content = new Uint8Array(bytes.byteLength);
+    content.set(bytes);
+
     return {
       originalName,
       mimeType: file.mimetype,
       sizeBytes: file.size,
-      content: bytes,
+      content,
     };
   });
 }
