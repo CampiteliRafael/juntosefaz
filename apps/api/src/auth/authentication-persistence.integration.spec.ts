@@ -596,7 +596,6 @@ describe.skipIf(!testDatabaseUrl)(
         throw new Error('Integration setup did not run.');
       }
 
-      const suffix = randomUUID();
       const adminEmail = `${testPrefix}-admin-${suffix}@example.test`;
       const targetEmail = `${testPrefix}-target-${suffix}@example.test`;
       const [admin, user] = await Promise.all([
@@ -1052,7 +1051,6 @@ describe.skipIf(!testDatabaseUrl)(
       const stateDigest = randomBytes(32).toString('hex');
       const activePenaltyDigest = randomBytes(32).toString('hex');
       const recentStateDigest = randomBytes(32).toString('hex');
-      const eventId = randomUUID();
       const alertTriggerId = randomUUID();
       const expiredSessionHash = randomBytes(32).toString('hex');
       const revokedSessionHash = randomBytes(32).toString('hex');
