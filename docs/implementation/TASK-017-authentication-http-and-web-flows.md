@@ -52,11 +52,11 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - [x] Consulta paginada de alertas restrita a ADMIN/SUPER_ADMIN, sem expor digest ou identificadores brutos.
 - [x] Proxy BFF same-origin com allowlist explícita de rotas/métodos, limite 1 MiB, timeout 15s, forwarding seletivo de cabeçalhos, cadeia X-Forwarded-For condicional e Set-Cookie implementado.
 - [x] API exige credencial interna em todas as requisições do bootstrap.
-- [x] Testes unitários executados e aprovados na CI `46336699682`.
+- [x] Testes unitários executados e aprovados na CI `46338549342`.
 - [x] Testes PostgreSQL/Redis de integração executados e aprovados.
 - [x] Jornadas E2E HTTP da API executadas com PostgreSQL real.
 - [x] Build web/API, lint, typecheck e format:check executados e aprovados.
-- [x] E2E real em navegador aprovado na CI #335 (`46336699682`; 3 testes Chromium).
+- [x] E2E real em navegador aprovado na CI #392 (`46338549342`; 3 testes Chromium).
 - [ ] Revisão final integral do diff concluída.
 
 ## Testes criados
@@ -84,16 +84,16 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 
 ## Limitações e pendências
 
-- A CI #335 (`46336699682`) passou: 177 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck, build e 3 jornadas E2E. Inclui integração Redis do worker de retenção.
+- A CI #392 (`46338549342`) passou: 182 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck, build e 3 jornadas E2E. Inclui integração Redis do worker de retenção.
 - O BFF e a autenticação interna da API estão implementados conforme ADR-0011. A rede privada/segmentação de acesso à API precisa ser validada no ambiente de implantação.
 - O estado de conta, autorização ADMIN/SUPER_ADMIN, bloqueio/desbloqueio de CLIENT/PROVIDER e auditoria transacional estão implementados; a validação automatizada ainda aguarda execução.
-- A rotina de retenção/limpeza da auditoria está implementada e testada via BullMQ/Redis. Rotação/anti-reuso de sessão aguardam aprovação explícita de escopo (ADR-0014); testes de carga estão bloqueados até existir runtime representativo. A suíte E2E de autenticação no navegador foi aprovada na CI #335. Alteração de senha/e-mail e recuperação/verificação reais estão desativadas nesta entrega.
+- A rotina de retenção/limpeza da auditoria está implementada e testada via BullMQ/Redis. Rotação/anti-reuso de sessão aguardam aprovação explícita de escopo (ADR-0014); testes de carga estão bloqueados até existir runtime representativo. A suíte E2E de autenticação no navegador foi aprovada na CI #392. Alteração de senha/e-mail e recuperação/verificação reais estão desativadas nesta entrega.
 - A interface atual cobre a jornada inicial de autenticação; autorização/guards de operações de domínio devem ser integrados conforme os módulos protegidos forem implementados.
 - Não existem endpoints reais de verificação de e-mail ou recuperação de senha.
 
 ## Evidências
 
-Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection`. A CI #335 (`46336699682`) passou. A PR draft #24 foi fechada por ter sido aberta antes da conclusão; uma única PR será criada após completar os itens pendentes e revisar integralmente o diff.
+Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection`. A CI #392 (`46338549342`) passou. A PR draft #24 foi fechada por ter sido aberta antes da conclusão; uma única PR será criada após completar os itens pendentes e revisar integralmente o diff.
 
 
 ## Testes E2E com Playwright
@@ -101,6 +101,6 @@ Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection
 - [x] Aprovada adoção de Playwright para testes reais de navegador.
 - [x] Configurado projeto Chromium com execução isolada, trace, screenshot e vídeo em falhas.
 - [x] Criada suíte E2E para cadastro de cliente, login com e-mail não verificado, cookie de sessão HttpOnly, logout, rejeição de credenciais inválidas, persistência de sessão e revogação de uma segunda sessão autenticada.
-- [x] CI #335 (`46336699682`): 3 jornadas E2E passaram em Chromium com 2 workers.
+- [x] CI #392 (`46338549342`): 3 jornadas E2E passaram em Chromium com 2 workers.
 
-Execução local: `pnpm test:e2e`. O comando inicia API e Next.js; requer PostgreSQL migrado e variáveis de ambiente de teste. O workflow instala Chromium e executa a suíte após build. As credenciais e chaves definidas no Playwright são exclusivas de ambiente de teste e não devem ser reutilizadas em produção. A CI #335 também aprovou migrations PostgreSQL, Prisma generate, format, lint, typecheck, 177 testes unitários/integração em 29 arquivos, build e as 3 jornadas E2E.
+Execução local: `pnpm test:e2e`. O comando inicia API e Next.js; requer PostgreSQL migrado e variáveis de ambiente de teste. O workflow instala Chromium e executa a suíte após build. As credenciais e chaves definidas no Playwright são exclusivas de ambiente de teste e não devem ser reutilizadas em produção. A CI #392 também aprovou migrations PostgreSQL, Prisma generate, format, lint, typecheck, 182 testes unitários/integração em 29 arquivos, build e as 3 jornadas E2E.
