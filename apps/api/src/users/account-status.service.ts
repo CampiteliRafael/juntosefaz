@@ -204,6 +204,18 @@ export class AccountStatusService {
             ).count
           : 0;
 
+      if (revokedSessions > 0) {
+        await transaction.sessionAuditEvent.create({
+          data: {
+            userId: targetUserId,
+            action: 'SESSION_REVOKED',
+            revocationReason: 'ADMIN_BLOCK',
+            affectedSessionCount: revokedSessions,
+            occurredAt: now,
+          },
+        });
+      }
+
       await transaction.accountAdminAudit.create({
         data: {
           actorId,
