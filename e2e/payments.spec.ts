@@ -86,6 +86,8 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
     'Requer o token real do Juntos Se Faz Staging configurado no ambiente E2E.',
   );
 
+  test.setTimeout(180_000);
+
   const client = credentials('PagamentoCliente');
   const provider = credentials('PagamentoPrestador');
   const title = `Serviço com pagamento ${randomUUID().slice(0, 8)}`;
