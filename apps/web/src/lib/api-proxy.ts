@@ -232,6 +232,50 @@ const FORWARDED_RESPONSE_HEADERS = [
   'x-content-type-options',
 ] as const;
 
+function getAllowedMethods(routePath: string): string | undefined {
+  const exposed = EXPOSED_API_ROUTES.get(routePath);
+  if (exposed) return exposed;
+  if (PROVIDER_PROFILE_ROUTE.test(routePath)) {
+    return routePath === 'providers' ||
+      (routePath.split('/').length === 2 && !routePath.endsWith('/me'))
+      ? 'GET'
+      : routePath === 'providers/me'
+        ? 'GET,PATCH'
+        : 'POST';
+  }
+  if (SERVICE_REQUEST_ROUTE.test(routePath)) {
+    return routePath.endsWith('/cancel')
+      ? 'POST'
+      : routePath.endsWith('/proposals')
+        ? 'GET,POST'
+        : 'GET';
+  }
+  if (SERVICE_REQUEST_ATTACHMENT_ROUTE.test(routePath)) return 'GET';
+  if (PROPOSAL_ROUTE.test(routePath)) {
+    return /(?:withdraw|reject|accept)$/i.test(routePath) ? 'POST' : 'PATCH';
+  }
+  if (ADMIN_ACCOUNT_ROUTE.test(routePath)) return 'POST';
+  if (CONTRACT_ACTION_ROUTE.test(routePath) ||
+    PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath) ||
+    CONTRACT_CANCELLATION_ROUTE.test(routePath) ||
+    CANCELLATION_ACTION_ROUTE.test(routePath) ||
+    ADMIN_REFUND_ROUTE.test(routePath)) {
+    return 'POST';
+  }
+  if (CONTRACT_OCCURRENCE_ROUTE.test(routePath)) return 'POST';
+  if (OCCURRENCE_ROUTE.test(routePath)) {
+    if (routePath === 'occurrences/mine' || /\/attachments\//.test(routePath)) {
+      return 'GET';
+    }
+    if (/\/(?:messages|review)$/.test(routePath)) return 'POST';
+    return 'GET';
+  }
+  if (ADMIN_OCCURRENCES_ROUTE.test(routePath)) {
+    return routePath === 'admin/occurrences' ? 'GET' : 'POST';
+  }
+  return undefined;
+}
+
 class RequestBodyTooLargeError extends Error {}
 
 function getInternalApiConfig(): {
@@ -334,47 +378,7 @@ export async function proxyToApi(
     return jsonError(400, 'Invalid API path.');
   }
   const routePath = pathSegments.join('/');
-  const allowedMethods =
-    EXPOSED_API_ROUTES.get(routePath) ??
-    (PROVIDER_PROFILE_ROUTE.test(routePath)
-      ? routePath === 'providers' ||
-        (routePath.split('/').length === 2 && !routePath.endsWith('/me'))
-        ? 'GET'
-        : routePath === 'providers/me'
-          ? 'GET,PATCH'
-          : 'POST'
-      : SERVICE_REQUEST_ROUTE.test(routePath)
-        ? routePath.endsWith('/cancel')
-          ? 'POST'
-          : routePath.endsWith('/proposals')
-            ? 'GET,POST'
-            : 'GET'
-        : SERVICE_REQUEST_ATTACHMENT_ROUTE.test(routePath)
-          ? 'GET'
-          : PROPOSAL_ROUTE.test(routePath)
-            ? /(?:withdraw|reject|accept)$/i.test(routePath)
-              ? 'POST'
-              : 'PATCH'
-            : ADMIN_ACCOUNT_ROUTE.test(routePath)
-              ? 'POST'
-              : CONTRACT_ACTION_ROUTE.test(routePath) ||
-                  PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath) ||
-                  CONTRACT_CANCELLATION_ROUTE.test(routePath) ||
-                  CANCELLATION_ACTION_ROUTE.test(routePath) ||
-                  ADMIN_REFUND_ROUTE.test(routePath) ||
-                  CONTRACT_OCCURRENCE_ROUTE.test(routePath) ||
-                  (OCCURRENCE_ROUTE.test(routePath) &&
-                    (routePath === 'occurrences/mine' ||
-                      routePath.endsWith('/attachments/' + routePath.split('/').at(-1))
-                      ? 'GET'
-                      : routePath.endsWith('/messages') ||
-                          routePath.endsWith('/review')
-                        ? 'POST'
-                        : 'GET')) ||
-                  (ADMIN_OCCURRENCES_ROUTE.test(routePath) &&
-                    (routePath === 'admin/occurrences' ? 'GET' : 'POST'))
-                ? 'POST'
-                : undefined);
+  const allowedMethods = getAllowedMethods(routePath);
   const expectedMethods = allowedMethods?.split(',');
   if (expectedMethods === undefined) {
     return jsonError(404, 'API route not found.');
