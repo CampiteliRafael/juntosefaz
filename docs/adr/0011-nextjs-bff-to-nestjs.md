@@ -66,7 +66,7 @@ Estes parâmetros substituem as pendências correspondentes da seção anterior.
 
 ## Registro de implementação — FEAT-003 — 2026-11-29
 
-- O navegador utiliza somente endpoints same-origin `/api/*` do Next.js.
+- O navegador utiliza somente endpoints same-origin `/api/*` do Next.js. O proxy mantém allowlist explícita de rotas/métodos de autenticação e bloqueio administrativo; rotas internas ou futuras não são expostas automaticamente.
 - Foi implementado Route Handler catch-all em `apps/web/src/app/api/[...path]/route.ts`, com proxy em `apps/web/src/lib/api-proxy.ts`.
 - O BFF encaminha somente os cabeçalhos necessários (`Cookie`, `Origin`, `X-CSRF-Token`, `Content-Type` e `Accept`), sem repassar `Authorization`, cabeçalhos hop-by-hop ou cabeçalhos de identidade arbitrários. O X-Forwarded-For só é encaminhado quando `BFF_TRUSTED_INGRESS=true`; habilitar essa opção exige que o ingresso diante do Next.js sobrescreva/anexe o IP real. O NestJS só confia no peer BFF quando configurado em `TRUSTED_PROXY_CIDRS`.
 - O BFF preserva múltiplos `Set-Cookie`, códigos HTTP e cabeçalhos de resposta explicitamente permitidos.
