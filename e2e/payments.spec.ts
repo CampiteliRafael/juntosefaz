@@ -184,7 +184,7 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
     'Aprovação simulada do saldo registrada',
   );
   await expect(
-    finalContract.locator('.request-card-heading .request-status'),
+    finalContract.locator(':scope > .request-card-heading .request-status'),
   ).toHaveText('Quitado');
 
   await providerContext.close();
