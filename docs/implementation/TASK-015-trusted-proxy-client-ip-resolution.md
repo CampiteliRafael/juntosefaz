@@ -40,27 +40,27 @@ Resolver o IP do cliente sem confiar em cabeçalhos encaminhados arbitrários, u
 - [x] Rejeitar formatos malformados e cabeçalhos conflitantes.
 - [x] Configuração explícita de CIDRs confiáveis por ambiente na inicialização da API via `TRUSTED_PROXY_CIDRS`.
 - [x] Integração ao middleware HTTP global; `request.clientIp` fica disponível às rotas e serviços que receberem a requisição.
-- [ ] Testes unitários executados e aprovados.
+- [x] Testes unitários executados e aprovados na CI `46333149680` (HEAD `64917f8644b2078c8e637cf4ed63196dcf0a2f79`).
 - [ ] Testes E2E/segurança executados no runtime real.
-- [ ] Formatação, lint, typecheck e build aprovados.
+- [x] Formatação, lint, typecheck e build aprovados na CI `46333149680`.
 
 ## Testes
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Cabeçalho ignorado sem proxy confiável | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts`; `client-ip.middleware.spec.ts` |
-| Peer imediato não confiável | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
-| Cadeia percorrida da direita para esquerda | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
-| Spoofing à esquerda do primeiro peer não confiável | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
-| Forwarded com IPv6 e porta | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
-| Cabeçalhos simultâneos/malformados rejeitados | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
-| Limites de 4 KiB/10 endereços | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
-| CIDR inválido rejeitado na inicialização | Unitário | Implementado; execução bloqueada | `client-ip.spec.ts` |
-| Middleware HTTP popula `request.clientIp` e rejeita cabeçalho malformado | Unitário | Implementado; execução bloqueada | `client-ip.middleware.spec.ts` |
+| Cabeçalho ignorado sem proxy confiável | Unitário | APROVADO na CI `46333149680` | `client-ip.spec.ts`; `client-ip.middleware.spec.ts` |
+| Peer imediato não confiável | Unitário | APROVADO na CI `46333149680` | `client-ip.spec.ts` |
+| Cadeia percorrida da direita para esquerda | Unitário | APROVADO na CI `46333149680` | `client-ip.spec.ts` |
+| Spoofing à esquerda do primeiro peer não confiável | Unitário | APROVADO na CI `46333149680` | `client-ip.spec.ts` |
+| Forwarded com IPv6 e porta | Unitário | APROVADO na CI `46333149680` | `client-ip.spec.ts` |
+| Cabeçalhos simultâneos/malformados rejeitados | Unitário | APROVADO na CI `46333149680` | `client-ip.spec.ts` |
+| Limites de 4 KiB/10 endereços | Unitário | APROVADO na CI `46333149680` | `client-ip.spec.ts` |
+| CIDR inválido rejeitado na inicialização | Unitário | APROVADO na CI `46333149680` | `client-ip.spec.ts` |
+| Middleware HTTP popula `request.clientIp` e rejeita cabeçalho malformado | Unitário | APROVADO na CI `46333149680` | `client-ip.middleware.spec.ts` |
 
 ## Limitações
 
-O resolvedor está integrado como middleware HTTP global e o `AuthController` encaminha `request.clientIp` ao `AuthService`, que deriva a identidade HMAC de IP para cada tentativa. `TRUSTED_PROXY_CIDRS` permanece vazio por padrão; ambientes atrás de proxy devem configurar somente os CIDRs controlados pela infraestrutura. Testes unitários e integração foram criados, mas ainda não executados nesta sessão. E2E/segurança e validação da configuração real de proxy continuam pendentes.
+O resolvedor está integrado como middleware HTTP global e o `AuthController` encaminha `request.clientIp` ao `AuthService`, que deriva a identidade HMAC de IP para cada tentativa. `TRUSTED_PROXY_CIDRS` permanece vazio por padrão; ambientes atrás de proxy devem configurar somente os CIDRs controlados pela infraestrutura. Testes unitários e de integração foram executados e aprovados na CI `46333149680` (HEAD `64917f8644b2078c8e637cf4ed63196dcf0a2f79`). E2E/segurança e validação da configuração real de proxy continuam pendentes. E2E/segurança e validação da configuração real de proxy continuam pendentes.
 
 
 ## Integração ao login — 2026-11-29
