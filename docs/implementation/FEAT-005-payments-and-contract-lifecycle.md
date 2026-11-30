@@ -65,10 +65,10 @@ Completar o ciclo principal após o aceite da proposta: iniciar o pagamento do s
 - [x] E2E completo de pagamentos executado com token do Gateway Staging: CI #741 recebeu o secret (`***` nos logs) e aprovou a jornada autenticada de contratação, sinal e saldo.
 - [x] Formatação, lint, typecheck, testes e build aprovados no SHA `852176932bd2223d52ceadfadbaccd2c4be7af17`.
 - [x] Docker Compose validado, imagens construídas, stack iniciada e smoke tests aprovados na CI #735.
-- [x] CI #735 verde no SHA `852176932bd2223d52ceadfadbaccd2c4be7af17`.
-- [x] CI #736 verde no SHA `a803fc8eb80778897dfd5fbacfebc6eddc66ca09`; Docker build, stack e smoke tests aprovados, mas E2E de pagamentos novamente ignorado porque a execução começou antes do cadastro do secret.
-- [ ] Nova execução CI iniciada após o cadastro do secret e validação de que o cenário E2E autenticado deixa de ser ignorado.
-- [ ] Revisão final do diff e validação E2E autenticada do Gateway Staging.
+- [x] CI #735 verde no SHA `852176932bd2223d52ceadfadbaccd2c4be7af17`; E2E de pagamentos ignorado por secret vazio.
+- [x] CI #736: execução inicial verde com E2E ignorado antes do cadastro do secret; rerun autenticado após cadastro do secret executou o E2E e falhou por seletor Playwright ambíguo (não considerar a execução completa aprovada).
+- [x] Nova execução CI #741 iniciada após o cadastro do secret; cenário E2E autenticado executado e aprovado.
+- [ ] Revisão final do diff e aprovação da PR.
 
 ## Cenários de validação integrada
 
