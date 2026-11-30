@@ -409,6 +409,94 @@ describe.skipIf(!testDatabaseUrl)(
       }
     }, 30_000);
 
+    it('resets only the progressive delay cadence after 15 quiet minutes', async () => {
+      if (!prisma || !attemptStateService) {
+        throw new Error('Integration setup did not run.');
+      }
+
+      const version = `delay-reset-${randomUUID().slice(0, 8)}`;
+      const digests = [
+        randomBytes(32).toString('hex'),
+        randomBytes(32).toString('hex'),
+      ];
+      const now = new Date(Date.now() + 5_000);
+      const quietFailureAt = new Date(now.getTime() - 16 * 60_000);
+      const identities = [
+        {
+          identifierType: 'ACCOUNT' as const,
+          candidates: { active: { version, digest: digests[0]! } },
+        },
+        {
+          identifierType: 'IP' as const,
+          candidates: { active: { version, digest: digests[1]! } },
+        },
+      ];
+
+      try {
+        const created = await Promise.all(
+          identities.map((identity, index) =>
+            prisma.authAttemptState.create({
+              data: {
+                identifierType: identity.identifierType,
+                identifierVersion: version,
+                identifierDigest: digests[index]!,
+                progressionLevel: index + 2,
+                lastFailureAt: quietFailureAt,
+                penaltyUntil: new Date(now.getTime() + 60_000),
+                delayFailureCount: 3,
+                delayLastFailureAt: quietFailureAt,
+              },
+            }),
+          ),
+        );
+        stateIds.push(...created.map((state) => state.id));
+
+        const result = await attemptStateService.recordInvalidAttempt(
+          identities,
+          randomUUID(),
+          now,
+        );
+        expect(result.penaltyActive).toBe(true);
+        expect(result.delayMs).toBe(250);
+        expect(result.penaltyUntil).toEqual(new Date(now.getTime() + 60_000));
+
+        const states = await prisma.authAttemptState.findMany({
+          where: { identifierVersion: version },
+        });
+        stateIds.push(...states.map((state) => state.id));
+        expect(states).toHaveLength(2);
+        expect(
+          states.every(
+            (state) =>
+              state.progressionLevel >= 2 &&
+              state.delayFailureCount === 1 &&
+              state.delayLastFailureAt?.getTime() === now.getTime() &&
+              state.penaltyUntil?.getTime() === now.getTime() + 60_000,
+          ),
+        ).toBe(true);
+
+        const events = await prisma.authAttemptEvent.findMany({
+          where: { stateId: { in: states.map((state) => state.id) } },
+        });
+        eventIds.push(...events.map((event) => event.id));
+        expect(events).toHaveLength(2);
+      } finally {
+        const states = await prisma.authAttemptState.findMany({
+          where: {
+            identifierVersion: version,
+            identifierDigest: { in: digests },
+          },
+          select: { id: true },
+        });
+        stateIds.push(...states.map((state) => state.id));
+        const events = await prisma.authAttemptEvent.findMany({
+          where: { stateId: { in: states.map((state) => state.id) } },
+          select: { id: true },
+        });
+        eventIds.push(...events.map((event) => event.id));
+      }
+    });
+
     it('applies every approved progressive penalty duration and resets only after 24 hours', async () => {
       if (!prisma || !attemptStateService || !authIdentifiers) {
         throw new Error('Integration setup did not run.');
