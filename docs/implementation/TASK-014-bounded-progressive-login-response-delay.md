@@ -34,7 +34,7 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 - [x] Capacidade de 32 respostas sem fila adicional implementada.
 - [x] Cancelamento e liberação de recursos implementados.
 - [x] Serviço registrado no módulo NestJS.
-- [x] Testes unitários executados e aprovados na CI `46336699682` (HEAD `CI #335`).
+- [x] Testes unitários executados e aprovados na CI `46336699682` (CI #335).
 - [x] Formatação, lint, typecheck e build aprovados na CI `46336699682`.
 - [x] Saturação mapeada para HTTP 503 genérico pelo NestJS.
 - [x] Integração ao fluxo de login real após verificação Argon2id e persistência da falha; credenciais válidas não recebem atraso.
