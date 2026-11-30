@@ -1,11 +1,11 @@
 # FEAT-005 — Contratação, execução e pagamentos Staging
 
-- **Estado:** IN_PROGRESS
+- **Estado:** IN_PROGRESS — implementação e validação automatizada concluídas; validação E2E autenticada com Gateway Staging e revisão final pendentes.
 - **Data:** 2026-11-30
 - **Requisitos/regras:** seções 3 e 4 de [Requisitos Funcionais](../02-functional-requirements.md)
-- **Dependências:** FEAT-004 (solicitações, propostas e contratação inicial); FEAT-003 (sessão, autorização e CSRF); PostgreSQL/Prisma; worker BullMQ/Redis.
+- **Dependências:** FEAT-004 (solicitações, propostas e contratação inicial), já integrada à `main` pela PR #40; FEAT-003 (sessão, autorização e CSRF); PostgreSQL/Prisma; worker BullMQ/Redis.
 - **Branch:** `feat/FEAT-005-payments-and-gateway-staging`
-- **Base:** HEAD da `feat/FEAT-004-service-requests-and-proposals` (`7876c86245d94d264c59666eede5b79e3dc1dbcd`); a PR #40 ainda precisa ser integrada antes da PR desta Feature ter `main` como base.
+- **Base:** `main`, incluindo o merge da FEAT-004 (`ff80aa004eba6f3d4b1ff39077331be0cc0a401b`).
 
 ## Objetivo
 
@@ -60,37 +60,41 @@ Completar o ciclo principal após o aceite da proposta: iniciar o pagamento do s
 - [x] Expiração do sinal, cancelamento e reabertura condicionada à validade original.
 - [x] Aviso persistente de pagamento final vencido sem cancelar a contratação.
 - [x] Painel web de contratações, métodos, status e histórico de tentativas.
-- [ ] Testes unitários executados e aprovados.
-- [ ] Testes PostgreSQL de migration, constraints e concorrência executados.
-- [ ] E2E completo executado com token real de Staging.
-- [ ] Formatação, lint, typecheck, testes e build aprovados no SHA final.
-- [ ] CI verde e revisão final do diff.
+- [x] Testes unitários executados: 35 arquivos e 227 testes aprovados na CI.
+- [x] Teste PostgreSQL de persistência, etapas, unicidade e tentativas executado na CI com banco dedicado.
+- [ ] E2E completo de pagamentos executado com token real do Gateway Staging — BLOQUEADO: o secret `JUNTOS_SE_FAZ_API_TOKEN` estava vazio na execução CI #735, então o cenário de pagamentos foi ignorado.
+- [x] Formatação, lint, typecheck, testes e build aprovados no SHA `852176932bd2223d52ceadfadbaccd2c4be7af17`.
+- [x] Docker Compose validado, imagens construídas, stack iniciada e smoke tests aprovados na CI #735.
+- [x] CI verde no SHA `852176932bd2223d52ceadfadbaccd2c4be7af17`.
+- [ ] Revisão final do diff e validação E2E autenticada do Gateway Staging.
 
 ## Cenários de validação integrada
 
 | Cenário | Tipo | Resultado |
 |---|---|---|
-| Aceite cria contrato e pagamento INITIAL na mesma transação | Unitário + PostgreSQL | Teste criado; execução pendente |
-| Duas tentativas ativas na mesma etapa são impedidas | Unitário + índice PostgreSQL | Teste criado; execução pendente |
-| Cliente inicia pagamento PIX/cartão | E2E + gateway Staging | E2E criado; depende de token |
-| Aprovação simulada do sinal libera IN_PROGRESS | Unitário + E2E | Teste criado; execução pendente |
-| Recusa simulada permite nova tentativa sem duplicar Payment | Unitário + E2E | Teste criado; execução pendente |
-| Prestador não participante ou contrato fora de IN_PROGRESS não conclui serviço | Unitário + autorização | Teste criado; execução pendente |
-| Conclusão cria saldo igual à diferença exata | Unitário + PostgreSQL | Teste criado; execução pendente |
-| Aprovação simulada do saldo marca contrato PAID | Unitário + E2E | Teste criado; execução pendente |
-| Prazo inicial cancela contrato e reabre solicitação válida | Unitário + worker | Teste criado; execução pendente |
-| Prazo final cria aviso e mantém contratação pendente | Unitário + worker | Teste criado; execução pendente |
+| Aceite cria contrato e pagamento INITIAL na mesma transação | Unitário + PostgreSQL | Suíte unitária aprovada; persistência e constraints PostgreSQL aprovadas na CI #735 |
+| Duas tentativas ativas na mesma etapa são impedidas | Unitário + índice PostgreSQL | Teste unitário e índice único parcial exercitado no PostgreSQL |
+| Cliente inicia pagamento PIX/cartão | E2E + gateway Staging | E2E implementado; execução real bloqueada pela ausência do secret na CI |
+| Aprovação simulada do sinal libera IN_PROGRESS | Unitário + E2E | Teste unitário aprovado; E2E com gateway ainda não executado |
+| Recusa simulada permite nova tentativa sem duplicar Payment | Unitário + E2E | Regras locais cobertas; E2E com gateway ainda não executado |
+| Prestador não participante ou contrato fora de IN_PROGRESS não conclui serviço | Unitário + autorização | Cobertura unitária aprovada |
+| Conclusão cria saldo igual à diferença exata | Unitário + PostgreSQL | Cobertura unitária e persistência aprovadas |
+| Aprovação simulada do saldo marca contrato PAID | Unitário + E2E | Teste unitário aprovado; E2E com gateway ainda não executado |
+| Prazo inicial cancela contrato e reabre solicitação válida | Unitário + worker | Cobertura unitária aprovada |
+| Prazo final cria aviso e mantém contratação pendente | Unitário + worker | Cobertura unitária aprovada |
 
 ## Limitações e riscos
 
 - A aprovação do Staging é uma simulação explícita, não uma evidência de recebimento real. A interface informa essa limitação.
 - A API Staging não persiste o recurso e não permite reconciliação financeira real. O banco local mantém o histórico e a ação de aprovação/recusa chama os endpoints simulados documentados.
-- O teste E2E com gateway é condicional à variável `JUNTOS_SE_FAZ_API_TOKEN`; sem credencial, esse cenário fica SKIPPED/BLOCKED, enquanto os testes unitários do adaptador continuam executáveis.
+- A execução CI #735 terminou com sucesso, mas o cenário E2E de pagamentos foi ignorado porque `JUNTOS_SE_FAZ_API_TOKEN` chegou vazio ao job. Portanto, o resultado verde não comprova a comunicação autenticada real com o Gateway.
+- Para desbloquear esse cenário, configure o secret de Actions `JUNTOS_SE_FAZ_API_TOKEN` no repositório com o token de Staging, sem incluí-lo em arquivos, commits ou logs, e execute novamente a CI da branch.
 - A regra de duas etapas pode produzir sinal de zero centavos para proposta de apenas um centavo. Os requisitos não definem valor mínimo; a API recusa iniciar uma etapa sem valor pagável. Definir um mínimo comercial exige decisão de produto e não foi presumido nesta Feature.
 - O processamento de deadlines pelo scheduler horário pode ocorrer até uma recorrência após o instante exato do prazo.
 
 ## Evidências
 
+- CI #735: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46493922182
 - Documentação oficial Staging: https://www.juntosefaz.com.br/gateway/docs
-- PR dependência: https://github.com/CampiteliRafael/juntosefaz/pull/40
-- PR desta Feature: ainda não aberta; será criada após conclusão e validação da implementação.
+- PR dependência FEAT-004: https://github.com/CampiteliRafael/juntosefaz/pull/40
+- PR desta Feature: ainda não aberta; será criada após validação autenticada do gateway e revisão final.
