@@ -45,9 +45,11 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   const providerName = `Redes Profissionais ${suffix.slice(0, 6)}`;
   const anonymousContext = await browser.newContext({ baseURL });
   const anonymousPage = await anonymousContext.newPage();
-  await anonymousPage.goto('/providers');
-  await anonymousPage.waitForURL('**/login');
-  expect(new URL(anonymousPage.url()).pathname).toBe('/login');
+  for (const route of ['/requests', '/proposals', '/contracts', '/providers', '/profile']) {
+    await anonymousPage.goto(route);
+    await anonymousPage.waitForURL('**/login');
+    expect(new URL(anonymousPage.url()).pathname).toBe('/login');
+  }
   await anonymousContext.close();
 
   const providerContext = await browser.newContext({ baseURL });
@@ -83,6 +85,9 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
     `client-provider-search-${suffix}@juntosefaz.test`,
   );
   await clientPage.goto('/profile');
+  await clientPage.waitForURL('**/');
+  expect(new URL(clientPage.url()).pathname).toBe('/');
+  await clientPage.goto('/proposals');
   await clientPage.waitForURL('**/');
   expect(new URL(clientPage.url()).pathname).toBe('/');
   await clientPage.goto('/providers');
