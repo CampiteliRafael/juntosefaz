@@ -103,3 +103,6 @@ Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection
 - [ ] Executar suíte no CI e corrigir falhas reais antes de considerar a validação E2E aprovada.
 
 Execução local: `pnpm test:e2e`. O comando inicia API e Next.js; requer PostgreSQL migrado e variáveis de ambiente de teste. O workflow instala Chromium e executa a suíte após build. As credenciais e chaves definidas no Playwright são exclusivas de ambiente de teste e não devem ser reutilizadas em produção.
+
+
+Validação isolada do Playwright: branch temporária criada a partir do estado atual da FEAT-003 para executar a CI sem integrar alterações à main.
