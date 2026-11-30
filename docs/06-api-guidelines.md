@@ -99,7 +99,7 @@ Todas as rotas são acessadas pelo navegador exclusivamente via BFF same-origin 
 | Método | Caminho na API | Acesso | Comportamento |
 |---|---|---|---|
 | GET | `/api/v1/providers` | CLIENT + sessão | Busca perfis públicos ativos; filtros opcionais `name`, `category`, `city`, `state`, `mode`; paginação padrão 20/máximo 100. |
-| GET | `/api/v1/providers/:providerId` | CLIENT + sessão | Consulta somente o resumo público de um prestador ativo. |
+| GET | `/api/v1/providers/:profileId` | CLIENT + sessão | Consulta somente o resumo público de um prestador ativo. |
 | GET | `/api/v1/providers/me` | PROVIDER + sessão | Consulta o próprio perfil, estado de visibilidade e histórico recente de auditoria. |
 | PATCH | `/api/v1/providers/me` | PROVIDER + sessão + CSRF | Atualiza dados profissionais, contato opcional, localização, categorias e modalidades; registra auditoria. |
 | POST | `/api/v1/providers/me/deactivate` | PROVIDER + sessão + CSRF | Desativa o perfil público e registra auditoria. |
@@ -119,10 +119,10 @@ O navegador navega pelas rotas Next.js abaixo; isso é independente dos caminhos
 | `/requests` | CLIENT e PROVIDER | Cliente gerencia suas solicitações; prestador consulta oportunidades abertas. |
 | `/proposals` | PROVIDER | Consulta e gerencia propostas próprias. |
 | `/contracts` | CLIENT e PROVIDER participantes | Consulta contratações das quais participa. |
-| `/providers`, `/providers/:providerId` | CLIENT | Busca e consulta perfis públicos ativos. |
+| `/providers`, `/providers/:profileId` | CLIENT | Busca e consulta perfis públicos ativos. |
 | `/profile` | PROVIDER | Edita e ativa/desativa o próprio perfil público. |
 
-As rotas protegidas redirecionam para `/login` quando não existe sessão. Quando o papel não é compatível, redirecionam para `/`. CLIENT e PROVIDER podem acessar `/requests` e `/contracts`; somente PROVIDER acessa `/proposals` e `/profile`; somente CLIENT acessa `/providers` e `/providers/:providerId`. O redirecionamento é uma conveniência de navegação e não substitui autorização: o NestJS valida sessão, papel, estado e participação em todas as rotas protegidas. O BFF permite somente os caminhos/métodos explicitamente listados ou reconhecidos por padrões validados; novas rotas de domínio exigem atualização da allowlist.
+As rotas protegidas redirecionam para `/login` quando não existe sessão. Quando o papel não é compatível, redirecionam para `/`. CLIENT e PROVIDER podem acessar `/requests` e `/contracts`; somente PROVIDER acessa `/proposals` e `/profile`; somente CLIENT acessa `/providers` e `/providers/:profileId`. O redirecionamento é uma conveniência de navegação e não substitui autorização: o NestJS valida sessão, papel, estado e participação em todas as rotas protegidas. O BFF permite somente os caminhos/métodos explicitamente listados ou reconhecidos por padrões validados; novas rotas de domínio exigem atualização da allowlist.
 
 ## 5. Comunicação web por BFF
 
