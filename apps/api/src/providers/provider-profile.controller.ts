@@ -14,7 +14,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { IncomingMessage } from 'node:http';
-import { CSRF_COOKIE_NAME } from '../auth/auth-security.middleware.js';
+import {
+  CSRF_COOKIE_NAME,
+  CSRF_HEADER_NAME,
+} from '../auth/auth-security.middleware.js';
 import { SessionService } from '../auth/session.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProviderProfileService } from './provider-profile.service.js';
@@ -129,7 +132,7 @@ export class ProviderProfileController {
     if (!session) throw new UnauthorizedException('Authentication required.');
     if (requireCsrf) {
       const csrfCookie = readCookie(request, CSRF_COOKIE_NAME);
-      const header = request.headers['x-csrf-token'];
+      const header = request.headers[CSRF_HEADER_NAME];
       const token = typeof header === 'string' ? header : undefined;
       if (
         !csrfCookie ||
