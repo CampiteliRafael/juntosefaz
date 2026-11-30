@@ -163,7 +163,7 @@ Os modelos e índices foram adicionados ao Prisma e às migrations `202611292200
 - `Session`: sessão persistida, hash do cookie e hash CSRF, prazos ocioso/absoluto e motivo de revogação.
 - `SessionAuditEvent`: evento de criação, renovação, logout, expiração, revogação ou encerramento de outras sessões. Registra usuário, ação, instante, motivo e quantidade afetada; não armazena cookie, token nem identificador bruto da sessão.
 - `AccountAdminAudit`: ator, usuário-alvo, ação de bloqueio/desbloqueio, justificativa e instante. A escrita ocorre na mesma transação da alteração de estado e revogação.
-- A retenção aprovada para auditoria de sessões e administração é de 180 dias. O `AuthRetentionService` implementa exclusão transacional em lotes limitados para sessões, estados/eventos/alertas, tokens e auditorias; a integração com worker BullMQ e o agendamento recorrente ainda estão pendentes.
+- A retenção aprovada para auditoria de sessões e administração é de 180 dias. O `AuthRetentionService` implementa exclusão transacional em lotes limitados para sessões, estados/eventos/alertas, tokens e auditorias; o worker BullMQ executa a limpeza em recorrência horária, com retry e logs agregados.
 ## 6. Pagamentos
 
 Uma contratação possui duas etapas independentes:
