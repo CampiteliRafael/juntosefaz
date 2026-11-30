@@ -29,9 +29,7 @@ describe('Next.js API BFF proxy', () => {
       'Set-Cookie',
       'juntosefaz_csrf=csrf; SameSite=Lax; Path=/',
     );
-    const fetchMock = vi.fn(
-      async () => upstream,
-    );
+    const fetchMock = vi.fn(async () => upstream);
     vi.stubGlobal('fetch', fetchMock);
 
     const request = new Request(
