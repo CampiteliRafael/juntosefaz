@@ -63,7 +63,8 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - Execução local de `pnpm check` após integrar as PRs #14–#19: APROVADA conforme informado pelo responsável em 2026-11-29; o responsável confirmou que todas as verificações locais passaram.
 - CI da main #186, SHA `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`: APROVADA após merge da PR #18.
 - PR #18 integrada pelo commit `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`.
-- Teste de carga no runtime oficial: BLOQUEADO, permanece obrigatório antes de produção; não impede a conclusão desta Task de implementação e integração.\n- Cancelamento de espera Argon2, prevenção de sessão órfã e regressão de abort no atraso progressivo: aprovados na CI #392 (`46338549342`).
+- Teste de carga no runtime oficial: BLOQUEADO, permanece obrigatório antes de produção; não impede a conclusão desta Task de implementação e integração.
+- Cancelamento de espera Argon2, prevenção de sessão órfã e regressão de abort no atraso progressivo: aprovados na CI #392 (`46338549342`).
 - Execução #46306892186: REPROVADA nos testes (37 aprovados, 1 falhou); correção do mock registrada na branch de follow-up.
 
 ## Critérios de aceite
