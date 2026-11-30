@@ -65,7 +65,9 @@ export class AuthAttemptTransactionService {
 
     return this.prisma.$transaction(async (transaction) => {
       for (const lockKey of lockKeys) {
-        await transaction.$queryRaw<Array<{ locked: number }>>`\n          SELECT 1 AS locked\n          FROM (\n            SELECT pg_advisory_xact_lock(${lockKey.toString()}::bigint)\n          ) AS acquired\n        `;
+        await transaction.$queryRaw<
+          Array<{ locked: number }>
+        >`\n          SELECT 1 AS locked\n          FROM (\n            SELECT pg_advisory_xact_lock(${lockKey.toString()}::bigint)\n          ) AS acquired\n        `;
       }
 
       return operation(transaction);
