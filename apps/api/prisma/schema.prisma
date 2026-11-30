@@ -168,20 +168,8 @@ model AccountAdminAudit {
   action       AccountAdminAuditAction
   reason       String                  @db.VarChar(1000)
   createdAt    DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
-  actor        User                    @relation(
-    "AccountAdminActor",
-    fields: [actorId],
-    references: [id],
-    onDelete: Restrict,
-    onUpdate: Cascade
-  )
-  target       User                    @relation(
-    "AccountAdminTarget",
-    fields: [targetUserId],
-    references: [id],
-    onDelete: Restrict,
-    onUpdate: Cascade
-  )
+  actor        User                    @relation("AccountAdminActor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  target       User                    @relation("AccountAdminTarget", fields: [targetUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([targetUserId, createdAt])
   @@index([actorId, createdAt])
