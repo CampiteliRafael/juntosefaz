@@ -10,6 +10,7 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
   ['admin/security/alerts', 'GET'],
   ['service-requests', 'GET,POST'],
   ['proposals/mine', 'GET'],
+  ['contracts/mine', 'GET'],
 ]);
 const UUID_PATTERN =
   '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
@@ -27,6 +28,14 @@ const PROPOSAL_ROUTE = new RegExp(
 );
 const ADMIN_ACCOUNT_ROUTE = new RegExp(
   `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
+  'i',
+);
+const CONTRACT_ACTION_ROUTE = new RegExp(
+  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
+  'i',
+);
+const PAYMENT_ATTEMPT_ACTION_ROUTE = new RegExp(
+  `^payments/${UUID_PATTERN}/attempts/${UUID_PATTERN}/(?:simulate-approval|simulate-decline)$`,
   'i',
 );
 const FORWARDED_REQUEST_HEADERS = [
@@ -165,7 +174,10 @@ export async function proxyToApi(
             : 'PATCH'
           : ADMIN_ACCOUNT_ROUTE.test(routePath)
             ? 'POST'
-            : undefined);
+            : CONTRACT_ACTION_ROUTE.test(routePath) ||
+                PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath)
+              ? 'POST'
+              : undefined);
   const expectedMethods = allowedMethods?.split(',');
   if (expectedMethods === undefined) {
     return jsonError(404, 'API route not found.');

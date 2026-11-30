@@ -109,5 +109,6 @@ Entregar a jornada central do marketplace do Juntos e Faz: cliente publica solic
 
 ## Evidências
 
-- Base da branch: `main` em `17421a1c591f8538b86f9cb9e0d20e710668596b`.
-- PR não aberta: somente será criada após conclusão e validação desta Feature.
+- Base da branch: `main` em `60dd3e65044b3012fec88766792e3a6147986111`.
+- PR #40 aberta para revisão: https://github.com/CampiteliRafael/juntosefaz/pull/40. Estado consultado em 2026-11-30: aberta, não integrada e mergeable; CI ainda não declarada verde.
+- Os itens 1–3 de “Pendências para próxima Feature” foram assumidos pela FEAT-005; o teste concorrente PostgreSQL da aceitação permanece pendente da FEAT-004.

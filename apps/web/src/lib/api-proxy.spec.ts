@@ -330,4 +330,54 @@ describe('Next.js API BFF proxy', () => {
     });
     expect(fetchMock).toHaveBeenCalledOnce();
   });
+  it('exposes only the contract and payment lifecycle routes', async () => {
+    const fetchMock = createFetchMock(
+      () => new Response(JSON.stringify({ success: true }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const contractId = '123e4567-e89b-42d3-a456-426614174000';
+    const paymentId = '123e4567-e89b-42d3-a456-426614174001';
+    const attemptId = '123e4567-e89b-42d3-a456-426614174002';
+
+    const list = await proxyToApi(
+      new Request('https://web.example.test/api/contracts/mine'),
+      ['contracts', 'mine'],
+    );
+    const complete = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/contracts/${contractId}/service-completed`,
+        { method: 'POST', body: '{}' },
+      ),
+      ['contracts', contractId, 'service-completed'],
+    );
+    const createAttempt = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/contracts/${contractId}/payments/INITIAL/attempts`,
+        { method: 'POST', body: JSON.stringify({ method: 'PIX' }) },
+      ),
+      ['contracts', contractId, 'payments', 'INITIAL', 'attempts'],
+    );
+    const approve = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/payments/${paymentId}/attempts/${attemptId}/simulate-approval`,
+        { method: 'POST', body: '{}' },
+      ),
+      ['payments', paymentId, 'attempts', attemptId, 'simulate-approval'],
+    );
+
+    expect(list.status).toBe(200);
+    expect(complete.status).toBe(200);
+    expect(createAttempt.status).toBe(200);
+    expect(approve.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+
+    const unsupported = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/payments/${paymentId}/attempts/${attemptId}/simulate-approval`,
+      ),
+      ['payments', paymentId, 'attempts', attemptId, 'simulate-approval'],
+    );
+    expect(unsupported.status).toBe(405);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
 });

@@ -199,4 +199,5 @@ jobs:
           AUTH_ALLOWED_ORIGINS: http://127.0.0.1:3000
           API_INTERNAL_URL: http://127.0.0.1:3001
           DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz_test?schema=public
+          JUNTOS_SE_FAZ_API_TOKEN: ${{ secrets.JUNTOS_SE_FAZ_API_TOKEN }}
         run: pnpm test:e2e

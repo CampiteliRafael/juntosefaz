@@ -413,6 +413,15 @@ export class ProposalService {
           ),
         },
       });
+      await transaction.payment.create({
+        data: {
+          contractId: contract.id,
+          stage: 'INITIAL',
+          amountCents: Math.floor(contract.totalAmountCents / 2),
+          status: 'PENDING',
+          dueAt: contract.initialPaymentDueAt,
+        },
+      });
 
       return { proposal: accepted, contract };
     });

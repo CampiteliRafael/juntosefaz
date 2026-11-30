@@ -208,3 +208,13 @@ O responsável aprovou, para orientar a implementação da proteção progressiv
 - Fail-closed quando o PostgreSQL estiver indisponível ou não for possível aplicar os controles obrigatórios com segurança.
 
 A ADR-0016 está Accepted. A espera limitada foi implementada com no máximo 32 respostas pendentes por instância, sem fila adicional, timeout máximo de 3 segundos, cancelamento em desconexão e HTTP 503 genérico na saturação. A rotação/versionamento HMAC foi aprovada no ADR-0018: uma chave ativa e uma anterior, migração atômica dos estados, gravação somente na versão ativa e retenção mínima de 24 horas após a rotação, estendida enquanto houver registros antigos. A derivação HMAC, normalização IPv4/IPv6, resolução de IP e persistência parcial de estados/eventos/alertas foram implementadas nesta branch; testes ainda não executados, migração HMAC concorrente e rotina de retenção/limpeza continuam pendentes.
+
+## Integração de pagamentos Staging (FEAT-005)
+
+- O token JUNTOS_SE_FAZ_API_TOKEN é segredo exclusivamente do backend. Não deve ser enviado ao Next.js cliente, incluído em respostas, commits, arquivos de exemplo com valor real ou logs.
+- O backend usa base URL fixa do Staging, timeout limitado e valida ambiente, simulated=true, identificador e dados essenciais da resposta antes de atualizar o estado local.
+- O navegador envia somente o método PIX/CARD. Dados de cartão, CVV e credenciais financeiras não são coletados nem armazenados.
+- Somente o cliente proprietário pode iniciar tentativas ou solicitar as ações demonstrativas de aprovação/recusa; somente o prestador participante pode concluir o serviço.
+- A UI deve identificar toda aprovação como simulada. Nenhuma resposta Staging pode ser apresentada como recebimento financeiro real.
+- Não confiar em estado financeiro informado pelo cliente, query string, callback não autenticado ou webhook não comprovado.
+- Referências e IDs externos são persistidos sem token Bearer ou payloads desnecessários. O índice parcial impede tentativas ativas concorrentes para uma mesma etapa.

@@ -21,6 +21,11 @@ import { ServiceRequestController } from './service-requests/service-request.con
 import { ServiceRequestService } from './service-requests/service-request.service.js';
 import { ProposalController } from './proposals/proposal.controller.js';
 import { ProposalService } from './proposals/proposal.service.js';
+import { PaymentController } from './payments/payment.controller.js';
+import { PaymentGatewayService } from './payments/payment-gateway.service.js';
+import { PaymentService } from './payments/payment.service.js';
+import { ContractController } from './contracts/contract.controller.js';
+import { ContractService } from './contracts/contract.service.js';
 
 @Module({
   controllers: [
@@ -31,6 +36,8 @@ import { ProposalService } from './proposals/proposal.service.js';
     SecurityAlertController,
     ServiceRequestController,
     ProposalController,
+    PaymentController,
+    ContractController,
   ],
   providers: [
     PrismaService,
@@ -51,6 +58,9 @@ import { ProposalService } from './proposals/proposal.service.js';
     EmailVerificationService,
     ServiceRequestService,
     ProposalService,
+    PaymentGatewayService,
+    PaymentService,
+    ContractService,
   ],
   exports: [
     PrismaService,

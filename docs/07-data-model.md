@@ -256,3 +256,30 @@ Na implementação, avaliar:
 ## 9. Evolução
 
 Atualizar este documento quando houver alteração de entidade, relacionamento, restrição, estado ou política de retenção. Toda alteração estrutural deve possuir migração e testes correspondentes.
+
+## 10. Persistência física de contratações e pagamentos — FEAT-005
+
+A migration 20261130200000_contract_payments_gateway acrescenta ao modelo Contract os campos completedAt, finalPaymentDueAt e finalPaymentReminderAt e materializa:
+
+### Payment
+
+- Uma linha por contratação e etapa, com unicidade em (contract_id, stage).
+- Etapa INITIAL ou FINAL.
+- amount_cents inteiro, calculado no backend.
+- Estado PENDING, PROCESSING, PAID, FAILED, CANCELLED ou EXPIRED.
+- due_at e paid_at; constraint garante paid_at somente quando status=PAID.
+
+### PaymentAttempt
+
+- Uma linha por tentativa, sem sobrescrever tentativas anteriores.
+- attempt_number sequencial por Payment e method PIX/CARD.
+- gateway_reference única e gateway_payment_id opcional.
+- gateway_status normalizado, environment e simulated.
+- Constraint atual limita o ambiente a staging e simulated=true, evitando que registros demonstrativos sejam confundidos com liquidações reais.
+- Índice único parcial payment_attempts_one_active_per_payment_idx garante no máximo uma tentativa PENDING/PROCESSING por Payment.
+
+A criação do Payment INITIAL ocorre na mesma transação do aceite da proposta. A criação do Payment FINAL ocorre na transação que registra a conclusão do serviço pelo prestador. Os valores são armazenados em centavos; INITIAL = floor(total / 2) e FINAL = total - INITIAL, garantindo soma exata.
+
+A API Staging não persiste transações. Por isso, Payment e PaymentAttempt são a fonte de histórico da aplicação. O identificador retornado pelo gateway é armazenado para chamadas de ação simulada, sem guardar token, código PIX demonstrativo, dados de cartão ou payloads desnecessários.
+
+**Limitação de borda:** os requisitos não definem valor mínimo para a proposta. Um valor total de um centavo produz etapa INITIAL igual a zero centavos; a API recusa iniciar uma etapa sem valor pagável. Definir um mínimo comercial exige decisão de produto e não foi introduzido implicitamente.

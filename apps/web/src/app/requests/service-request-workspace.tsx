@@ -241,6 +241,12 @@ export function ServiceRequestWorkspace() {
           ) : null}
           <Link
             className="auth-button auth-button-secondary auth-button-link"
+            href="/contracts"
+          >
+            Minhas contratações
+          </Link>
+          <Link
+            className="auth-button auth-button-secondary auth-button-link"
             href="/"
           >
             Início
