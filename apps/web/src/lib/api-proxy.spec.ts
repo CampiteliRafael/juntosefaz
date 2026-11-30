@@ -82,7 +82,8 @@ describe('Next.js API BFF proxy', () => {
 
   it('omits forwarded IP without trusted ingress', async () => {
     const fetchMock = vi.fn(
-      async () => new Response(JSON.stringify({ success: true }), { status: 200 }),
+      async () =>
+        new Response(JSON.stringify({ success: true }), { status: 200 }),
     );
     vi.stubGlobal('fetch', fetchMock);
     vi.stubEnv('BFF_TRUSTED_INGRESS', 'false');
@@ -111,7 +112,9 @@ describe('Next.js API BFF proxy', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const allowed = await proxyToApi(
-      new Request('https://web.example.test/api/admin/security/alerts?limit=20'),
+      new Request(
+        'https://web.example.test/api/admin/security/alerts?limit=20',
+      ),
       ['admin', 'security', 'alerts'],
     );
     expect(allowed.status).toBe(200);
