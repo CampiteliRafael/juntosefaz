@@ -1,6 +1,15 @@
 const MAX_REQUEST_BODY_BYTES = 1_048_576;
 const UPSTREAM_TIMEOUT_MS = 15_000;
-const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
+const EXPOSED_API_ROUTES = new Map<string, string>([
+  ['auth/csrf', 'GET'],
+  ['auth/register', 'POST'],
+  ['auth/login', 'POST'],
+  ['auth/me', 'GET'],
+  ['auth/logout', 'POST'],
+  ['auth/sessions/close-others', 'POST'],
+]);
+const ADMIN_ACCOUNT_ROUTE =
+  /^admin\/accounts\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/(block|unblock)$/i;
 const FORWARDED_REQUEST_HEADERS = [
   'accept',
   'content-type',
@@ -100,9 +109,6 @@ export async function proxyToApi(
   request: Request,
   pathSegments: string[],
 ): Promise<Response> {
-  if (!ALLOWED_METHODS.has(request.method.toUpperCase())) {
-    return jsonError(405, 'Method not allowed.');
-  }
   if (
     pathSegments.length === 0 ||
     pathSegments.some(
@@ -115,6 +121,16 @@ export async function proxyToApi(
     )
   ) {
     return jsonError(400, 'Invalid API path.');
+  }
+  const routePath = pathSegments.join('/');
+  const expectedMethod =
+    EXPOSED_API_ROUTES.get(routePath) ??
+    (ADMIN_ACCOUNT_ROUTE.test(routePath) ? 'POST' : undefined);
+  if (expectedMethod === undefined) {
+    return jsonError(404, 'API route not found.');
+  }
+  if (request.method.toUpperCase() !== expectedMethod) {
+    return jsonError(405, 'Method not allowed.');
   }
 
   const config = getInternalApiConfig();
