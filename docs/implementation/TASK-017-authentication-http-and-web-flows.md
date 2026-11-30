@@ -24,6 +24,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - `POST /api/v1/auth/logout`: valida CSRF vinculado à sessão, revoga a sessão atual e limpa cookies.
 - `POST /api/v1/auth/sessions/close-others`: encerra outras sessões preservando a atual.
 - `POST /api/v1/admin/accounts/:userId/block` e `/unblock`: exigem sessão ativa, CSRF vinculado à sessão e justificativa; somente ADMIN/SUPER_ADMIN podem agir sobre CLIENT/PROVIDER.
+- `GET /api/v1/admin/security/alerts`: consulta paginada de alertas, somente ADMIN/SUPER_ADMIN; não retorna digest HMAC ou identificadores brutos.
 - Middleware global exige Origin exato permitido e double-submit CSRF em POST/PUT/PATCH/DELETE. Rotas autenticadas verificam também o hash CSRF persistido.
 - API privada exige `X-Internal-Api-Key`; o BFF preserva Origin e CSRF originais. CORS não é habilitado no bootstrap da API.
 
@@ -48,6 +49,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - [x] Cliente web, provider de sessão, páginas e formulários implementados.
 - [x] Interface permite logout e encerrar outras sessões.
 - [x] Endpoints administrativos de bloqueio/desbloqueio com autorização por papel, justificativa obrigatória e auditoria transacional.
+- [x] Consulta paginada de alertas restrita a ADMIN/SUPER_ADMIN, sem expor digest ou identificadores brutos.
 - [x] Proxy BFF same-origin com allowlist explícita de rotas/métodos, limite 1 MiB, timeout 15s, forwarding seletivo de cabeçalhos, cadeia X-Forwarded-For condicional e Set-Cookie implementado.
 - [x] API exige credencial interna em todas as requisições do bootstrap.
 - [ ] Testes unitários executados e aprovados.
@@ -62,6 +64,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 |---|---|---|---|
 | Login de conta não verificada | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Endpoints administrativos exigem sessão, CSRF e justificativa | Unitário | Implementado; execução pendente | `account-admin.controller.spec.ts` |
+| Consulta de alertas exige papel administrativo e pagina resultados sem digest | Unitário/HTTP | Implementado; execução pendente | `security-alert.controller.spec.ts`; `authentication-http.integration.spec.ts` |
 | ADMIN bloqueia/desbloqueia CLIENT/PROVIDER com auditoria e revogação | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
 | Login de conta bloqueada/desativada é negado mesmo com senha correta | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Transições de estado revogam sessões e não restauram sessões no desbloqueio | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
