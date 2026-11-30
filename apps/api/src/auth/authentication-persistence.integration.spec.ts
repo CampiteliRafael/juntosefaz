@@ -2007,7 +2007,9 @@ describe.skipIf(!testDatabaseUrl)(
       }
     });
 
-    it('rolls back every HMAC migration write when a later event insert fails', async () => {
+    it(
+      'rolls back every HMAC migration write when a later event insert fails',
+      async () => {
       if (!prisma || !attemptStateService) {
         throw new Error('Integration setup did not run.');
       }
@@ -2164,7 +2166,9 @@ describe.skipIf(!testDatabaseUrl)(
 
       const remainingEvents = await prisma.authAttemptEvent.findMany({
         where: {
-          stateId: { in: [accountActive.id, accountPrevious.id, ipPrevious.id] },
+          stateId: {
+            in: [accountActive.id, accountPrevious.id, ipPrevious.id],
+          },
         },
       });
       expect(remainingEvents).toHaveLength(3);
@@ -2181,7 +2185,8 @@ describe.skipIf(!testDatabaseUrl)(
           (alert) => alert.identifierVersion === 'v-previous',
         ),
       ).toBe(true);
-    });
+      },
+    );
 
     it('makes alert creation idempotent for a triggering event and alert type', async () => {
       if (!prisma) throw new Error('Integration setup did not run.');
