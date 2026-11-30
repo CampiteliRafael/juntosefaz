@@ -73,7 +73,7 @@ A tabela `account_admin_audits` registra cada transição administrativa efetiva
 - `reason`: justificativa obrigatória, aparada, entre 1 e 1000 caracteres.
 - `createdAt`: instante da operação.
 
-A gravação da auditoria, atualização do estado e revogação de sessões ocorre na mesma transação. As relações usam `ON DELETE RESTRICT`; os índices permitem consulta por alvo, ator e data. A retenção aprovada para auditoria é de 180 dias; rotina de limpeza ainda pendente. A tabela não armazena senha, cookie, token, e-mail ou IP.
+A gravação da auditoria, atualização do estado e revogação de sessões ocorre na mesma transação. As relações usam `ON DELETE RESTRICT`; os índices permitem consulta por alvo, ator e data. A retenção aprovada para auditoria é de 180 dias; rotina de limpeza ainda pendente. A tabela não possui campos dedicados para senha, cookie, token, e-mail ou IP; a justificativa é texto fornecido pelo administrador e não deve incluir segredos ou dados pessoais desnecessários.
 
 ### 3.4. Sessões (TASK-016)
 
