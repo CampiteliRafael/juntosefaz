@@ -101,6 +101,30 @@ describe('Next.js API BFF proxy', () => {
     expect(new Headers(init?.headers).has('x-forwarded-for')).toBe(false);
   });
 
+  it('allows only GET for the admin security alert endpoint', async () => {
+    const fetchMock = vi.fn(
+      async () => new Response(JSON.stringify({ alerts: [], nextCursor: null }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const allowed = await proxyToApi(
+      new Request('https://web.example.test/api/admin/security/alerts?limit=20'),
+      ['admin', 'security', 'alerts'],
+    );
+    expect(allowed.status).toBe(200);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
+      '/api/v1/admin/security/alerts?limit=20',
+    );
+
+    const rejected = await proxyToApi(
+      new Request('https://web.example.test/api/admin/security/alerts', {
+        method: 'POST',
+      }),
+      ['admin', 'security', 'alerts'],
+    );
+    expect(rejected.status).toBe(405);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
   it('enforces the 1 MB request body limit before calling the API', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
