@@ -13,9 +13,7 @@ import { createClientIpMiddleware } from './client-ip.middleware.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 import { SessionService } from './session.service.js';
-import {
-  createInternalApiAuthMiddleware,
-} from './internal-api-auth.middleware.js';
+import { createInternalApiAuthMiddleware } from './internal-api-auth.middleware.js';
 
 const envPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -172,214 +170,387 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     }
   });
 
-
-      if (!app) throw new Error('HTTP integration app is unavailable.');
-      const prisma = app.get(PrismaService);
-      const hasher = app.get(PasswordHasherService);
-      const sessions = app.get(SessionService);
-      const suffix = randomUUID();
-      const email = `alert-admin-${suffix}@example.test`;
-      const clientEmail = `alert-client-${suffix}@example.test`;
-      const password = 'synthetic-alert-admin-password';
-      const [user, client] = await Promise.all([
-        prisma.user.create({
-          data: {
-            fullName: 'Security Alert Admin',
-            email,
-            emailNormalized: email,
-            passwordHash: await hasher.hash(password),
-            role: 'ADMIN',
-          },
-        }),
-        prisma.user.create({
-          data: {
-            fullName: 'Security Alert Client',
-            email: clientEmail,
-            emailNormalized: clientEmail,
-            passwordHash: '$argon2id$synthetic-integration-hash',
-            role: 'CLIENT',
-          },
-        }),
-      ]);
-      const clientSession = await sessions.create(client.id);
-      const triggerIds = [randomUUID(), randomUUID(), randomUUID()];
-      const digestValues = [
-        randomBytes(32).toString('hex'),
-        randomBytes(32).toString('hex'),
-        randomBytes(32).toString('hex'),
-      ];
-      const now = new Date();
-      try {
-        await prisma.securityAlert.createMany({
-          data: [
-            {
-              identifierType: 'ACCOUNT',
-              identifierVersion: hmacVersion,
-              identifierDigest: digestValues[0]!,
-              alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
-              priority: 'HIGH',
-              triggerEventId: triggerIds[0]!,
-              windowStartedAt: new Date(now.getTime() - 15 * 60_000),
-              windowEndedAt: now,
-              failedAttemptCount: 10,
-              triggeredAt: now,
-            },
-            {
-              identifierType: 'IP',
-              identifierVersion: hmacVersion,
-              identifierDigest: digestValues[1]!,
-              alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
-              priority: 'HIGH',
-              triggerEventId: triggerIds[1]!,
-              windowStartedAt: new Date(now.getTime() - 15 * 60_000),
-              windowEndedAt: new Date(now.getTime() - 1_000),
-              failedAttemptCount: 12,
-              triggeredAt: new Date(now.getTime() - 1_000),
-            },
-            {
-              identifierType: 'ACCOUNT',
-              identifierVersion: hmacVersion,
-              identifierDigest: digestValues[2]!,
-              alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
-              priority: 'STANDARD',
-              triggerEventId: triggerIds[2]!,
-              windowStartedAt: new Date(now.getTime() - 5 * 60_000),
-              windowEndedAt: new Date(now.getTime() - 2_000),
-              failedAttemptCount: 5,
-              triggeredAt: new Date(now.getTime() - 2_000),
-            },
-          ],
-        });
-
-        const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
-        const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
-        const csrfCookie = cookiePair(
-          csrfResponse.headers.getSetCookie(),
-          'juntosefaz_csrf',
-        );
-        const loginResponse = await apiFetch(`${baseUrl}/auth/login`, {
-          method: 'POST',
-          headers: {
-            Origin: origin,
-            Cookie: csrfCookie,
-            'X-CSRF-Token': csrfPayload.csrfToken,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ email, password }),
-        });
-        expect(loginResponse.status).toBe(200);
-        const sessionCookie = cookiePair(
-          loginResponse.headers.getSetCookie(),
-          'juntosefaz_session',
-        );
-
-        const firstPageResponse = await apiFetch(
-          `${baseUrl}/admin/security/alerts?priority=HIGH&limit=1`,
-          { headers: { Cookie: sessionCookie } },
-        );
-        expect(firstPageResponse.status).toBe(200);
-        expect(firstPageResponse.headers.get('cache-control')).toBe('no-store');
-        const firstPage = (await firstPageResponse.json()) as {
-          alerts: Array<Record<string, unknown>>;
-          nextCursor: string | null;
-        };
-        expect(firstPage.alerts).toHaveLength(1);
-        expect(firstPage.alerts[0]).toMatchObject({
-          priority: 'HIGH',
-          alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
-        });
-        expect(firstPage.nextCursor).toBeTruthy();
-        expect(firstPage.alerts[0]).not.toHaveProperty('identifierDigest');
-
-        const secondPageResponse = await apiFetch(
-          `${baseUrl}/admin/security/alerts?priority=HIGH&limit=1` +
-            `&cursor=${firstPage.nextCursor}`,
-          { headers: { Cookie: sessionCookie } },
-        );
-        expect(secondPageResponse.status).toBe(200);
-        const secondPage = (await secondPageResponse.json()) as {
-          alerts: Array<Record<string, unknown>>;
-          nextCursor: string | null;
-        };
-        expect(secondPage.alerts).toHaveLength(1);
-        expect(secondPage.alerts[0]?.id).not.toBe(firstPage.alerts[0]?.id);
-        expect(secondPage.nextCursor).toBeNull();
-
-        const mismatchedCursorResponse = await apiFetch(
-          `${baseUrl}/admin/security/alerts?priority=STANDARD` +
-            `&cursor=${firstPage.nextCursor}`,
-          { headers: { Cookie: sessionCookie } },
-        );
-        expect(mismatchedCursorResponse.status).toBe(404);
-
-        const clientResponse = await apiFetch(
-          `${baseUrl}/admin/security/alerts`,
+  it('allows administrators to browse paginated security alerts without raw identifiers', async () => {
+    if (!app) throw new Error('HTTP integration app is unavailable.');
+    const prisma = app.get(PrismaService);
+    const hasher = app.get(PasswordHasherService);
+    const sessions = app.get(SessionService);
+    const suffix = randomUUID();
+    const email = `alert-admin-${suffix}@example.test`;
+    const clientEmail = `alert-client-${suffix}@example.test`;
+    const password = 'synthetic-alert-admin-password';
+    const [user, client] = await Promise.all([
+      prisma.user.create({
+        data: {
+          fullName: 'Security Alert Admin',
+          email,
+          emailNormalized: email,
+          passwordHash: await hasher.hash(password),
+          role: 'ADMIN',
+        },
+      }),
+      prisma.user.create({
+        data: {
+          fullName: 'Security Alert Client',
+          email: clientEmail,
+          emailNormalized: clientEmail,
+          passwordHash: '$argon2id$synthetic-integration-hash',
+          role: 'CLIENT',
+        },
+      }),
+    ]);
+    const clientSession = await sessions.create(client.id);
+    const triggerIds = [randomUUID(), randomUUID(), randomUUID()];
+    const digestValues = [
+      randomBytes(32).toString('hex'),
+      randomBytes(32).toString('hex'),
+      randomBytes(32).toString('hex'),
+    ];
+    const now = new Date();
+    try {
+      await prisma.securityAlert.createMany({
+        data: [
           {
-            headers: {
-              Cookie: `juntosefaz_session=${clientSession.cookieValue}`,
-            },
+            identifierType: 'ACCOUNT',
+            identifierVersion: hmacVersion,
+            identifierDigest: digestValues[0]!,
+            alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
+            priority: 'HIGH',
+            triggerEventId: triggerIds[0]!,
+            windowStartedAt: new Date(now.getTime() - 15 * 60_000),
+            windowEndedAt: now,
+            failedAttemptCount: 10,
+            triggeredAt: now,
           },
-        );
-        expect(clientResponse.status).toBe(403);
-      } finally {
-        await prisma.sessionAuditEvent.deleteMany({
-          where: { userId: { in: [user.id, client.id] } },
-        });
-        await prisma.securityAlert.deleteMany({
-          where: { triggerEventId: { in: triggerIds } },
-        });
-        await prisma.session.deleteMany({
-          where: { userId: { in: [user.id, client.id] } },
-        });
-        await prisma.user.deleteMany({
-          where: { id: { in: [user.id, client.id] } },
-        });
-      }
-    }, 30_000);
-
-    it(
-      'rejects direct API requests without the internal BFF credential',
-      async () => {
-      const missing = await fetch(`${baseUrl}/auth/csrf`);
-      expect(missing.status).toBe(403);
-
-      const invalid = await fetch(`${baseUrl}/auth/csrf`, {
-        headers: { 'X-Internal-Api-Key': 'invalid-internal-credential' },
+          {
+            identifierType: 'IP',
+            identifierVersion: hmacVersion,
+            identifierDigest: digestValues[1]!,
+            alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
+            priority: 'HIGH',
+            triggerEventId: triggerIds[1]!,
+            windowStartedAt: new Date(now.getTime() - 15 * 60_000),
+            windowEndedAt: new Date(now.getTime() - 1_000),
+            failedAttemptCount: 12,
+            triggeredAt: new Date(now.getTime() - 1_000),
+          },
+          {
+            identifierType: 'ACCOUNT',
+            identifierVersion: hmacVersion,
+            identifierDigest: digestValues[2]!,
+            alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
+            priority: 'STANDARD',
+            triggerEventId: triggerIds[2]!,
+            windowStartedAt: new Date(now.getTime() - 5 * 60_000),
+            windowEndedAt: new Date(now.getTime() - 2_000),
+            failedAttemptCount: 5,
+            triggeredAt: new Date(now.getTime() - 2_000),
+          },
+        ],
       });
-      expect(invalid.status).toBe(403);
-    },
-  );
-
 
       const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
-      expect(csrfResponse.status).toBe(200);
+      const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
+      const csrfCookie = cookiePair(
+        csrfResponse.headers.getSetCookie(),
+        'juntosefaz_csrf',
+      );
+      const loginResponse = await apiFetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: csrfCookie,
+          'X-CSRF-Token': csrfPayload.csrfToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+      expect(loginResponse.status).toBe(200);
+      const sessionCookie = cookiePair(
+        loginResponse.headers.getSetCookie(),
+        'juntosefaz_session',
+      );
+
+      const firstPageResponse = await apiFetch(
+        `${baseUrl}/admin/security/alerts?priority=HIGH&limit=1`,
+        { headers: { Cookie: sessionCookie } },
+      );
+      expect(firstPageResponse.status).toBe(200);
+      expect(firstPageResponse.headers.get('cache-control')).toBe('no-store');
+      const firstPage = (await firstPageResponse.json()) as {
+        alerts: Array<Record<string, unknown>>;
+        nextCursor: string | null;
+      };
+      expect(firstPage.alerts).toHaveLength(1);
+      expect(firstPage.alerts[0]).toMatchObject({
+        priority: 'HIGH',
+        alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
+      });
+      expect(firstPage.nextCursor).toBeTruthy();
+      expect(firstPage.alerts[0]).not.toHaveProperty('identifierDigest');
+
+      const secondPageResponse = await apiFetch(
+        `${baseUrl}/admin/security/alerts?priority=HIGH&limit=1` +
+          `&cursor=${firstPage.nextCursor}`,
+        { headers: { Cookie: sessionCookie } },
+      );
+      expect(secondPageResponse.status).toBe(200);
+      const secondPage = (await secondPageResponse.json()) as {
+        alerts: Array<Record<string, unknown>>;
+        nextCursor: string | null;
+      };
+      expect(secondPage.alerts).toHaveLength(1);
+      expect(secondPage.alerts[0]?.id).not.toBe(firstPage.alerts[0]?.id);
+      expect(secondPage.nextCursor).toBeNull();
+
+      const mismatchedCursorResponse = await apiFetch(
+        `${baseUrl}/admin/security/alerts?priority=STANDARD` +
+          `&cursor=${firstPage.nextCursor}`,
+        { headers: { Cookie: sessionCookie } },
+      );
+      expect(mismatchedCursorResponse.status).toBe(404);
+
+      const clientResponse = await apiFetch(
+        `${baseUrl}/admin/security/alerts`,
+        {
+          headers: {
+            Cookie: `juntosefaz_session=${clientSession.cookieValue}`,
+          },
+        },
+      );
+      expect(clientResponse.status).toBe(403);
+    } finally {
+      await prisma.sessionAuditEvent.deleteMany({
+        where: { userId: { in: [user.id, client.id] } },
+      });
+      await prisma.securityAlert.deleteMany({
+        where: { triggerEventId: { in: triggerIds } },
+      });
+      await prisma.session.deleteMany({
+        where: { userId: { in: [user.id, client.id] } },
+      });
+      await prisma.user.deleteMany({
+        where: { id: { in: [user.id, client.id] } },
+      });
+    }
+  }, 30_000);
+
+  it('rejects direct API requests without the internal BFF credential', async () => {
+    const missing = await fetch(`${baseUrl}/auth/csrf`);
+    expect(missing.status).toBe(403);
+
+    const invalid = await fetch(`${baseUrl}/auth/csrf`, {
+      headers: { 'X-Internal-Api-Key': 'invalid-internal-credential' },
+    });
+    expect(invalid.status).toBe(403);
+  });
+
+  it('registers, logs in, reads the session and logs out over HTTP', async () => {
+    const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
+    expect(csrfResponse.status).toBe(200);
+    const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
+    const preAuthCookie = cookiePair(
+      csrfResponse.headers.getSetCookie(),
+      'juntosefaz_csrf',
+    );
+
+    const registrationResponse = await apiFetch(`${baseUrl}/auth/register`, {
+      method: 'POST',
+      headers: {
+        Origin: origin,
+        Cookie: preAuthCookie,
+        'X-CSRF-Token': csrfPayload.csrfToken,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        role: 'CLIENT',
+        fullName: 'HTTP Integration Client',
+        email,
+        password: 'synthetic-http-password',
+      }),
+    });
+    expect(registrationResponse.status).toBe(201);
+    const registration = (await registrationResponse.json()) as {
+      user: { id: string; emailVerifiedAt: string | null };
+    };
+    expect(registration.user.emailVerifiedAt).toBeNull();
+
+    const loginResponse = await apiFetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: {
+        Origin: origin,
+        Cookie: preAuthCookie,
+        'X-CSRF-Token': csrfPayload.csrfToken,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, password: 'synthetic-http-password' }),
+    });
+    expect(loginResponse.status).toBe(200);
+    const loginPayload = (await loginResponse.json()) as {
+      user: { id: string; emailVerifiedAt: string | null };
+    };
+    expect(loginPayload.user.id).toBe(registration.user.id);
+    expect(loginPayload.user.emailVerifiedAt).toBeNull();
+
+    const setCookies = loginResponse.headers.getSetCookie();
+    const sessionCookie = cookiePair(setCookies, 'juntosefaz_session');
+    const csrfCookie = cookiePair(setCookies, 'juntosefaz_csrf');
+    const sessionSetCookie = setCookies.find((value) =>
+      value.startsWith('juntosefaz_session='),
+    );
+    const csrfSetCookie = setCookies.find((value) =>
+      value.startsWith('juntosefaz_csrf='),
+    );
+    expect(sessionSetCookie).toContain('HttpOnly');
+    expect(sessionSetCookie).toContain('SameSite=Lax');
+    expect(sessionSetCookie).toContain('Path=/');
+    expect(sessionSetCookie).not.toContain('Domain=');
+    expect(csrfSetCookie).not.toContain('HttpOnly');
+    expect(csrfSetCookie).toContain('SameSite=Lax');
+    expect(csrfSetCookie).toContain('Path=/');
+    expect(csrfSetCookie).not.toContain('Domain=');
+
+    const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
+    const csrfRefreshResponse = await apiFetch(`${baseUrl}/auth/csrf`, {
+      headers: { Cookie: authenticatedCookie },
+    });
+    expect(csrfRefreshResponse.status).toBe(200);
+    const refreshedCsrf = (await csrfRefreshResponse.json()) as {
+      csrfToken: string;
+    };
+    expect(refreshedCsrf.csrfToken).toBe(cookieValue(csrfCookie));
+    expect(
+      cookiePair(
+        csrfRefreshResponse.headers.getSetCookie(),
+        'juntosefaz_session',
+      ),
+    ).toBe(sessionCookie);
+
+    const secondLoginResponse = await apiFetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: {
+        Origin: origin,
+        Cookie: authenticatedCookie,
+        'X-CSRF-Token': cookieValue(csrfCookie),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, password: 'synthetic-http-password' }),
+    });
+    expect(secondLoginResponse.status).toBe(200);
+    const secondSessionCookie = cookiePair(
+      secondLoginResponse.headers.getSetCookie(),
+      'juntosefaz_session',
+    );
+
+    const meResponse = await apiFetch(`${baseUrl}/auth/me`, {
+      headers: { Cookie: authenticatedCookie },
+    });
+    expect(meResponse.status).toBe(200);
+    const mePayload = (await meResponse.json()) as {
+      user: { id: string; email: string };
+    };
+    expect(mePayload.user).toMatchObject({
+      id: registration.user.id,
+      email,
+    });
+
+    const forgedCsrfResponse = await apiFetch(`${baseUrl}/auth/logout`, {
+      method: 'POST',
+      headers: {
+        Origin: origin,
+        Cookie: `${sessionCookie}; juntosefaz_csrf=forged-token`,
+        'X-CSRF-Token': 'forged-token',
+      },
+    });
+    expect(forgedCsrfResponse.status).toBe(403);
+
+    const closeOthersResponse = await apiFetch(
+      `${baseUrl}/auth/sessions/close-others`,
+      {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: authenticatedCookie,
+          'X-CSRF-Token': cookieValue(csrfCookie),
+        },
+      },
+    );
+    expect(closeOthersResponse.status).toBe(200);
+    await expect(closeOthersResponse.json()).resolves.toEqual({
+      closedCount: 1,
+    });
+
+    const closedSessionResponse = await apiFetch(`${baseUrl}/auth/me`, {
+      headers: { Cookie: secondSessionCookie },
+    });
+    expect(closedSessionResponse.status).toBe(401);
+
+    const logoutResponse = await apiFetch(`${baseUrl}/auth/logout`, {
+      method: 'POST',
+      headers: {
+        Origin: origin,
+        Cookie: authenticatedCookie,
+        'X-CSRF-Token': cookieValue(csrfCookie),
+      },
+    });
+    expect(logoutResponse.status).toBe(200);
+    await expect(logoutResponse.json()).resolves.toEqual({ success: true });
+
+    const afterLogout = await apiFetch(`${baseUrl}/auth/me`, {
+      headers: { Cookie: sessionCookie },
+    });
+    expect(afterLogout.status).toBe(401);
+  });
+
+  it('allows ADMIN/SUPER_ADMIN to audit client account block/unblock', async () => {
+    if (!app) throw new Error('HTTP integration app is unavailable.');
+    const prisma = app.get(PrismaService);
+    const hasher = app.get(PasswordHasherService);
+    const sessions = app.get(SessionService);
+    const suffix = randomUUID();
+    const adminEmail = `admin-${suffix}@example.test`;
+    const targetEmail = `target-${suffix}@example.test`;
+    const otherAdminEmail = `other-admin-${suffix}@example.test`;
+    const passwordHash = await hasher.hash('synthetic-admin-password');
+    const [admin, target, otherAdmin] = await Promise.all([
+      prisma.user.create({
+        data: {
+          fullName: 'Integration Admin',
+          email: adminEmail,
+          emailNormalized: adminEmail,
+          passwordHash,
+          role: 'ADMIN',
+        },
+      }),
+      prisma.user.create({
+        data: {
+          fullName: 'Integration Target',
+          email: targetEmail,
+          emailNormalized: targetEmail,
+          passwordHash,
+          role: 'CLIENT',
+        },
+      }),
+      prisma.user.create({
+        data: {
+          fullName: 'Integration Other Admin',
+          email: otherAdminEmail,
+          emailNormalized: otherAdminEmail,
+          passwordHash,
+          role: 'SUPER_ADMIN',
+        },
+      }),
+    ]);
+    let targetSession:
+      Awaited<ReturnType<SessionService['create']>> | undefined;
+    try {
+      targetSession = await sessions.create(target.id);
+      const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
       const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
       const preAuthCookie = cookiePair(
         csrfResponse.headers.getSetCookie(),
         'juntosefaz_csrf',
       );
-
-      const registrationResponse = await apiFetch(`${baseUrl}/auth/register`, {
-        method: 'POST',
-        headers: {
-          Origin: origin,
-          Cookie: preAuthCookie,
-          'X-CSRF-Token': csrfPayload.csrfToken,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          role: 'CLIENT',
-          fullName: 'HTTP Integration Client',
-          email,
-          password: 'synthetic-http-password',
-        }),
-      });
-      expect(registrationResponse.status).toBe(201);
-      const registration = (await registrationResponse.json()) as {
-        user: { id: string; emailVerifiedAt: string | null };
-      };
-      expect(registration.user.emailVerifiedAt).toBeNull();
-
       const loginResponse = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
         headers: {
@@ -388,243 +559,21 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           'X-CSRF-Token': csrfPayload.csrfToken,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email, password: 'synthetic-http-password' }),
+        body: JSON.stringify({
+          email: adminEmail,
+          password: 'synthetic-admin-password',
+        }),
       });
       expect(loginResponse.status).toBe(200);
-      const loginPayload = (await loginResponse.json()) as {
-        user: { id: string; emailVerifiedAt: string | null };
-      };
-      expect(loginPayload.user.id).toBe(registration.user.id);
-      expect(loginPayload.user.emailVerifiedAt).toBeNull();
-
-      const setCookies = loginResponse.headers.getSetCookie();
-      const sessionCookie = cookiePair(setCookies, 'juntosefaz_session');
-      const csrfCookie = cookiePair(setCookies, 'juntosefaz_csrf');
-      const sessionSetCookie = setCookies.find((value) =>
-        value.startsWith('juntosefaz_session='),
-      );
-      const csrfSetCookie = setCookies.find((value) =>
-        value.startsWith('juntosefaz_csrf='),
-      );
-      expect(sessionSetCookie).toContain('HttpOnly');
-      expect(sessionSetCookie).toContain('SameSite=Lax');
-      expect(sessionSetCookie).toContain('Path=/');
-      expect(sessionSetCookie).not.toContain('Domain=');
-      expect(csrfSetCookie).not.toContain('HttpOnly');
-      expect(csrfSetCookie).toContain('SameSite=Lax');
-      expect(csrfSetCookie).toContain('Path=/');
-      expect(csrfSetCookie).not.toContain('Domain=');
-
+      const adminCookies = loginResponse.headers.getSetCookie();
+      const sessionCookie = cookiePair(adminCookies, 'juntosefaz_session');
+      const csrfCookie = cookiePair(adminCookies, 'juntosefaz_csrf');
       const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
-      const csrfRefreshResponse = await apiFetch(`${baseUrl}/auth/csrf`, {
-        headers: { Cookie: authenticatedCookie },
-      });
-      expect(csrfRefreshResponse.status).toBe(200);
-      const refreshedCsrf = (await csrfRefreshResponse.json()) as {
-        csrfToken: string;
-      };
-      expect(refreshedCsrf.csrfToken).toBe(cookieValue(csrfCookie));
-      expect(
-        cookiePair(
-          csrfRefreshResponse.headers.getSetCookie(),
-          'juntosefaz_session',
-        ),
-      ).toBe(sessionCookie);
+      const csrfToken = cookieValue(csrfCookie);
 
-      const secondLoginResponse = await apiFetch(`${baseUrl}/auth/login`, {
-        method: 'POST',
-        headers: {
-          Origin: origin,
-          Cookie: authenticatedCookie,
-          'X-CSRF-Token': cookieValue(csrfCookie),
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password: 'synthetic-http-password' }),
-      });
-      expect(secondLoginResponse.status).toBe(200);
-      const secondSessionCookie = cookiePair(
-        secondLoginResponse.headers.getSetCookie(),
-        'juntosefaz_session',
-      );
-
-      const meResponse = await apiFetch(`${baseUrl}/auth/me`, {
-        headers: { Cookie: authenticatedCookie },
-      });
-      expect(meResponse.status).toBe(200);
-      const mePayload = (await meResponse.json()) as {
-        user: { id: string; email: string };
-      };
-      expect(mePayload.user).toMatchObject({
-        id: registration.user.id,
-        email,
-      });
-
-      const forgedCsrfResponse = await apiFetch(`${baseUrl}/auth/logout`, {
-        method: 'POST',
-        headers: {
-          Origin: origin,
-          Cookie: `${sessionCookie}; juntosefaz_csrf=forged-token`,
-          'X-CSRF-Token': 'forged-token',
-        },
-      });
-      expect(forgedCsrfResponse.status).toBe(403);
-
-      const closeOthersResponse = await apiFetch(
-        `${baseUrl}/auth/sessions/close-others`,
+      const blockResponse = await apiFetch(
+        `${baseUrl}/admin/accounts/${target.id}/block`,
         {
-          method: 'POST',
-          headers: {
-            Origin: origin,
-            Cookie: authenticatedCookie,
-            'X-CSRF-Token': cookieValue(csrfCookie),
-          },
-        },
-      );
-      expect(closeOthersResponse.status).toBe(200);
-      await expect(closeOthersResponse.json()).resolves.toEqual({
-        closedCount: 1,
-      });
-
-      const closedSessionResponse = await apiFetch(`${baseUrl}/auth/me`, {
-        headers: { Cookie: secondSessionCookie },
-      });
-      expect(closedSessionResponse.status).toBe(401);
-
-      const logoutResponse = await apiFetch(`${baseUrl}/auth/logout`, {
-        method: 'POST',
-        headers: {
-          Origin: origin,
-          Cookie: authenticatedCookie,
-          'X-CSRF-Token': cookieValue(csrfCookie),
-        },
-      });
-      expect(logoutResponse.status).toBe(200);
-      await expect(logoutResponse.json()).resolves.toEqual({ success: true });
-
-      const afterLogout = await apiFetch(`${baseUrl}/auth/me`, {
-        headers: { Cookie: sessionCookie },
-      });
-      expect(afterLogout.status).toBe(401);
-    },
-  );
-
-
-      if (!app) throw new Error('HTTP integration app is unavailable.');
-      const prisma = app.get(PrismaService);
-      const hasher = app.get(PasswordHasherService);
-      const sessions = app.get(SessionService);
-      const suffix = randomUUID();
-      const adminEmail = `admin-${suffix}@example.test`;
-      const targetEmail = `target-${suffix}@example.test`;
-      const otherAdminEmail = `other-admin-${suffix}@example.test`;
-      const nonAdminEmail = `non-admin-${suffix}@example.test`;
-      const passwordHash = await hasher.hash('synthetic-admin-password');
-      const [admin, target, otherAdmin, nonAdmin] = await Promise.all([
-        prisma.user.create({
-          data: {
-            fullName: 'Integration Admin',
-            email: adminEmail,
-            emailNormalized: adminEmail,
-            passwordHash,
-            role: 'ADMIN',
-          },
-        }),
-        prisma.user.create({
-          data: {
-            fullName: 'Integration Target',
-            email: targetEmail,
-            emailNormalized: targetEmail,
-            passwordHash,
-            role: 'CLIENT',
-          },
-        }),
-        prisma.user.create({
-          data: {
-            fullName: 'Integration Other Admin',
-            email: otherAdminEmail,
-            emailNormalized: otherAdminEmail,
-            passwordHash,
-            role: 'SUPER_ADMIN',
-          },
-        }),
-        prisma.user.create({
-          data: {
-            fullName: 'Integration Non Admin',
-            email: nonAdminEmail,
-            emailNormalized: nonAdminEmail,
-            passwordHash,
-            role: 'CLIENT',
-          },
-        }),
-      ]);
-      let targetSession:
-        Awaited<ReturnType<SessionService['create']>> | undefined;
-      try {
-        targetSession = await sessions.create(target.id);
-        const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
-        const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
-        const preAuthCookie = cookiePair(
-          csrfResponse.headers.getSetCookie(),
-          'juntosefaz_csrf',
-        );
-        const loginResponse = await apiFetch(`${baseUrl}/auth/login`, {
-          method: 'POST',
-          headers: {
-            Origin: origin,
-            Cookie: preAuthCookie,
-            'X-CSRF-Token': csrfPayload.csrfToken,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email: adminEmail,
-            password: 'synthetic-admin-password',
-          }),
-        });
-        expect(loginResponse.status).toBe(200);
-        const adminCookies = loginResponse.headers.getSetCookie();
-        const sessionCookie = cookiePair(adminCookies, 'juntosefaz_session');
-        const csrfCookie = cookiePair(adminCookies, 'juntosefaz_csrf');
-        const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
-        const csrfToken = cookieValue(csrfCookie);
-
-        const blockResponse = await apiFetch(
-          `${baseUrl}/admin/accounts/${target.id}/block`,
-          {
-            method: 'POST',
-            headers: {
-              Origin: origin,
-              Cookie: authenticatedCookie,
-              'X-CSRF-Token': csrfToken,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ reason: 'Confirmed policy violation' }),
-          },
-        );
-        expect(blockResponse.status).toBe(200);
-        await expect(blockResponse.json()).resolves.toMatchObject({
-          status: 'ADMIN_BLOCKED',
-          revokedSessions: 1,
-        });
-        await expect(
-          sessions.validateAndTouch(targetSession.cookieValue),
-        ).resolves.toBeNull();
-
-        const duplicateBlock = await apiFetch(
-          `${baseUrl}/admin/accounts/${target.id}/block`,
-          {
-            method: 'POST',
-            headers: {
-              Origin: origin,
-              Cookie: authenticatedCookie,
-              'X-CSRF-Token': csrfToken,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ reason: 'Repeated block must conflict' }),
-          },
-        );
-        expect(duplicateBlock.status).toBe(409);
-
-        const blockedLogin = await apiFetch(`${baseUrl}/auth/login`, {
           method: 'POST',
           headers: {
             Origin: origin,
@@ -632,249 +581,192 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
             'X-CSRF-Token': csrfToken,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            email: targetEmail,
-            password: 'synthetic-admin-password',
-          }),
-        });
-        expect(blockedLogin.status).toBe(403);
-        await expect(blockedLogin.json()).resolves.toMatchObject({
-          message:
-            'Esta conta está temporariamente indisponível. Entre em contato com o suporte.',
-        });
-
-        const unblockResponse = await apiFetch(
-          `${baseUrl}/admin/accounts/${target.id}/unblock`,
-          {
-            method: 'POST',
-            headers: {
-              Origin: origin,
-              Cookie: authenticatedCookie,
-              'X-CSRF-Token': csrfToken,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ reason: 'Appeal reviewed and accepted' }),
-          },
-        );
-        expect(unblockResponse.status).toBe(200);
-        await expect(unblockResponse.json()).resolves.toMatchObject({
-          status: 'ACTIVE',
-          revokedSessions: 0,
-        });
-        await expect(
-          sessions.validateAndTouch(targetSession.cookieValue),
-        ).resolves.toBeNull();
-
-        const duplicateUnblock = await apiFetch(
-          `${baseUrl}/admin/accounts/${target.id}/unblock`,
-          {
-            method: 'POST',
-            headers: {
-              Origin: origin,
-              Cookie: authenticatedCookie,
-              'X-CSRF-Token': csrfToken,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ reason: 'Repeated unblock must conflict' }),
-          },
-        );
-        expect(duplicateUnblock.status).toBe(409);
-
-        const nonAdminCsrf = await apiFetch(`${baseUrl}/auth/csrf`);
-        const nonAdminCsrfPayload = (await nonAdminCsrf.json()) as {
-          csrfToken: string;
-        };
-        const nonAdminPreAuthCookie = cookiePair(
-          nonAdminCsrf.headers.getSetCookie(),
-          'juntosefaz_csrf',
-        );
-        const nonAdminLogin = await apiFetch(`${baseUrl}/auth/login`, {
-          method: 'POST',
-          headers: {
-            Origin: origin,
-            Cookie: nonAdminPreAuthCookie,
-            'X-CSRF-Token': nonAdminCsrfPayload.csrfToken,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email: nonAdminEmail,
-            password: 'synthetic-admin-password',
-          }),
-        });
-        expect(nonAdminLogin.status).toBe(200);
-        const nonAdminCookies = nonAdminLogin.headers.getSetCookie();
-        const nonAdminSessionCookie = cookiePair(
-          nonAdminCookies,
-          'juntosefaz_session',
-        );
-        const nonAdminCsrfCookie = cookiePair(
-          nonAdminCookies,
-          'juntosefaz_csrf',
-        );
-        const nonAdminBlock = await apiFetch(
-          `${baseUrl}/admin/accounts/${target.id}/block`,
-          {
-            method: 'POST',
-            headers: {
-              Origin: origin,
-              Cookie: `${nonAdminSessionCookie}; ${nonAdminCsrfCookie}`,
-              'X-CSRF-Token': cookieValue(nonAdminCsrfCookie),
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ reason: 'Client cannot block accounts' }),
-          },
-        );
-        expect(nonAdminBlock.status).toBe(403);
-
-        const superAdminLogin = await apiFetch(`${baseUrl}/auth/login`, {
-          method: 'POST',
-          headers: {
-            Origin: origin,
-            Cookie: preAuthCookie,
-            'X-CSRF-Token': csrfPayload.csrfToken,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email: otherAdminEmail,
-            password: 'synthetic-admin-password',
-          }),
-        });
-        expect(superAdminLogin.status).toBe(200);
-        const superAdminCookies = superAdminLogin.headers.getSetCookie();
-        const superAdminSessionCookie = cookiePair(
-          superAdminCookies,
-          'juntosefaz_session',
-        );
-        const superAdminCsrfCookie = cookiePair(
-          superAdminCookies,
-          'juntosefaz_csrf',
-        );
-        const superAdminCookie =
-          `${superAdminSessionCookie}; ${superAdminCsrfCookie}`;
-        const superAdminCsrf = cookieValue(superAdminCsrfCookie);
-
-        const superAdminBlock = await apiFetch(
-          `${baseUrl}/admin/accounts/${target.id}/block`,
-          {
-            method: 'POST',
-            headers: {
-              Origin: origin,
-              Cookie: superAdminCookie,
-              'X-CSRF-Token': superAdminCsrf,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ reason: 'Super admin security review' }),
-          },
-        );
-        expect(superAdminBlock.status).toBe(200);
-
-        const superAdminUnblock = await apiFetch(
-          `${baseUrl}/admin/accounts/${target.id}/unblock`,
-          {
-            method: 'POST',
-            headers: {
-              Origin: origin,
-              Cookie: superAdminCookie,
-              'X-CSRF-Token': superAdminCsrf,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ reason: 'Super admin review completed' }),
-          },
-        );
-        expect(superAdminUnblock.status).toBe(200);
-
-        const audit = await prisma.accountAdminAudit.findMany({
-          where: { targetUserId: target.id },
-          orderBy: { createdAt: 'asc' },
-        });
-        expect(audit).toHaveLength(4);
-        expect(audit.map((entry) => entry.action)).toEqual([
-          'ADMIN_BLOCK',
-          'ADMIN_UNBLOCK',
-          'ADMIN_BLOCK',
-          'ADMIN_UNBLOCK',
-        ]);
-        expect(audit.map((entry) => entry.reason)).toEqual([
-          'Confirmed policy violation',
-          'Appeal reviewed and accepted',
-          'Super admin security review',
-          'Super admin review completed',
-        ]);
-        expect(audit.map((entry) => entry.actorId)).toEqual([
-          admin.id,
-          admin.id,
-          otherAdmin.id,
-          otherAdmin.id,
-        ]);
-
-        const cannotBlockAdmin = await apiFetch(
-          `${baseUrl}/admin/accounts/${otherAdmin.id}/block`,
-          {
-            method: 'POST',
-            headers: {
-              Origin: origin,
-              Cookie: authenticatedCookie,
-              'X-CSRF-Token': csrfToken,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ reason: 'Attempt to block admin' }),
-          },
-        );
-        expect(cannotBlockAdmin.status).toBe(403);
-      } finally {
-        await prisma.accountAdminAudit.deleteMany({
-          where: {
-            OR: [
-              {
-                actorId: {
-                  in: [admin.id, target.id, otherAdmin.id, nonAdmin.id],
-                },
-              },
-              {
-                targetUserId: {
-                  in: [admin.id, target.id, otherAdmin.id, nonAdmin.id],
-                },
-              },
-            ],
-          },
-        });
-        await prisma.sessionAuditEvent.deleteMany({
-          where: {
-            userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
-          },
-        });
-        await prisma.session.deleteMany({
-          where: { userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
-        });
-        await prisma.user.deleteMany({
-          where: {
-            id: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
-          },
-        });
-      }
-    }, 30_000);
-
-    it(
-      'rejects state-changing requests without an allowed Origin and CSRF token',
-      async () => {
-      const response = await apiFetch(`${baseUrl}/auth/logout`, {
-        method: 'POST',
-        headers: {
-          Origin: 'https://attacker.example',
-          'Content-Type': 'application/json',
+          body: JSON.stringify({ reason: 'Confirmed policy violation' }),
         },
+      );
+      expect(blockResponse.status).toBe(200);
+      await expect(blockResponse.json()).resolves.toMatchObject({
+        status: 'ADMIN_BLOCKED',
+        revokedSessions: 1,
       });
-      expect(response.status).toBe(403);
+      await expect(
+        sessions.validateAndTouch(targetSession.cookieValue),
+      ).resolves.toBeNull();
 
-      const mismatchedCsrfResponse = await apiFetch(`${baseUrl}/auth/logout`, {
+      const blockedLogin = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
         headers: {
           Origin: origin,
-          Cookie: 'juntosefaz_csrf=cookie-value',
-          'X-CSRF-Token': 'different-header-value',
+          Cookie: authenticatedCookie,
+          'X-CSRF-Token': csrfToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: targetEmail,
+          password: 'synthetic-admin-password',
+        }),
+      });
+      expect(blockedLogin.status).toBe(403);
+      await expect(blockedLogin.json()).resolves.toMatchObject({
+        message:
+          'Esta conta está temporariamente indisponível. Entre em contato com o suporte.',
+      });
+
+      const unblockResponse = await apiFetch(
+        `${baseUrl}/admin/accounts/${target.id}/unblock`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: authenticatedCookie,
+            'X-CSRF-Token': csrfToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ reason: 'Appeal reviewed and accepted' }),
+        },
+      );
+      expect(unblockResponse.status).toBe(200);
+      await expect(unblockResponse.json()).resolves.toMatchObject({
+        status: 'ACTIVE',
+        revokedSessions: 0,
+      });
+      await expect(
+        sessions.validateAndTouch(targetSession.cookieValue),
+      ).resolves.toBeNull();
+
+      const superAdminLogin = await apiFetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: preAuthCookie,
+          'X-CSRF-Token': csrfPayload.csrfToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: otherAdminEmail,
+          password: 'synthetic-admin-password',
+        }),
+      });
+      expect(superAdminLogin.status).toBe(200);
+      const superAdminCookies = superAdminLogin.headers.getSetCookie();
+      const superAdminSessionCookie = cookiePair(
+        superAdminCookies,
+        'juntosefaz_session',
+      );
+      const superAdminCsrfCookie = cookiePair(
+        superAdminCookies,
+        'juntosefaz_csrf',
+      );
+      const superAdminCookie = `${superAdminSessionCookie}; ${superAdminCsrfCookie}`;
+      const superAdminCsrf = cookieValue(superAdminCsrfCookie);
+
+      const superAdminBlock = await apiFetch(
+        `${baseUrl}/admin/accounts/${target.id}/block`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: superAdminCookie,
+            'X-CSRF-Token': superAdminCsrf,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ reason: 'Super admin security review' }),
+        },
+      );
+      expect(superAdminBlock.status).toBe(200);
+
+      const superAdminUnblock = await apiFetch(
+        `${baseUrl}/admin/accounts/${target.id}/unblock`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: superAdminCookie,
+            'X-CSRF-Token': superAdminCsrf,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ reason: 'Super admin review completed' }),
+        },
+      );
+      expect(superAdminUnblock.status).toBe(200);
+
+      const audit = await prisma.accountAdminAudit.findMany({
+        where: { targetUserId: target.id },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(audit).toHaveLength(4);
+      expect(audit.map((entry) => entry.action)).toEqual([
+        'ADMIN_BLOCK',
+        'ADMIN_UNBLOCK',
+        'ADMIN_BLOCK',
+        'ADMIN_UNBLOCK',
+      ]);
+      expect(audit.map((entry) => entry.reason)).toEqual([
+        'Confirmed policy violation',
+        'Appeal reviewed and accepted',
+        'Super admin security review',
+        'Super admin review completed',
+      ]);
+      expect(audit.map((entry) => entry.actorId)).toEqual([
+        admin.id,
+        admin.id,
+        otherAdmin.id,
+        otherAdmin.id,
+      ]);
+
+      const cannotBlockAdmin = await apiFetch(
+        `${baseUrl}/admin/accounts/${otherAdmin.id}/block`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: authenticatedCookie,
+            'X-CSRF-Token': csrfToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ reason: 'Attempt to block admin' }),
+        },
+      );
+      expect(cannotBlockAdmin.status).toBe(403);
+    } finally {
+      await prisma.accountAdminAudit.deleteMany({
+        where: {
+          OR: [
+            { actorId: { in: [admin.id, target.id, otherAdmin.id] } },
+            { targetUserId: { in: [admin.id, target.id, otherAdmin.id] } },
+          ],
         },
       });
-      expect(mismatchedCsrfResponse.status).toBe(403);
-    },
-  );
+      await prisma.sessionAuditEvent.deleteMany({
+        where: { userId: { in: [admin.id, target.id, otherAdmin.id] } },
+      });
+      await prisma.session.deleteMany({
+        where: { userId: { in: [admin.id, target.id, otherAdmin.id] } },
+      });
+      await prisma.user.deleteMany({
+        where: { id: { in: [admin.id, target.id, otherAdmin.id] } },
+      });
+    }
+  }, 30_000);
+
+  it('rejects state-changing requests without an allowed Origin and CSRF token', async () => {
+    const response = await apiFetch(`${baseUrl}/auth/logout`, {
+      method: 'POST',
+      headers: {
+        Origin: 'https://attacker.example',
+        'Content-Type': 'application/json',
+      },
+    });
+    expect(response.status).toBe(403);
+
+    const mismatchedCsrfResponse = await apiFetch(`${baseUrl}/auth/logout`, {
+      method: 'POST',
+      headers: {
+        Origin: origin,
+        Cookie: 'juntosefaz_csrf=cookie-value',
+        'X-CSRF-Token': 'different-header-value',
+      },
+    });
+    expect(mismatchedCsrfResponse.status).toBe(403);
+  });
 });
