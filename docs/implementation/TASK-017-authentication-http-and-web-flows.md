@@ -82,12 +82,13 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 | CSRF vinculado à sessão impede token forjado | E2E HTTP/PostgreSQL | APROVADO | `authentication-http.integration.spec.ts` |
 | Encerrar outras sessões mantém a sessão atual | E2E HTTP/PostgreSQL | APROVADO | `authentication-http.integration.spec.ts` |
 | Persistência de sucessos/falhas e login durante penalidade | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
+| Desconexão do cliente durante atraso progressivo cancela espera e libera capacidade | Integração HTTP/PostgreSQL | APROVADO na CI #476 (`46344827939`) | `authentication-http.integration.spec.ts`; `progressive-login-delay.service.ts` |
 
 ## Limitações e pendências
 
-- A CI #392 (`46338549342`) passou: 182 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck, build e 3 jornadas E2E. Inclui integração Redis do worker de retenção.
+- A CI #392 (`46338549342`) passou: 182 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck, build e 3 jornadas E2E. Inclui integração Redis do worker de retenção. A CI #476 (`46344827939`) validou a regressão de desconexão HTTP, com 185 testes em 29 arquivos, build e 3 jornadas E2E.
 - O BFF e a autenticação interna da API estão implementados conforme ADR-0011. A rede privada/segmentação de acesso à API precisa ser validada no ambiente de implantação.
-- O estado de conta, autorização ADMIN/SUPER_ADMIN, bloqueio/desbloqueio de CLIENT/PROVIDER e auditoria transacional estão implementados e validados por integração HTTP/PostgreSQL na CI #392 (`46338549342`), incluindo revogação de sessões e rejeição de alvo administrativo. A branch `fix/FEAT-003-remaining-validation-post-merge` ampliou a regressão para ator CLIENT não autorizado e transições repetidas; esses cenários passaram na CI #463 (`46341506887`), com 184 testes em 29 arquivos, build e 3 jornadas E2E.
+- O estado de conta, autorização ADMIN/SUPER_ADMIN, bloqueio/desbloqueio de CLIENT/PROVIDER e auditoria transacional estão implementados e validados por integração HTTP/PostgreSQL na CI #392 (`46338549342`), incluindo revogação de sessões e rejeição de alvo administrativo. A branch `fix/FEAT-003-remaining-validation-post-merge` ampliou a regressão para ator CLIENT não autorizado e transições repetidas; esses cenários passaram na CI #463 (`46341506887`), com 184 testes em 29 arquivos, build e 3 jornadas E2E. A CI #476 (`46344827939`) também passou com 185 testes em 29 arquivos, build e 3 jornadas E2E.
 - A rotina de retenção/limpeza da auditoria está implementada e testada via BullMQ/Redis. Rotação/anti-reuso de sessão aguardam aprovação explícita de escopo (ADR-0014); testes de carga estão bloqueados até existir runtime representativo. A suíte E2E de autenticação no navegador foi aprovada na CI #392. Alteração de senha/e-mail e recuperação/verificação reais estão desativadas nesta entrega.
 - A interface atual cobre a jornada inicial de autenticação; autorização/guards de operações de domínio devem ser integrados conforme os módulos protegidos forem implementados.
 - Não existem endpoints reais de verificação de e-mail ou recuperação de senha.
@@ -119,3 +120,8 @@ Execução local: `pnpm test:e2e`. O comando inicia API e Next.js; requer Postgr
 ### Regressão adicional — autorização administrativa
 
 A suíte de integração HTTP/PostgreSQL já cobre o caminho positivo de bloqueio/desbloqueio por ADMIN/SUPER_ADMIN, auditoria, revogação de sessões, rejeição de login enquanto bloqueado, não restauração de sessões após desbloqueio e rejeição de alvo administrativo (CI #392). Na branch `fix/FEAT-003-remaining-validation-post-merge`, foram acrescentados cenários para ator CLIENT sem permissão e transições repetidas inválidas (409). **Esses cenários adicionais passaram na CI #463 (`46341506887`).**
+
+
+### Regressão adicional — cancelamento por desconexão HTTP
+
+A integração HTTP/PostgreSQL agora cobre a desconexão do cliente durante uma espera de atraso progressivo: o teste aguarda uma posição pendente real, destrói a conexão e verifica a liberação da capacidade. O cenário passou na CI #476 (`46344827939`), junto com migrations PostgreSQL, Prettier, ESLint, typecheck, 185 testes em 29 arquivos, build e 3 jornadas E2E Chromium. O teste de carga em runtime representativo permanece pendente.
