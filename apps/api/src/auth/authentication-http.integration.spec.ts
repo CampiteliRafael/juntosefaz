@@ -163,7 +163,6 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     }
   });
 
-
   it('rejects direct API requests without the internal BFF credential', async () => {
     const missing = await fetch(`${baseUrl}/auth/csrf`);
     expect(missing.status).toBe(403);
@@ -335,7 +334,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
   );
 
   it(
-    'allows ADMIN and SUPER_ADMIN to block/unblock client accounts with audit and session revocation',
+    'allows ADMIN/SUPER_ADMIN to audit client account block/unblock',
     async () => {
       if (!app) throw new Error('HTTP integration app is unavailable.');
       const prisma = app.get(PrismaService);
