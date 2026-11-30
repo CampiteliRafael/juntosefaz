@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   ForbiddenException,
+  Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -82,6 +84,13 @@ export class ContractCancellationController {
       session.userId,
       cancellationId,
     );
+  }
+
+  @Get('admin/refunds')
+  @Header('Cache-Control', 'no-store')
+  async listRefunds(@Req() request: IncomingMessage) {
+    const session = await this.requireSession(request);
+    return this.cancellations.listRefunds(session.userId);
   }
 
   @Post('admin/refunds/:refundId/simulate-confirmation')
