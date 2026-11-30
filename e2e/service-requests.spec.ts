@@ -27,10 +27,15 @@ async function registerAndLoginClient(
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await page.getByRole('link', { name: 'Ir para login' }).click();
   await page.waitForURL('**/login');
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByLabel('E-mail')).toBeVisible();
   await expect(page.getByLabel('Senha')).toBeVisible();
   await page.getByLabel('E-mail').fill(account.email);
   await page.getByLabel('Senha').fill(account.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+  ).toBeVisible();
 }
 
 async function registerAndLoginProvider(
@@ -54,15 +59,21 @@ async function registerAndLoginProvider(
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await page.getByRole('link', { name: 'Ir para login' }).click();
   await page.waitForURL('**/login');
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByLabel('E-mail')).toBeVisible();
   await expect(page.getByLabel('Senha')).toBeVisible();
   await page.getByLabel('E-mail').fill(account.email);
   await page.getByLabel('Senha').fill(account.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Você entrou com sucesso.' }),
+  ).toBeVisible();
 }
 
 async function signOut(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible();
 }
 
 async function openRequestDetails(page: Page, title: string) {
@@ -78,6 +89,7 @@ async function createClientRequest(
   description: string,
   daysAhead: number,
 ) {
+  await expect(page.getByLabel('Título')).toBeVisible();
   await page.getByLabel('Título').fill(title);
   await page.getByLabel('Descrição do serviço').fill(description);
   await page.getByLabel('Categoria').selectOption('TECHNOLOGY');
@@ -124,6 +136,7 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
 
   await registerAndLoginClient(page, client);
   await page.goto('/requests');
+  await expect(page.getByLabel('Título')).toBeVisible();
 
   await createClientRequest(
     page,
