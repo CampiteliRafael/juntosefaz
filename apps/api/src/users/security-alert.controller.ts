@@ -47,19 +47,20 @@ export class SecurityAlertController {
     const limit =
       limitQuery === undefined
         ? 50
-        : /^\d+$/.test(limitQuery)
+        : typeof limitQuery === 'string' && /^\d+$/.test(limitQuery)
           ? Number(limitQuery)
           : Number.NaN;
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
       throw new BadRequestException('Limit must be an integer from 1 to 100.');
     }
-    if (cursor !== undefined && !UUID_PATTERN.test(cursor)) {
+    if (cursor !== undefined && (typeof cursor !== 'string' || !UUID_PATTERN.test(cursor))) {
       throw new BadRequestException('Invalid security alert cursor.');
     }
     if (
       priority !== undefined &&
-      priority !== 'STANDARD' &&
-      priority !== 'HIGH'
+      (typeof priority !== 'string' ||
+        (priority !== 'STANDARD' &&
+          priority !== 'HIGH'))
     ) {
       throw new BadRequestException('Invalid security alert priority.');
     }
