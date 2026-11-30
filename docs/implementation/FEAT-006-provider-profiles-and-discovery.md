@@ -40,14 +40,14 @@ Fora do escopo: avaliações, chat, upload de portfólio, geolocalização, reco
 - [ ] Perfil inativo não aparece em busca nem permite nova proposta.
 - [ ] Propostas e contratações existentes permanecem preservadas após desativação.
 - [ ] Eventos de alteração/ativação/desativação ficam registrados.
-- [ ] API e BFF validam sessão, papel, CSRF e allowlist.
+- [ ] API valida sessão, papel e CSRF; BFF encaminha as requisições sem duplicar regras de negócio ou autorização.
 - [ ] Rotas web exibem controles coerentes com o papel e estado de autenticação.
 
 ## Cenários de validação integrada
 
 | Cenário | Requisito | Tipo | Resultado | Evidência |
 |---|---|---|---|---|
-| Busca aplica filtros e retorna somente perfil ativo | 5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts`, `provider-profiles.spec.ts` |
+| Busca aplica filtros e retorna somente perfil ativo | 5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts`, `provider-profile.spec.ts` |
 | Perfil privado não aparece na consulta pública | 5.3/5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts` |
 | Atualização registra auditoria | 5.3 | Unitário/Integração | Pendente | `provider-profile.service.spec.ts` |
 | Desativação remove da busca e reativação restaura visibilidade | 5.8 | E2E | Pendente | `provider-profiles.spec.ts` |
