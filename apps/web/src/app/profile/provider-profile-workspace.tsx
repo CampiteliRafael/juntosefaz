@@ -149,25 +149,13 @@ export function ProviderProfileWorkspace() {
         <p role="status">Verificando sua sessão...</p>
       </main>
     );
-  if (!user)
+  if (!user || user.role !== 'PROVIDER') {
     return (
       <main className="requests-page">
-        <section className="requests-panel">
-          <h1>Acesse sua conta</h1>
-          <Link href="/login">Entrar</Link>
-        </section>
+        <p role="status">Redirecionando...</p>
       </main>
     );
-  if (user.role !== 'PROVIDER')
-    return (
-      <main className="requests-page">
-        <section className="requests-panel">
-          <h1>Área indisponível</h1>
-          <p>Somente prestadores podem gerenciar este perfil.</p>
-          <Link href="/">Voltar ao início</Link>
-        </section>
-      </main>
-    );
+  }
 
   return (
     <main className="requests-page">
