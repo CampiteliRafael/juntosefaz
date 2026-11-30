@@ -42,7 +42,7 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 - Resolução de proxy confiável e seleção segura do IP remoto/encaminhado.
 - Política geral de retenção/limpeza dos estados.
 - Rotação operacional automatizada ou gerenciamento de segredos por provedor externo.
-- Teste de carga e calibração de produção.
+- Teste de carga e calibração de produção: BLOQUEADO pela ausência de runtime representativo.
 
 ## Critérios de conclusão
 
@@ -103,7 +103,7 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 
 ## Evidências e continuidade
 
-Validação remota registrada na CI #335 (`46336699682`): migrations PostgreSQL, Prisma generate, formatação, lint, typecheck, 177 testes em 29 arquivos, build e 3 jornadas E2E passaram. Os testes unitários de derivação/configuração, reconciliação concorrente entre dois pools e rollback transacional passaram. A Task permanece IN_PROGRESS por depender de rotação operacional coordenada, verificação de ausência de registros dependentes da chave anterior e validação pré-produção.
+Validação remota registrada na CI #335 (`46336699682`): migrations PostgreSQL, Prisma generate, formatação, lint, typecheck, 177 testes em 29 arquivos, build e 3 jornadas E2E passaram. Os testes unitários de derivação/configuração, reconciliação concorrente entre dois pools e rollback transacional passaram. A Task permanece IN_PROGRESS. BLOQUEADO: rotação operacional coordenada, prova de ausência de registros dependentes da chave anterior e remoção da chave exigem ambiente multi-instância/secret store de staging; o runbook foi documentado, mas não foi executado.
 
 
 ## Integração com persistência — 2026-11-29
