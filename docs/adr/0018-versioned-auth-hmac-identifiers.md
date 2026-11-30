@@ -58,3 +58,16 @@ A TASK-016 adicionou persistência de digests versionados também para snapshots
 A branch da FEAT-003 agora contém `AuthAttemptTransactionService`: os locks são derivados por SHA-256 de um domínio fixo mais tipo, versão e digest HMAC; o identificador original nunca participa do lock. As chaves são deduplicadas e ordenadas numericamente antes da aquisição via `pg_advisory_xact_lock` dentro de uma transação Prisma. A operação de domínio só é chamada depois da aquisição de todos os locks; erro de banco interrompe a transação.
 
 O chamador deverá incluir simultaneamente os candidatos HMAC ativo/anterior para conta e IP. A reconciliação, migração de eventos/alertas e atualização dos estados ainda não estão integradas. Testes unitários foram adicionados, mas aguardam execução; a concorrência e o rollback precisam ser comprovados com PostgreSQL real antes de concluir a Task.
+
+
+## Estado de implementação e validação — 2026-11-30
+
+Este complemento atualiza as observações históricas acima que descreviam a migração/rollback como ainda não implementados.
+
+- `AuthIdentifierService` fornece candidatos ativo/anterior; `AuthAttemptTransactionService` adquire advisory locks PostgreSQL determinísticos para as versões concorrentes.
+- `AuthAttemptStateService` migra e reconcilia estado, eventos e snapshots de alertas dentro da transação que registra a tentativa. Novas gravações usam somente a versão ativa.
+- O teste PostgreSQL `reconciles previous and active HMAC states without losing events or alerts` valida a reconciliação concorrente entre dois pools independentes.
+- O teste `rolls back every HMAC migration write when a later event insert fails` força uma violação de unicidade após a reconciliação começar e confirma que os registros de estado, eventos e alertas são restaurados integralmente pelo rollback da transação.
+- Ambos os cenários passaram na CI #335 (`46336699682`), junto com 177 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck, build e 3 jornadas E2E Chromium.
+
+**Pendências operacionais:** a rotação ainda exige procedimento coordenado entre todas as instâncias, comprovação de que não há estados/alertas dependentes da chave anterior e validação em ambiente representativo. A chave anterior permanece obrigatória por pelo menos 24 horas e até que não existam registros dependentes; o sucesso dos testes de migração/rollback não autoriza removê-la automaticamente. Não iniciar outra rotação enquanto a anterior ainda estiver em uso.
