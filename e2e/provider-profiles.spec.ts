@@ -1,0 +1,99 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test, type Page } from '@playwright/test';
+
+const password = 'E2e!SecurePassword2026';
+
+async function registerAndLogin(
+  page: Page,
+  role: 'CLIENT' | 'PROVIDER',
+  email: string,
+  professionalName?: string,
+) {
+  await page.goto('/register');
+  await page.getByLabel('Tipo de conta').selectOption(role);
+  await page.getByLabel('Nome completo').fill(`Pessoa ${role} Perfis E2E`);
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha').fill(password);
+  if (role === 'PROVIDER') {
+    await page.getByLabel('Nome profissional ou comercial').fill(professionalName!);
+    await page.getByLabel('Descrição dos serviços').fill('Instalação e manutenção de redes.');
+    await page.getByLabel('Tecnologia e informática').check();
+    await page.getByLabel('Remoto').check();
+  }
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await expect(page.getByRole('status')).toContainText('Cadastro concluído');
+  await page.getByRole('link', { name: 'Ir para login' }).click();
+  await page.waitForURL('**/login');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha').fill(password);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('heading', { name: 'Você entrou com sucesso.' })).toBeVisible();
+}
+
+test('cliente encontra perfil público e prestador controla sua visibilidade', async ({
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000';
+  const suffix = randomUUID();
+  const providerName = `Redes Profissionais ${suffix.slice(0, 6)}`;
+  const providerContext = await browser.newContext({ baseURL });
+  const providerPage = await providerContext.newPage();
+  await registerAndLogin(
+    providerPage,
+    'PROVIDER',
+    `provider-profile-${suffix}@juntosefaz.test`,
+    providerName,
+  );
+
+  await providerPage.goto('/profile');
+  await expect(providerPage.getByRole('heading', { name: 'Meu perfil profissional' })).toBeVisible();
+  await providerPage.getByLabel('Cidade de atuação (opcional)').fill('Campo Grande');
+  await providerPage.getByLabel('Estado de atuação (opcional)').fill('MS');
+  await providerPage.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(providerPage.getByRole('status')).toContainText('Perfil atualizado');
+
+  const clientContext = await browser.newContext({ baseURL });
+  const clientPage = await clientContext.newPage();
+  await registerAndLogin(
+    clientPage,
+    'CLIENT',
+    `client-provider-search-${suffix}@juntosefaz.test`,
+  );
+  await clientPage.goto('/providers');
+  await expect(clientPage.getByRole('heading', { name: 'Encontrar prestadores' })).toBeVisible();
+  await clientPage.getByLabel('Nome profissional').fill(providerName);
+  await clientPage.getByLabel('Categoria').selectOption('TECHNOLOGY');
+  await clientPage.getByLabel('Modalidade').selectOption('REMOTE');
+  await clientPage.getByLabel('Cidade').fill('Campo Grande');
+  await clientPage.getByLabel('Estado').fill('MS');
+  await clientPage.getByRole('button', { name: 'Buscar prestadores' }).click();
+
+  const result = clientPage.locator('.request-card').filter({
+    has: clientPage.getByRole('heading', { name: providerName }),
+  });
+  await expect(result).toBeVisible();
+  await result.getByRole('link', { name: 'Ver perfil' }).click();
+  await expect(clientPage.getByRole('heading', { name: providerName })).toBeVisible();
+  await expect(clientPage.getByText('Instalação e manutenção de redes.')).toBeVisible();
+
+  await providerPage.goto('/profile');
+  await providerPage.getByRole('button', { name: 'Desativar perfil público' }).click();
+  await expect(providerPage.getByRole('status')).toContainText('Perfil público desativado');
+
+  await clientPage.goto('/providers');
+  await clientPage.getByLabel('Nome profissional').fill(providerName);
+  await clientPage.getByRole('button', { name: 'Buscar prestadores' }).click();
+  await expect(
+    clientPage.locator('.request-card').filter({
+      has: clientPage.getByRole('heading', { name: providerName }),
+    }),
+  ).toHaveCount(0);
+
+  await providerPage.goto('/profile');
+  await providerPage.getByRole('button', { name: 'Reativar perfil público' }).click();
+  await expect(providerPage.getByRole('status')).toContainText('Perfil público ativado');
+
+  await clientContext.close();
+  await providerContext.close();
+});
