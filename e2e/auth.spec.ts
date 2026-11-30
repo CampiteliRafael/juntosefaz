@@ -65,9 +65,7 @@ test.describe('autenticação web', () => {
     await page.getByRole('button', { name: 'Sair' }).click();
     await page.waitForURL('**/login');
     await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: 'Criar conta' }),
-    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Criar conta' })).toBeVisible();
     expect(
       (await context.cookies()).some(
         (cookie) => cookie.name === 'juntosefaz_session',
