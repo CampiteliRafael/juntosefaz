@@ -42,7 +42,7 @@ export default defineConfig({
       },
     },
     {
-      command: 'pnpm --filter @juntosefaz/web dev -- --hostname 127.0.0.1',
+      command: 'pnpm --filter @juntosefaz/web dev:e2e',
       url: baseURL,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
