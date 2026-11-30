@@ -285,6 +285,119 @@ describe.skipIf(!testDatabaseUrl)(
     );
 
 
+
+    it(
+      'applies every approved progressive penalty duration and resets only after 24 hours',
+      async () => {
+        if (!prisma || !attemptStateService || !authIdentifiers) {
+          throw new Error('Integration setup did not run.');
+        }
+
+        const accountKey = `progression-${randomUUID()}@example.test`;
+        const ipAddress = '198.51.100.203';
+        const identities = [
+          {
+            identifierType: 'ACCOUNT' as const,
+            candidates: authIdentifiers.deriveForLookup(accountKey, 'ACCOUNT'),
+          },
+          {
+            identifierType: 'IP' as const,
+            candidates: authIdentifiers.deriveForLookup(ipAddress, 'IP'),
+          },
+        ];
+        const thresholds = [
+          { failures: 5, penaltyMs: 60_000 },
+          { failures: 7, penaltyMs: 5 * 60_000 },
+          { failures: 10, penaltyMs: 15 * 60_000 },
+          { failures: 12, penaltyMs: 30 * 60_000 },
+          { failures: 15, penaltyMs: 60 * 60_000 },
+          { failures: 15, penaltyMs: 120 * 60_000 },
+          { failures: 15, penaltyMs: 120 * 60_000 },
+        ];
+        let cursor = new Date(Date.now() - 2 * 60 * 60_000);
+        try {
+          for (const [level, threshold] of thresholds.entries()) {
+            let finalResult: Awaited<
+              ReturnType<AuthAttemptStateService['recordInvalidAttempt']>
+            > | undefined;
+            for (let failure = 0; failure < threshold.failures; failure += 1) {
+              cursor = new Date(cursor.getTime() + 1_000);
+              finalResult = await attemptStateService.recordInvalidAttempt(
+                identities,
+                randomUUID(),
+                cursor,
+              );
+            }
+            expect(finalResult?.penaltyActive).toBe(true);
+            expect(finalResult?.penaltyUntil?.getTime()).toBe(
+              cursor.getTime() + threshold.penaltyMs,
+            );
+            expect(finalResult?.delayMs).toBe(0);
+            cursor = new Date(finalResult!.penaltyUntil!.getTime() + 1);
+            expect(level).toBeGreaterThanOrEqual(0);
+          }
+
+          cursor = new Date(cursor.getTime() + 24 * 60 * 60_000);
+          const afterQuietPeriod =
+            await attemptStateService.recordInvalidAttempt(
+              identities,
+              randomUUID(),
+              cursor,
+            );
+          expect(afterQuietPeriod.penaltyActive).toBe(false);
+          expect(afterQuietPeriod.penaltyUntil).toBeNull();
+
+          const digests = identities.map(
+            (identity) => identity.candidates.active.digest,
+          );
+          const states = await prisma.authAttemptState.findMany({
+            where: { identifierDigest: { in: digests } },
+          });
+          stateIds.push(...states.map((state) => state.id));
+          expect(states).toHaveLength(2);
+          expect(states.every((state) => state.progressionLevel === 0)).toBe(
+            true,
+          );
+
+          const events = await prisma.authAttemptEvent.findMany({
+            where: { stateId: { in: states.map((state) => state.id) } },
+          });
+          eventIds.push(...events.map((event) => event.id));
+          expect(
+            events.filter((event) => event.outcome === 'INVALID_CREDENTIALS'),
+          ).toHaveLength(
+            thresholds.reduce((total, item) => total + item.failures, 0) + 1,
+          );
+
+          const alerts = await prisma.securityAlert.findMany({
+            where: { identifierDigest: { in: digests } },
+          });
+          alertIds.push(...alerts.map((alert) => alert.id));
+          expect(alerts.length).toBeGreaterThan(0);
+        } finally {
+          const digests = identities.map(
+            (identity) => identity.candidates.active.digest,
+          );
+          const states = await prisma.authAttemptState.findMany({
+            where: { identifierDigest: { in: digests } },
+            select: { id: true },
+          });
+          stateIds.push(...states.map((state) => state.id));
+          const events = await prisma.authAttemptEvent.findMany({
+            where: { stateId: { in: states.map((state) => state.id) } },
+            select: { id: true },
+          });
+          eventIds.push(...events.map((event) => event.id));
+          const alerts = await prisma.securityAlert.findMany({
+            where: { identifierDigest: { in: digests } },
+            select: { id: true },
+          });
+          alertIds.push(...alerts.map((alert) => alert.id));
+        }
+      },
+      30_000,
+    );
+
     it(
       'blocks and unblocks client accounts with atomic audit and session revocation',
       async () => {
