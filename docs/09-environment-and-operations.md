@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: FEAT-001 e FEAT-002 concluídas; FEAT-003 em andamento. Nesta branch foram adicionados cadastro/login, sessões persistidas, CSRF/Origin, proteção progressiva, BFF Next.js, autenticação interna da API e bloqueio/desbloqueio administrativo auditado. Os testes e migrations desta branch ainda aguardam execução no runtime Linux e validação PostgreSQL.
+ > Status: FEAT-001 e FEAT-002 concluídas; FEAT-003 em andamento. Nesta branch foram adicionados cadastro/login, sessões persistidas e auditadas, CSRF/Origin, proteção progressiva, BFF Next.js, autenticação interna da API, bloqueio/desbloqueio administrativo auditado e limpeza recorrente via BullMQ/Redis. A CI Linux executou migrations, Prisma, lint, typecheck, testes e build com sucesso no commit 9ea2264; as alterações do worker estão em validação.
 
 ## 1. Objetivo
 
@@ -52,7 +52,7 @@ Variáveis:
 - `API_INTERNAL_SHARED_SECRET`: segredo aleatório com pelo menos 32 caracteres, compartilhado entre a API e o servidor Next.js; configure no `.env` raiz e em `apps/web/.env.local`, sem versionar o valor real.
 - `API_INTERNAL_URL`: URL interna base da API NestJS, exclusiva do servidor Next.js (ex.: `http://127.0.0.1:3001` local); em produção deve usar HTTPS e nunca receber prefixo `NEXT_PUBLIC_`.
 - `BFF_TRUSTED_INGRESS`: manter `false` por padrão; definir `true` somente quando o proxy/ingress à frente do Next.js sobrescrever/anexar o IP real do cliente.
-- `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.
+- `REDIS_PASSWORD`: senha obrigatória do Redis local no Compose.\n- `REDIS_PORT`: porta local publicada do Redis; padrão 6379.\n- `REDIS_URL`: conexão do worker BullMQ com Redis; use `redis://` local e `rediss://` com TLS em ambientes gerenciados.
 - `AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION` e `AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64`: versão pública e segredo Base64 da chave HMAC ativa para identificadores de autenticação.
 - `AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION` e `AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64`: par opcional da chave anterior, usado somente durante a compatibilidade de rotação. Configure as duas variáveis juntas ou nenhuma.
 - `TRUSTED_PROXY_CIDRS`: lista opcional, separada por vírgulas, de CIDRs dos proxies reversos explicitamente confiáveis. Ausente/vazia significa não confiar em nenhum proxy e ignorar cabeçalhos encaminhados.
@@ -61,9 +61,9 @@ Não exponha URLs de conexão nem tokens em variáveis públicas do frontend, lo
 
 ## 5. Docker e Docker Compose
 
-A composição atual inicia somente o PostgreSQL, necessário à fundação de persistência da FEAT-002. Redis será adicionado quando a implementação de filas BullMQ exigir o serviço, evitando infraestrutura sem consumidor.
+A composição inicia PostgreSQL e Redis. PostgreSQL atende à persistência da aplicação; Redis atende ao worker BullMQ de retenção da FEAT-003.
 
-O arquivo `compose.yaml` define a imagem `postgres:17-alpine`, volume nomeado `postgres_data`, healthcheck por `pg_isready` e publicação da porta em `127.0.0.1` (padrão 5432). O serviço exige `POSTGRES_PASSWORD`; copie `.env.example` para `.env` e substitua a senha de exemplo. Essa senha é exclusivamente para desenvolvimento local.
+O arquivo `compose.yaml` define PostgreSQL `17-alpine` e Redis `7-alpine`, ambos com healthcheck, volumes nomeados (`postgres_data` e `redis_data`) e portas publicadas somente em `127.0.0.1`. PostgreSQL exige `POSTGRES_PASSWORD`; Redis exige `REDIS_PASSWORD`, persiste com AOF e usa `maxmemory-policy noeviction`. Copie `.env.example` para `.env` e substitua as senhas de exemplo. Essas credenciais são exclusivamente para desenvolvimento local.
 
 Comandos na raiz do repositório:
 
@@ -71,9 +71,9 @@ Comandos na raiz do repositório:
 cp .env.example .env
 # Edite .env e substitua POSTGRES_PASSWORD
 docker compose config
-docker compose up -d postgres
+docker compose up -d postgres redis
 docker compose ps
-docker compose logs -f postgres
+docker compose logs -f postgres redis
 docker compose down
 ```
 
@@ -90,7 +90,7 @@ Requisitos para a evolução do Compose:
 - Serviços com versões controladas.
 - Separar criação de migrações em desenvolvimento da aplicação controlada de migrações versionadas.
 
-Redis está aprovado como infraestrutura do BullMQ. A topologia e a quantidade de workers serão definidas conforme os casos de uso; não adicionar outros serviços sem requisito concreto.
+Redis está configurado como infraestrutura do BullMQ. O worker de retenção usa a fila `auth-retention`, scheduler estável com execução inicial imediata e recorrência horária, concorrência 1, cinco tentativas com backoff exponencial e retenção limitada dos jobs concluídos/falhos. Cada execução limpa até 500 registros por tabela em uma transação; execuções subsequentes drenam o backlog sem excluir estados/sessões ativos. Em produção, execute `pnpm --filter @juntosefaz/api worker:retention` como processo separado da API e configure `REDIS_URL` com autenticação e TLS. Não adicionar outros serviços sem requisito concreto.
 
 ## 6. Persistência e migrações
 
