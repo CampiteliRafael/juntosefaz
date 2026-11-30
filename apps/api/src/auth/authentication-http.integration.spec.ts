@@ -123,6 +123,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         select: { id: true },
       });
       if (user) {
+        await prisma.sessionAuditEvent.deleteMany({ where: { userId: user.id } });
         await prisma.session.deleteMany({ where: { userId: user.id } });
         await prisma.clientProfile.deleteMany({ where: { userId: user.id } });
         await prisma.user.delete({ where: { id: user.id } });
@@ -311,6 +312,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         );
         expect(clientResponse.status).toBe(403);
       } finally {
+        await prisma.sessionAuditEvent.deleteMany({
+          where: { userId: { in: [user.id, client.id] } },
+        });
         await prisma.securityAlert.deleteMany({
           where: { triggerEventId: { in: triggerIds } },
         });
