@@ -336,3 +336,22 @@ Além disso:
 ## Princípio fundamental
 
 **Uma implementação só está concluída quando está funcional, integrada, validada, testada e documentada.** Priorize atender integralmente ao desafio com soluções claras e proporcionais à necessidade.
+
+## 8. Testes E2E devem refletir o comportamento observável
+
+Os testes de navegador devem validar o fluxo real apresentado ao usuário, e não detalhes transitórios de uma implementação anterior.
+
+- Após login, aguarde a navegação efetiva (waitForURL) e valide o destino e o conteúdo correspondente ao papel autenticado. Não dependa de telas intermediárias de sucesso quando o produto redireciona diretamente.
+- Para CLIENT e PROVIDER, valide a experiência correspondente em /requests; para outros papéis, siga o destino explicitamente definido pelos requisitos e guards.
+- Após logout, valide a rota /login e os elementos realmente renderizados do formulário (por exemplo, heading e campos acessíveis). Não presuma que haverá links para login dentro da própria página de login.
+- Prefira seletores acessíveis por papel, nome e label (getByRole, getByLabel) e texto estável visível ao usuário. Evite seletores estruturais frágeis quando houver alternativa acessível.
+- Helpers compartilhados de cadastro/login devem receber ou conhecer o papel da conta e validar o destino correto. Quando uma mudança de UX alterar um fluxo comum, procure todas as suítes E2E que reutilizam esse fluxo, não apenas a suíte da feature alterada.
+- Não remova uma asserção apenas para fazer o teste passar: substitua-a por uma verificação equivalente ou mais forte do comportamento esperado.
+- Ao investigar falha E2E, use o primeiro erro/assertion e os artefatos Playwright (trace, screenshot e vídeo quando disponíveis). Erros SQL de constraints esperados em testes negativos não devem ser confundidos automaticamente com a causa da falha do teste.
+
+## 9. Validação de CI por evento e SHA
+
+- Diferencie os jobs executados em push daqueles executados em pull_request. Uma etapa condicionada a push pode aparecer como skipped na execução da PR sem indicar falha; a verificação obrigatória da PR continua sendo o job completo de qualidade.
+- Confirme que os padrões de branch usados pela equipe (por exemplo, feat/** e fix/**) estão contemplados nos gatilhos de push quando houver automações específicas para esses eventos.
+- A aprovação só pode ser atribuída ao SHA exato mais recente da PR. Execuções antigas, pendentes, bloqueadas por aprovação ou com etapas ignoradas não comprovam a validação final.
+- Nunca enfraqueça os checks, remova etapas ou altere os critérios para contornar uma falha. Corrija o código/teste ou a configuração responsável e aguarde uma nova execução.
