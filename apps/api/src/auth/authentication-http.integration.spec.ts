@@ -511,8 +511,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     const adminEmail = `admin-${suffix}@example.test`;
     const targetEmail = `target-${suffix}@example.test`;
     const otherAdminEmail = `other-admin-${suffix}@example.test`;
+    const nonAdminEmail = `non-admin-${suffix}@example.test`;
     const passwordHash = await hasher.hash('synthetic-admin-password');
-    const [admin, target, otherAdmin] = await Promise.all([
+    const [admin, target, otherAdmin, nonAdmin] = await Promise.all([
       prisma.user.create({
         data: {
           fullName: 'Integration Admin',
@@ -538,6 +539,15 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           emailNormalized: otherAdminEmail,
           passwordHash,
           role: 'SUPER_ADMIN',
+        },
+      }),
+      prisma.user.create({
+        data: {
+          fullName: 'Integration Non Admin',
+          email: nonAdminEmail,
+          emailNormalized: nonAdminEmail,
+          passwordHash,
+          role: 'CLIENT',
         },
       }),
     ]);
@@ -593,6 +603,21 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         sessions.validateAndTouch(targetSession.cookieValue),
       ).resolves.toBeNull();
 
+      const duplicateBlock = await apiFetch(
+        `${baseUrl}/admin/accounts/${target.id}/block`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: authenticatedCookie,
+            'X-CSRF-Token': csrfToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ reason: 'Repeated block must conflict' }),
+        },
+      );
+      expect(duplicateBlock.status).toBe(409);
+
       const blockedLogin = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
         headers: {
@@ -633,6 +658,67 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       await expect(
         sessions.validateAndTouch(targetSession.cookieValue),
       ).resolves.toBeNull();
+
+      const duplicateUnblock = await apiFetch(
+        `${baseUrl}/admin/accounts/${target.id}/unblock`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: authenticatedCookie,
+            'X-CSRF-Token': csrfToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ reason: 'Repeated unblock must conflict' }),
+        },
+      );
+      expect(duplicateUnblock.status).toBe(409);
+
+      const nonAdminCsrf = await apiFetch(`${baseUrl}/auth/csrf`);
+      const nonAdminCsrfPayload = (await nonAdminCsrf.json()) as {
+        csrfToken: string;
+      };
+      const nonAdminPreAuthCookie = cookiePair(
+        nonAdminCsrf.headers.getSetCookie(),
+        'juntosefaz_csrf',
+      );
+      const nonAdminLogin = await apiFetch(`${baseUrl}/auth/login`, {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          Cookie: nonAdminPreAuthCookie,
+          'X-CSRF-Token': nonAdminCsrfPayload.csrfToken,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: nonAdminEmail,
+          password: 'synthetic-admin-password',
+        }),
+      });
+      expect(nonAdminLogin.status).toBe(200);
+      const nonAdminCookies = nonAdminLogin.headers.getSetCookie();
+      const nonAdminSessionCookie = cookiePair(
+        nonAdminCookies,
+        'juntosefaz_session',
+      );
+      const nonAdminCsrfCookie = cookiePair(
+        nonAdminCookies,
+        'juntosefaz_csrf',
+      );
+      const nonAdminBlock = await apiFetch(
+        `${baseUrl}/admin/accounts/${target.id}/block`,
+        {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: `${nonAdminSessionCookie}; ${nonAdminCsrfCookie}`,
+            'X-CSRF-Token': cookieValue(nonAdminCsrfCookie),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ reason: 'Client cannot block accounts' }),
+        },
+      );
+      expect(nonAdminBlock.status).toBe(403);
 
       const superAdminLogin = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
@@ -732,19 +818,19 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       await prisma.accountAdminAudit.deleteMany({
         where: {
           OR: [
-            { actorId: { in: [admin.id, target.id, otherAdmin.id] } },
-            { targetUserId: { in: [admin.id, target.id, otherAdmin.id] } },
+            { actorId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
+            { targetUserId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
           ],
         },
       });
       await prisma.sessionAuditEvent.deleteMany({
-        where: { userId: { in: [admin.id, target.id, otherAdmin.id] } },
+        where: { userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
       });
       await prisma.session.deleteMany({
-        where: { userId: { in: [admin.id, target.id, otherAdmin.id] } },
+        where: { userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
       });
       await prisma.user.deleteMany({
-        where: { id: { in: [admin.id, target.id, otherAdmin.id] } },
+        where: { id: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
       });
     }
   }, 30_000);
