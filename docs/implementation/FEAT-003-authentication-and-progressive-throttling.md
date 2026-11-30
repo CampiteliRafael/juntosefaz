@@ -52,7 +52,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - [x] O atraso é assíncrono, limitado e não permite acúmulo ilimitado de requisições/respostas pendentes (32 por instância, sem fila, timeout 3s e 503).
 - [ ] O estado de cadência não prolonga nem avança a penalidade do ADR-0013 e não permite enumeração de contas.
 - [ ] Respostas genéricas não permitem enumeração de contas ou identificação da chave penalizada (implementado; E2E pendente).
-- [ ] Alertas são persistidos e consultáveis separadamente das penalidades (persistência e endpoint paginado ADMIN/SUPER_ADMIN implementados; testes pendentes).
+- [x] Alertas são persistidos e consultáveis separadamente das penalidades por endpoint paginado ADMIN/SUPER_ADMIN, sem digest HMAC (testes criados; execução pendente).
 - [x] Nenhum endpoint de verificação/recuperação ativo; a interface identifica as operações como simulações desativadas.
 - [ ] Testes de unidade, integração, concorrência, segurança e jornada executados.
 - [x] Documentação e registros de implementação atualizados; evidências de execução dos testes ainda pendentes.
@@ -103,7 +103,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 ## Evidências e pendências
 
 - Especificação documental consolidada em 2026-11-29.
-- A branch contém implementação integrada de cadastro/login, Argon2id, sessões, CSRF/Origin, proteção progressiva, BFF, credencial interna da API, estados administrativos e auditoria de bloqueio. Testes foram adicionados, mas ainda não executados; migrations, Prisma validate/generate, format, lint, typecheck e builds permanecem pendentes.
+- A branch contém implementação integrada de cadastro/login, Argon2id, sessões, CSRF/Origin, proteção progressiva, BFF, credencial interna da API, estados administrativos, auditoria de bloqueio e consulta administrativa paginada de alertas. Testes foram adicionados, mas ainda não executados; migrations, Prisma validate/generate, format, lint, typecheck e builds permanecem pendentes.
 - ADR-0016 aprovada (`Accepted`) após definição da capacidade de respostas em espera, timeout, saturação, cancelamento e liberação de recursos.
 - Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, capacidade de 32 respostas em atraso por instância e timeout de 3 segundos, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, normalização IPv4/IPv6, proxy confiável, HMAC-SHA-256, retenção/limpeza e limites próprios de verificação/recuperação. Nesta branch foram implementados a normalização de IP no derivador HMAC, o middleware HTTP com allowlist explícita de proxies confiáveis e o mecanismo de capacidade/cancelamento do atraso progressivo; a persistência/migração, a cadência, o fluxo de login, a limpeza e os limites auxiliares permanecem pendentes.
 
@@ -168,7 +168,7 @@ Nenhuma pendência acima autoriza presumir comportamento não aprovado; decisõe
 
 ## Progresso — TASK-016: modelagem e persistência — 2026-11-29
 
-A modelagem física foi aprovada e materializada na branch. O Prisma agora descreve Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert; a migration `20261129220000_authentication_session_abuse_persistence` cria as tabelas, enums, índices, constraints e relações. O modelo não persiste cookie/token CSRF original, e-mail ou IP bruto. Estados HMAC têm unicidade por tipo/versão/digest; eventos individuais sobrevivem à limpeza do estado por referência UUID opaca sem FK; alertas mantêm snapshot HMAC e retenção independente de 180 dias. Foi criada a suíte `apps/api/src/auth/authentication-persistence.integration.spec.ts` para validar constraints, unicidade, preservação de eventos e idempotência de alertas.
+A modelagem física foi aprovada e materializada na branch. O Prisma agora descreve Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert; a migration `20261129220000_authentication_session_abuse_persistence` cria as tabelas, enums, índices, constraints e relações. A migration `20261129240000_security_alert_query_index` adiciona índice composto para paginação por prioridade/instante/ID. O modelo não persiste cookie/token CSRF original, e-mail ou IP bruto. Estados HMAC têm unicidade por tipo/versão/digest; eventos individuais sobrevivem à limpeza do estado por referência UUID opaca sem FK; alertas mantêm snapshot HMAC e retenção independente de 180 dias. Foi criada a suíte `apps/api/src/auth/authentication-persistence.integration.spec.ts` para validar constraints, unicidade, preservação de eventos e idempotência de alertas.
 
 A TASK-016 permanece IN_PROGRESS: Prisma validate/generate, aplicação da migration em PostgreSQL real, testes de integração e verificações de qualidade ainda não foram executados nesta sessão. Não há login, sessão funcional, contadores, penalidades, alertas ou migração HMAC integrada.
 
