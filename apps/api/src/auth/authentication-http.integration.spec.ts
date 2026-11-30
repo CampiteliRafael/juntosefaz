@@ -170,18 +170,32 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       if (!app) throw new Error('HTTP integration app is unavailable.');
       const prisma = app.get(PrismaService);
       const hasher = app.get(PasswordHasherService);
+      const sessions = app.get(SessionService);
       const suffix = randomUUID();
       const email = `alert-admin-${suffix}@example.test`;
+      const clientEmail = `alert-client-${suffix}@example.test`;
       const password = 'synthetic-alert-admin-password';
-      const user = await prisma.user.create({
-        data: {
-          fullName: 'Security Alert Admin',
-          email,
-          emailNormalized: email,
-          passwordHash: await hasher.hash(password),
-          role: 'ADMIN',
-        },
-      });
+      const [user, client] = await Promise.all([
+        prisma.user.create({
+          data: {
+            fullName: 'Security Alert Admin',
+            email,
+            emailNormalized: email,
+            passwordHash: await hasher.hash(password),
+            role: 'ADMIN',
+          },
+        }),
+        prisma.user.create({
+          data: {
+            fullName: 'Security Alert Client',
+            email: clientEmail,
+            emailNormalized: clientEmail,
+            passwordHash: '$argon2id$synthetic-integration-hash',
+            role: 'CLIENT',
+          },
+        }),
+      ]);
+      const clientSession = await sessions.create(client.id);
       const triggerIds = [randomUUID(), randomUUID(), randomUUID()];
       const digestValues = [
         randomBytes(32).toString('hex'),
@@ -281,12 +295,22 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         };
         expect(secondPage.alerts).toHaveLength(1);
         expect(secondPage.alerts[0]?.id).not.toBe(firstPage.alerts[0]?.id);
+
+        const clientResponse = await apiFetch(
+          `${baseUrl}/admin/security/alerts`,
+          { headers: { Cookie: `juntosefaz_session=${clientSession.cookieValue}` } },
+        );
+        expect(clientResponse.status).toBe(403);
       } finally {
         await prisma.securityAlert.deleteMany({
           where: { triggerEventId: { in: triggerIds } },
         });
-        await prisma.session.deleteMany({ where: { userId: user.id } });
-        await prisma.user.delete({ where: { id: user.id } });
+        await prisma.session.deleteMany({
+          where: { userId: { in: [user.id, client.id] } },
+        });
+        await prisma.user.deleteMany({
+          where: { id: { in: [user.id, client.id] } },
+        });
       }
     },
     30_000,
