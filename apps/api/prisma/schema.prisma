@@ -27,6 +27,7 @@ enum AccountAdminAuditAction {
 
 enum SessionAuditAction {
   SESSION_CREATED
+  SESSION_RENEWED
   SESSION_LOGGED_OUT
   SESSION_EXPIRED
   SESSION_REVOKED
@@ -149,14 +150,13 @@ model EmailVerificationToken {
 model SessionAuditEvent {
   id               String                 @id @default(uuid()) @db.Uuid
   userId           String                 @map("user_id") @db.Uuid
-  sessionId        String                 @map("session_id") @db.Uuid
+  affectedSessionCount Int                 @default(1) @map("affected_session_count")
   action           SessionAuditAction
   revocationReason SessionRevocationReason? @map("revocation_reason")
   occurredAt       DateTime               @default(now()) @map("occurred_at") @db.Timestamptz(3)
   user             User                   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([userId, occurredAt])
-  @@index([sessionId, occurredAt])
   @@index([occurredAt])
   @@map("session_audit_events")
 }
