@@ -19,7 +19,7 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 - Timeout de segurança de 3 segundos.
 - Cancelamento por `AbortSignal` libera imediatamente timers e capacidade.
 - Encerramento do módulo cancela e libera todas as esperas.
-- O serviço é apenas um mecanismo de infraestrutura: deve ser chamado somente depois que Argon2id confirmar senha inválida e o estado persistido indicar penalidade ativa. Credenciais válidas nunca devem passar por este atraso.
+- O serviço é apenas um mecanismo de infraestrutura: deve ser chamado somente depois que Argon2id confirmar senha inválida e o estado persistido indicar penalidade ativa. A espera também fecha a corrida entre a checagem inicial e o registro do listener de abort. Credenciais válidas nunca devem passar por este atraso.
 
 ## Implementação
 
@@ -47,13 +47,13 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 | Atraso assíncrono e liberação da posição | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
 | 33ª resposta rejeitada sem fila e status HTTP 503 | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
 | Cancelamento libera capacidade imediatamente | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
-| Sinal já cancelado não reserva capacidade | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
+| Sinal já cancelado não reserva capacidade | Unitário | APROVADO na CI #392 | `progressive-login-delay.service.spec.ts` |\n| Abort entre checagem inicial e registro do listener libera capacidade | Unitário | APROVADO na CI #392 | `progressive-login-delay.service.spec.ts` |
 | Intervalos inválidos rejeitados | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
 | Encerramento cancela esperas pendentes | Unitário | APROVADO na CI `46338549342` | `progressive-login-delay.service.spec.ts` |
 
 ## Limitações
 
-O mecanismo está integrado ao `AuthService`: o atraso é solicitado somente após Argon2id confirmar credencial inválida e a persistência indicar penalidade ativa; o maior atraso entre conta/IP é aplicado. O controller associa o cancelamento ao fechamento da resposta HTTP. A saturação resulta em HTTP 503 genérico. Testes unitários e de integração foram executados e aprovados na CI `46338549342` (HEAD `CI #392`). BLOQUEADO: testes de carga e validação em runtime representativo dependem de ambiente de staging/produção com perfil de tráfego e recursos definidos.
+O mecanismo está integrado ao `AuthService`: o atraso é solicitado somente após Argon2id confirmar credencial inválida e a persistência indicar penalidade ativa; o maior atraso entre conta/IP é aplicado. O controller associa o cancelamento ao fechamento da resposta HTTP. A saturação resulta em HTTP 503 genérico. Testes unitários e de integração foram executados e aprovados na CI `46338549342` (CI #392). BLOQUEADO: testes de carga e validação em runtime representativo dependem de ambiente de staging/produção com perfil de tráfego e recursos definidos.
 
 
 
