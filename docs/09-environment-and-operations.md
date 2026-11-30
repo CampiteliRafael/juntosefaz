@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: FEAT-001 e FEAT-002 concluídas; FEAT-003 em andamento. Nesta branch foram adicionados cadastro/login, sessões persistidas e auditadas, CSRF/Origin, proteção progressiva, BFF Next.js, autenticação interna da API, bloqueio/desbloqueio administrativo auditado e limpeza recorrente via BullMQ/Redis. A CI Linux executou migrations, Prisma, lint, typecheck, testes e build com sucesso no commit 9ea2264; as alterações do worker estão em validação.
+ > Status: FEAT-001 e FEAT-002 concluídas; FEAT-003 em andamento. Nesta branch foram adicionados cadastro/login, sessões persistidas e auditadas, CSRF/Origin, proteção progressiva, BFF Next.js, autenticação interna da API, bloqueio/desbloqueio administrativo auditado e limpeza recorrente via BullMQ/Redis. A CI Linux `46332834489` passou no SHA `d0b9b87ca8e19d249cc37fb328c4c8d533f56ae8`: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 175 testes em 29 arquivos e build.
 
 ## 1. Objetivo
 
