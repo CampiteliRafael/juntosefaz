@@ -218,7 +218,7 @@ describe('ProposalService', () => {
       status: 'ACCEPTED',
     });
     transaction.contract.create.mockImplementation(({ data }) =>
-      Promise.resolve(data),
+      Promise.resolve({ id: 'contract-id', ...data }),
     );
 
     const result = await service.accept(clientId, proposalId, now);
