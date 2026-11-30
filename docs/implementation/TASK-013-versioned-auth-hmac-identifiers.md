@@ -101,7 +101,7 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 
 ## Evidências e continuidade
 
-Validação remota registrada no HEAD `64917f8644b2078c8e637cf4ed63196dcf0a2f79`: CI #335 (`46336699682`) aprovou migrations PostgreSQL, Prisma generate, formatação, lint, typecheck, suíte de testes e build. Os testes unitários de derivação/configuração passaram. A Task permanece IN_PROGRESS por depender de rotação operacional coordenada, verificação de ausência de registros dependentes da chave anterior e validação pré-produção.
+Validação remota registrada na CI #335 (`46336699682`): migrations PostgreSQL, Prisma generate, formatação, lint, typecheck, 177 testes em 29 arquivos, build e 3 jornadas E2E passaram. Os testes unitários de derivação/configuração, reconciliação concorrente entre dois pools e rollback transacional passaram. A Task permanece IN_PROGRESS por depender de rotação operacional coordenada, verificação de ausência de registros dependentes da chave anterior e validação pré-produção.
 
 
 ## Integração com persistência — 2026-11-29
