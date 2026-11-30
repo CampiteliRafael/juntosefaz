@@ -16,7 +16,9 @@ export interface GatewayPaymentResponse {
 
 function parseGatewayResponse(value: unknown): GatewayPaymentResponse {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new ServiceUnavailableException('Invalid response from payment gateway.');
+    throw new ServiceUnavailableException(
+      'Invalid response from payment gateway.',
+    );
   }
   const payload = value as Record<string, unknown>;
   const statuses = ['pending', 'approved', 'declined', 'failed', 'cancelled'];
@@ -31,7 +33,9 @@ function parseGatewayResponse(value: unknown): GatewayPaymentResponse {
     typeof payload.created_at !== 'string' ||
     !Number.isFinite(Date.parse(payload.created_at))
   ) {
-    throw new ServiceUnavailableException('Unexpected payment gateway response.');
+    throw new ServiceUnavailableException(
+      'Unexpected payment gateway response.',
+    );
   }
   return {
     id: payload.id,
@@ -50,7 +54,9 @@ export class PaymentGatewayService {
     method: GatewayPaymentMethod;
   }): Promise<GatewayPaymentResponse> {
     if (!Number.isSafeInteger(input.amountCents) || input.amountCents <= 0) {
-      throw new TypeError('Gateway amount must be a positive integer in cents.');
+      throw new TypeError(
+        'Gateway amount must be a positive integer in cents.',
+      );
     }
     return this.request('/payments', {
       method: 'POST',
@@ -70,10 +76,13 @@ export class PaymentGatewayService {
     if (!paymentId || paymentId.length > 160) {
       throw new TypeError('Gateway payment identifier is invalid.');
     }
-    return this.request(`/payments/${encodeURIComponent(paymentId)}/${action}`, {
-      method: 'POST',
-      body: JSON.stringify({ reason: 'Juntos e Faz Staging demonstration' }),
-    });
+    return this.request(
+      `/payments/${encodeURIComponent(paymentId)}/${action}`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason: 'Juntos e Faz Staging demonstration' }),
+      },
+    );
   }
 
   private async request(

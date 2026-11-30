@@ -3,14 +3,17 @@ import { PaymentGatewayService } from './payment-gateway.service.js';
 
 const token = 'staging-token-for-tests';
 function response(status: string, overrides: Record<string, unknown> = {}) {
-  return new Response(JSON.stringify({
-    id: 'payments_demo',
-    status,
-    environment: 'staging',
-    simulated: true,
-    created_at: '2026-11-30T12:00:00.000Z',
-    ...overrides,
-  }), { status: 201, headers: { 'Content-Type': 'application/json' } });
+  return new Response(
+    JSON.stringify({
+      id: 'payments_demo',
+      status,
+      environment: 'staging',
+      simulated: true,
+      created_at: '2026-11-30T12:00:00.000Z',
+      ...overrides,
+    }),
+    { status: 201, headers: { 'Content-Type': 'application/json' } },
+  );
 }
 
 afterEach(() => {
@@ -21,7 +24,10 @@ afterEach(() => {
 describe('PaymentGatewayService', () => {
   it('creates a BRL payment with the backend credential and integer-cent conversion', async () => {
     vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
-    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response('pending'));
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        response('pending'),
+    );
     vi.stubGlobal('fetch', fetchMock);
     const result = await new PaymentGatewayService().createPayment({
       amountCents: 12_550,
@@ -30,8 +36,12 @@ describe('PaymentGatewayService', () => {
     });
     expect(result.status).toBe('pending');
     const [url, init] = fetchMock.mock.calls[0]!;
-    expect(String(url)).toBe('https://www.juntosefaz.com.br/gateway/api/v1/payments');
-    expect(new Headers(init?.headers).get('authorization')).toBe(`Bearer ${token}`);
+    expect(String(url)).toBe(
+      'https://www.juntosefaz.com.br/gateway/api/v1/payments',
+    );
+    expect(new Headers(init?.headers).get('authorization')).toBe(
+      `Bearer ${token}`,
+    );
     expect(JSON.parse(String(init?.body))).toEqual({
       amount: 125.5,
       currency: 'BRL',
@@ -42,7 +52,10 @@ describe('PaymentGatewayService', () => {
 
   it('performs documented Staging payment actions', async () => {
     vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
-    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response('approved'));
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        response('approved'),
+    );
     vi.stubGlobal('fetch', fetchMock);
     await new PaymentGatewayService().performAction('payments_demo', 'approve');
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
@@ -53,31 +66,61 @@ describe('PaymentGatewayService', () => {
   it('fails closed when the token is missing', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    await expect(new PaymentGatewayService().createPayment({
-      amountCents: 100, reference: 'test', method: 'card',
-    })).rejects.toThrow('Payment gateway Staging is not configured');
+    await expect(
+      new PaymentGatewayService().createPayment({
+        amountCents: 100,
+        reference: 'test',
+        method: 'card',
+      }),
+    ).rejects.toThrow('Payment gateway Staging is not configured');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('rejects responses that are not explicitly simulated Staging responses', async () => {
     vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
-    vi.stubGlobal('fetch', vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response('approved', { simulated: false })));
-    await expect(new PaymentGatewayService().createPayment({
-      amountCents: 100, reference: 'test', method: 'card',
-    })).rejects.toThrow('Unexpected payment gateway response');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        response('approved', { simulated: false }),
+      ),
+    );
+    await expect(
+      new PaymentGatewayService().createPayment({
+        amountCents: 100,
+        reference: 'test',
+        method: 'card',
+      }),
+    ).rejects.toThrow('Unexpected payment gateway response');
   });
 
   it('maps upstream errors and timeouts to a generic service error', async () => {
     vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
-    vi.stubGlobal('fetch', vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(null, { status: 401 })));
-    await expect(new PaymentGatewayService().createPayment({
-      amountCents: 100, reference: 'test', method: 'card',
-    })).rejects.toThrow('Payment gateway Staging rejected');
-    vi.stubGlobal('fetch', vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
-      throw new DOMException('timeout', 'TimeoutError');
-    }));
-    await expect(new PaymentGatewayService().createPayment({
-      amountCents: 100, reference: 'test', method: 'card',
-    })).rejects.toThrow('temporarily unavailable');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async (_input: RequestInfo | URL, _init?: RequestInit) =>
+          new Response(null, { status: 401 }),
+      ),
+    );
+    await expect(
+      new PaymentGatewayService().createPayment({
+        amountCents: 100,
+        reference: 'test',
+        method: 'card',
+      }),
+    ).rejects.toThrow('Payment gateway Staging rejected');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
+        throw new DOMException('timeout', 'TimeoutError');
+      }),
+    );
+    await expect(
+      new PaymentGatewayService().createPayment({
+        amountCents: 100,
+        reference: 'test',
+        method: 'card',
+      }),
+    ).rejects.toThrow('temporarily unavailable');
   });
 });
