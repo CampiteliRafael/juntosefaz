@@ -26,10 +26,7 @@ CREATE TYPE "OccurrenceAuditAction" AS ENUM (
 );
 
 ALTER TABLE "contract_refunds"
-  ADD COLUMN "occurrence_id" UUID,
-  ADD CONSTRAINT "contract_refunds_occurrence_id_fkey"
-    FOREIGN KEY ("occurrence_id") REFERENCES "occurrences"("id")
-    ON DELETE RESTRICT ON UPDATE CASCADE;
+  ADD COLUMN "occurrence_id" UUID;
 
 CREATE TABLE "occurrences" (
   "id" UUID NOT NULL,
@@ -169,5 +166,10 @@ CREATE INDEX "occurrence_audits_occurrence_created_idx"
   ON "occurrence_audits"("occurrence_id", "created_at");
 CREATE INDEX "occurrence_audits_actor_created_idx"
   ON "occurrence_audits"("actor_id", "created_at");
+ALTER TABLE "contract_refunds"
+  ADD CONSTRAINT "contract_refunds_occurrence_id_fkey"
+    FOREIGN KEY ("occurrence_id") REFERENCES "occurrences"("id")
+    ON DELETE RESTRICT ON UPDATE CASCADE;
+
 CREATE INDEX "contract_refunds_occurrence_id_idx"
   ON "contract_refunds"("occurrence_id");
