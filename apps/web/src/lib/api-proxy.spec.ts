@@ -16,7 +16,9 @@ afterEach(() => {
 });
 
 describe('Next.js API BFF proxy', () => {
-  it('forwards only approved headers and preserves cookies, Origin, CSRF and query', async () => {
+  it(
+    'forwards only approved headers and preserves cookies, Origin, CSRF and query',
+    async () => {
     const upstream = new Response(JSON.stringify({ success: true }), {
       status: 201,
       headers: { 'Content-Type': 'application/json' },
@@ -80,7 +82,9 @@ describe('Next.js API BFF proxy', () => {
     expect(forwardedCookies[1]).toContain('juntosefaz_csrf=csrf');
   });
 
-  it('does not forward browser-supplied client IP headers without trusted ingress', async () => {
+  it(
+    'does not forward browser-supplied client IP headers without trusted ingress',
+    async () => {
     const fetchMock = vi.fn(
       async () => new Response(JSON.stringify({ success: true }), { status: 200 }),
     );
@@ -103,7 +107,10 @@ describe('Next.js API BFF proxy', () => {
 
   it('allows only GET for the admin security alert endpoint', async () => {
     const fetchMock = vi.fn(
-      async () => new Response(JSON.stringify({ alerts: [], nextCursor: null }), { status: 200 }),
+      async () =>
+        new Response(JSON.stringify({ alerts: [], nextCursor: null }), {
+          status: 200,
+        }),
     );
     vi.stubGlobal('fetch', fetchMock);
 
