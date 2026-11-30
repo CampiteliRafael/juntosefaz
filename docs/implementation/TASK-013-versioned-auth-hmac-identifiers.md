@@ -114,3 +114,6 @@ A migração sob demanda foi executada em PostgreSQL real e validada sob concorr
 O serviço HMAC agora é consumido pelo `AuthService`: e-mail normalizado e IP resolvido pelo middleware geram candidatos ativo/anterior para falhas e sucessos de autenticação. `AuthAttemptStateService` adquire locks para ambas as versões, migra/reconcilia estado/eventos/alertas sob demanda e grava novos eventos somente na versão ativa.
 
 O uso no login e a persistência passaram nos testes PostgreSQL/HTTP. A reconciliação HMAC ativo/anterior foi exercitada concorrentemente entre dois pools independentes, preservando eventos e alertas. Permanecem pendentes testes explícitos de rollback/falha e rotação operacional coordenada. A Task segue IN_PROGRESS até Prisma/integração/CI aprovados.
+
+
+Validação isolada de rollback HMAC: branch temporária baseada na FEAT-003 para executar a suíte PostgreSQL e a CI sem integrar alterações à main.
