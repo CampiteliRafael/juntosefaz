@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: FEAT-001 e FEAT-002 concluídas; TASK-005 a TASK-008 concluídas. PostgreSQL local, volume persistente, Prisma 7.10.1, healthcheck HTTP e teste de integração PostgreSQL dedicado foram validados. A FEAT-003 permanece em andamento: HMAC de identificadores, normalização/resolução de IP via middleware e infraestrutura limitada de atraso estão parcialmente implementados nesta branch; login, sessões e persistência de penalidades ainda não. A CI #151 aplicou migrations, executou a integração real e aprovou formatação, lint, typecheck, 33 testes e builds.
+ > Status: FEAT-001 e FEAT-002 concluídas; FEAT-003 em andamento. Nesta branch foram adicionados cadastro/login, sessões persistidas, CSRF/Origin, proteção progressiva, BFF Next.js, autenticação interna da API e bloqueio/desbloqueio administrativo auditado. Os testes e migrations desta branch ainda aguardam execução no runtime Linux e validação PostgreSQL.
 
 ## 1. Objetivo
 
@@ -48,7 +48,7 @@ Variáveis:
 - `POSTGRES_PORT`: porta publicada no loopback; padrão 5432.
 - `DATABASE_URL`: conexão do Prisma com PostgreSQL, carregada pela API a partir do arquivo `.env` na raiz do monorepo.
 - `DATABASE_URL_TEST`: conexão opcional para os testes de integração PostgreSQL, obrigatoriamente apontando para um banco dedicado diferente de `DATABASE_URL`.
-- `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer do Staging, somente no backend.
+- `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer do Staging, somente no backend.\n- `API_INTERNAL_SHARED_SECRET`: segredo aleatório com pelo menos 32 caracteres, compartilhado entre a API e o servidor Next.js; configure no `.env` raiz e em `apps/web/.env.local`, sem versionar o valor real.\n- `API_INTERNAL_URL`: URL interna base da API NestJS, exclusiva do servidor Next.js (ex.: `http://127.0.0.1:3001`); nunca utilizar prefixo `NEXT_PUBLIC_`.
 - `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.
 - `AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION` e `AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64`: versão pública e segredo Base64 da chave HMAC ativa para identificadores de autenticação.
 - `AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION` e `AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64`: par opcional da chave anterior, usado somente durante a compatibilidade de rotação. Configure as duas variáveis juntas ou nenhuma.
@@ -240,22 +240,22 @@ As chaves HMAC devem ser geradas independentemente com pelo menos 32 bytes aleat
 
 ## Autenticação web, Origins e CSRF
 
-Configure `AUTH_ALLOWED_ORIGINS` no ambiente da API com uma lista separada por vírgulas de origens exatas (scheme + host + porta), sem caminhos ou barra final. Exemplo local: `http://localhost:3000`. Produção deve listar somente os domínios web oficiais. A lista vazia não autoriza requisições que alteram estado; a API falha fechada. Em produção, somente Origins HTTPS são aceitas e `NEXT_PUBLIC_API_BASE_URL` também deve usar HTTPS.
+Configure `AUTH_ALLOWED_ORIGINS` no ambiente da API com uma lista separada por vírgulas de origens exatas (scheme + host + porta), sem caminhos ou barra final. Exemplo local: `http://localhost:3000`. Produção deve listar somente os domínios web oficiais. A lista vazia não autoriza requisições que alteram estado; a API falha fechada. Em produção, somente Origins HTTPS são aceitas. O navegador não acessa a API diretamente.
 
-A API habilita CORS com credenciais somente para essas origens. Requisições `POST`, `PUT`, `PATCH` e `DELETE` precisam apresentar um cabeçalho `Origin` permitido, cookie `juntosefaz_csrf` e cabeçalho `X-CSRF-Token` com valores correspondentes. Para rotas autenticadas, o token também é verificado contra o hash vinculado à sessão no PostgreSQL.
+O navegador chama somente o Next.js na mesma origem, por meio de `/api/*`. O Route Handler BFF encaminha ao NestJS o `Origin` original, `Cookie` e `X-CSRF-Token`; a API valida o Origin permitido, o double-submit CSRF e, nas rotas autenticadas, o hash vinculado à sessão no PostgreSQL. O NestJS também exige `X-Internal-Api-Key`, validado em tempo constante contra `API_INTERNAL_SHARED_SECRET`; sem a credencial, a requisição é rejeitada. CORS não é habilitado no bootstrap da API, pois o navegador não a acessa diretamente.
 
-Endpoints disponíveis sob o prefixo `/api/v1`:
+Endpoints da API disponíveis sob o prefixo interno `/api/v1` (expostos ao navegador pelo prefixo same-origin `/api` do Next.js):
 - `POST /auth/register`: cadastra conta CLIENT ou PROVIDER; não cria sessão automaticamente.
 - `GET /auth/csrf`: emite/renova token CSRF e cookie legível pelo frontend.
 - `POST /auth/login`: recebe e-mail/senha, cria sessão e cookies.
 - `GET /auth/me`: valida sessão e retorna o usuário atual.
 - `POST /auth/logout`: revoga a sessão atual.
-- `POST /auth/sessions/close-others`: encerra outras sessões do usuário.
+- `POST /auth/sessions/close-others`: encerra outras sessões do usuário.\n- `POST /admin/accounts/:userId/block`: bloqueia conta CLIENT/PROVIDER com justificativa, somente ADMIN/SUPER_ADMIN.\n- `POST /admin/accounts/:userId/unblock`: desbloqueia conta ADMIN_BLOCKED com justificativa, somente ADMIN/SUPER_ADMIN.
 
 Cookie de sessão: `juntosefaz_session`, HttpOnly, SameSite=Lax, Path=/, sem Domain; Secure em produção/HTTPS. Cookie CSRF: `juntosefaz_csrf`, SameSite=Lax, Path=/, sem HttpOnly, sem Domain; Secure em produção/HTTPS. O token CSRF não substitui a validação de sessão. Não registrar cookies, tokens ou cabeçalhos de autenticação em logs.
 
 
-**Topologia web/API:** os cookies usam `SameSite=Lax`; portanto, a aplicação web e a API devem ser implantadas no mesmo site (por exemplo, subdomínios da mesma origem registrável), ainda que possuam Origins/portas diferentes. Não implantar web e API em sites registráveis distintos esperando que cookies Lax sejam enviados em chamadas fetch. Uma topologia cross-site exigiria nova decisão explícita sobre proxy/BFF ou política de cookies; não alterar para `SameSite=None` implicitamente.
+**Topologia web/API:** o navegador mantém os cookies na origem da aplicação Next.js e os envia ao BFF same-origin. O BFF encaminha os cookies servidor-servidor à API privada. Assim, o navegador não depende de cookies cross-site nem de CORS entre web e API; manter `SameSite=Lax` conforme ADR-0014.
 
 
-Para desenvolvimento local, a API lê `AUTH_ALLOWED_ORIGINS` do arquivo `.env` na raiz do repositório. O Next.js lê `NEXT_PUBLIC_API_BASE_URL` a partir do diretório do app web: copie `apps/web/.env.example` para `apps/web/.env.local`. Em CI/produção, forneça essa variável no ambiente de build do Next.js, pois variáveis `NEXT_PUBLIC_*` são incorporadas ao bundle cliente.
+Para desenvolvimento local, a API lê `AUTH_ALLOWED_ORIGINS` e `API_INTERNAL_SHARED_SECRET` do arquivo `.env` na raiz do repositório. O Next.js lê `API_INTERNAL_URL` e o mesmo `API_INTERNAL_SHARED_SECRET` a partir de `apps/web/.env.local`: copie `apps/web/.env.example` e configure o mesmo segredo aleatório nos dois ambientes. Em CI/produção, injete ambos como secrets/configuração exclusiva do servidor; não use variáveis `NEXT_PUBLIC_*`.
