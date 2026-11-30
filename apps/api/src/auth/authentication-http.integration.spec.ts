@@ -205,7 +205,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       randomBytes(32).toString('hex'),
       randomBytes(32).toString('hex'),
     ];
-    const now = new Date(Date.now() + 365 * 24 * 60 * 60_000);
+    const now = new Date();
     try {
       await prisma.securityAlert.createMany({
         data: [
@@ -229,7 +229,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
             priority: 'HIGH',
             triggerEventId: triggerIds[1]!,
             windowStartedAt: new Date(now.getTime() - 15 * 60_000),
-            windowEndedAt: now,
+            windowEndedAt: new Date(now.getTime() - 1_000),
             failedAttemptCount: 12,
             triggeredAt: new Date(now.getTime() - 1_000),
           },
@@ -241,7 +241,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
             priority: 'STANDARD',
             triggerEventId: triggerIds[2]!,
             windowStartedAt: new Date(now.getTime() - 5 * 60_000),
-            windowEndedAt: now,
+            windowEndedAt: new Date(now.getTime() - 2_000),
             failedAttemptCount: 5,
             triggeredAt: new Date(now.getTime() - 2_000),
           },
