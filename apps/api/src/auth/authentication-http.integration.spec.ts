@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { config as loadEnv } from 'dotenv';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { NestFactory } from '@nestjs/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../app.module.js';
@@ -45,7 +45,7 @@ function cookieValue(cookie: string): string {
 }
 
 describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
-  let app: INestApplication | undefined;
+  let app: NestExpressApplication | undefined;
   let baseUrl: string;
   let originalDatabaseUrl: string | undefined;
   let originalInternalApiSecret: string | undefined;
@@ -96,8 +96,12 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     delete process.env.AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION;
     delete process.env.AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64;
 
-    app = await NestFactory.create(AppModule, { logger: false });
+    app = await NestFactory.create<NestExpressApplication>(AppModule, {
+      logger: false,
+      bodyParser: false,
+    });
     app.use(createInternalApiAuthMiddleware(internalApiSecret));
+    app.useBodyParser('json', { limit: '1mb' });
     app.use(createClientIpMiddleware([]));
     app.use(createAuthSecurityMiddleware([origin]));
     app.enableCors({
