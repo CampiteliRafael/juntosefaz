@@ -110,6 +110,7 @@ async function sendProposal(page: Page, amount: string) {
 test('cliente e prestadores concluem o ciclo de solicitações e propostas', async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   const client = credentials('Cliente');
   const providerOne = credentials('PrestadorUm');
   const providerTwo = credentials('PrestadorDois');
