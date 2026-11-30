@@ -85,6 +85,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 | Atraso não bloqueia event loop nem acumula respostas pendentes sem limite | ADR-0016 | Integração/Carga | Mecanismo implementado; carga pendente | `progressive-login-delay.service.spec.ts` |
 | Cadência do atraso não altera níveis ou prazo da penalidade | ADR-0013/0016 | Unitário/Integração | Implementado; teste dedicado pendente | `auth-attempt-state.service.ts` |
 | Conta e IP penalizados simultaneamente; maior penalidade/atraso prevalece | ADR-0013/0016 | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
+| Todos os limiares/durações e reset após 24h | ADR-0013 | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
 | Concorrência não ultrapassa limiares | ADR-0013 | Integração | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
 | IPv4/IPv6 e proxy não confiável/confiável | ADR-0013 | Unitário | Implementado; execução bloqueada | TASK-013 e TASK-015; testes não executados |
 | Respostas não permitem enumeração | ADR-0008/0013 | Integração/E2E | Parcial; execução pendente | `auth.service.spec.ts`; `authentication-http.integration.spec.ts` |
