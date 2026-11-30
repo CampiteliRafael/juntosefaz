@@ -72,10 +72,13 @@ describe('ProgressiveLoginDelayService', () => {
 
   it('handles abort between the initial check and listener registration', async () => {
     const service = new ProgressiveLoginDelayService();
+    let aborted = false;
     const signal = {
-      aborted: false,
+      get aborted() {
+        return aborted;
+      },
       addEventListener: vi.fn(() => {
-        signal.aborted = true;
+        aborted = true;
       }),
       removeEventListener: vi.fn(),
     } as unknown as AbortSignal;
