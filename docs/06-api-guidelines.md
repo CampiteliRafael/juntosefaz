@@ -186,6 +186,6 @@ As rotas abaixo são expostas ao navegador exclusivamente pelo BFF Next.js e exe
 - Falhas/recusas permanecem no histórico; nova tentativa reutiliza o Payment da mesma etapa e gera outro PaymentAttempt.
 - A aprovação INITIAL move o contrato para IN_PROGRESS. A conclusão pelo prestador cria o pagamento FINAL. A aprovação FINAL move o contrato para PAID.
 - O worker processa prazos vencidos. O INITIAL é cancelado somente após a ação de cancelamento do Staging ser validada quando existe tentativa externa; a solicitação é reaberta apenas se ainda estiver dentro dos sete dias originais.
-- O vencimento do FINAL registra um marcador de lembrete e mantém contrato/pagamento pendentes, sem cancelamento automático.
+- O vencimento do FINAL registra um marcador de lembrete e mantém contrato/pagamento pendentes, sem cancelamento automático; o cliente continua podendo iniciar o pagamento do saldo após o prazo.
 - Não há endpoint de webhook implementado: a documentação do gateway não comprova entrega automática, assinatura ou retry.
 - O histórico e as referências técnicas são persistidos no PostgreSQL local; listagem/consulta externa do Staging não é fonte de reconciliação porque o ambiente não persiste recursos.
