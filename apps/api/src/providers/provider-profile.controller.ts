@@ -41,6 +41,7 @@ export class ProviderProfileController {
   constructor(
     private readonly sessions: SessionService,
     private readonly profiles: ProviderProfileService,
+    private readonly prisma: PrismaService,
   ) {}
 
   @Get()
@@ -108,7 +109,10 @@ export class ProviderProfileController {
   }
 
   private async requireRole(userId: string, role: 'CLIENT' | 'PROVIDER') {
-    const user = await this.prisma.user.findUnique({\n      where: { id: userId },\n      select: { role: true, status: true },\n    });
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true, status: true },
+    });
     if (!user || user.role !== role || user.status !== 'ACTIVE') {
       throw new ForbiddenException('This operation is not available for this account.');
     }
