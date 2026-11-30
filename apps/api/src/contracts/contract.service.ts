@@ -67,11 +67,11 @@ export class ContractService {
     }
 
     return this.prisma.$transaction(async (transaction) => {
-      await transaction.$queryRaw<Array<{ id: string }>>\`
+      await transaction.$queryRaw<Array<{ id: string }>>`
         SELECT "id" FROM "contracts"
-        WHERE "id" = \${contractId}::uuid
+        WHERE "id" = ${contractId}::uuid
         FOR UPDATE
-      \`;
+      `;
       const contract = await transaction.contract.findUnique({
         where: { id: contractId },
         select: {
