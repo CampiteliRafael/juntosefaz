@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AUTH_RETENTION_JOB_NAME,
+  closeAuthRetentionQueue,
+  closeAuthRetentionWorker,
   createAuthRetentionQueue,
   createAuthRetentionWorker,
   registerAuthRetentionScheduler,
@@ -16,11 +18,11 @@ describeRedis('auth retention BullMQ integration', () => {
 
   afterEach(async () => {
     for (const worker of workers.splice(0)) {
-      await worker.close();
+      await closeAuthRetentionWorker(worker);
     }
     for (const queue of queues.splice(0)) {
       await queue.obliterate({ force: true });
-      await queue.close();
+      await closeAuthRetentionQueue(queue);
     }
   });
 
