@@ -606,7 +606,11 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
           password: 'synthetic-admin-password',
         }),
       });
-      expect(blockedLogin.status).toBe(401);
+      expect(blockedLogin.status).toBe(403);
+      await expect(blockedLogin.json()).resolves.toMatchObject({
+        message:
+          'Esta conta está temporariamente indisponível. Entre em contato com o suporte.',
+      });
 
       const unblockResponse = await apiFetch(
         `${baseUrl}/admin/accounts/${target.id}/unblock`,
