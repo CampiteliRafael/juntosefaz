@@ -95,4 +95,5 @@ O BFF aplica allowlist de rotas/métodos e encaminha cookies, Origin e token CSR
 
 - Branch: `feat/FEAT-006-provider-profiles-and-discovery`
 - Commits de implementação: ver histórico da branch.
-- PR #42: https://github.com/CampiteliRafael/juntosefaz/pull/42 (rascunho; validações de CI pendentes).
+- PR #42: https://github.com/CampiteliRafael/juntosefaz/pull/42 (rascunho).
+- CI run #868: `action_required`; o GitHub aguarda aprovação manual para iniciar os jobs. Nenhuma verificação foi marcada como aprovada.
