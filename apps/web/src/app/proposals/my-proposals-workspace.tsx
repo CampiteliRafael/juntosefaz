@@ -215,12 +215,20 @@ export function MyProposalsWorkspace() {
           <h1>Minhas propostas</h1>
           <p>Acompanhe e atualize as propostas enviadas.</p>
         </div>
-        <Link
-          className="auth-button auth-button-secondary auth-button-link"
-          href="/requests"
-        >
-          Solicitações disponíveis
-        </Link>
+        <div className="home-actions">
+          <Link
+            className="auth-button auth-button-secondary auth-button-link"
+            href="/requests"
+          >
+            Solicitações disponíveis
+          </Link>
+          <Link
+            className="auth-button auth-button-secondary auth-button-link"
+            href="/contracts"
+          >
+            Minhas contratações
+          </Link>
+        </div>
       </header>
 
       {error ? (
