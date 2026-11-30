@@ -131,6 +131,34 @@ describe('Next.js API BFF proxy', () => {
     expect(rejected.status).toBe(405);
     expect(fetchMock).toHaveBeenCalledOnce();
   });
+  it('allows only POST for explicit admin account action routes', async () => {
+    const fetchMock = vi.fn(
+      async () => new Response(JSON.stringify({ status: 'ADMIN_BLOCKED' }), {
+        status: 200,
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const userId = '123e4567-e89b-42d3-a456-426614174000';
+
+    const allowed = await proxyToApi(
+      new Request(`https://web.example.test/api/admin/accounts/${userId}/block`, {
+        method: 'POST',
+        body: JSON.stringify({ reason: 'Policy violation' }),
+      }),
+      ['admin', 'accounts', userId, 'block'],
+    );
+    expect(allowed.status).toBe(200);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
+      `/api/v1/admin/accounts/${userId}/block`,
+    );
+
+    const rejected = await proxyToApi(
+      new Request(`https://web.example.test/api/admin/accounts/${userId}/block`),
+      ['admin', 'accounts', userId, 'block'],
+    );
+    expect(rejected.status).toBe(405);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
   it('enforces the 1 MB request body limit before calling the API', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
