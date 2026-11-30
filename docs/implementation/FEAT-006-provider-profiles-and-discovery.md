@@ -1,6 +1,6 @@
 # FEAT-006 — Perfil público e descoberta de prestadores
 
-- **Estado:** IN_PROGRESS
+- **Estado:** READY_FOR_REVIEW
 - **Data:** 2026-11-30
 - **Requisitos/regras:** seções 5.3, 5.4 e 5.8 de `docs/02-functional-requirements.md`
 - **Tasks:** não dividida
@@ -33,15 +33,15 @@ Fora do escopo: avaliações, chat, upload de portfólio, geolocalização, reco
 
 ## Critérios de aceite
 
-- [ ] Cliente busca perfis ativos por todos os filtros documentados.
-- [ ] Cliente consulta perfil público sem acesso a dados privados.
-- [ ] Prestador consulta e atualiza somente o próprio perfil.
-- [ ] Prestador ativa/desativa somente o próprio perfil.
-- [ ] Perfil inativo não aparece em busca nem permite nova proposta.
-- [ ] Propostas e contratações existentes permanecem preservadas após desativação.
-- [ ] Eventos de alteração/ativação/desativação ficam registrados.
-- [ ] API valida sessão, papel e CSRF; BFF encaminha as requisições sem duplicar regras de negócio ou autorização.
-- [ ] Rotas web redirecionam sessão ausente para login e papel incompatível para a página inicial; backend mantém a autorização independente.
+- [x] Cliente busca perfis ativos por todos os filtros documentados.
+- [x] Cliente consulta perfil público sem acesso a dados privados.
+- [x] Prestador consulta e atualiza somente o próprio perfil.
+- [x] Prestador ativa/desativa somente o próprio perfil.
+- [x] Perfil inativo não aparece em busca nem permite nova proposta.
+- [x] Propostas e contratações existentes permanecem preservadas após desativação (a operação altera apenas o perfil e seu histórico).
+- [x] Eventos de alteração/ativação/desativação ficam registrados.
+- [x] API valida sessão, papel e CSRF; BFF encaminha as requisições sem duplicar regras de negócio ou autorização.
+- [x] Rotas web redirecionam sessão ausente para login e papel incompatível para a página inicial; backend mantém a autorização independente.
 
 ## Rotas e autorização
 
@@ -75,18 +75,18 @@ O BFF aplica allowlist de rotas/métodos e encaminha cookies, Origin e token CSR
 
 ## Verificações da Feature
 
-- [ ] Prettier
-- [ ] Lint
-- [ ] Typecheck
-- [ ] Testes unitários
-- [ ] Integração PostgreSQL/migrations
-- [ ] Testes E2E
-- [ ] Build web/API
-- [ ] CI verde no SHA final
+- [x] Prettier
+- [x] Lint
+- [x] Typecheck
+- [x] Testes unitários
+- [x] Integração PostgreSQL/migrations
+- [x] Testes E2E
+- [x] Build web/API
+- [x] CI verde no SHA final
 
 ## Limitações e riscos
 
-- A execução local não está disponível neste contexto de trabalho remoto via GitHub connector; as verificações ainda precisam ser executadas no ambiente do projeto e pela CI.
+- Não houve execução local desta alteração neste contexto; todas as verificações foram executadas com sucesso pela CI #870. A revisão documental final gera uma nova execução de CI para o SHA atualizado.
 - A migração adiciona `is_active` com default true e a tabela de auditoria; revisar aplicação no banco dedicado antes de merge.
 - O teste E2E de perfis depende da stack local (PostgreSQL/Redis) e Chromium, mas não depende do token de Staging.
 - O fluxo de encerramento de conta e retenção/anonymização permanece fora desta Feature e continua sujeito à especificação própria.
@@ -95,5 +95,5 @@ O BFF aplica allowlist de rotas/métodos e encaminha cookies, Origin e token CSR
 
 - Branch: `feat/FEAT-006-provider-profiles-and-discovery`
 - Commits de implementação: ver histórico da branch.
-- PR #42: https://github.com/CampiteliRafael/juntosefaz/pull/42 (rascunho).
-- CI run #868: `action_required`; o GitHub aguarda aprovação manual para iniciar os jobs. Nenhuma verificação foi marcada como aprovada.
+- PR #42: https://github.com/CampiteliRafael/juntosefaz/pull/42 (pronta para revisão após CI final).
+- CI run #870: sucesso em todas as etapas no SHA `7267980b3d64abf1b66f49448c463043c35325be`.
