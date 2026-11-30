@@ -75,7 +75,11 @@ export class AuthService {
       });
 
       const passwordValid = user
-        ? await this.passwordHasher.verify(input.password, user.passwordHash, signal)
+        ? await this.passwordHasher.verify(
+            input.password,
+            user.passwordHash,
+            signal,
+          )
         : (await this.passwordHasher.hash(input.password, signal), false);
 
       if (!user || !passwordValid) {
@@ -92,12 +96,23 @@ export class AuthService {
         throw new UnauthorizedException('Invalid email or password.');
       }
 
-      if (signal?.aborted) {\n        throw new ServiceUnavailableException(\n          'Authentication is temporarily unavailable.',\n        );\n      }\n\n      if (user.status !== 'ACTIVE') {
+      if (signal?.aborted) {
+        throw new ServiceUnavailableException(
+          'Authentication is temporarily unavailable.',
+        );
+      }
+
+      if (user.status !== 'ACTIVE') {
         throw new UnauthorizedException('Invalid email or password.');
       }
 
       const session = await this.sessions.create(user.id);
       try {
+        if (signal?.aborted) {
+          throw new ServiceUnavailableException(
+            'Authentication is temporarily unavailable.',
+          );
+        }
         await this.attempts.recordSuccessfulAttempt(
           [
             { identifierType: 'ACCOUNT', candidates: accountCandidates },
@@ -105,10 +120,16 @@ export class AuthService {
           ],
           randomUUID(),
         );
+        if (signal?.aborted) {
+          throw new ServiceUnavailableException(
+            'Authentication is temporarily unavailable.',
+          );
+        }
       } catch (error) {
         await this.sessions.logout(session.sessionId).catch(() => false);
         throw error;
       }
+
       return {
         user: {
           id: user.id,
