@@ -5,6 +5,7 @@ import { AuthIdentifierService } from './auth/auth-identifier.service.js';
 import { AuthAttemptTransactionService } from './auth/auth-attempt-transaction.service.js';
 import { AuthAttemptStateService } from './auth/auth-attempt-state.service.js';
 import { SessionService } from './auth/session.service.js';
+import { AuthRetentionService } from './auth/auth-retention.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
 import { PasswordHasherService } from './auth/password-hasher.service.js';
@@ -35,6 +36,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     AuthIdentifierService,
     AuthAttemptTransactionService,
     AuthAttemptStateService,
+    AuthRetentionService,
     SessionService,
     AuthService,
     ProgressiveLoginDelayService,
@@ -49,6 +51,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     AuthIdentifierService,
     AuthAttemptTransactionService,
     AuthAttemptStateService,
+    AuthRetentionService,
     SessionService,
     AuthService,
     ProgressiveLoginDelayService,
