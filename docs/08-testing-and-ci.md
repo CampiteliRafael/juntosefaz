@@ -302,3 +302,23 @@ O teste `apps/api/src/auth/argon2-admission.integration.spec.ts` valida a coorde
 O teste consulta `pg_locks` para observar os slots reservados, sem criar tabelas auxiliares. Usa exclusivamente `DATABASE_URL_TEST`, exige que ela seja diferente de `DATABASE_URL` e é explicitamente ignorado quando a URL de teste não está configurada. Uma execução ignorada não comprova concorrência PostgreSQL.
 
 A suíte foi aprovada na CI #185 da PR #18, SHA `ef34b11933e007557132e3d482ab8af66d8e39dc`, com 40 testes em 11 arquivos; a CI da main #186, SHA `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`, também passou. A PR #19 acrescentou regressões para falha ao obter conexão, falha durante aquisição de lock e liberação de locks após sucesso/timeout. A CI #189 da PR #19, SHA `9249bcdfcb06fe830ebb1efa4f0149d96073a0b8`, e a CI #190 da main, SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`, passaram. O responsável confirmou `pnpm check` local aprovado após atualizar o projeto. Esses testes verificam coordenação entre conexões/pools independentes no PostgreSQL, mas não substituem o teste de carga no runtime oficial nem medem capacidade/latência sob carga de produção. O teste de carga continua obrigatório antes de produção.
+
+### 6.7. Execução local dos testes E2E
+
+O Playwright exige um banco isolado cujo nome contenha test ou e2e. A configuração lê DATABASE_URL_TEST e JUNTOS_SE_FAZ_API_TOKEN do .env da raiz quando não forem definidos no processo, aplica prisma migrate deploy no banco E2E e inicia API/Web em processos próprios. Ela não reutiliza servidores já em execução e recusa executar contra o banco principal.
+
+Na primeira execução local, crie o banco de teste se ainda não existir:
+
+```powershell
+docker compose exec postgres createdb -U juntosefaz juntosefaz_test
+```
+
+Confirme que DATABASE_URL_TEST aponta para esse banco e que a porta PostgreSQL corresponde ao mapeamento local do Compose. Depois, libere as portas 3000/3001 e mantenha PostgreSQL/Redis ativos:
+
+```powershell
+docker compose stop web api worker
+pnpm test:e2e
+docker compose up -d
+```
+
+O token real de Staging é lido do .env e permanece no backend. Sem token, a jornada E2E de pagamentos é marcada como SKIPPED; isso não valida a integração externa. O cenário não movimenta dinheiro real, pois utiliza exclusivamente o Gateway Staging.
