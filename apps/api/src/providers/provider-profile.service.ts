@@ -104,6 +104,9 @@ export class ProviderProfileService {
   }) {
     const page = this.parseInteger(query.page, 1, 100_000, 'page');
     const pageSize = this.parseInteger(query.pageSize, 20, 100, 'pageSize');
+    const city = optionalSearchText(query.city, 'city', 120);
+    const state = optionalSearchText(query.state, 'state', 80);
+    const name = optionalSearchText(query.name, 'name', 160);
     if (query.category && !CATEGORIES.has(query.category as ServiceCategory)) {
       throw new BadRequestException('Invalid category filter.');
     }
@@ -218,6 +221,19 @@ export class ProviderProfileService {
   async setActive(userId: string, isActive: boolean) {
     await this.requireActiveProvider(userId);
     return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT "id"
+        FROM "provider_profiles"
+        WHERE "user_id" = ${userId}::uuid
+        FOR UPDATE
+      `;
+      const current = await tx.providerProfile.findUnique({
+        where: { userId },
+        select: { id: true, isActive: true },
+      });
+      if (!current) throw new NotFoundException('Provider profile not found.');
+      if (current.isActive === isActive) return current;
+
       const profile = await tx.providerProfile.update({
         where: { userId },
         data: { isActive },
