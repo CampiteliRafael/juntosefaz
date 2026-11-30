@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   useCallback,
   useEffect,
@@ -56,6 +57,7 @@ function statusLabel(status: ServiceRequest['status']): string {
 }
 
 export function ServiceRequestWorkspace() {
+  const router = useRouter();
   const { user, loading } = useAuth();
   const isClient = user?.role === 'CLIENT';
   const isProvider = user?.role === 'PROVIDER';
@@ -111,8 +113,17 @@ export function ServiceRequestWorkspace() {
   }, [user, isClient, isProvider, query]);
 
   useEffect(() => {
+    if (loading) return;
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+    if (!isClient && !isProvider) {
+      router.replace('/');
+      return;
+    }
     void refresh();
-  }, [refresh]);
+  }, [loading, user, isClient, isProvider, router, refresh]);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -188,28 +199,10 @@ export function ServiceRequestWorkspace() {
     );
   }
 
-  if (!user) {
+  if (!user || (!isClient && !isProvider)) {
     return (
       <main className="requests-page">
-        <section className="requests-panel">
-          <h1>Acesse sua conta</h1>
-          <p>Entre para criar ou consultar solicitações.</p>
-          <Link className="auth-button auth-button-link" href="/login">
-            Entrar
-          </Link>
-        </section>
-      </main>
-    );
-  }
-
-  if (!isClient && !isProvider) {
-    return (
-      <main className="requests-page">
-        <section className="requests-panel">
-          <h1>Área indisponível</h1>
-          <p>Este fluxo é destinado a clientes e prestadores.</p>
-          <Link href="/">Voltar ao início</Link>
-        </section>
+        <p role="status">Redirecionando...</p>
       </main>
     );
   }
