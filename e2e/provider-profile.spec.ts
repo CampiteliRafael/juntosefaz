@@ -43,6 +43,12 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
   const professionalName = `Profissional E2E ${suffix.slice(0, 8)}`;
 
   const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000';
+  const anonymousContext = await browser.newContext({ baseURL });
+  const anonymousPage = await anonymousContext.newPage();
+  await anonymousPage.goto('/providers');
+  await expect(anonymousPage).toHaveURL(/\\/login$/);
+  await anonymousContext.close();
+
   const providerContext = await browser.newContext({ baseURL });
   const providerPage = await providerContext.newPage();
   await register(
@@ -51,6 +57,9 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
     providerEmail,
     'Prestador Perfil E2E',
   );
+
+  await providerPage.goto('/providers');
+  await expect(providerPage).toHaveURL(/\\/$/);
 
   await providerPage.goto('/profile');
   await expect(
@@ -73,6 +82,9 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
   const clientContext = await browser.newContext({ baseURL });
   const clientPage = await clientContext.newPage();
   await register(clientPage, 'CLIENT', clientEmail, 'Cliente Busca E2E');
+  await clientPage.goto('/profile');
+  await expect(clientPage).toHaveURL(/\\/$/);
+
   await clientPage.goto('/providers');
   await expect(
     clientPage.getByRole('heading', { name: 'Encontrar prestadores' }),
