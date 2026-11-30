@@ -222,7 +222,8 @@ describe('AuthService', () => {
         ),
       ).rejects.toMatchObject({
         constructor: ForbiddenException,
-        message: 'Esta conta está temporariamente indisponível. Entre em contato com o suporte.',
+        message:
+          'Esta conta está temporariamente indisponível. Entre em contato com o suporte.',
       });
 
       expect(deps.passwordHasher.verify).toHaveBeenCalledOnce();
