@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/components/auth-provider';
 import {
   searchProviders,
@@ -30,7 +30,7 @@ export function ProviderDirectory() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  async function load(next: ProviderSearch) {
+  const load = useCallback(async (next: ProviderSearch) => {
     setBusy(true);
     setError('');
     try {
@@ -47,7 +47,7 @@ export function ProviderDirectory() {
     } finally {
       setBusy(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     if (authLoading) return;
@@ -60,9 +60,7 @@ export function ProviderDirectory() {
       return;
     }
     void load({ page: 1, pageSize: 10 });
-    // Load once after the authenticated role is known.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authLoading, user, router]);
+  }, [authLoading, user, router, load]);
 
   function update<K extends keyof ProviderSearch>(
     key: K,
