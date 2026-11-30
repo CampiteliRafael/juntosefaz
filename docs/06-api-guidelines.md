@@ -105,7 +105,7 @@ Todas as rotas são acessadas pelo navegador exclusivamente via BFF same-origin 
 | POST | `/api/v1/providers/me/deactivate` | PROVIDER + sessão + CSRF | Desativa o perfil público e registra auditoria. |
 | POST | `/api/v1/providers/me/activate` | PROVIDER + sessão + CSRF | Reativa o perfil público e registra auditoria. |
 
-A busca combina os filtros informados com AND, usa correspondência parcial sem diferenciar maiúsculas/minúsculas para nome profissional e igualdade sem diferenciar maiúsculas/minúsculas para cidade/estado. Categoria e modalidade verificam pertencimento às listas do perfil. A ordenação padrão é por nome profissional e ID; a paginação é aplicada no backend. Resultados públicos não incluem e-mail, nome civil, telefone ou dados de autenticação.
+A busca combina os filtros informados com AND, usa correspondência parcial sem diferenciar maiúsculas/minúsculas para nome profissional e igualdade sem diferenciar maiúsculas/minúsculas para cidade/estado. Categoria e modalidade verificam pertencimento às listas do perfil. A ordenação padrão é por nome profissional e ID; a paginação é aplicada no backend. Resultados públicos não incluem e-mail, nome civil, telefone, identificador interno da conta ou dados de autenticação. O identificador exposto nas rotas de consulta é o UUID do perfil profissional, não o UUID do usuário.
 
 O perfil somente aparece na busca quando a conta está ACTIVE e o perfil está ativo. A desativação não altera propostas nem contratações existentes, mas impede novas propostas; o backend valida a condição mesmo que a interface seja contornada. O histórico de alterações/ativação/desativação é persistido em `provider_profile_audits`.
 
