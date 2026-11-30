@@ -23,10 +23,7 @@ describe('auth retention worker configuration', () => {
     });
 
     expect(
-      parseRedisConnectionOptions(
-        'rediss://worker:secret@[::1]:6381/0',
-        null,
-      ),
+      parseRedisConnectionOptions('rediss://worker:secret@[::1]:6381/0', null),
     ).toEqual({
       host: '::1',
       port: 6381,

@@ -28,7 +28,9 @@ export function parseRedisConnectionOptions(
 
   const databasePath = url.pathname.replace(/^\//, '');
   if (databasePath !== '' && !/^\d+$/.test(databasePath)) {
-    throw new TypeError('Redis URL database path must be a non-negative integer.');
+    throw new TypeError(
+      'Redis URL database path must be a non-negative integer.',
+    );
   }
 
   const port = url.port === '' ? 6379 : Number(url.port);
@@ -48,12 +50,8 @@ export function parseRedisConnectionOptions(
       port,
       db: database,
       maxRetriesPerRequest,
-      ...(url.username
-        ? { username: decodeURIComponent(url.username) }
-        : {}),
-      ...(url.password
-        ? { password: decodeURIComponent(url.password) }
-        : {}),
+      ...(url.username ? { username: decodeURIComponent(url.username) } : {}),
+      ...(url.password ? { password: decodeURIComponent(url.password) } : {}),
       ...(url.protocol === 'rediss:' ? { tls: {} } : {}),
     };
   } catch {

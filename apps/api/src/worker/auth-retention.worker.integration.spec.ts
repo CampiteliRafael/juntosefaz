@@ -24,58 +24,50 @@ describeRedis('auth retention BullMQ integration', () => {
     }
   });
 
-  it(
-    'processes the scheduled job once and keeps scheduler registration idempotent',
-    async () => {
-      if (!redisUrl) throw new Error('REDIS_URL is required for this test.');
+  it('processes the scheduled job once and keeps scheduler registration idempotent', async () => {
+    if (!redisUrl) throw new Error('REDIS_URL is required for this test.');
 
-      const queueName = `auth-retention-test-${randomUUID()}`;
-      const schedulerId = `${queueName}-scheduler`;
-      const cleanupResult = {
-        sessions: 1,
-        sessionAuditEvents: 2,
-        accountAdminAudits: 3,
-        emailVerificationTokens: 4,
-        securityAlerts: 5,
-        authAttemptEvents: 6,
-        authAttemptStates: 7,
-      };
-      const cleanup = vi.fn(async () => cleanupResult);
-      const queue = createAuthRetentionQueue(redisUrl, queueName);
-      const worker = createAuthRetentionWorker(
-        redisUrl,
-        cleanup,
-        queueName,
-      );
-      queues.push(queue);
-      workers.push(worker);
+    const queueName = `auth-retention-test-${randomUUID()}`;
+    const schedulerId = `${queueName}-scheduler`;
+    const cleanupResult = {
+      sessions: 1,
+      sessionAuditEvents: 2,
+      accountAdminAudits: 3,
+      emailVerificationTokens: 4,
+      securityAlerts: 5,
+      authAttemptEvents: 6,
+      authAttemptStates: 7,
+    };
+    const cleanup = vi.fn(async () => cleanupResult);
+    const queue = createAuthRetentionQueue(redisUrl, queueName);
+    const worker = createAuthRetentionWorker(redisUrl, cleanup, queueName);
+    queues.push(queue);
+    workers.push(worker);
 
-      await Promise.all([queue.waitUntilReady(), worker.waitUntilReady()]);
+    await Promise.all([queue.waitUntilReady(), worker.waitUntilReady()]);
 
-      const completed = new Promise<unknown>((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          reject(new Error('Auth retention job did not complete in time.'));
-        }, 10_000);
-        worker.on('completed', (job, result) => {
-          if (job.name !== AUTH_RETENTION_JOB_NAME) return;
-          clearTimeout(timeout);
-          resolve(result);
-        });
-        worker.on('failed', (job, error) => {
-          if (job?.name !== AUTH_RETENTION_JOB_NAME) return;
-          clearTimeout(timeout);
-          reject(error);
-        });
+    const completed = new Promise<unknown>((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        reject(new Error('Auth retention job did not complete in time.'));
+      }, 10_000);
+      worker.on('completed', (job, result) => {
+        if (job.name !== AUTH_RETENTION_JOB_NAME) return;
+        clearTimeout(timeout);
+        resolve(result);
       });
+      worker.on('failed', (job, error) => {
+        if (job?.name !== AUTH_RETENTION_JOB_NAME) return;
+        clearTimeout(timeout);
+        reject(error);
+      });
+    });
 
-      await registerAuthRetentionScheduler(queue, schedulerId, 60_000);
-      await registerAuthRetentionScheduler(queue, schedulerId, 60_000);
+    await registerAuthRetentionScheduler(queue, schedulerId, 60_000);
+    await registerAuthRetentionScheduler(queue, schedulerId, 60_000);
 
-      const schedulers = await queue.getJobSchedulers(0, 10);
-      expect(schedulers).toHaveLength(1);
-      await expect(completed).resolves.toEqual(cleanupResult);
-      expect(cleanup).toHaveBeenCalledOnce();
-    },
-    15_000,
-  );
+    const schedulers = await queue.getJobSchedulers(0, 10);
+    expect(schedulers).toHaveLength(1);
+    await expect(completed).resolves.toEqual(cleanupResult);
+    expect(cleanup).toHaveBeenCalledOnce();
+  }, 15_000);
 });

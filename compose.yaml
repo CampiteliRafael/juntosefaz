@@ -27,7 +27,7 @@ services:
     command:
       - redis-server
       - --appendonly
-      - "yes"
+      - 'yes'
       - --appendfsync
       - everysec
       - --maxmemory-policy
