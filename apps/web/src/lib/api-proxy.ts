@@ -361,7 +361,18 @@ export async function proxyToApi(
                   PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath) ||
                   CONTRACT_CANCELLATION_ROUTE.test(routePath) ||
                   CANCELLATION_ACTION_ROUTE.test(routePath) ||
-                  ADMIN_REFUND_ROUTE.test(routePath)
+                  ADMIN_REFUND_ROUTE.test(routePath) ||
+                  CONTRACT_OCCURRENCE_ROUTE.test(routePath) ||
+                  (OCCURRENCE_ROUTE.test(routePath) &&
+                    (routePath === 'occurrences/mine' ||
+                      routePath.endsWith('/attachments/' + routePath.split('/').at(-1))
+                      ? 'GET'
+                      : routePath.endsWith('/messages') ||
+                          routePath.endsWith('/review')
+                        ? 'POST'
+                        : 'GET')) ||
+                  (ADMIN_OCCURRENCES_ROUTE.test(routePath) &&
+                    (routePath === 'admin/occurrences' ? 'GET' : 'POST'))
                 ? 'POST'
                 : undefined);
   const expectedMethods = allowedMethods?.split(',');
@@ -381,7 +392,10 @@ export async function proxyToApi(
   if (request.method !== 'GET') {
     try {
       const maxBodyBytes =
-        routePath === 'service-requests' && request.method === 'POST'
+        ((routePath === 'service-requests' && request.method === 'POST') ||
+          (routePath.startsWith('occurrences/') &&
+            routePath.endsWith('/messages') &&
+            request.method === 'POST'))
           ? 16 * 1024 * 1024
           : MAX_REQUEST_BODY_BYTES;
       body = await readLimitedBody(request, maxBodyBytes);
