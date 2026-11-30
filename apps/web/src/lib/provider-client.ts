@@ -4,7 +4,7 @@ import type { ProviderServiceCategory } from './auth-client';
 export type ProviderServiceMode = 'IN_PERSON' | 'REMOTE';
 
 export interface PublicProviderProfile {
-  userId: string;
+  id: string;
   professionalName: string;
   servicesDescription: string;
   city: string | null;
@@ -95,8 +95,8 @@ export async function searchProviders(query: ProviderSearch) {
   }>(response);
 }
 
-export async function getPublicProvider(userId: string) {
-  const response = await fetch(`/api/providers/${encodeURIComponent(userId)}`, {
+export async function getPublicProvider(profileId: string) {
+  const response = await fetch(`/api/providers/${encodeURIComponent(profileId)}`, {
     credentials: 'include',
     cache: 'no-store',
   });
