@@ -70,7 +70,8 @@ O BFF aplica allowlist de rotas/métodos e encaminha cookies, Origin e token CSR
 | Atualização registra auditoria | 5.3 | Unitário/Integração | Pendente | `provider-profile.service.spec.ts` |
 | Desativação remove da busca e reativação restaura visibilidade; perfil público não expõe telefone | 5.8 | E2E | Pendente | `provider-profiles.spec.ts` |
 | Prestador inativo não envia novas propostas | 5.8 | Unitário/Regressão | Pendente | `proposal.service.spec.ts` |
-| Cadastro de prestador funciona isoladamente | 5.2 | E2E | Pendente | `provider-registration.spec.ts` |\n| Rotas protegidas redirecionam conforme sessão e papel | 5.2/5.4 | E2E | Pendente | `provider-profile.spec.ts`, `provider-profiles.spec.ts` |
+| Cadastro de prestador funciona isoladamente | 5.2 | E2E | Pendente | `provider-registration.spec.ts` |
+| Rotas protegidas redirecionam conforme sessão e papel | 5.2/5.4 | E2E | Pendente | `provider-profiles.spec.ts` |
 
 ## Verificações da Feature
 
