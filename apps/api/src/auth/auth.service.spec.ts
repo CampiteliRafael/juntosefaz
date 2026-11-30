@@ -78,7 +78,9 @@ function createDependencies() {
 }
 
 describe('AuthService', () => {
-  it('authenticates an unverified account and creates a persisted session', async () => {
+  it(
+    'authenticates an unverified account and creates a persisted session',
+    async () => {
     const deps = createDependencies();
     const result = await deps.service.login(
       { email: ' TEST@example.test ', password: 'correct-password' },
@@ -97,7 +99,9 @@ describe('AuthService', () => {
     expect(deps.sessions.create).toHaveBeenCalledWith('user-id');
   });
 
-  it('uses Argon2 hashing for unknown accounts and records a generic failure', async () => {
+  it(
+    'uses Argon2 hashing for unknown accounts and records a generic failure',
+    async () => {
     const deps = createDependencies();
     deps.prisma.user.findUnique.mockResolvedValueOnce(null);
 
@@ -117,7 +121,9 @@ describe('AuthService', () => {
     expect(deps.sessions.create).not.toHaveBeenCalled();
   });
 
-  it('records invalid credentials and applies the progressive delay', async () => {
+  it(
+    'records invalid credentials and applies the progressive delay',
+    async () => {
     const deps = createDependencies();
     deps.passwordHasher.verify.mockResolvedValueOnce(false);
     deps.attempts.recordInvalidAttempt.mockResolvedValueOnce({
@@ -137,7 +143,9 @@ describe('AuthService', () => {
     expect(deps.sessions.create).not.toHaveBeenCalled();
   });
 
-  it('does not create a session when the client disconnects during Argon2 verification', async () => {
+  it(
+    'does not create a session when the client disconnects during Argon2 verification',
+    async () => {
     const deps = createDependencies();
     const controller = new AbortController();
     deps.passwordHasher.verify.mockImplementationOnce(async () => {
@@ -162,7 +170,9 @@ describe('AuthService', () => {
     expect(deps.attempts.recordSuccessfulAttempt).not.toHaveBeenCalled();
   });
 
-  it('revokes a newly-created session when the client disconnects during success persistence', async () => {
+  it(
+    'revokes a newly-created session when the client disconnects during success persistence',
+    async () => {
     const deps = createDependencies();
     const controller = new AbortController();
     deps.attempts.recordSuccessfulAttempt.mockImplementationOnce(async () => {
@@ -181,7 +191,9 @@ describe('AuthService', () => {
     expect(deps.sessions.logout).toHaveBeenCalledWith('session-id');
   });
 
-  it('does not delay or reject correct credentials during automatic penalty', async () => {
+  it(
+    'does not delay or reject correct credentials during automatic penalty',
+    async () => {
     const deps = createDependencies();
     const result = await deps.service.login(
       { email: 'test@example.test', password: 'correct-password' },
@@ -204,7 +216,8 @@ describe('AuthService', () => {
         ),
       ).rejects.toMatchObject({
         constructor: ForbiddenException,
-        message: 'Esta conta está temporariamente indisponível. Entre em contato com o suporte.',
+        message:
+          'Esta conta está temporariamente indisponível. Entre em contato com o suporte.',
       });
 
       expect(deps.passwordHasher.verify).toHaveBeenCalledOnce();
@@ -215,7 +228,9 @@ describe('AuthService', () => {
     },
   );
 
-  it('does not disclose blocked account status when the password is invalid', async () => {
+  it(
+    'does not disclose blocked account status when the password is invalid',
+    async () => {
     const deps = createDependencies();
     deps.user.status = 'ADMIN_BLOCKED';
     deps.passwordHasher.verify.mockResolvedValueOnce(false);
