@@ -94,7 +94,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 | Sessão respeita expiração ociosa/absoluta e consistência de revogação | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
 | Unicidade de estado HMAC por tipo/versão/digest | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
 | Evento sobrevive à limpeza do estado mantendo referência UUID opaca | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
-| Idempotência de alerta por evento/tipo | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |
+| Idempotência de alerta por evento/tipo | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46336699682` |\n| Reconciliação HMAC ativo/anterior concorrente entre dois pools independentes | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #335 |\n| Rollback transacional preserva estados/eventos/alertas quando a gravação posterior falha | Integração PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI #335 |
 | Prisma schema valida e Client gera | Prisma | APROVADO | `46336699682` |
 | Format, lint, typecheck, testes e build | Qualidade | APROVADO | CI #335 (`46336699682`); 177 testes/29 arquivos |
 
@@ -145,7 +145,7 @@ Para cada identidade, o serviço:
 
 Os cenários de integração PostgreSQL cobrem o primeiro limiar, todos os limiares/durações aprovados (5/7/10/12/15 e ciclos 15/120), reset após 24 horas, reset da cadência de atraso após 15 minutos sem alterar penalidade, não extensão da penalidade, atraso progressivo, penalidades simultâneas conta/IP com aplicação do maior atraso, alertas 5/5 e 10/15, cinco falhas concorrentes serializadas por advisory lock e reconciliação HMAC ativo/anterior preservando eventos e alertas. Também há cenários de sessão, CSRF, expiração absoluta, logout, encerramento de outras sessões e bloqueio/desbloqueio administrativo.
 
-**Validação atual:** testes de limiares, reset 24h, não extensão, atraso progressivo, alertas e concorrência conta/IP passaram na CI. Migração HMAC ativo/anterior e preservação de eventos/alertas também passaram no cenário integrado. Rollback/falha da migração HMAC passou na CI #335; rotação operacional continua pendente. A auditoria de sessões/admin e a retenção BullMQ/Redis estão implementadas e testadas.
+**Validação atual:** testes de limiares, reset 24h, não extensão, atraso progressivo, alertas e concorrência conta/IP passaram na CI. Migração HMAC ativo/anterior entre pools e rollback transacional após falha também passaram na CI #335. A rotação operacional coordenada continua pendente. A auditoria de sessões/admin e a retenção BullMQ/Redis estão implementadas e testadas.
 
 
 ## Progresso — ciclo de vida de sessões — 2026-11-29
