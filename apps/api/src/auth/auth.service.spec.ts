@@ -78,118 +78,136 @@ function createDependencies() {
 }
 
 describe('AuthService', () => {
-  it('authenticates an unverified account and creates a persisted session', async () => {
-    const deps = createDependencies();
-    const result = await deps.service.login(
-      { email: ' TEST@example.test ', password: 'correct-password' },
-      '203.0.113.10',
-    );
-
-    expect(result.user.emailVerifiedAt).toBeNull();
-    expect(result.user.role).toBe('CLIENT');
-    expect(result.user.status).toBe('ACTIVE');
-    expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
-      'correct-password',
-      'argon-hash',
-      undefined,
-    );
-    expect(deps.attempts.recordSuccessfulAttempt).toHaveBeenCalledOnce();
-    expect(deps.sessions.create).toHaveBeenCalledWith('user-id');
-  });
-
-  it('uses Argon2 hashing for unknown accounts and records a generic failure', async () => {
-    const deps = createDependencies();
-    deps.prisma.user.findUnique.mockResolvedValueOnce(null);
-
-    await expect(
-      deps.service.login(
-        { email: 'missing@example.test', password: 'some-password' },
+  it(
+    'authenticates an unverified account and creates a persisted session',
+    async () => {
+      const deps = createDependencies();
+      const result = await deps.service.login(
+        { email: ' TEST@example.test ', password: 'correct-password' },
         '203.0.113.10',
-      ),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
+      );
 
-    expect(deps.passwordHasher.hash).toHaveBeenCalledWith(
-      'some-password',
-      undefined,
-    );
-    expect(deps.passwordHasher.verify).not.toHaveBeenCalled();
-    expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
-    expect(deps.sessions.create).not.toHaveBeenCalled();
-  });
+      expect(result.user.emailVerifiedAt).toBeNull();
+      expect(result.user.role).toBe('CLIENT');
+      expect(result.user.status).toBe('ACTIVE');
+      expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
+        'correct-password',
+        'argon-hash',
+        undefined,
+      );
+      expect(deps.attempts.recordSuccessfulAttempt).toHaveBeenCalledOnce();
+      expect(deps.sessions.create).toHaveBeenCalledWith('user-id');
+    },
+  );
 
-  it('records invalid credentials and applies the progressive delay', async () => {
-    const deps = createDependencies();
-    deps.passwordHasher.verify.mockResolvedValueOnce(false);
-    deps.attempts.recordInvalidAttempt.mockResolvedValueOnce({
-      penaltyActive: true,
-      penaltyUntil: new Date(Date.now() + 60_000),
-      delayMs: 250,
-    });
+  it(
+    'uses Argon2 hashing for unknown accounts and records a generic failure',
+    async () => {
+      const deps = createDependencies();
+      deps.prisma.user.findUnique.mockResolvedValueOnce(null);
 
-    await expect(
-      deps.service.login(
-        { email: 'test@example.test', password: 'wrong-password' },
-        '203.0.113.10',
-      ),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
+      await expect(
+        deps.service.login(
+          { email: 'missing@example.test', password: 'some-password' },
+          '203.0.113.10',
+        ),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
 
-    expect(deps.loginDelay.wait).toHaveBeenCalledWith(250, undefined);
-    expect(deps.sessions.create).not.toHaveBeenCalled();
-  });
+      expect(deps.passwordHasher.hash).toHaveBeenCalledWith(
+        'some-password',
+        undefined,
+      );
+      expect(deps.passwordHasher.verify).not.toHaveBeenCalled();
+      expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
+      expect(deps.sessions.create).not.toHaveBeenCalled();
+    },
+  );
 
-  it('does not create a session when the client disconnects during Argon2 verification', async () => {
-    const deps = createDependencies();
-    const controller = new AbortController();
-    deps.passwordHasher.verify.mockImplementationOnce(async () => {
-      controller.abort();
-      return true;
-    });
+  it(
+    'records invalid credentials and applies the progressive delay',
+    async () => {
+      const deps = createDependencies();
+      deps.passwordHasher.verify.mockResolvedValueOnce(false);
+      deps.attempts.recordInvalidAttempt.mockResolvedValueOnce({
+        penaltyActive: true,
+        penaltyUntil: new Date(Date.now() + 60_000),
+        delayMs: 250,
+      });
 
-    await expect(
-      deps.service.login(
+      await expect(
+        deps.service.login(
+          { email: 'test@example.test', password: 'wrong-password' },
+          '203.0.113.10',
+        ),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+
+      expect(deps.loginDelay.wait).toHaveBeenCalledWith(250, undefined);
+      expect(deps.sessions.create).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    'does not create a session when the client disconnects during Argon2 verification',
+    async () => {
+      const deps = createDependencies();
+      const controller = new AbortController();
+      deps.passwordHasher.verify.mockImplementationOnce(async () => {
+        controller.abort();
+        return true;
+      });
+
+      await expect(
+        deps.service.login(
+          { email: 'test@example.test', password: 'correct-password' },
+          '203.0.113.10',
+          controller.signal,
+        ),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+      expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
+        'correct-password',
+        'argon-hash',
+        controller.signal,
+      );
+      expect(deps.sessions.create).not.toHaveBeenCalled();
+      expect(deps.attempts.recordSuccessfulAttempt).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    'revokes a newly-created session when the client disconnects during success persistence',
+    async () => {
+      const deps = createDependencies();
+      const controller = new AbortController();
+      deps.attempts.recordSuccessfulAttempt.mockImplementationOnce(async () => {
+        controller.abort();
+      });
+
+      await expect(
+        deps.service.login(
+          { email: 'test@example.test', password: 'correct-password' },
+          '203.0.113.10',
+          controller.signal,
+        ),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+      expect(deps.sessions.create).toHaveBeenCalledOnce();
+      expect(deps.sessions.logout).toHaveBeenCalledWith('session-id');
+    },
+  );
+
+  it(
+    'does not delay or reject correct credentials during automatic penalty',
+    async () => {
+      const deps = createDependencies();
+      const result = await deps.service.login(
         { email: 'test@example.test', password: 'correct-password' },
         '203.0.113.10',
-        controller.signal,
-      ),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException);
-
-    expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
-      'correct-password',
-      'argon-hash',
-      controller.signal,
-    );
-    expect(deps.sessions.create).not.toHaveBeenCalled();
-    expect(deps.attempts.recordSuccessfulAttempt).not.toHaveBeenCalled();
-  });
-
-  it('revokes a newly-created session when the client disconnects during success persistence', async () => {
-    const deps = createDependencies();
-    const controller = new AbortController();
-    deps.attempts.recordSuccessfulAttempt.mockImplementationOnce(async () => {
-      controller.abort();
-    });
-
-    await expect(
-      deps.service.login(
-        { email: 'test@example.test', password: 'correct-password' },
-        '203.0.113.10',
-        controller.signal,
-      ),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException);
-
-    expect(deps.sessions.create).toHaveBeenCalledOnce();
-    expect(deps.sessions.logout).toHaveBeenCalledWith('session-id');
-  });
-
-  it('does not delay or reject correct credentials during automatic penalty', async () => {
-    const deps = createDependencies();
-    const result = await deps.service.login(
-      { email: 'test@example.test', password: 'correct-password' },
-      '203.0.113.10',
-    );
-    expect(result.session.sessionId).toBe('session-id');
-    expect(deps.loginDelay.wait).not.toHaveBeenCalled();
-  });
+      );
+      expect(result.session.sessionId).toBe('session-id');
+      expect(deps.loginDelay.wait).not.toHaveBeenCalled();
+    },
+  );
 
   it.each(['ADMIN_BLOCKED', 'DEACTIVATED'] as const)(
     'rejects valid credentials for an account in %s status',
@@ -215,20 +233,23 @@ describe('AuthService', () => {
     },
   );
 
-  it('does not disclose blocked account status when the password is invalid', async () => {
-    const deps = createDependencies();
-    deps.user.status = 'ADMIN_BLOCKED';
-    deps.passwordHasher.verify.mockResolvedValueOnce(false);
+  it(
+    'does not disclose blocked account status when the password is invalid',
+    async () => {
+      const deps = createDependencies();
+      deps.user.status = 'ADMIN_BLOCKED';
+      deps.passwordHasher.verify.mockResolvedValueOnce(false);
 
-    await expect(
-      deps.service.login(
-        { email: 'test@example.test', password: 'incorrect-password' },
-        '203.0.113.10',
-      ),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
+      await expect(
+        deps.service.login(
+          { email: 'test@example.test', password: 'incorrect-password' },
+          '203.0.113.10',
+        ),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
 
-    expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
-  });
+      expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
+    },
+  );
 
   it('fails closed when the client IP is unavailable', async () => {
     const deps = createDependencies();
