@@ -48,7 +48,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - [x] Cliente web, provider de sessão, páginas e formulários implementados.
 - [x] Interface permite logout e encerrar outras sessões.
 - [x] Endpoints administrativos de bloqueio/desbloqueio com autorização por papel, justificativa obrigatória e auditoria transacional.
-- [x] Proxy BFF same-origin com limite 1 MiB, timeout 15s, forwarding seletivo de cabeçalhos, cadeia X-Forwarded-For e Set-Cookie implementado.
+- [x] Proxy BFF same-origin com allowlist explícita de rotas/métodos, limite 1 MiB, timeout 15s, forwarding seletivo de cabeçalhos, cadeia X-Forwarded-For condicional e Set-Cookie implementado.
 - [x] API exige credencial interna em todas as requisições do bootstrap.
 - [ ] Testes unitários executados e aprovados.
 - [ ] Testes PostgreSQL de integração executados e aprovados.
