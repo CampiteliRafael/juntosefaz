@@ -586,13 +586,6 @@ describe.skipIf(!testDatabaseUrl)(
           await prisma.sessionAuditEvent.deleteMany({
             where: { userId: { in: [admin.id, user.id] } },
           });
-          await prisma.sessionAuditEvent.deleteMany({
-            where: {
-              userId: {
-                in: [superAdmin.id, provider.id, client.id, adminTarget.id],
-              },
-            },
-          });
           await prisma.accountAdminAudit.deleteMany({
             where: {
               OR: [
@@ -699,6 +692,13 @@ describe.skipIf(!testDatabaseUrl)(
             reason: 'Provider policy violation',
           });
         } finally {
+          await prisma.sessionAuditEvent.deleteMany({
+            where: {
+              userId: {
+                in: [superAdmin.id, provider.id, client.id, adminTarget.id],
+              },
+            },
+          });
           await prisma.accountAdminAudit.deleteMany({
             where: {
               OR: [
