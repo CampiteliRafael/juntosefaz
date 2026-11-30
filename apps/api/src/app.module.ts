@@ -14,6 +14,7 @@ import { PrismaService } from './prisma/prisma.service.js';
 import { UserProfileService } from './users/user-profile.service.js';
 import { AccountStatusService } from './users/account-status.service.js';
 import { AccountAdminController } from './users/account-admin.controller.js';
+import { SecurityAlertController } from './users/security-alert.controller.js';
 import { EmailVerificationService } from './users/email-verification.service.js';
 
 @Module({
@@ -22,6 +23,7 @@ import { EmailVerificationService } from './users/email-verification.service.js'
     DatabaseHealthController,
     AuthController,
     AccountAdminController,
+    SecurityAlertController,
   ],
   providers: [
     PrismaService,
