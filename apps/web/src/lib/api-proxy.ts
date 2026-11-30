@@ -32,6 +32,7 @@ function getInternalApiConfig(): { baseUrl: URL; secret: string } | null {
     const baseUrl = new URL(configuredUrl);
     if (
       !['http:', 'https:'].includes(baseUrl.protocol) ||
+      (process.env.NODE_ENV === 'production' && baseUrl.protocol !== 'https:') ||
       baseUrl.username.length > 0 ||
       baseUrl.password.length > 0 ||
       baseUrl.pathname !== '/' ||
@@ -127,7 +128,9 @@ export async function proxyToApi(
   }
 
   const incomingUrl = new URL(request.url);
-  const apiPath = pathSegments.map((segment) => encodeURIComponent(segment)).join('/');
+  const apiPath = pathSegments
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
   const upstreamUrl = new URL(
     `/api/v1/${apiPath}${incomingUrl.search}`,
     config.baseUrl,
@@ -139,7 +142,8 @@ export async function proxyToApi(
   }
   headers.set('X-Internal-Api-Key', config.secret);
 
-  const upstreamBody = body === undefined ? undefined : new ArrayBuffer(body.byteLength);
+  const upstreamBody =
+    body === undefined ? undefined : new ArrayBuffer(body.byteLength);
   if (body !== undefined && upstreamBody !== undefined) {
     new Uint8Array(upstreamBody).set(body);
   }
