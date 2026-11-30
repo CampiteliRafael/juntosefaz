@@ -137,7 +137,7 @@ Este documento não representa certificação ou auditoria formal de segurança.
 - O navegador acessa somente o Next.js por `/api/*`; Route Handler BFF same-origin encaminha chamadas server-to-server ao NestJS.
 - A API NestJS permanece privada na rede interna e exige `X-Internal-Api-Key`, validado em tempo constante contra `API_INTERNAL_SHARED_SECRET`.
 - `API_INTERNAL_URL` e a credencial são configurações exclusivas do servidor; a mesma credencial é fornecida à API e ao Next.js. Em produção, a URL interna deve usar HTTPS.
-- Encaminhar somente cookies, `Set-Cookie`, `Origin`, CSRF, conteúdo e `X-Forwarded-For` necessários; não confiar em cabeçalhos de identidade enviados pelo cliente. O ingresso diante do Next.js deve sobrescrever/anexar o IP real, e a API só confia no peer BFF se estiver em `TRUSTED_PROXY_CIDRS`.
+- Encaminhar somente cookies, `Set-Cookie`, `Origin`, CSRF e conteúdo necessários; `X-Forwarded-For` só é encaminhado com `BFF_TRUSTED_INGRESS=true`, quando o ingresso diante do Next.js sobrescreve/anexa o IP real. A API só confia no peer BFF se estiver em `TRUSTED_PROXY_CIDRS`; não confiar em cabeçalhos de identidade enviados pelo cliente.
 - Timeout padrão: 15 segundos; limite geral do corpo: 1 MiB no BFF e parser JSON da API. Sem retry automático. Uploads terão limites próprios.
 - Rate limiting geral: 100 requisições/minuto/IP; excesso retorna HTTP 429. Rotas de autenticação e tokens mantêm limites específicos.
 - Paginação: padrão de 20 e máximo de 100 registros por página, processada no backend.
