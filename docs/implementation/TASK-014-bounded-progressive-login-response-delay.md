@@ -38,7 +38,7 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 - [x] Formatação, lint, typecheck e build aprovados na CI `46336699682`.
 - [x] Saturação mapeada para HTTP 503 genérico pelo NestJS.
 - [x] Integração ao fluxo de login real após verificação Argon2id e persistência da falha; credenciais válidas não recebem atraso.
-- [ ] Testes de concorrência, desconexão HTTP e carga executados no runtime representativo.
+- [ ] Teste de desconexão HTTP e carga no runtime representativo — BLOQUEADO: não há ambiente de staging/produção nem perfil de tráfego aprovado disponível para essa calibração.
 
 ## Testes
 
@@ -53,7 +53,7 @@ Implementar o mecanismo assíncrono e limitado que mantém respostas de login in
 
 ## Limitações
 
-O mecanismo está integrado ao `AuthService`: o atraso é solicitado somente após Argon2id confirmar credencial inválida e a persistência indicar penalidade ativa; o maior atraso entre conta/IP é aplicado. O controller associa o cancelamento ao fechamento da resposta HTTP. A saturação resulta em HTTP 503 genérico. Testes unitários e de integração foram executados e aprovados na CI `46336699682` (HEAD `CI #335`). Testes de carga e validação em runtime representativo permanecem pendentes.
+O mecanismo está integrado ao `AuthService`: o atraso é solicitado somente após Argon2id confirmar credencial inválida e a persistência indicar penalidade ativa; o maior atraso entre conta/IP é aplicado. O controller associa o cancelamento ao fechamento da resposta HTTP. A saturação resulta em HTTP 503 genérico. Testes unitários e de integração foram executados e aprovados na CI `46336699682` (HEAD `CI #335`). BLOQUEADO: testes de carga e validação em runtime representativo dependem de ambiente de staging/produção com perfil de tráfego e recursos definidos.
 
 
 
