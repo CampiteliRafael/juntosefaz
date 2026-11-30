@@ -1,4 +1,26 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+
+function loadStagingTokenFromRootEnv() {
+  if (process.env.JUNTOS_SE_FAZ_API_TOKEN) return;
+  try {
+    const envFile = readFileSync(resolve(process.cwd(), '.env'), 'utf8');
+    const entry = envFile
+      .split(/\r?\n/)
+      .find((line) => line.trim().startsWith('JUNTOS_SE_FAZ_API_TOKEN='));
+    if (!entry) return;
+    const value = entry.slice(entry.indexOf('=') + 1).trim();
+    const unquoted = value.replace(/^['"]|['"]$/g, '');
+    if (unquoted && !unquoted.startsWith('#')) {
+      process.env.JUNTOS_SE_FAZ_API_TOKEN = unquoted;
+    }
+  } catch {
+    // CI may not have a local .env file; the workflow secret is optional.
+  }
+}
+
+loadStagingTokenFromRootEnv();
 
 const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000';
 const apiURL = process.env.E2E_API_URL ?? 'http://127.0.0.1:3001';
@@ -39,6 +61,7 @@ export default defineConfig({
           process.env.AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION,
         AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64:
           process.env.AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64,
+        JUNTOS_SE_FAZ_API_TOKEN: process.env.JUNTOS_SE_FAZ_API_TOKEN,
       },
     },
     {
