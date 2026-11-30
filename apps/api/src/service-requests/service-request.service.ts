@@ -401,16 +401,17 @@ export class ServiceRequestService {
       select: {
         clientId: true,
         status: true,
-        contract: { select: { providerId: true, status: true } },
+        contracts: {
+          where: { providerId: userId, status: { not: 'CANCELLED' } },
+          select: { id: true },
+          take: 1,
+        },
       },
     });
     if (!request) throw new NotFoundException('Service request not found.');
 
     const isOwner = user.role === 'CLIENT' && request.clientId === userId;
-    const isContractedProvider =
-      request.contract !== null &&
-      request.contract.providerId === userId &&
-      request.contract.status !== 'CANCELLED';
+    const isContractedProvider = request.contracts.length > 0;
     const isAvailableProvider =
       user.role === 'PROVIDER' &&
       (request.status === 'OPEN' || isContractedProvider);
