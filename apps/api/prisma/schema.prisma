@@ -48,6 +48,12 @@ enum ServiceMode {
   REMOTE
 }
 
+enum ProviderProfileAuditAction {
+  PROFILE_UPDATED
+  PROFILE_DEACTIVATED
+  PROFILE_ACTIVATED
+}
+
 enum ServiceRequestStatus {
   OPEN
   CONTRACTED
@@ -172,12 +178,25 @@ model ProviderProfile {
   state               String?           @db.Text
   serviceCategories   ServiceCategory[] @default([]) @map("service_categories")
   serviceModes        ServiceMode[]     @default([]) @map("service_modes")
+  isActive            Boolean           @default(true) @map("is_active")
+  auditEvents         ProviderProfileAudit[]
   createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   user                User              @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([city, state])
   @@map("provider_profiles")
+}
+
+model ProviderProfileAudit {
+  id                String                     @id @default(uuid()) @db.Uuid
+  providerProfileId String                     @map("provider_profile_id") @db.Uuid
+  action            ProviderProfileAuditAction
+  occurredAt        DateTime                   @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  providerProfile   ProviderProfile             @relation(fields: [providerProfileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([providerProfileId, occurredAt])
+  @@map("provider_profile_audits")
 }
 
 model EmailVerificationToken {
