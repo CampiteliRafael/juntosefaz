@@ -56,7 +56,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - [x] Testes PostgreSQL/Redis de integração executados e aprovados.
 - [x] Jornadas E2E HTTP da API executadas com PostgreSQL real.
 - [x] Build web/API, lint, typecheck e format:check executados e aprovados.
-- [ ] E2E real em navegador e revisão final do diff concluídos.
+- [x] E2E real em navegador aprovado na CI #316 (`46335463962`; 3 testes Chromium).\n- [ ] Revisão final integral do diff concluída.
 
 ## Testes criados
 
