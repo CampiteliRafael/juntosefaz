@@ -1,6 +1,6 @@
 # FEAT-005 — Contratação, execução e pagamentos Staging
 
-- **Estado:** IN_PROGRESS — implementação e validação automatizada concluídas; validação E2E autenticada com Gateway Staging e revisão final pendentes.
+- **Estado:** IMPLEMENTED — implementação, validação automatizada e E2E autenticado com Gateway Staging aprovados; PR aguardando revisão.
 - **Data:** 2026-11-30
 - **Requisitos/regras:** seções 3 e 4 de [Requisitos Funcionais](../02-functional-requirements.md)
 - **Dependências:** FEAT-004 (solicitações, propostas e contratação inicial), já integrada à `main` pela PR #40; FEAT-003 (sessão, autorização e CSRF); PostgreSQL/Prisma; worker BullMQ/Redis.
@@ -62,7 +62,7 @@ Completar o ciclo principal após o aceite da proposta: iniciar o pagamento do s
 - [x] Painel web de contratações, métodos, status e histórico de tentativas.
 - [x] Testes unitários executados: 35 arquivos e 227 testes aprovados na CI.
 - [x] Teste PostgreSQL de persistência, etapas, unicidade e tentativas executado na CI com banco dedicado.
-- [ ] E2E completo de pagamentos executado com token real do Gateway Staging — BLOQUEADO: nas execuções CI #735 e #736, o secret `JUNTOS_SE_FAZ_API_TOKEN` chegou vazio ao job; o responsável informou que cadastrou o secret após o início da CI #736, portanto é necessária uma nova execução iniciada após o cadastro.
+- [x] E2E completo de pagamentos executado com token do Gateway Staging: CI #741 recebeu o secret (`***` nos logs) e aprovou a jornada autenticada de contratação, sinal e saldo.
 - [x] Formatação, lint, typecheck, testes e build aprovados no SHA `852176932bd2223d52ceadfadbaccd2c4be7af17`.
 - [x] Docker Compose validado, imagens construídas, stack iniciada e smoke tests aprovados na CI #735.
 - [x] CI #735 verde no SHA `852176932bd2223d52ceadfadbaccd2c4be7af17`.
@@ -76,12 +76,12 @@ Completar o ciclo principal após o aceite da proposta: iniciar o pagamento do s
 |---|---|---|
 | Aceite cria contrato e pagamento INITIAL na mesma transação | Unitário + PostgreSQL | Suíte unitária aprovada; persistência e constraints PostgreSQL aprovadas na CI #735 |
 | Duas tentativas ativas na mesma etapa são impedidas | Unitário + índice PostgreSQL | Teste unitário e índice único parcial exercitado no PostgreSQL |
-| Cliente inicia pagamento PIX/cartão | E2E + gateway Staging | E2E implementado; execução real bloqueada pela ausência do secret na CI |
-| Aprovação simulada do sinal libera IN_PROGRESS | Unitário + E2E | Teste unitário aprovado; E2E com gateway ainda não executado |
-| Recusa simulada permite nova tentativa sem duplicar Payment | Unitário + E2E | Regras locais cobertas; E2E com gateway ainda não executado |
+| Cliente inicia pagamento PIX/cartão | E2E + gateway Staging | Aprovado na CI #741 com secret disponível; fluxo Staging simulado |
+| Aprovação simulada do sinal libera IN_PROGRESS | Unitário + E2E | Teste unitário e E2E aprovados na CI #741 |
+| Recusa simulada permite nova tentativa sem duplicar Payment | Unitário + E2E | Regras locais cobertas por testes unitários; E2E cobre o caminho de aprovação Staging |
 | Prestador não participante ou contrato fora de IN_PROGRESS não conclui serviço | Unitário + autorização | Cobertura unitária aprovada |
 | Conclusão cria saldo igual à diferença exata | Unitário + PostgreSQL | Cobertura unitária e persistência aprovadas |
-| Aprovação simulada do saldo marca contrato PAID | Unitário + E2E | Teste unitário aprovado; E2E com gateway ainda não executado |
+| Aprovação simulada do saldo marca contrato PAID | Unitário + E2E | Teste unitário e E2E aprovados na CI #741 |
 | Prazo inicial cancela contrato e reabre solicitação válida | Unitário + worker | Cobertura unitária aprovada |
 | Prazo final cria aviso e mantém contratação pendente | Unitário + worker | Cobertura unitária aprovada |
 
@@ -89,8 +89,8 @@ Completar o ciclo principal após o aceite da proposta: iniciar o pagamento do s
 
 - A aprovação do Staging é uma simulação explícita, não uma evidência de recebimento real. A interface informa essa limitação.
 - A API Staging não persiste o recurso e não permite reconciliação financeira real. O banco local mantém o histórico e a ação de aprovação/recusa chama os endpoints simulados documentados.
-- As execuções CI #735 e #736 terminaram com sucesso, mas o cenário E2E de pagamentos foi ignorado porque `JUNTOS_SE_FAZ_API_TOKEN` chegou vazio aos jobs. O responsável informou que cadastrou o secret após o início da CI #736; uma nova execução iniciada após o cadastro ainda precisa comprovar que a credencial está disponível e que o cenário autenticado executa.
-- O secret de Actions `JUNTOS_SE_FAZ_API_TOKEN` foi informado como cadastrado pelo responsável. Seu valor não deve ser incluído em arquivos, commits ou logs.
+- Histórico de CI: #735 aprovou as verificações, mas ignorou o E2E de pagamentos por secret ausente; #736 executou o cenário autenticado no rerun e falhou por seletor Playwright ambíguo; #738 repetiu uma falha de seletor; #739 corrigiu o seletor do E2E de pagamentos, que passou, mas outro teste E2E falhou durante o login; #740 foi cancelada pela atualização seguinte; #741 passou integralmente após os helpers E2E aguardarem a confirmação de cadastro antes de navegar ao login.
+- O secret de Actions `JUNTOS_SE_FAZ_API_TOKEN` está disponível no job E2E da CI #741 (valor mascarado). Seu valor não deve ser incluído em arquivos, commits ou logs.
 - A regra de duas etapas pode produzir sinal de zero centavos para proposta de apenas um centavo. Os requisitos não definem valor mínimo; a API recusa iniciar uma etapa sem valor pagável. Definir um mínimo comercial exige decisão de produto e não foi presumido nesta Feature.
 - O processamento de deadlines pelo scheduler horário pode ocorrer até uma recorrência após o instante exato do prazo.
 
