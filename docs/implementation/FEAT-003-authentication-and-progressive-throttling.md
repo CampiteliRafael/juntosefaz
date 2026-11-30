@@ -52,7 +52,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 - [x] O atraso é assíncrono, limitado e não permite acúmulo ilimitado de requisições/respostas pendentes (32 por instância, sem fila, timeout 3s e 503).
 - [ ] O estado de cadência não prolonga nem avança a penalidade do ADR-0013 e não permite enumeração de contas.
 - [ ] Respostas genéricas não permitem enumeração de contas ou identificação da chave penalizada (implementado; E2E pendente).
-- [ ] Alertas são persistidos e consultáveis separadamente das penalidades.
+- [ ] Alertas são persistidos e consultáveis separadamente das penalidades (persistência e endpoint paginado ADMIN/SUPER_ADMIN implementados; testes pendentes).
 - [x] Nenhum endpoint de verificação/recuperação ativo; a interface identifica as operações como simulações desativadas.
 - [ ] Testes de unidade, integração, concorrência, segurança e jornada executados.
 - [x] Documentação e registros de implementação atualizados; evidências de execução dos testes ainda pendentes.
@@ -90,7 +90,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 | IPv4/IPv6 e proxy não confiável/confiável | ADR-0013 | Unitário | Implementado; execução bloqueada | TASK-013 e TASK-015; testes não executados |
 | Respostas não permitem enumeração | ADR-0008/0013 | Integração/E2E | Parcial; execução pendente | `auth.service.spec.ts`; `authentication-http.integration.spec.ts` |
 | Bloqueio/desativação impede login e revoga sessões; desbloqueio não restaura sessões antigas | ADR-0014 | Integração/PostgreSQL | Implementado; execução pendente | `account-status.service.ts`; `session.service.ts`; `authentication-persistence.integration.spec.ts` |
-| Alertas separados dos bloqueios | ADR-0013 | Integração | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
+| Alertas separados dos bloqueios e consulta administrativa paginada sem digest | ADR-0013 | Integração/PostgreSQL/HTTP | Implementado; execução pendente | `authentication-persistence.integration.spec.ts`; `authentication-http.integration.spec.ts` |
 
 ## Verificações da Feature
 
