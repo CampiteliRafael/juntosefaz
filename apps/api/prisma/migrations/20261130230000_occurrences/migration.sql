@@ -46,7 +46,6 @@ CREATE TABLE "occurrences" (
   "review_requested_by_id" UUID,
   "review_request_reason" VARCHAR(3000),
   "review_requested_at" TIMESTAMPTZ(3),
-  "review_due_at" TIMESTAMPTZ(3),
   "review_result" "OccurrenceResult",
   "review_decision_reason" VARCHAR(5000),
   "reviewed_by_id" UUID,
@@ -62,7 +61,7 @@ CREATE TABLE "occurrences" (
   CONSTRAINT "occurrences_decision_consistency_check"
     CHECK (("decision_result" IS NULL AND "decided_by_id" IS NULL AND "decision_published_at" IS NULL) OR ("decision_result" IS NOT NULL AND "decided_by_id" IS NOT NULL AND "decision_published_at" IS NOT NULL)),
   CONSTRAINT "occurrences_review_consistency_check"
-    CHECK (("review_requested_at" IS NULL AND "review_due_at" IS NULL AND "review_requested_by_id" IS NULL) OR ("review_requested_at" IS NOT NULL AND "review_due_at" IS NOT NULL AND "review_requested_by_id" IS NOT NULL)),
+    CHECK (("review_requested_at" IS NULL AND "review_requested_by_id" IS NULL AND "review_request_reason" IS NULL) OR ("review_requested_at" IS NOT NULL AND "review_requested_by_id" IS NOT NULL AND length(trim("review_request_reason")) > 0)),
   CONSTRAINT "occurrences_review_decision_consistency_check"
     CHECK (("review_result" IS NULL AND "reviewed_by_id" IS NULL AND "reviewed_at" IS NULL) OR ("review_result" IS NOT NULL AND "reviewed_by_id" IS NOT NULL AND "reviewed_at" IS NOT NULL)),
   CONSTRAINT "occurrences_closed_at_consistency_check"
