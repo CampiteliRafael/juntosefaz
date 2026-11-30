@@ -94,7 +94,13 @@ describe('PaymentService', () => {
         findUniqueOrThrow: vi.fn().mockResolvedValue({
           id: attemptId,
           paymentId,
+          attemptNumber: 1,
+          method: 'PIX',
           status: 'PENDING',
+          environment: 'staging',
+          simulated: true,
+          createdAt: now,
+          completedAt: null,
         }),
         update: vi.fn().mockResolvedValue({}),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
