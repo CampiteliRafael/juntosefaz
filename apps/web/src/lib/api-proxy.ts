@@ -7,7 +7,6 @@ const FORWARDED_REQUEST_HEADERS = [
   'cookie',
   'origin',
   'x-csrf-token',
-  'x-forwarded-for',
 ] as const;
 const FORWARDED_RESPONSE_HEADERS = [
   'cache-control',
@@ -21,7 +20,11 @@ const FORWARDED_RESPONSE_HEADERS = [
 
 class RequestBodyTooLargeError extends Error {}
 
-function getInternalApiConfig(): { baseUrl: URL; secret: string } | null {
+function getInternalApiConfig(): {
+  baseUrl: URL;
+  secret: string;
+  forwardClientIpChain: boolean;
+} | null {
   const secret = process.env.API_INTERNAL_SHARED_SECRET;
   const configuredUrl =
     process.env.API_INTERNAL_URL ??
@@ -41,7 +44,11 @@ function getInternalApiConfig(): { baseUrl: URL; secret: string } | null {
     ) {
       return null;
     }
-    return { baseUrl, secret };
+    return {
+      baseUrl,
+      secret,
+      forwardClientIpChain: process.env.BFF_TRUSTED_INGRESS === 'true',
+    };
   } catch {
     return null;
   }
@@ -139,6 +146,10 @@ export async function proxyToApi(
   for (const name of FORWARDED_REQUEST_HEADERS) {
     const value = request.headers.get(name);
     if (value !== null) headers.set(name, value);
+  }
+  if (config.forwardClientIpChain) {
+    const forwardedFor = request.headers.get('x-forwarded-for');
+    if (forwardedFor !== null) headers.set('X-Forwarded-For', forwardedFor);
   }
   headers.set('X-Internal-Api-Key', config.secret);
 
