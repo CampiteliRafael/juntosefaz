@@ -85,6 +85,7 @@ export class AccountStatusService {
       const cursorAlert = options.cursor
         ? await transaction.securityAlert.findUnique({
             where: { id: options.cursor },
+            where: options.priority ? { priority: options.priority } : undefined,
             select: { id: true, triggeredAt: true },
           })
         : null;
