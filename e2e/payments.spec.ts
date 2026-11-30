@@ -121,9 +121,7 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
   await providerPage
     .getByLabel('Prazo estimado para conclusão')
     .fill(futureLocalDateTime(4));
-  await providerPage
-    .getByRole('button', { name: 'Enviar proposta' })
-    .click();
+  await providerPage.getByRole('button', { name: 'Enviar proposta' }).click();
   await expect(providerPage.getByRole('status')).toContainText(
     'Proposta enviada',
   );
