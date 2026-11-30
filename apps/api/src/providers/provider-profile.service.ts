@@ -22,16 +22,6 @@ const MODES = new Set<ServiceMode>(['IN_PERSON', 'REMOTE']);
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export interface ProviderProfileInput {
-  professionalName: string;
-  servicesDescription: string;
-  phone?: string | null;
-  city?: string | null;
-  state?: string | null;
-  serviceCategories: ServiceCategory[];
-  serviceModes: ServiceMode[];
-}
-
 function requiredText(value: unknown, field: string, max: number): string {
   if (
     typeof value !== 'string' ||
@@ -65,10 +55,11 @@ function optionalSearchText(
   return normalized || undefined;
 }
 
-function parseInput(input: ProviderProfileInput) {
+function parseInput(input: unknown) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw new BadRequestException('Invalid provider profile data.');
   }
+  const record = input as Record<string, unknown>;
   const allowed = new Set([
     'professionalName',
     'servicesDescription',
@@ -78,34 +69,34 @@ function parseInput(input: ProviderProfileInput) {
     'serviceCategories',
     'serviceModes',
   ]);
-  if (Object.keys(input).some((key) => !allowed.has(key))) {
+  if (Object.keys(record).some((key) => !allowed.has(key))) {
     throw new BadRequestException('Unexpected provider profile field.');
   }
   if (
-    !Array.isArray(input.serviceCategories) ||
-    input.serviceCategories.some((value) => !CATEGORIES.has(value)) ||
-    !Array.isArray(input.serviceModes) ||
-    input.serviceModes.some((value) => !MODES.has(value))
+    !Array.isArray(record.serviceCategories) ||
+    record.serviceCategories.some((value) => !CATEGORIES.has(value as ServiceCategory)) ||
+    !Array.isArray(record.serviceModes) ||
+    record.serviceModes.some((value) => !MODES.has(value as ServiceMode))
   ) {
     throw new BadRequestException('Invalid provider categories or modes.');
   }
 
   return {
     professionalName: requiredText(
-      input.professionalName,
+      record.professionalName,
       'Professional name',
       160,
     ),
     servicesDescription: requiredText(
-      input.servicesDescription,
+      record.servicesDescription,
       'Services description',
       5_000,
     ),
-    phone: optionalText(input.phone, 'Phone', 32),
-    city: optionalText(input.city, 'City', 120),
-    state: optionalText(input.state, 'State', 80),
-    serviceCategories: [...new Set(input.serviceCategories)],
-    serviceModes: [...new Set(input.serviceModes)],
+    phone: optionalText(record.phone, 'Phone', 32),
+    city: optionalText(record.city, 'City', 120),
+    state: optionalText(record.state, 'State', 80),
+    serviceCategories: [...new Set(record.serviceCategories as ServiceCategory[])],
+    serviceModes: [...new Set(record.serviceModes as ServiceMode[])],
   };
 }
 
@@ -216,7 +207,7 @@ export class ProviderProfileService {
     return profile;
   }
 
-  async update(userId: string, input: ProviderProfileInput) {
+  async update(userId: string, input: unknown) {
     await this.requireActiveProvider(userId);
     const data = parseInput(input);
 
