@@ -12,6 +12,10 @@ export interface GatewayPaymentResponse {
   environment: 'staging';
   simulated: true;
   createdAt: string;
+  amount?: number;
+  currency?: string;
+  reference?: string;
+  method?: string;
 }
 
 function parseGatewayResponse(value: unknown): GatewayPaymentResponse {
@@ -43,6 +47,14 @@ function parseGatewayResponse(value: unknown): GatewayPaymentResponse {
     environment: 'staging',
     simulated: true,
     createdAt: payload.created_at,
+    ...(typeof payload.amount === 'number' ? { amount: payload.amount } : {}),
+    ...(typeof payload.currency === 'string'
+      ? { currency: payload.currency }
+      : {}),
+    ...(typeof payload.reference === 'string'
+      ? { reference: payload.reference }
+      : {}),
+    ...(typeof payload.method === 'string' ? { method: payload.method } : {}),
   };
 }
 
@@ -58,15 +70,27 @@ export class PaymentGatewayService {
         'Gateway amount must be a positive integer in cents.',
       );
     }
-    return this.request('/payments', {
+    const expectedAmount = input.amountCents / 100;
+    const response = await this.request('/payments', {
       method: 'POST',
       body: JSON.stringify({
-        amount: input.amountCents / 100,
+        amount: expectedAmount,
         currency: 'BRL',
         reference: input.reference,
         method: input.method,
       }),
     });
+    if (
+      response.amount !== expectedAmount ||
+      response.currency !== 'BRL' ||
+      response.reference !== input.reference ||
+      response.method !== input.method
+    ) {
+      throw new ServiceUnavailableException(
+        'Payment gateway Staging returned mismatched payment details.',
+      );
+    }
+    return response;
   }
 
   async performAction(
