@@ -102,4 +102,4 @@ Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection
 - [x] Adicionada suíte E2E para cadastro de cliente, login com e-mail não verificado, cookie de sessão HttpOnly, logout, rejeição de credenciais inválidas, persistência de sessão e encerramento de outras sessões.
 - [ ] Executar suíte no CI e corrigir falhas reais antes de considerar a validação E2E aprovada.
 
-Execução local: `pnpm test:e2e`. O comando inicia API e Next.js; requer PostgreSQL migrado e variáveis de ambiente de teste. O workflow instala Chromium e executa a suíte após build. As credenciais e chaves definidas no Playwright são exclusivas de ambiente de teste e não devem ser reutilizadas em produção.
+Execução local: `pnpm test:e2e`. A CI da branch de validação resolve o lockfile com `pnpm install --no-frozen-lockfile` antes de congelar a versão aprovada. O comando inicia API e Next.js; requer PostgreSQL migrado e variáveis de ambiente de teste. O workflow instala Chromium e executa a suíte após build. As credenciais e chaves definidas no Playwright são exclusivas de ambiente de teste e não devem ser reutilizadas em produção.
