@@ -68,6 +68,28 @@ async function registerAndLoginProvider(
   ).toBeVisible();
 }
 
+async function openRequestDetails(page: Page, title: string) {
+  const card = page.locator('.request-card').filter({
+    has: page.getByRole('heading', { name: title }),
+  });
+  await card.getByRole('link', { name: 'Ver detalhes' }).click();
+}
+
+async function sendProposal(page: Page, amount: string) {
+  await page.getByLabel('Valor total (R$)').fill(amount);
+  await page
+    .getByLabel('Descrição do serviço proposto')
+    .fill('Instalação dos pontos, configuração e testes de conectividade.');
+  await page
+    .getByLabel('Prazo estimado para conclusão')
+    .fill(futureLocalDateTime(5));
+  await page
+    .getByLabel('Observações (opcional)')
+    .fill('Materiais básicos incluídos.');
+  await page.getByRole('button', { name: 'Enviar proposta' }).click();
+  await expect(page.getByRole('status')).toContainText('Proposta enviada');
+}
+
 async function createClientRequest(
   page: Page,
   title: string,
