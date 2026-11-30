@@ -71,13 +71,15 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 - [x] Criado SessionService para criação, validação/renovação, CSRF, logout e revogação de sessões.
 - [x] Criados testes de integração para ciclo de vida de sessão, limite absoluto, proteção CSRF e auditoria transacional dos eventos de sessão.
 - [x] Adicionado `SessionAuditEvent` e migration `20261129234500_session_lifecycle_audit`; eventos de sessão e revogações administrativas são gravados na mesma transação da operação.
+- [x] Criado `AuthRetentionService` com exclusão transacional em lotes limitados, `FOR UPDATE SKIP LOCKED` e preservação de penalidades/sessões ativas.
+- [ ] Integrar o serviço ao worker BullMQ e configurar agendamento recorrente.
 - [ ] Formatação, lint, typecheck, testes e build.
 - [ ] Validar compatibilidade da migration com a base atual e CI oficial.
 
 ## Fora do escopo desta Task
 
 - Interface HTTP de autenticação e integração frontend (entregues na camada da FEAT-003; não fazem parte da persistência desta Task).
-- Limpeza agendada dos estados/eventos/alertas/sessões/auditorias e integração com futuras mudanças de credenciais.
+- Agendamento/execução recorrente via worker BullMQ, retry/observabilidade e integração com futuras mudanças de credenciais. O serviço transacional de limpeza em lotes já foi criado.
 - Rotação do token de sessão e estratégia anti-reuso.
 - Configuração por ambiente de Origins, CORS, nome de cabeçalho CSRF e endpoint de obtenção do token (materializados na TASK-017).
 - Estados administrativos e revogação por bloqueio/desativação foram materializados; os endpoints de bloqueio/desbloqueio e auditoria administrativa foram entregues na TASK-017. O fluxo de desativação permanece fora desta entrega.
@@ -107,6 +109,8 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 ## Arquivos
 
 - `apps/api/prisma/schema.prisma`
+- `apps/api/src/auth/auth-retention.service.ts`
+- `apps/api/src/auth/auth-retention.service.spec.ts`
 - `apps/api/src/auth/authentication-persistence.integration.spec.ts`
 - `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql`, `apps/api/prisma/migrations/20261129230000_account_access_status/migration.sql`, `apps/api/prisma/migrations/20261129233000_account_admin_audit/migration.sql`, `apps/api/prisma/migrations/20261129234500_session_lifecycle_audit/migration.sql` e `apps/api/prisma/migrations/20261129240000_security_alert_query_index/migration.sql`
 - `docs/07-data-model.md`
