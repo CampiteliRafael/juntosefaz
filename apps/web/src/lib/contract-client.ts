@@ -201,3 +201,38 @@ export function simulateContractRefund(
     `admin/refunds/${encodeURIComponent(refundId)}/simulate-${action}`,
   );
 }
+
+export interface AdminContractRefund {
+  id: string;
+  contractId: string;
+  amountCents: number;
+  reason: string;
+  status: 'PENDING' | 'PROCESSING' | 'REFUNDED' | 'FAILED';
+  gatewayRefundId: string | null;
+  gatewayStatus: string | null;
+  environment: string;
+  simulated: boolean;
+  createdAt: string;
+  contract: {
+    serviceRequest: { title: string };
+    client: { fullName: string };
+    provider: { fullName: string };
+  };
+}
+
+export async function listAdminContractRefunds(): Promise<AdminContractRefund[]> {
+  const response = await fetch('/api/admin/refunds', {
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  return readResponse<AdminContractRefund[]>(response);
+}
+
+export function simulateAdminRefund(
+  refundId: string,
+  action: 'confirmation' | 'decline',
+) {
+  return mutate(
+    `admin/refunds/${encodeURIComponent(refundId)}/simulate-${action}`,
+  );
+}
