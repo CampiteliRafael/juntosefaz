@@ -293,6 +293,7 @@ export function ContractWorkspace() {
                   ) : null}
 
                   {user.role === 'CLIENT' &&
+                  contract.status === 'AWAITING_FINAL_PAYMENT' &&
                   contract.finalPaymentReminderAt ? (
                     <p className="contracts-overdue-note" role="status">
                       O prazo de 24 horas para o pagamento do saldo terminou.
