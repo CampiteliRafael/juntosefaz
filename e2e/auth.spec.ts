@@ -64,6 +64,7 @@ test.describe('autenticação web', () => {
     await page.getByLabel('Senha').fill(account.password);
     await page.getByLabel('Nome profissional ou comercial').fill('Prestador E2E');
     await page.getByLabel('Descrição dos serviços').fill('Serviços de teste para validar o fluxo de autenticação.');
+    await page.getByLabel('Presencial').check();
     await page.getByRole('button', { name: 'Criar conta' }).click();
     await expect(page.getByRole('status')).toContainText('Cadastro concluído');
     await page.getByRole('link', { name: 'Ir para login' }).click();
