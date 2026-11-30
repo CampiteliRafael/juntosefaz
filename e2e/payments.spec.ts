@@ -183,7 +183,9 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
   await expect(page.getByRole('status')).toContainText(
     'Aprovação simulada do saldo registrada',
   );
-  await expect(finalContract.getByText('Quitado')).toBeVisible();
+  await expect(
+    finalContract.locator('.request-card-heading .request-status'),
+  ).toHaveText('Quitado');
 
   await providerContext.close();
 });
