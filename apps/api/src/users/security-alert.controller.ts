@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Controller,
   Get,
+  Header,
   Query,
   Req,
   UnauthorizedException,
@@ -41,6 +42,7 @@ export class SecurityAlertController {
   ) {}
 
   @Get('alerts')
+  @Header('Cache-Control', 'no-store')
   async listAlerts(
     @Query('limit') limitQuery: string | undefined,
     @Query('cursor') cursor: string | undefined,
