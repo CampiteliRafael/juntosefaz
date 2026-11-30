@@ -92,6 +92,10 @@ async function createClientRequest(
   await page.getByLabel('Modalidade').selectOption('IN_PERSON');
   await page.getByLabel('Cidade').fill('Campo Grande');
   await page.getByLabel('Estado').fill('MS');
+  await expect(page.locator('#request-attachments')).toHaveCSS(
+    'border-style',
+    'dashed',
+  );
   await page.locator('#request-attachments').setInputFiles({
     name: 'referencia.pdf',
     mimeType: 'application/pdf',
