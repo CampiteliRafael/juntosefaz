@@ -21,7 +21,7 @@ const MAX_WAIT_MS = 2_000;
 const POLL_INTERVAL_MS = 25;
 const MAX_CONNECTIONS = ACTIVE_LOCKS.length + QUEUE_LOCKS.length;
 
-export class Argon2AdmissionUnavailableError extends Error {
+export class Argon2AdmissionCancelledError extends Error {\n  constructor() {\n    super('The authentication request was cancelled.');\n    this.name = 'Argon2AdmissionCancelledError';\n  }\n}\n\nexport class Argon2AdmissionUnavailableError extends Error {
   constructor() {
     super('Authentication is temporarily unavailable.');
     this.name = 'Argon2AdmissionUnavailableError';
@@ -89,12 +89,12 @@ export class Argon2AdmissionService implements OnModuleDestroy {
           queueLock = undefined;
         }
       } catch (error) {
-        if (error instanceof Argon2AdmissionUnavailableError) throw error;
+        if (\n          error instanceof Argon2AdmissionUnavailableError ||\n          error instanceof Argon2AdmissionCancelledError\n        ) {\n          throw error;\n        }
         discardClient = true;
         throw new Argon2AdmissionUnavailableError();
       }
 
-      return await operation();
+      if (signal?.aborted) throw new Argon2AdmissionCancelledError();\n      return await operation();
     } finally {
       if (!discardClient) {
         try {
@@ -107,6 +107,36 @@ export class Argon2AdmissionService implements OnModuleDestroy {
       client.release(discardClient);
       this.checkedOutConnections -= 1;
     }
+  }
+
+
+  private waitForPoll(delayMs: number, signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) {
+      return Promise.reject(new Argon2AdmissionCancelledError());
+    }
+
+    return new Promise<void>((resolve, reject) => {
+      let settled = false;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+
+      const cleanup = (): void => {
+        if (timer !== undefined) clearTimeout(timer);
+        signal?.removeEventListener('abort', onAbort);
+      };
+      const finish = (error?: Error): void => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) reject(error);
+        else resolve();
+      };
+      const onAbort = (): void =>
+        finish(new Argon2AdmissionCancelledError());
+
+      timer = setTimeout(() => finish(), delayMs);
+      signal?.addEventListener('abort', onAbort, { once: true });
+      if (signal?.aborted) onAbort();
+    });
   }
 
   private async acquireClient(): Promise<PoolClient> {
