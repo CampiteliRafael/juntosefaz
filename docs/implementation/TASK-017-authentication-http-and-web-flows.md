@@ -93,3 +93,13 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 ## Evidências
 
 Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection`. A CI `46332834489` passou no SHA `d0b9b87ca8e19d249cc37fb328c4c8d533f56ae8`. A PR draft #24 foi fechada por ter sido aberta antes da conclusão; uma única PR será criada após completar os itens pendentes e revisar integralmente o diff.
+
+
+## Testes E2E com Playwright
+
+- [x] Aprovada adoção de Playwright para testes reais de navegador.
+- [x] Configurado projeto Chromium com execução isolada, trace, screenshot e vídeo em falhas.
+- [x] Criada suíte E2E para cadastro de cliente, login com e-mail não verificado, cookie de sessão HttpOnly, logout, rejeição de credenciais inválidas, persistência de sessão e revogação de uma segunda sessão autenticada.
+- [ ] Executar suíte no CI e corrigir falhas reais antes de considerar a validação E2E aprovada.
+
+Execução local: `pnpm test:e2e`. O comando inicia API e Next.js; requer PostgreSQL migrado e variáveis de ambiente de teste. O workflow instala Chromium e executa a suíte após build. As credenciais e chaves definidas no Playwright são exclusivas de ambiente de teste e não devem ser reutilizadas em produção.
