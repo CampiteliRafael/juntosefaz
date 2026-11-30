@@ -112,7 +112,7 @@ export async function getMyProviderProfile() {
 }
 
 export async function updateMyProviderProfile(
-  input: Omit<ProviderProfile, 'userId' | 'isActive' | 'auditEvents'>,
+  input: Omit<ProviderProfile, 'id' | 'isActive' | 'auditEvents'>,
 ) {
   return mutate<{
     id: string;
