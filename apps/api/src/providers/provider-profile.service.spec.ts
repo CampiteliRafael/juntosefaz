@@ -30,10 +30,11 @@ describe('ProviderProfileService', () => {
         findMany: vi.fn().mockResolvedValue([]),
         count: vi.fn().mockResolvedValue(0),
         findFirst: vi.fn(),
-        findUnique: vi.fn(),
+        findUnique: vi.fn().mockResolvedValue({ id: profileId, isActive: true }),
         update: vi.fn().mockResolvedValue({ id: profileId, isActive: false }),
       },
       providerProfileAudit: { create: vi.fn().mockResolvedValue({}) },
+      $queryRaw: vi.fn().mockResolvedValue([]),
       $transaction: vi.fn(async (operation: unknown) => {
         if (Array.isArray(operation)) return Promise.all(operation);
         return (operation as (tx: typeof prisma) => unknown)(prisma);
@@ -110,11 +111,13 @@ describe('ProviderProfileService', () => {
   });
 
   it('audits deactivation and activation events', async () => {
+    prisma.providerProfile.findUnique.mockResolvedValueOnce({ id: profileId, isActive: true });
     await service.setActive(providerId, false);
     expect(prisma.providerProfileAudit.create).toHaveBeenLastCalledWith({
       data: { providerProfileId: profileId, action: 'PROFILE_DEACTIVATED' },
     });
 
+    prisma.providerProfile.findUnique.mockResolvedValueOnce({ id: profileId, isActive: false });
     prisma.providerProfile.update.mockResolvedValue({
       id: profileId,
       isActive: true,
