@@ -100,3 +100,13 @@ Antes de criar um componente:
 - Não há divergências visuais injustificadas entre telas.
 
 Os valores concretos de cores, fontes, ícones e breakpoints serão registrados após a primeira proposta visual aprovada; não são considerados definidos neste documento.
+
+
+## 10. Padrões aplicados na FEAT-006
+
+- O seletor nativo de anexos utiliza contorno tracejado, superfície neutra e botão interno com o mesmo padrão de bordas e tipografia dos demais controles.
+- O seletor preserva o foco visível por teclado e o comportamento nativo de seleção múltipla; a interface informa os tipos e limites aceitos.
+- Os filtros da busca de prestadores e os detalhes do perfil utilizam os mesmos campos, cartões, espaçamentos e breakpoints já aplicados às solicitações.
+- A visibilidade do perfil é comunicada por texto ("Ativo"/"Inativo"), não apenas por cor.
+- Mensagens de carregamento, sucesso, erro e ausência de resultados utilizam regiões semânticas apropriadas (status e alert).
+- O perfil público não apresenta nome civil, e-mail, telefone ou dados de autenticação. A tela de gestão mantém telefone e demais campos privados disponíveis somente ao próprio prestador.

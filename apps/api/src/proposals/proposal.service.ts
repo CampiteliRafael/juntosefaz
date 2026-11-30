@@ -110,6 +110,22 @@ export class ProposalService {
       return await this.prisma.$transaction(async (transaction) => {
         await transaction.$queryRaw<Array<{ id: string }>>`
           SELECT "id"
+          FROM "provider_profiles"
+          WHERE "user_id" = ${provider.id}::uuid
+          FOR SHARE
+        `;
+        const providerProfile = await transaction.providerProfile.findUnique({
+          where: { userId: provider.id },
+          select: { isActive: true },
+        });
+        if (!providerProfile?.isActive) {
+          throw new ForbiddenException(
+            'Activate your public profile before sending new proposals.',
+          );
+        }
+
+        await transaction.$queryRaw<Array<{ id: string }>>`
+          SELECT "id"
           FROM "service_requests"
           WHERE "id" = ${requestId}::uuid
           FOR UPDATE

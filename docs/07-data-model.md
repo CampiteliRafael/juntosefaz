@@ -1,6 +1,6 @@
 # Modelo de Dados
 
-> Status: modelo conceitual do domínio. PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. User, perfis, tokens técnicos, sessões, estados/eventos de autenticação, alertas, solicitações, anexos, propostas, versões de propostas e contratações já possuem modelos Prisma e migrations; pagamentos e execução do serviço permanecem conceituais para as próximas Features.
+> Status: modelo físico implementado para contas/perfis, tokens técnicos, sessões, controles de autenticação, solicitações, anexos, propostas, versões, contratações, pagamentos e tentativas. Ocorrências, mensagens, notificações e demais domínios ainda conceituais permanecem sujeitos às Features correspondentes.
 
 ## 1. Tecnologia de persistência aprovada
 
@@ -50,7 +50,8 @@ A implementação física de User inclui o estado administrativo da conta, defin
 
 - **User:** `id` UUID, `fullName`, `email` aparado para exibição/contato, `emailNormalized` (trim + lowercase) com unicidade, `passwordHash` Argon2id, `role` (`CLIENT`, `PROVIDER`, `ADMIN`, `SUPER_ADMIN`), `status` (`ACTIVE`, `ADMIN_BLOCKED`, `DEACTIVATED`, padrão `ACTIVE`), `emailVerifiedAt` nullable, `createdAt` e `updatedAt`.
 - **ClientProfile:** relação 1:1 com User e telefone opcional.
-- **ProviderProfile:** relação 1:1 com User, nome profissional/comercial, descrição dos serviços, telefone, cidade/estado opcionais, categorias (`ServiceCategory[]`) e modalidades (`ServiceMode[]`).
+- **ProviderProfile:** relação 1:1 com User, nome profissional/comercial, descrição dos serviços, telefone, cidade/estado opcionais, categorias (`ServiceCategory[]`), modalidades (`ServiceMode[]`) e estado de visibilidade `isActive` (padrão true).
+- **ProviderProfileAudit:** histórico de atualização, ativação e desativação do perfil público, com instante do evento e relação restrita ao perfil.
 
 As operações públicas de criação aceitam somente `CLIENT` e `PROVIDER`; contas administrativas exigem provisionamento próprio e não são criadas por cadastro público. User e perfil são gravados na mesma transação. A criação deixa `emailVerifiedAt` nulo e persiste somente o hash da senha.
 

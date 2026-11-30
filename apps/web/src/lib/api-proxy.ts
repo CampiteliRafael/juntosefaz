@@ -14,6 +14,10 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
 ]);
 const UUID_PATTERN =
   '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
+const PROVIDER_PROFILE_ROUTE = new RegExp(
+  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
+  'i',
+);
 const SERVICE_REQUEST_ROUTE = new RegExp(
   `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
   'i',
@@ -160,24 +164,31 @@ export async function proxyToApi(
   const routePath = pathSegments.join('/');
   const allowedMethods =
     EXPOSED_API_ROUTES.get(routePath) ??
-    (SERVICE_REQUEST_ROUTE.test(routePath)
-      ? routePath.endsWith('/cancel')
-        ? 'POST'
-        : routePath.endsWith('/proposals')
-          ? 'GET,POST'
-          : 'GET'
-      : SERVICE_REQUEST_ATTACHMENT_ROUTE.test(routePath)
+    (PROVIDER_PROFILE_ROUTE.test(routePath)
+      ? routePath === 'providers' ||
+        (routePath.split('/').length === 2 && !routePath.endsWith('/me'))
         ? 'GET'
-        : PROPOSAL_ROUTE.test(routePath)
-          ? /(?:withdraw|reject|accept)$/i.test(routePath)
-            ? 'POST'
-            : 'PATCH'
-          : ADMIN_ACCOUNT_ROUTE.test(routePath)
-            ? 'POST'
-            : CONTRACT_ACTION_ROUTE.test(routePath) ||
-                PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath)
+        : routePath === 'providers/me'
+          ? 'GET,PATCH'
+          : 'POST'
+      : SERVICE_REQUEST_ROUTE.test(routePath)
+        ? routePath.endsWith('/cancel')
+          ? 'POST'
+          : routePath.endsWith('/proposals')
+            ? 'GET,POST'
+            : 'GET'
+        : SERVICE_REQUEST_ATTACHMENT_ROUTE.test(routePath)
+          ? 'GET'
+          : PROPOSAL_ROUTE.test(routePath)
+            ? /(?:withdraw|reject|accept)$/i.test(routePath)
               ? 'POST'
-              : undefined);
+              : 'PATCH'
+            : ADMIN_ACCOUNT_ROUTE.test(routePath)
+              ? 'POST'
+              : CONTRACT_ACTION_ROUTE.test(routePath) ||
+                  PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath)
+                ? 'POST'
+                : undefined);
   const expectedMethods = allowedMethods?.split(',');
   if (expectedMethods === undefined) {
     return jsonError(404, 'API route not found.');

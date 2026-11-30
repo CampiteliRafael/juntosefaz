@@ -467,3 +467,121 @@ p {
     width: 100%;
   }
 }
+
+/* Accessible, consistent native file picker for service-request attachments. */
+.requests-form .requests-file-input {
+  width: 100%;
+  min-height: auto;
+  padding: 0.55rem;
+  border: 1px dashed #94a3b8;
+  border-radius: 0.65rem;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+}
+
+.requests-form .requests-file-input::file-selector-button {
+  min-height: 2.25rem;
+  margin: 0 0.85rem 0 0;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #172033;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.requests-form .requests-file-input::file-selector-button:hover {
+  background: #f1f5f9;
+}
+
+.requests-form .requests-file-input:focus-visible {
+  outline: 2px solid #64748b;
+  outline-offset: 2px;
+}
+
+.providers-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.8rem;
+}
+
+.providers-filters label {
+  display: grid;
+  gap: 0.45rem;
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.providers-filters input,
+.providers-filters select {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+.providers-filters input:focus,
+.providers-filters select:focus {
+  outline: 2px solid #64748b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .providers-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .providers-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.provider-profile-description {
+  max-width: none;
+  white-space: pre-wrap;
+}
+
+.provider-profile-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.provider-profile-details > div {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+  background: #f8fafc;
+}
+
+.provider-profile-details dt {
+  color: #64748b;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.provider-profile-details dd {
+  margin: 0;
+  color: #334155;
+  line-height: 1.5;
+}
+
+@media (max-width: 540px) {
+  .provider-profile-details {
+    grid-template-columns: 1fr;
+  }
+}

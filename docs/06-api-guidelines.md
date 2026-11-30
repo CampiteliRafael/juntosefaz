@@ -1,6 +1,6 @@
 # Padrões e Documentação da API
 
-> Status: convenções da API e contratos das rotas efetivamente implementadas. O endpoint técnico de persistência está registrado na seção 2.1; rotas de domínio permanecem planejadas até sua implementação.
+> Status: convenções da API e contratos das rotas efetivamente implementadas, incluindo autenticação, solicitações, propostas, contratações e perfis de prestadores. Itens ainda não implementados permanecem identificados como planejados.
 
 ## 1. Objetivo
 
@@ -91,6 +91,38 @@ Filtros de descoberta PROVIDER: `category`, `mode`, `city` e `state`. O backend 
 O valor é enviado e persistido em centavos inteiros; o backend rejeita valores não inteiros, não positivos ou fora da capacidade do tipo PostgreSQL. Índice único parcial impede mais de uma proposta PENDING/ACCEPTED por par solicitação/prestador. Todas as operações mutáveis verificam CSRF e autorização no NestJS; o BFF mantém allowlist explícita de rotas e métodos.
 
 A aceitação bloqueia a linha da solicitação com `SELECT ... FOR UPDATE`, valida novamente o estado dentro da transação e cria o contrato na mesma transação. O endpoint não inicia cobrança nem confirma pagamento. O contrato apenas registra o estado inicial e o deadline de 24 horas para a Feature de pagamentos.
+
+## 4.4. Perfil público e busca de prestadores (FEAT-006)
+
+Todas as rotas são acessadas pelo navegador exclusivamente via BFF same-origin `/api/*`. A API valida sessão, papel e estado da conta em cada operação.
+
+| Método | Caminho na API | Acesso | Comportamento |
+|---|---|---|---|
+| GET | `/api/v1/providers` | CLIENT + sessão | Busca perfis públicos ativos; filtros opcionais `name`, `category`, `city`, `state`, `mode`; paginação padrão 20/máximo 100. |
+| GET | `/api/v1/providers/:profileId` | CLIENT + sessão | Consulta somente o resumo público de um prestador ativo. |
+| GET | `/api/v1/providers/me` | PROVIDER + sessão | Consulta o próprio perfil, estado de visibilidade e histórico recente de auditoria. |
+| PATCH | `/api/v1/providers/me` | PROVIDER + sessão + CSRF | Atualiza dados profissionais, contato opcional, localização, categorias e modalidades; registra auditoria. |
+| POST | `/api/v1/providers/me/deactivate` | PROVIDER + sessão + CSRF | Desativa o perfil público e registra auditoria. |
+| POST | `/api/v1/providers/me/activate` | PROVIDER + sessão + CSRF | Reativa o perfil público e registra auditoria. |
+
+A busca combina os filtros informados com AND, usa correspondência parcial sem diferenciar maiúsculas/minúsculas para nome profissional e igualdade sem diferenciar maiúsculas/minúsculas para cidade/estado. Categoria e modalidade verificam pertencimento às listas do perfil. A ordenação padrão é por nome profissional e ID; a paginação é aplicada no backend. Resultados públicos não incluem e-mail, nome civil, telefone, identificador interno da conta ou dados de autenticação. O identificador exposto nas rotas de consulta é o UUID do perfil profissional, não o UUID do usuário.
+
+O perfil somente aparece na busca quando a conta está ACTIVE e o perfil está ativo. A desativação não altera propostas nem contratações existentes, mas impede novas propostas; o backend valida a condição mesmo que a interface seja contornada. O histórico de alterações/ativação/desativação é persistido em `provider_profile_audits`.
+
+## 4.5. Rotas da interface web e controle de acesso
+
+O navegador navega pelas rotas Next.js abaixo; isso é independente dos caminhos internos da API:
+
+| Rota web | Perfil permitido | Comportamento |
+|---|---|---|
+| `/login`, `/register` | Público | Autenticação e cadastro. |
+| `/requests` | CLIENT e PROVIDER | Cliente gerencia suas solicitações; prestador consulta oportunidades abertas. |
+| `/proposals` | PROVIDER | Consulta e gerencia propostas próprias. |
+| `/contracts` | CLIENT e PROVIDER participantes | Consulta contratações das quais participa. |
+| `/providers`, `/providers/:profileId` | CLIENT | Busca e consulta perfis públicos ativos. |
+| `/profile` | PROVIDER | Edita e ativa/desativa o próprio perfil público. |
+
+As rotas protegidas redirecionam para `/login` quando não existe sessão. Quando o papel não é compatível, redirecionam para `/`. CLIENT e PROVIDER podem acessar `/requests` e `/contracts`; somente PROVIDER acessa `/proposals` e `/profile`; somente CLIENT acessa `/providers` e `/providers/:profileId`. O redirecionamento é uma conveniência de navegação e não substitui autorização: o NestJS valida sessão, papel, estado e participação em todas as rotas protegidas. O BFF permite somente os caminhos/métodos explicitamente listados ou reconhecidos por padrões validados; novas rotas de domínio exigem atualização da allowlist.
 
 ## 5. Comunicação web por BFF
 

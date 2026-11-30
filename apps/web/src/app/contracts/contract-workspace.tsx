@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/components/auth-provider';
 import {
@@ -58,6 +59,7 @@ function getPayment(contract: Contract, stage: PaymentStage) {
 }
 
 export function ContractWorkspace() {
+  const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,8 +88,17 @@ export function ContractWorkspace() {
   }, [user]);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+    if (user.role !== 'CLIENT' && user.role !== 'PROVIDER') {
+      router.replace('/');
+      return;
+    }
     void refresh();
-  }, [refresh]);
+  }, [authLoading, user, router, refresh]);
 
   async function runAction(action: () => Promise<unknown>, success: string) {
     setBusy(true);
@@ -108,33 +119,26 @@ export function ContractWorkspace() {
     }
   }
 
-  if (authLoading || loading) {
+  if (authLoading) {
+    return (
+      <main className="requests-page">
+        <p role="status">Verificando sua sessão...</p>
+      </main>
+    );
+  }
+
+  if (!user || (user.role !== 'CLIENT' && user.role !== 'PROVIDER')) {
+    return (
+      <main className="requests-page">
+        <p role="status">Redirecionando...</p>
+      </main>
+    );
+  }
+
+  if (loading) {
     return (
       <main className="requests-page">
         <p role="status">Carregando suas contratações...</p>
-      </main>
-    );
-  }
-
-  if (!user) {
-    return (
-      <main className="requests-page">
-        <section className="requests-panel">
-          <h1>Acesse sua conta</h1>
-          <Link href="/login">Entrar</Link>
-        </section>
-      </main>
-    );
-  }
-
-  if (user.role !== 'CLIENT' && user.role !== 'PROVIDER') {
-    return (
-      <main className="requests-page">
-        <section className="requests-panel">
-          <h1>Área indisponível</h1>
-          <p>Esta área é destinada a clientes e prestadores.</p>
-          <Link href="/">Voltar ao início</Link>
-        </section>
       </main>
     );
   }
