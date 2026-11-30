@@ -185,6 +185,7 @@ model ProviderProfile {
   user                User              @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([city, state])
+  @@index([isActive, city, state], map: "provider_profiles_public_search_idx")
   @@map("provider_profiles")
 }
 
