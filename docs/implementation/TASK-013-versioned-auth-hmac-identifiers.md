@@ -92,7 +92,7 @@ Gerar cada segredo independentemente com `openssl rand -base64 32`. Configurar s
 
 ## Limitações e riscos
 
-- A Task fornece os identificadores e candidatos de consulta; não implementa leitura, migração ou reconciliação dos estados persistidos.
+- Esta Task fornece os identificadores e candidatos de consulta. A leitura, migração e reconciliação dos estados persistidos são implementadas pela TASK-016, que consome o serviço sob advisory locks.
 - A chave anterior não poderá ser removida antes de 24 horas após a rotação nem enquanto houver registros que ainda a referenciem.
 - Normalização canônica de IP implementada no serviço e coberta por testes ainda não executados. A resolução de proxy confiável, a persistência/migração e a retenção/limpeza permanecem pendentes.
 - O serviço não deve ser tratado como controle funcional completo enquanto a persistência de estados e o fluxo de autenticação não estiverem implementados.
