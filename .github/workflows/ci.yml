@@ -132,6 +132,63 @@ jobs:
           AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
         run: docker compose build api web worker migrate
 
+
+      - name: Start full Docker Compose stack
+        env:
+          POSTGRES_DB: juntosefaz
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-local-only
+          POSTGRES_PORT: 55432
+          REDIS_PASSWORD: redis-ci-local-only
+          REDIS_PORT: 56379
+          WEB_PORT: 3300
+          API_INTERNAL_SHARED_SECRET: ci-internal-secret-change-me-32-characters
+          AUTH_ALLOWED_ORIGINS: http://localhost:3300
+          AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION: ci-v1
+          AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+        run: docker compose up -d
+
+      - name: Smoke test Docker Compose stack
+        env:
+          POSTGRES_DB: juntosefaz
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-local-only
+          POSTGRES_PORT: 55432
+          REDIS_PASSWORD: redis-ci-local-only
+          REDIS_PORT: 56379
+          WEB_PORT: 3300
+          API_INTERNAL_SHARED_SECRET: ci-internal-secret-change-me-32-characters
+          AUTH_ALLOWED_ORIGINS: http://localhost:3300
+          AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION: ci-v1
+          AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+        run: |
+          for attempt in {1..45}; do
+            if curl --fail --silent http://127.0.0.1:3300/ >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent --show-error http://127.0.0.1:3300/ >/dev/null
+          curl --fail --silent --show-error http://127.0.0.1:3300/api/auth/csrf >/dev/null
+          docker compose ps
+          docker compose ps --status running --services | grep -qx worker
+
+      - name: Stop Docker Compose stack
+        if: always()
+        env:
+          POSTGRES_DB: juntosefaz
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-local-only
+          POSTGRES_PORT: 55432
+          REDIS_PASSWORD: redis-ci-local-only
+          REDIS_PORT: 56379
+          WEB_PORT: 3300
+          API_INTERNAL_SHARED_SECRET: ci-internal-secret-change-me-32-characters
+          AUTH_ALLOWED_ORIGINS: http://localhost:3300
+          AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION: ci-v1
+          AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+        run: docker compose down -v
+
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
