@@ -48,13 +48,13 @@ Fora do escopo: avaliações, chat, upload de portfólio, geolocalização, reco
 | Rota web | Perfil permitido | Comportamento para sessão ausente/perfil incompatível |
 |---|---|---|
 | /providers | CLIENT | Redireciona para /login ou / |
-| /providers/:providerId | CLIENT | Redireciona para /login ou / |
+| /providers/:profileId | CLIENT | Redireciona para /login ou / |
 | /profile | PROVIDER | Redireciona para /login ou / |
 
 | Endpoint via BFF | Método | Papel |
 |---|---|---|
 | /api/providers | GET | CLIENT |
-| /api/providers/:providerId | GET | CLIENT |
+| /api/providers/:profileId | GET | CLIENT |
 | /api/providers/me | GET, PATCH | PROVIDER |
 | /api/providers/me/activate | POST | PROVIDER |
 | /api/providers/me/deactivate | POST | PROVIDER |
