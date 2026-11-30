@@ -48,7 +48,9 @@ Variáveis:
 - `POSTGRES_PORT`: porta publicada no loopback; padrão 5432.
 - `DATABASE_URL`: conexão do Prisma com PostgreSQL, carregada pela API a partir do arquivo `.env` na raiz do monorepo.
 - `DATABASE_URL_TEST`: conexão opcional para os testes de integração PostgreSQL, obrigatoriamente apontando para um banco dedicado diferente de `DATABASE_URL`.
-- `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer do Staging, somente no backend.\n- `API_INTERNAL_SHARED_SECRET`: segredo aleatório com pelo menos 32 caracteres, compartilhado entre a API e o servidor Next.js; configure no `.env` raiz e em `apps/web/.env.local`, sem versionar o valor real.\n- `API_INTERNAL_URL`: URL interna base da API NestJS, exclusiva do servidor Next.js (ex.: `http://127.0.0.1:3001`); nunca utilizar prefixo `NEXT_PUBLIC_`.
+- `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer do Staging, somente no backend.
+- `API_INTERNAL_SHARED_SECRET`: segredo aleatório com pelo menos 32 caracteres, compartilhado entre a API e o servidor Next.js; configure no `.env` raiz e em `apps/web/.env.local`, sem versionar o valor real.
+- `API_INTERNAL_URL`: URL interna base da API NestJS, exclusiva do servidor Next.js (ex.: `http://127.0.0.1:3001`); nunca utilizar prefixo `NEXT_PUBLIC_`.
 - `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.
 - `AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION` e `AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64`: versão pública e segredo Base64 da chave HMAC ativa para identificadores de autenticação.
 - `AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION` e `AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64`: par opcional da chave anterior, usado somente durante a compatibilidade de rotação. Configure as duas variáveis juntas ou nenhuma.
@@ -250,7 +252,9 @@ Endpoints da API disponíveis sob o prefixo interno `/api/v1` (expostos ao naveg
 - `POST /auth/login`: recebe e-mail/senha, cria sessão e cookies.
 - `GET /auth/me`: valida sessão e retorna o usuário atual.
 - `POST /auth/logout`: revoga a sessão atual.
-- `POST /auth/sessions/close-others`: encerra outras sessões do usuário.\n- `POST /admin/accounts/:userId/block`: bloqueia conta CLIENT/PROVIDER com justificativa, somente ADMIN/SUPER_ADMIN.\n- `POST /admin/accounts/:userId/unblock`: desbloqueia conta ADMIN_BLOCKED com justificativa, somente ADMIN/SUPER_ADMIN.
+- `POST /auth/sessions/close-others`: encerra outras sessões do usuário.
+- `POST /admin/accounts/:userId/block`: bloqueia conta CLIENT/PROVIDER com justificativa, somente ADMIN/SUPER_ADMIN.
+- `POST /admin/accounts/:userId/unblock`: desbloqueia conta ADMIN_BLOCKED com justificativa, somente ADMIN/SUPER_ADMIN.
 
 Cookie de sessão: `juntosefaz_session`, HttpOnly, SameSite=Lax, Path=/, sem Domain; Secure em produção/HTTPS. Cookie CSRF: `juntosefaz_csrf`, SameSite=Lax, Path=/, sem HttpOnly, sem Domain; Secure em produção/HTTPS. O token CSRF não substitui a validação de sessão. Não registrar cookies, tokens ou cabeçalhos de autenticação em logs.
 
