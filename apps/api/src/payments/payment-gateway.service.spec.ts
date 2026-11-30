@@ -125,4 +125,76 @@ describe('PaymentGatewayService', () => {
       }),
     ).rejects.toThrow('temporarily unavailable');
   });
+
+  it('creates a refund with the backend credential and integer-cent conversion', async () => {
+    vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      response('pending', {
+        id: 'refunds_demo',
+        amount: 75.25,
+        reference: 'contract-refund-1',
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await new PaymentGatewayService().createRefund({
+      amountCents: 7_525,
+      reference: 'contract-refund-1',
+    });
+    expect(result).toMatchObject({
+      id: 'refunds_demo',
+      status: 'pending',
+      environment: 'staging',
+      simulated: true,
+    });
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(String(url)).toBe(
+      'https://www.juntosefaz.com.br/gateway/api/v1/refunds',
+    );
+    expect(new Headers(init?.headers).get('authorization')).toBe(
+      `Bearer ${token}`,
+    );
+    expect(JSON.parse(String(init?.body))).toEqual({
+      amount: 75.25,
+      currency: 'BRL',
+      reference: 'contract-refund-1',
+    });
+  });
+
+  it('performs only the explicit Staging refund action', async () => {
+    vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      response('refunded', { id: 'refunds_demo' }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await new PaymentGatewayService().performRefundAction(
+      'refunds_demo',
+      'refund',
+    );
+    expect(result.status).toBe('refunded');
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      'https://www.juntosefaz.com.br/gateway/api/v1/refunds/refunds_demo/refund',
+    );
+  });
+
+  it('rejects refund responses without explicit simulated Staging markers', async () => {
+    vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(async () =>
+        response('pending', {
+          id: 'refunds_demo',
+          amount: 10,
+          reference: 'refund-test',
+          simulated: false,
+        }),
+      ),
+    );
+    await expect(
+      new PaymentGatewayService().createRefund({
+        amountCents: 1_000,
+        reference: 'refund-test',
+      }),
+    ).rejects.toThrow('Unexpected refund gateway response');
+  });
+
 });
