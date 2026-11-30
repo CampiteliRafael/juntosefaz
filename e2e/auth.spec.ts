@@ -77,8 +77,9 @@ test.describe('autenticação web', () => {
     ).toBe(false);
   });
 
-  test('persiste a sessão ao recarregar a página e permite encerrar outras sessões', async ({
+  test('persiste a sessão e revoga outra sessão autenticada', async ({
     page,
+    browser,
   }) => {
     const account = uniqueCredentials();
 
@@ -98,9 +99,25 @@ test.describe('autenticação web', () => {
     await page.reload();
     await expect(page.getByText(`Olá, ${account.fullName}.`)).toBeVisible();
 
+    const secondContext = await browser.newContext();
+    const secondPage = await secondContext.newPage();
+    await secondPage.goto('/login');
+    await secondPage.getByLabel('E-mail').fill(account.email);
+    await secondPage.getByLabel('Senha').fill(account.password);
+    await secondPage.getByRole('button', { name: 'Entrar' }).click();
+    await expect(
+      secondPage.getByText(`Olá, ${account.fullName}.`),
+    ).toBeVisible();
+
     await page.getByRole('button', { name: 'Encerrar outras sessões' }).click();
     await expect(page.getByRole('status')).toContainText(
-      '0 outra(s) sessão(ões) encerrada(s).',
+      '1 outra(s) sessão(ões) encerrada(s).',
     );
+
+    await secondPage.reload();
+    await expect(
+      secondPage.getByRole('link', { name: 'Entrar' }),
+    ).toBeVisible();
+    await secondContext.close();
   });
 });
