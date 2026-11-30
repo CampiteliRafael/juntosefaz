@@ -63,6 +63,10 @@ test('prestador gerencia perfil e cliente encontra apenas perfis ativos', async 
   await providerPage.getByRole('button', { name: 'Salvar alterações' }).click();
   await expect(providerPage.getByRole('status')).toContainText('Perfil atualizado.');
 
+  providerPage.once('dialog', async (dialog) => {
+    expect(dialog.message()).toContain('Propostas e contratações existentes serão preservadas');
+    await dialog.accept();
+  });
   await providerPage.getByRole('button', { name: 'Desativar perfil público' }).click();
   await expect(providerPage.getByRole('status')).toContainText('Perfil público desativado.');
 
