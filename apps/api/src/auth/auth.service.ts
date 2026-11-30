@@ -75,8 +75,8 @@ export class AuthService {
       });
 
       const passwordValid = user
-        ? await this.passwordHasher.verify(input.password, user.passwordHash)
-        : (await this.passwordHasher.hash(input.password), false);
+        ? await this.passwordHasher.verify(input.password, user.passwordHash, signal)
+        : (await this.passwordHasher.hash(input.password, signal), false);
 
       if (!user || !passwordValid) {
         const result = await this.attempts.recordInvalidAttempt(
@@ -92,7 +92,7 @@ export class AuthService {
         throw new UnauthorizedException('Invalid email or password.');
       }
 
-      if (user.status !== 'ACTIVE') {
+      if (signal?.aborted) {\n        throw new ServiceUnavailableException(\n          'Authentication is temporarily unavailable.',\n        );\n      }\n\n      if (user.status !== 'ACTIVE') {
         throw new UnauthorizedException('Invalid email or password.');
       }
 
