@@ -602,7 +602,6 @@ model Occurrence {
   reviewRequestedById      String?          @map("review_requested_by_id") @db.Uuid
   reviewRequestReason      String?          @map("review_request_reason") @db.VarChar(3000)
   reviewRequestedAt        DateTime?        @map("review_requested_at") @db.Timestamptz(3)
-  reviewDueAt               DateTime?        @map("review_due_at") @db.Timestamptz(3)
   reviewResult             OccurrenceResult? @map("review_result")
   reviewDecisionReason     String?          @map("review_decision_reason") @db.VarChar(5000)
   reviewedById             String?          @map("reviewed_by_id") @db.Uuid
