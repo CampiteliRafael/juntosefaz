@@ -294,3 +294,51 @@ GROUP BY identifier_type;
 7. Somente quando não houver dependências, remova o par `AUTH_IDENTIFIER_HMAC_PREVIOUS_*` de todas as instâncias em uma nova troca coordenada. Não inicie outra rotação enquanto a anterior estiver configurada.
 
 **Rollback operacional:** diante de falhas de migração, mantenha as duas chaves configuradas e reverta o código de forma coordenada. Não remova a chave anterior nem edite registros diretamente. A atomicidade de estados, eventos e alertas foi validada no teste PostgreSQL de rollback da FEAT-003 (CI #392); isso não substitui o ensaio de rotação em staging.
+
+
+## 12. Stack completa em Docker Compose
+
+A composição executa a aplicação completa, além da infraestrutura:
+
+| Serviço | Responsabilidade | Acesso |
+|---|---|---|
+| web | Next.js em modo desenvolvimento (HTTP local) | http://localhost:3000 |
+| api | NestJS, porta interna 3001 | Somente rede interna do Compose |
+| worker | Worker BullMQ de retenção | Somente rede interna do Compose |
+| migrate | Aplicação única das migrations versionadas | Executa antes de API e worker |
+| postgres | PostgreSQL 17 | Porta local configurável, loopback |
+| redis | Redis 7 com AOF e autenticação | Porta local configurável, loopback |
+
+Os Dockerfiles ficam em apps/web/Dockerfile e apps/api/Dockerfile. O mesmo artefato da API é reutilizado pelo worker e pelo serviço de migrations. O build usa Node.js 26.13.1, Corepack/pnpm 12.18.0 e o lockfile do workspace. O .dockerignore impede que .env, dependências e artefatos locais sejam enviados ao contexto de build.
+
+### Preparação e inicialização (PowerShell)
+
+```powershell
+Copy-Item .env.example .env
+# Edite .env e substitua TODAS as credenciais/segredos de exemplo por valores locais próprios.
+docker compose config
+docker compose up --build -d
+docker compose ps
+docker compose logs -f web api worker
+```
+
+Acesse http://localhost:3000. O Next.js usa API_INTERNAL_URL=http://api:3001 dentro da rede Docker; não use localhost para comunicação entre containers. A API não publica uma porta no host, preservando a fronteira BFF/API aprovada. O serviço migrate aguarda PostgreSQL saudável e executa prisma migrate deploy; API e worker aguardam a conclusão bem-sucedida. Não são criadas migrations automaticamente.
+
+### Operação
+
+```powershell
+docker compose ps
+docker compose logs -f <serviço>
+docker compose restart web api worker
+docker compose down
+```
+
+Para acessar PostgreSQL/Redis do host, use as portas configuradas em POSTGRES_PORT e REDIS_PORT. Dentro dos containers, as conexões usam os nomes DNS postgres:5432 e redis:6379. O volume nomeado preserva os dados após docker compose down; docker compose down -v remove os dados e só deve ser executado quando essa perda for intencional.
+
+### Segredos e segurança local
+
+O .env.example contém exclusivamente valores ilustrativos. Antes de iniciar, substitua as senhas de PostgreSQL/Redis, API_INTERNAL_SHARED_SECRET e a chave HMAC por valores únicos gerados para o ambiente local. Nunca use os valores de exemplo em ambientes compartilhados ou produção. O segredo interno é compartilhado somente entre web e API; a chave HMAC e credenciais de banco/Redis são entregues apenas aos serviços que precisam delas. O token do gateway Staging permanece opcional e exclusivamente no backend.
+
+### Limitações
+
+A composição é destinada ao desenvolvimento/validação local, não é uma configuração de produção: não inclui TLS/ingress, gestão externa de segredos, backup automatizado ou escalabilidade horizontal. A disponibilidade real da stack depende da execução de docker compose build/up em ambiente Docker; uma validação estática do YAML, isoladamente, não comprova o funcionamento dos containers.

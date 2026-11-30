@@ -44,7 +44,7 @@ Avaliações, chat em tempo real, aplicativos móveis nativos, carteira, custód
 
 ## 4. Desenvolvimento local
 
-O PostgreSQL local é definido em `compose.yaml`. Copie `.env.example` para `.env`, substitua `POSTGRES_PASSWORD` por uma senha local própria e execute `docker compose up -d postgres`. Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) para os comandos de status, logs e parada. O serviço publica a porta somente em `127.0.0.1` e utiliza volume nomeado. Em 2026-11-28, a composição foi validada com `docker compose config`; o serviço `postgres:17-alpine` iniciou saudável em `127.0.0.1:5433`. Um registro temporário sobreviveu tanto a `docker compose restart postgres` quanto a `docker compose down` seguido de `docker compose up -d postgres`, confirmando a persistência do volume nomeado. A tabela temporária de validação foi removida.
+A aplicação completa pode ser executada com Docker Compose: Next.js (web), NestJS (API), worker BullMQ, PostgreSQL e Redis. Copie .env.example para .env, substitua as credenciais de exemplo por valores locais próprios e execute docker compose up --build -d. A interface fica em http://localhost:3000; API e banco permanecem na rede interna do Compose, enquanto PostgreSQL/Redis só publicam portas no loopback para ferramentas locais. Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) para comandos, migrations, logs e troubleshooting. O serviço publica a porta somente em `127.0.0.1` e utiliza volume nomeado. Em 2026-11-28, a composição foi validada com `docker compose config`; o serviço `postgres:17-alpine` iniciou saudável em `127.0.0.1:5433`. Um registro temporário sobreviveu tanto a `docker compose restart postgres` quanto a `docker compose down` seguido de `docker compose up -d postgres`, confirmando a persistência do volume nomeado. A tabela temporária de validação foi removida.
 
 ### Fluxo de implementação assistida por IA
 
@@ -206,3 +206,21 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 - [x] Docker Compose e ambiente local PostgreSQL configurados e verificados.
 - [ ] Implementação e testes do MVP.
 - [ ] Guia do usuário e evidências finais.
+
+
+### Stack completa em Docker
+
+O ambiente Compose local utiliza o servidor Next.js em modo desenvolvimento para manter o BFF e a API na mesma rede HTTP isolada.
+
+```powershell
+Copy-Item .env.example .env
+# Edite .env: defina senhas/segredos locais próprios (não use os exemplos em ambientes compartilhados).
+docker compose config
+docker compose up --build -d
+docker compose ps
+docker compose logs -f web api worker
+```
+
+Abra http://localhost:3000. O serviço migrate aplica somente migrations já versionadas antes de API/worker iniciarem. Para parar sem apagar dados, use docker compose down; para acompanhar logs, use docker compose logs -f <serviço>. Não use docker compose down -v salvo quando quiser excluir deliberadamente os volumes locais.
+
+<!-- Docker Compose documentation is kept in sync with compose.yaml. -->
