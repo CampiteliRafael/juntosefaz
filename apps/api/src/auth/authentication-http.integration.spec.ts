@@ -159,6 +159,17 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     }
   });
 
+
+  it('rejects direct API requests without the internal BFF credential', async () => {
+    const missing = await fetch(`${baseUrl}/auth/csrf`);
+    expect(missing.status).toBe(403);
+
+    const invalid = await fetch(`${baseUrl}/auth/csrf`, {
+      headers: { 'X-Internal-Api-Key': 'invalid-internal-credential' },
+    });
+    expect(invalid.status).toBe(403);
+  });
+
   it(
     'registers, logs in, reads the session and logs out over HTTP',
     async () => {
