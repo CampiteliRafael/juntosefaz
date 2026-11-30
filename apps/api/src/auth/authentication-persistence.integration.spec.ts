@@ -1047,7 +1047,6 @@ describe.skipIf(!testDatabaseUrl)(
       const old181Days = new Date(now.getTime() - 181 * 24 * 60 * 60_000);
       const recent = new Date(now.getTime() - 30 * 24 * 60 * 60_000);
       const recentStateTime = new Date(now.getTime() - 24 * 60 * 60_000);
-      const suffix = randomUUID();
       const stateDigest = randomBytes(32).toString('hex');
       const activePenaltyDigest = randomBytes(32).toString('hex');
       const recentStateDigest = randomBytes(32).toString('hex');
