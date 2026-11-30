@@ -32,6 +32,31 @@ export interface ContractPayment {
   attempts: PaymentAttempt[];
 }
 
+export interface ContractCancellation {
+  id: string;
+  requestedById: string;
+  counterpartyId: string;
+  type: 'CLIENT_WITHDRAWAL' | 'PROVIDER_WITHDRAWAL' | 'MUTUAL_AGREEMENT';
+  status: 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'WITHDRAWN';
+  reason: string;
+  agreedRefundAmountCents: number | null;
+  requestedAt: string;
+  respondedAt: string | null;
+}
+
+export interface ContractRefund {
+  id: string;
+  cancellationId: string | null;
+  amountCents: number;
+  reason: string;
+  status: 'PENDING' | 'PROCESSING' | 'REFUNDED' | 'FAILED';
+  environment: string;
+  simulated: boolean;
+  gatewayStatus: string | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+
 export interface Contract {
   id: string;
   totalAmountCents: number;
@@ -52,6 +77,8 @@ export interface Contract {
     estimatedCompletionAt: string;
   };
   payments: ContractPayment[];
+  cancellations: ContractCancellation[];
+  refunds: ContractRefund[];
 }
 
 export class ContractApiError extends Error {
@@ -136,5 +163,41 @@ export function simulatePaymentAction(
 ) {
   return mutate(
     `payments/${encodeURIComponent(paymentId)}/attempts/${encodeURIComponent(attemptId)}/simulate-${action}`,
+  );
+}
+
+export function requestContractCancellation(
+  contractId: string,
+  input: {
+    type: 'CLIENT_WITHDRAWAL' | 'PROVIDER_WITHDRAWAL' | 'MUTUAL_AGREEMENT';
+    reason: string;
+    agreedRefundAmountCents?: number;
+  },
+) {
+  return mutate(`contracts/${encodeURIComponent(contractId)}/cancellations`, input);
+}
+
+export function respondToContractCancellation(
+  cancellationId: string,
+  decision: 'CONFIRM' | 'REJECT',
+) {
+  return mutate(
+    `cancellations/${encodeURIComponent(cancellationId)}/respond`,
+    { decision },
+  );
+}
+
+export function withdrawContractCancellation(cancellationId: string) {
+  return mutate(
+    `cancellations/${encodeURIComponent(cancellationId)}/withdraw`,
+  );
+}
+
+export function simulateContractRefund(
+  refundId: string,
+  action: 'confirmation' | 'decline',
+) {
+  return mutate(
+    `admin/refunds/${encodeURIComponent(refundId)}/simulate-${action}`,
   );
 }
