@@ -202,7 +202,7 @@ Foi implementada a primeira jornada HTTP de cadastro e autenticação na API Nes
 - `POST /api/v1/auth/logout`: valida CSRF vinculado à sessão, revoga somente a sessão atual e limpa cookies.
 - `POST /api/v1/auth/sessions/close-others`: valida a sessão/CSRF e encerra as outras sessões preservando a atual.
 
-A API usa `AUTH_ALLOWED_ORIGINS` para allowlist de origens exatas, CORS com credenciais e middleware global que exige Origin permitido e correspondência do cookie `juntosefaz_csrf` com `X-CSRF-Token` em POST/PUT/PATCH/DELETE. Rotas autenticadas também validam o hash CSRF persistido na sessão. Cookies: `juntosefaz_session` HttpOnly e `juntosefaz_csrf` legível pelo frontend, ambos SameSite=Lax, Path=/, sem Domain e Secure em produção/HTTPS.
+A API usa `AUTH_ALLOWED_ORIGINS` para allowlist de Origins exatos e middleware global que exige Origin permitido e correspondência do cookie `juntosefaz_csrf` com `X-CSRF-Token` em POST/PUT/PATCH/DELETE. Rotas autenticadas também validam o hash CSRF persistido na sessão. O navegador acessa o BFF same-origin `/api/*`; o NestJS exige `X-Internal-Api-Key` e não habilita CORS para acesso direto do browser. Cookies: `juntosefaz_session` HttpOnly e `juntosefaz_csrf` legível pelo frontend, ambos SameSite=Lax, Path=/, sem Domain e Secure em produção/HTTPS.
 
 O middleware de IP agora alimenta o login por `request.clientIp`; o serviço de atraso recebe cancelamento associado ao fechamento da resposta HTTP. O serviço de hash Argon2id passou a usar a mesma admissão global, incluindo operações de hash de cadastro e o caminho de equalização para contas inexistentes.
 
