@@ -47,7 +47,7 @@ O cliente web e os middlewares HTTP foram implementados na branch FEAT-003; test
 
 ### Sessões e BFF
 
-O NestJS mantém autoridade de autenticação, validação de sessão, CSRF, autorização e casos de uso. O navegador acessa somente endpoints same-origin `/api/*` do Next.js. Route Handler BFF encaminha ao NestJS servidor-servidor e preserva cookies, múltiplos `Set-Cookie`, Origin, CSRF e a cadeia X-Forwarded-For proveniente do ingresso confiável. A API exige `X-Internal-Api-Key`, validado em tempo constante contra `API_INTERNAL_SHARED_SECRET`; o segredo existe somente no servidor Next.js e na API, nunca no navegador ou repositório.
+O NestJS mantém autoridade de autenticação, validação de sessão, CSRF, autorização e casos de uso. O navegador acessa somente endpoints same-origin `/api/*` do Next.js. Route Handler BFF encaminha ao NestJS servidor-servidor e preserva cookies, múltiplos `Set-Cookie`, Origin, CSRF e a cadeia X-Forwarded-For somente quando `BFF_TRUSTED_INGRESS=true` e o ingresso confiável sobrescreve/anexa o IP real. A API exige `X-Internal-Api-Key`, validado em tempo constante contra `API_INTERNAL_SHARED_SECRET`; o segredo existe somente no servidor Next.js e na API, nunca no navegador ou repositório.
 
 O BFF aplica limite de corpo de 1 MiB, timeout de 15 segundos, sem retry automático e encaminhamento seletivo de cabeçalhos. A API também limita o parser JSON a 1 MiB. Em produção, `API_INTERNAL_URL` deve usar HTTPS e a API deve permanecer em rede privada. O ingresso diante do Next.js deve sobrescrever/anexar o IP real; a API só confia no peer BFF quando listado em `TRUSTED_PROXY_CIDRS`.
 
