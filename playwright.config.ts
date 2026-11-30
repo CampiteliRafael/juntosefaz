@@ -4,7 +4,8 @@ const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000';
 const apiURL = process.env.E2E_API_URL ?? 'http://127.0.0.1:3001';
 
 process.env.API_INTERNAL_URL ??= apiURL;
-process.env.API_INTERNAL_SHARED_SECRET ??= 'e2e-only-internal-secret-change-me-32';
+process.env.API_INTERNAL_SHARED_SECRET ??=
+  'e2e-only-internal-secret-change-me-32';
 process.env.AUTH_ALLOWED_ORIGINS ??= baseURL;
 process.env.AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION ??= 'e2e-v1';
 process.env.AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64 ??=

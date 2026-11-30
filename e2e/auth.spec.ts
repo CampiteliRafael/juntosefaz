@@ -60,7 +60,9 @@ test.describe('autenticação web', () => {
     context,
   }) => {
     await page.goto('/login');
-    await page.getByLabel('E-mail').fill(`missing-${randomUUID()}@juntosefaz.test`);
+    await page
+      .getByLabel('E-mail')
+      .fill(`missing-${randomUUID()}@juntosefaz.test`);
     await page.getByLabel('Senha').fill('Incorrect!Password2026');
     await page.getByRole('button', { name: 'Entrar' }).click();
 
