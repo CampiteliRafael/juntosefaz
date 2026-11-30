@@ -45,7 +45,7 @@ Adotar o Next.js como BFF/Proxy entre o navegador e o NestJS:
 - Política de exposição/restrição de acesso direto à API e configuração final de CORS.
 - Testes de integração para sessão, CSRF, autorização, erros e encaminhamento.
 
-Esta ADR registra uma decisão arquitetural. O BFF ainda não está implementado nem testado.
+Esta ADR registra a decisão arquitetural. O registro de implementação abaixo documenta o estado atual do BFF; testes automatizados foram criados, mas ainda aguardam execução.
 
 ## Revisão
 
@@ -64,3 +64,18 @@ Revisar se a aplicação passar a exigir outros clientes além da web, se a topo
 9. Não haverá repetição automática de operações mutáveis após timeout.
 
 Estes parâmetros substituem as pendências correspondentes da seção anterior. Permanecem para implementação: Route Handlers versus rewrites, URL e topologia interna, configuração de proxy confiável/IP, limites específicos de upload, CORS final e testes de integração.
+
+
+## Registro de implementação — FEAT-003 — 2026-11-29
+
+- O navegador utiliza somente endpoints same-origin `/api/*` do Next.js.
+- Foi implementado Route Handler catch-all em `apps/web/src/app/api/[...path]/route.ts`, com proxy em `apps/web/src/lib/api-proxy.ts`.
+- O BFF encaminha somente os cabeçalhos necessários (`Cookie`, `Origin`, `X-CSRF-Token`, `Content-Type` e `Accept`), sem repassar `Authorization`, cabeçalhos hop-by-hop ou cabeçalhos de identidade arbitrários.
+- O BFF preserva múltiplos `Set-Cookie`, códigos HTTP e cabeçalhos de resposta explicitamente permitidos.
+- Limite de corpo de 1 MiB, timeout de 15 segundos, sem retry automático; timeout retorna 504 e indisponibilidade retorna 503 com mensagem genérica.
+- A comunicação servidor-servidor inclui `X-Internal-Api-Key`. A API exige `API_INTERNAL_SHARED_SECRET` com pelo menos 32 caracteres e compara o digest em tempo constante. Requisições sem credencial ou com valor inválido são rejeitadas.
+- `API_INTERNAL_URL` e `API_INTERNAL_SHARED_SECRET` são configurações exclusivas do servidor Next.js; a mesma credencial é configurada na API. Nenhum valor real é versionado.
+- O bootstrap da API não habilita CORS para o navegador. A validação de `Origin` permanece no NestJS e recebe o Origin original encaminhado pelo BFF.
+- O cliente web utiliza caminhos relativos same-origin e não expõe URL ou segredo da API em variáveis `NEXT_PUBLIC_*`.
+
+A implementação cobre o contrato aprovado de BFF. A rede privada/segmentação de acesso da API é requisito de implantação e ainda precisa ser validada no ambiente real. Testes unitários do proxy e integração HTTP com credencial interna foram adicionados, mas não executados nesta sessão.
