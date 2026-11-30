@@ -74,4 +74,19 @@ describe('SecurityAlertController', () => {
     }
     expect(accountStatus.listSecurityAlerts).not.toHaveBeenCalled();
   });
+  it('rejects missing and duplicate session cookies', async () => {
+    const { controller, sessions, accountStatus, request } = createController();
+    request.headers.cookie = undefined as never;
+    await expect(
+      controller.listAlerts(undefined, undefined, undefined, request as never),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+
+    request.headers.cookie =
+      'juntosefaz_session=first; juntosefaz_session=second';
+    await expect(
+      controller.listAlerts(undefined, undefined, undefined, request as never),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(sessions.validateAndTouch).not.toHaveBeenCalled();
+    expect(accountStatus.listSecurityAlerts).not.toHaveBeenCalled();
+  });
 });
