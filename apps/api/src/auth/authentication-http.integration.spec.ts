@@ -163,6 +163,136 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     }
   });
 
+
+  it(
+    'allows administrators to browse paginated security alerts without raw identifiers',
+    async () => {
+      if (!app) throw new Error('HTTP integration app is unavailable.');
+      const prisma = app.get(PrismaService);
+      const hasher = app.get(PasswordHasherService);
+      const suffix = randomUUID();
+      const email = `alert-admin-${suffix}@example.test`;
+      const password = 'synthetic-alert-admin-password';
+      const user = await prisma.user.create({
+        data: {
+          fullName: 'Security Alert Admin',
+          email,
+          emailNormalized: email,
+          passwordHash: await hasher.hash(password),
+          role: 'ADMIN',
+        },
+      });
+      const triggerIds = [randomUUID(), randomUUID(), randomUUID()];
+      const digestValues = [
+        randomBytes(32).toString('hex'),
+        randomBytes(32).toString('hex'),
+        randomBytes(32).toString('hex'),
+      ];
+      const now = new Date();
+      try {
+        await prisma.securityAlert.createMany({
+          data: [
+            {
+              identifierType: 'ACCOUNT',
+              identifierVersion: hmacVersion,
+              identifierDigest: digestValues[0]!,
+              alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
+              priority: 'HIGH',
+              triggerEventId: triggerIds[0]!,
+              windowStartedAt: new Date(now.getTime() - 15 * 60_000),
+              windowEndedAt: now,
+              failedAttemptCount: 10,
+              triggeredAt: now,
+            },
+            {
+              identifierType: 'IP',
+              identifierVersion: hmacVersion,
+              identifierDigest: digestValues[1]!,
+              alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
+              priority: 'HIGH',
+              triggerEventId: triggerIds[1]!,
+              windowStartedAt: new Date(now.getTime() - 15 * 60_000),
+              windowEndedAt: now,
+              failedAttemptCount: 12,
+              triggeredAt: new Date(now.getTime() - 1_000),
+            },
+            {
+              identifierType: 'ACCOUNT',
+              identifierVersion: hmacVersion,
+              identifierDigest: digestValues[2]!,
+              alertType: 'FAILED_LOGIN_5_IN_5_MINUTES',
+              priority: 'STANDARD',
+              triggerEventId: triggerIds[2]!,
+              windowStartedAt: new Date(now.getTime() - 5 * 60_000),
+              windowEndedAt: now,
+              failedAttemptCount: 5,
+              triggeredAt: new Date(now.getTime() - 2_000),
+            },
+          ],
+        });
+
+        const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
+        const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
+        const csrfCookie = cookiePair(
+          csrfResponse.headers.getSetCookie(),
+          'juntosefaz_csrf',
+        );
+        const loginResponse = await apiFetch(`${baseUrl}/auth/login`, {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: csrfCookie,
+            'X-CSRF-Token': csrfPayload.csrfToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email, password }),
+        });
+        expect(loginResponse.status).toBe(200);
+        const sessionCookie = cookiePair(
+          loginResponse.headers.getSetCookie(),
+          'juntosefaz_session',
+        );
+
+        const firstPageResponse = await apiFetch(
+          `${baseUrl}/admin/security/alerts?priority=HIGH&limit=1`,
+          { headers: { Cookie: sessionCookie } },
+        );
+        expect(firstPageResponse.status).toBe(200);
+        const firstPage = (await firstPageResponse.json()) as {
+          alerts: Array<Record<string, unknown>>;
+          nextCursor: string | null;
+        };
+        expect(firstPage.alerts).toHaveLength(1);
+        expect(firstPage.alerts[0]).toMatchObject({
+          priority: 'HIGH',
+          alertType: 'FAILED_LOGIN_10_IN_15_MINUTES',
+        });
+        expect(firstPage.nextCursor).toBeTruthy();
+        expect(firstPage.alerts[0]).not.toHaveProperty('identifierDigest');
+
+        const secondPageResponse = await apiFetch(
+          `${baseUrl}/admin/security/alerts?priority=HIGH&limit=1&cursor=${firstPage.nextCursor}`,
+          { headers: { Cookie: sessionCookie } },
+        );
+        expect(secondPageResponse.status).toBe(200);
+        const secondPage = (await secondPageResponse.json()) as {
+          alerts: Array<Record<string, unknown>>;
+          nextCursor: string | null;
+        };
+        expect(secondPage.alerts).toHaveLength(1);
+        expect(secondPage.alerts[0]?.id).not.toBe(firstPage.alerts[0]?.id);
+        expect(secondPage.nextCursor).toBeNull();
+      } finally {
+        await prisma.securityAlert.deleteMany({
+          where: { triggerEventId: { in: triggerIds } },
+        });
+        await prisma.session.deleteMany({ where: { userId: user.id } });
+        await prisma.user.delete({ where: { id: user.id } });
+      }
+    },
+    30_000,
+  );
+
   it('rejects direct API requests without the internal BFF credential', async () => {
     const missing = await fetch(`${baseUrl}/auth/csrf`);
     expect(missing.status).toBe(403);
