@@ -26,7 +26,7 @@ Entregar a jornada central do marketplace do Juntos e Faz: cliente publica solic
 - Até três arquivos opcionais por solicitação.
 - JPG, PNG, WEBP e PDF; limite de 5 MB por arquivo.
 - Validação de MIME e assinatura do conteúdo no backend; nomes de arquivo sanitizados.
-- Conteúdo armazenado como BYTEA no PostgreSQL; metadados são exibidos na solicitação e download exige sessão e autorização.
+- Conteúdo armazenado como BYTEA no PostgreSQL; metadados são exibidos na solicitação e download exige sessão e autorização. O limite agregado é 15 MB por solicitação; armazenamento em objeto externo só será considerado se o volume justificar.
 - Prestador pode acessar enquanto a solicitação está OPEN e, após contratação, somente se for o prestador contratado; cliente proprietário mantém acesso.
 
 ### Propostas
