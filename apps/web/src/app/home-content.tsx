@@ -32,6 +32,15 @@ export function HomeContent() {
                   ? 'Explorar solicitações'
                   : 'Solicitações'}
             </Link>
+            {user.role === 'CLIENT' ? (
+              <Link className="auth-button auth-button-secondary auth-button-link" href="/providers">
+                Encontrar prestadores
+              </Link>
+            ) : user.role === 'PROVIDER' ? (
+              <Link className="auth-button auth-button-secondary auth-button-link" href="/profile">
+                Meu perfil profissional
+              </Link>
+            ) : null}
           </nav>
           {notice ? <p role="status">{notice}</p> : null}
           {error ? (
