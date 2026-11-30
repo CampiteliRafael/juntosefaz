@@ -340,7 +340,8 @@ function PaymentStageCard({
     contract.status === expectedContractStatus &&
     payment.status !== 'PAID' &&
     !activeAttempt &&
-    new Date(payment.dueAt).getTime() > Date.now();
+    (stage === 'FINAL' ||
+      new Date(payment.dueAt).getTime() > Date.now());
 
   return (
     <section className="contracts-payment-stage">
@@ -380,7 +381,7 @@ function PaymentStageCard({
           </ol>
         </details>
       ) : null}
-      {role === 'CLIENT' && activeAttempt && latestAttempt?.gatewayPaymentId ? (
+      {role === 'CLIENT' && latestAttempt?.status === 'PENDING' ? (
         <div className="contracts-actions">
           <button
             className="auth-button"
