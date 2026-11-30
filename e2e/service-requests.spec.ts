@@ -113,6 +113,7 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
   browser,
 }) => {
   test.setTimeout(180_000);
+  const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000';
   const client = credentials('Cliente');
   const providerOne = credentials('PrestadorUm');
   const providerTwo = credentials('PrestadorDois');
@@ -154,7 +155,7 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
     .click();
   await expect(page.getByRole('status')).toContainText('Solicitação cancelada');
 
-  const providerOneContext = await browser.newContext();
+  const providerOneContext = await browser.newContext({ baseURL });
   const providerOnePage = await providerOneContext.newPage();
   await registerAndLoginProvider(
     providerOnePage,
@@ -198,7 +199,7 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
   await openRequestDetails(providerOnePage, visibleTitle);
   await sendProposal(providerOnePage, '1350.00');
 
-  const providerTwoContext = await browser.newContext();
+  const providerTwoContext = await browser.newContext({ baseURL });
   const providerTwoPage = await providerTwoContext.newPage();
   await registerAndLoginProvider(
     providerTwoPage,
