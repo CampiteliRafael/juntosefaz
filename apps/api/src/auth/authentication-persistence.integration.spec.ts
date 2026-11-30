@@ -1874,6 +1874,48 @@ describe.skipIf(!testDatabaseUrl)(
         ).toBe(true);
       } finally {
         await secondPrisma.$disconnect();
+        const migratedStates = await prisma.authAttemptState.findMany({
+          where: {
+            identifierDigest: {
+              in: [
+                '5'.repeat(64),
+                '6'.repeat(64),
+                '7'.repeat(64),
+                '8'.repeat(64),
+              ],
+            },
+          },
+          select: { id: true },
+        });
+        stateIds.push(...migratedStates.map((state) => state.id));
+        const migratedEvents = await prisma.authAttemptEvent.findMany({
+          where: {
+            stateId: {
+              in: [
+                accountActive.id,
+                accountPrevious.id,
+                ipPrevious.id,
+                ...migratedStates.map((state) => state.id),
+              ],
+            },
+          },
+          select: { id: true },
+        });
+        eventIds.push(...migratedEvents.map((event) => event.id));
+        const remainingAlerts = await prisma.securityAlert.findMany({
+          where: {
+            identifierDigest: {
+              in: [
+                '5'.repeat(64),
+                '6'.repeat(64),
+                '7'.repeat(64),
+                '8'.repeat(64),
+              ],
+            },
+          },
+          select: { id: true },
+        });
+        alertIds.push(...remainingAlerts.map((alert) => alert.id));
       }
     });
 
