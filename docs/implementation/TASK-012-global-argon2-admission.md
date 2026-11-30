@@ -40,7 +40,7 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - Atraso progressivo do ADR-0016 e limite de respostas aguardando esse atraso.
 - Contadores progressivos, HMAC, alertas, cadastro, recuperação e sessões.
 - Política de admissão para hashing de novas senhas, verificação de e-mail ou recuperação.
-- Teste de carga e calibração de produção.
+- Teste de carga e calibração no runtime oficial: BLOQUEADO até existir ambiente representativo com CPU/memória e perfil de tráfego definidos.
 
 ## Arquivos alterados
 
@@ -83,7 +83,7 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - 2026-11-29: correções de tipagem, timeout, liberação de locks e formatação integradas pelas PRs #15/#16 e commit `87168926a0b385e16e59b52e38ddabd2d90bebce`. CI #167/#171 da PR #15 e CI da main #46307471756 passaram.
 - PR #18 integrada pelo commit `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`; CI #185 da PR e CI #186 da main aprovadas. Os cenários de slots globais, fila, rejeição da 13ª requisição e timeout de dois segundos passaram.
 - PR #19 integrada pelo commit `6594e29e48325501f59d6a28538afe3bd983ecf0`; CI #189 da PR no SHA `9249bcdfcb06fe830ebb1efa4f0149d96073a0b8` e CI #190 da main no SHA `6594e29e48325501f59d6a28538afe3bd983ecf0` APROVADAS. O responsável confirmou `pnpm check` local aprovado após integrar as PRs.
-- O teste de carga no runtime oficial continua pendente e obrigatório antes de produção.
+- BLOQUEADO: teste de carga, benchmark de memória/CPU e calibração no runtime oficial exigem ambiente representativo; não são inferidos a partir da CI.
 
 
 ## Complemento de validação — integração PostgreSQL
