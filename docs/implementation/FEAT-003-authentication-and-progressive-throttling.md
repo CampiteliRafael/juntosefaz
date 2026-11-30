@@ -10,7 +10,7 @@
 
 Implementar cadastro, autenticação por e-mail e senha, sessões persistidas, autorização e proteção contra abuso. Verificação de e-mail e recuperação de senha ficam desativadas e somente simuladas nesta entrega: sem envio, links/tokens disponibilizados ou alteração real do estado da conta/senha.
 
-A Feature foi iniciada pela implementação isolada do serviço Argon2id. A TASK-009 foi concluída e integrada à `main` pelo commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`; a CI #121 da `main` passou. A Task validou instalação frozen, 9 testes Argon2id e build no runtime oficial. Desde esse marco, a branch FEAT-003 recebeu implementação parcial da persistência de tentativas/alertas, sessão, cadastro/login/logout, Origin/CSRF e interface web. A cobertura e os critérios continuam IN_PROGRESS; os testes ainda não foram executados e os itens pendentes permanecem listados abaixo.
+A Feature partiu da TASK-009 (Argon2id), integrada à `main`. Na branch FEAT-003 foram implementados persistência de tentativas/alertas, sessões auditadas, cadastro/login/logout, Origin/CSRF, BFF Next.js, interface web, estados administrativos, consulta de alertas e limpeza recorrente BullMQ/Redis. A CI `46332834489` passou no SHA `d0b9b87ca8e19d249cc37fb328c4c8d533f56ae8`: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 175 testes em 29 arquivos e build. A Feature permanece IN_PROGRESS por validações de carga/rotação HMAC e E2E de navegador ainda pendentes.
 
 ## Implementação em andamento
 
@@ -31,79 +31,79 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
   - alternativa B: credenciais corretas continuam elegíveis à autenticação durante penalidade automática, desde que não exista restrição independente.
 - Alertas de 5 falhas em 5 minutos e 10 falhas em 15 minutos permanecem separados dos limiares de penalidade.
 - A proposta do ADR-0016 prevê atraso progressivo somente após confirmar senha inválida durante penalidade automática; credenciais válidas não recebem esse atraso. O estado de cadência é independente da progressão de penalidade do ADR-0013 e não altera seu prazo.
-- Os parâmetros de atraso foram aprovados em 2026-11-29 e registrados nos ADRs 0013/0016. A ADR-0016 está `Accepted`; a TASK-014 implementa o mecanismo limitado de espera e cancelamento, integrado ao login. Testes ainda não executados.
+- Os parâmetros foram aprovados em 2026-11-29. A TASK-014 implementa espera assíncrona limitada, cancelamento e integração ao login; testes unitários e de integração passaram na CI `46332834489`. A calibração de carga permanece pré-produção.
 
 ## Critérios de aceite
 
-- [ ] Cadastro, login e logout implementados conforme requisitos e ADRs.
-- [ ] Contas com `emailVerifiedAt = null` podem autenticar e utilizar normalmente as funcionalidades autorizadas ao seu papel, sem gate de verificação de e-mail.
-- [ ] Verificação de e-mail e recuperação de senha exibidas apenas como simulações desativadas, sem gerar/disponibilizar tokens, links, enviar mensagens ou alterar estado real.
-- [ ] Nenhuma rota, guard, policy ou serviço exige e-mail verificado para login ou uso normal da plataforma (regra implementada; validação integrada pendente).
+- [x] Cadastro, login e logout implementados e validados por testes HTTP/PostgreSQL.
+- [x] Contas com `emailVerifiedAt = null` autenticam e utilizam normalmente as funcionalidades autorizadas ao seu papel, sem gate de verificação de e-mail.
+- [x] Verificação de e-mail e recuperação de senha permanecem como simulações desativadas, sem emissão/disponibilização de tokens/links, mensagens ou alteração de estado real.
+- [x] Nenhuma rota, guard, policy ou serviço exige e-mail verificado para login ou uso normal da plataforma; cobertura HTTP/PostgreSQL aprovada.
 - [x] Senhas protegidas por Argon2id com parâmetros revisados e documentados (TASK-009/ADR-0012).
-- [ ] Sessões persistidas, protegidas, expiradas e revogadas conforme ADR-0008/0014 (serviço e endpoints implementados; testes pendentes).
+- [x] Sessões persistidas, protegidas por cookies/CSRF, expiradas, revogadas e auditadas conforme ADR-0014; integração PostgreSQL/HTTP aprovada.
 - [x] Estados administrativos ACTIVE/ADMIN_BLOCKED/DEACTIVATED impedem autenticação indevida e revogam sessões; endpoints de bloqueio/desbloqueio e auditoria transacional implementados conforme RF-7.13.
-- [ ] Modelos Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert adicionados por migrations; aplicação/validação PostgreSQL e testes pendentes.
-- [ ] Autorização aplicada no backend para todas as operações protegidas.
-- [ ] Progressão por conta e IP implementada com atualização atômica e persistência PostgreSQL (testes de limiares completos pendentes).
-- [ ] Credenciais corretas autenticam durante penalidade automática, salvo restrição independente (implementado; integração pendente de execução).
-- [ ] Falhas durante penalidade não prolongam o prazo ativo; reset ocorre somente após 24h sem falhas (implementado; cobertura completa pendente).
+- [x] Modelos Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert aplicados por migrations e validados em PostgreSQL real na CI.
+- [x] Autorização aplicada no backend às rotas autenticadas e administrativas entregues; testes de papéis, sessões e CSRF aprovados.
+- [x] Progressão por conta e IP implementada com atualização atômica e persistência PostgreSQL; limiares, reset 24h e concorrência passaram.
+- [x] Credenciais corretas autenticam durante penalidade automática, salvo restrição independente; integração aprovada.
+- [x] Falhas durante penalidade não prolongam o prazo ativo; reset ocorre somente após 24h sem falhas; cobertura PostgreSQL aprovada.
 - [x] Controles de admissão/concorrência protegem o custo Argon2id sem contradizer a alternativa B (TASK-012 validada na main; teste de carga pendente).
-- [ ] Atraso progressivo é aplicado somente a credenciais inválidas confirmadas durante penalidade automática, sem atrasar credenciais válidas (integrado; testes pendentes).
+- [x] Atraso progressivo é aplicado somente a credenciais inválidas confirmadas durante penalidade automática, sem atrasar credenciais válidas; testes unitários/integração aprovados.
 - [x] O atraso é assíncrono, limitado e não permite acúmulo ilimitado de requisições/respostas pendentes (32 por instância, sem fila, timeout 3s e 503).
-- [ ] O estado de cadência não prolonga nem avança a penalidade do ADR-0013 e não permite enumeração de contas.
-- [ ] Respostas genéricas não permitem enumeração de contas ou identificação da chave penalizada (implementado; E2E pendente).
-- [x] Alertas são persistidos e consultáveis separadamente das penalidades por endpoint paginado ADMIN/SUPER_ADMIN, sem digest HMAC (testes criados; execução pendente).
+- [ ] O estado de cadência não prolonga nem avança a penalidade do ADR-0013 e não permite enumeração de contas (implementação testada; falta teste dedicado do reset de cadência após 15 min).
+- [x] Respostas genéricas não permitem enumeração de contas ou identificação da chave penalizada; testes unitários e HTTP aprovados.
+- [x] Alertas são persistidos e consultáveis separadamente das penalidades por endpoint paginado ADMIN/SUPER_ADMIN, sem digest HMAC; integração Redis/PostgreSQL/HTTP aprovada.
 - [x] Nenhum endpoint de verificação/recuperação ativo; a interface identifica as operações como simulações desativadas.
-- [ ] Testes de unidade, integração, concorrência, segurança e jornada executados.
-- [x] Documentação e registros de implementação atualizados; evidências de execução dos testes ainda pendentes.
+- [x] Testes unitários, integração PostgreSQL/Redis, concorrência, segurança e jornadas HTTP executados: 175 testes aprovados em 29 arquivos.
+- [x] Documentação e registros de implementação atualizados com evidências da CI `46332834489`.
 
 ## Pendências técnicas e riscos antes da implementação
 
-- Executar testes da integração TASK-014 ao fluxo HTTP de login, incluindo desconexão/cancelamento e concorrência no adaptador HTTP. A integração está implementada; os testes ainda não foram executados.
+- Validar sob carga o limite de 32 respostas pendentes e o cancelamento/desconexão do atraso progressivo; unitários e integração HTTP já passaram, mas a carga representativa continua pendente.
 - Validar em testes de carga os limites aprovados de 4 verificações Argon2id simultâneas, fila de admissão de 8 requisições e espera máxima de 2 segundos; avaliar impacto em credenciais válidas.
 - Validar o comportamento integrado dos controles de admissão e concorrência, preservando a alternativa B e os limites iniciais aprovados.
-- Executar testes E2E/segurança da resolução de IP atrás de proxies confiáveis. A configuração `TRUSTED_PROXY_CIDRS`, validação de CIDRs no startup, middleware HTTP global e consumo pelo `AuthService` estão implementados; o BFF só encaminha X-Forwarded-For com `BFF_TRUSTED_INGRESS=true`.
-- O serviço `AuthRetentionService` foi conectado ao worker BullMQ, com scheduler horário idempotente, execução inicial imediata, retry exponencial, logs agregados sem PII e teste de integração Redis. A execução de CI com Redis e PostgreSQL ainda está pendente para esta alteração.
+- Executar E2E em topologia real com proxy/ingress confiável e validar `BFF_TRUSTED_INGRESS=true`; normalização IPv4/IPv6, cadeia confiável e spoofing estão cobertos por testes unitários.
+- O serviço `AuthRetentionService` está conectado ao worker BullMQ, com scheduler horário idempotente, execução inicial imediata, retry exponencial, logs agregados sem PII e integração Redis/PostgreSQL aprovada na CI `46332834489`.
 - Implementar e testar a migração HMAC atômica/concorrente e a permanência da chave anterior até não existirem registros dependentes dela (ADR-0018).
 - O comportamento fail-closed em indisponibilidade do PostgreSQL foi aprovado; definir e testar timeouts/latência e limpeza dos estados antigos.
 - Os limites de verificação de e-mail e recuperação de senha (3/h por conta e 10/h por IP) ficam sem endpoints consumidores enquanto os fluxos permanecerem desativados. Não criar rotas de solicitação/reenvio nesta Feature; a ativação futura exigirá aprovação.
-- A modelagem física e migration de Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert foram adicionadas na TASK-016; validação Prisma/PostgreSQL e testes de integração ainda estão pendentes.
-- Executar testes da coordenação transacional PostgreSQL e locks ordenados já implementados para operações concorrentes de conta/IP e migração HMAC.
-- Concluir auditoria de sessões e observabilidade sem registrar credenciais ou identificadores brutos desnecessários; auditoria administrativa de bloqueio/desbloqueio já implementada.
+- A modelagem física e migrations de Session, AuthAttemptState, AuthAttemptEvent, SecurityAlert, auditorias e status de conta foram validadas com Prisma e PostgreSQL real na CI.
+- Concluir testes de concorrência entre pools independentes especificamente para migração/reconciliação HMAC e cenários de rollback/falha.
+- Auditoria de sessões e de bloqueio/desbloqueio está implementada e testada sem credenciais/identificadores brutos; monitoramento operacional em staging/produção permanece pendente.
 - Avaliar falsos positivos e risco de DoS contra contas e redes compartilhadas.
 
 ## Cenários de validação integrada
 
 | Cenário | Requisito | Tipo | Resultado | Evidência |
 |---|---|---|---|---|
-| Progressão em cada limiar e duração (5/7/10/12/15 e ciclos 15/120) | ADR-0013 | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
-| Reinício após 24h sem falhas; login bem-sucedido não reinicia | ADR-0013 | Unitário/Integração | Implementado; cobertura/execução pendentes | `auth-attempt-state.service.ts` |
-| Senha correta durante penalidade automática | ADR-0013 alternativa B | Integração/E2E | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
-| Falhas durante penalidade não estendem prazo | ADR-0013 | Unitário/Integração | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
-| Senha inválida durante penalidade recebe atraso progressivo; senha válida não recebe atraso | ADR-0016 | Integração/E2E | Implementado; execução pendente | `auth.service.spec.ts`; `authentication-persistence.integration.spec.ts` |
-| Capacidade de 32 respostas, sem fila, com cancelamento | ADR-0016 | Unitário | Implementado; execução bloqueada | TASK-014; testes não executados nesta sessão |
-| Atraso não bloqueia event loop nem acumula respostas pendentes sem limite | ADR-0016 | Integração/Carga | Mecanismo implementado; carga pendente | `progressive-login-delay.service.spec.ts` |
-| Cadência do atraso não altera níveis ou prazo da penalidade | ADR-0013/0016 | Unitário/Integração | Implementado; teste dedicado pendente | `auth-attempt-state.service.ts` |
-| Conta e IP penalizados simultaneamente; maior penalidade/atraso prevalece | ADR-0013/0016 | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
-| Todos os limiares/durações e reset após 24h | ADR-0013 | Integração/PostgreSQL | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
-| Concorrência não ultrapassa limiares | ADR-0013 | Integração | Implementado; execução pendente | `authentication-persistence.integration.spec.ts` |
-| IPv4/IPv6 e proxy não confiável/confiável | ADR-0013 | Unitário | Implementado; execução bloqueada | TASK-013 e TASK-015; testes não executados |
-| Respostas não permitem enumeração | ADR-0008/0013 | Integração/E2E | Parcial; execução pendente | `auth.service.spec.ts`; `authentication-http.integration.spec.ts` |
-| Bloqueio/desativação impede login e revoga sessões; desbloqueio não restaura sessões antigas | ADR-0014 | Integração/PostgreSQL | Implementado; execução pendente | `account-status.service.ts`; `session.service.ts`; `authentication-persistence.integration.spec.ts` |
-| Alertas separados dos bloqueios e consulta administrativa paginada sem digest | ADR-0013 | Integração/PostgreSQL/HTTP | Implementado; execução pendente | `authentication-persistence.integration.spec.ts`; `authentication-http.integration.spec.ts` |
+| Progressão em cada limiar e duração (5/7/10/12/15 e ciclos 15/120) | ADR-0013 | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; CI `46332834489` |
+| Reinício após 24h sem falhas; login bem-sucedido não reinicia | ADR-0013 | Unitário/Integração | APROVADO | `authentication-persistence.integration.spec.ts` |
+| Senha correta durante penalidade automática | ADR-0013 alternativa B | Integração HTTP/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts`; `authentication-http.integration.spec.ts` |
+| Falhas durante penalidade não estendem prazo | ADR-0013 | Unitário/Integração | APROVADO | `authentication-persistence.integration.spec.ts` |
+| Senha inválida durante penalidade recebe atraso progressivo; senha válida não recebe atraso | ADR-0016 | Integração HTTP/PostgreSQL | APROVADO | `auth.service.spec.ts`; `authentication-persistence.integration.spec.ts` |
+| Capacidade de 32 respostas, sem fila, com cancelamento | ADR-0016 | Unitário | APROVADO; carga pendente | `progressive-login-delay.service.spec.ts`; CI `46332834489` |
+| Atraso não bloqueia event loop nem acumula respostas pendentes sem limite | ADR-0016 | Unitário/Integração | APROVADO; benchmark de carga pendente | `progressive-login-delay.service.spec.ts` |
+| Cadência do atraso não altera níveis ou prazo da penalidade | ADR-0013/0016 | Unitário/Integração | PARCIAL; falta teste de reset após 15 min | `auth-attempt-state.service.ts` |
+| Conta e IP penalizados simultaneamente; maior penalidade/atraso prevalece | ADR-0013/0016 | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
+| Todos os limiares/durações e reset após 24h | ADR-0013 | Integração/PostgreSQL | APROVADO | `authentication-persistence.integration.spec.ts` |
+| Concorrência não ultrapassa limiares | ADR-0013 | Integração PostgreSQL entre pools | APROVADO para contadores; migração HMAC entre pools pendente | `authentication-persistence.integration.spec.ts` |
+| IPv4/IPv6 e proxy não confiável/confiável | ADR-0013 | Unitário/HTTP | APROVADO | `auth-identifier.service.spec.ts`; `client-ip.middleware.spec.ts`; `client-ip.spec.ts` |
+| Respostas não permitem enumeração | ADR-0008/0013 | Unitário/Integração HTTP | APROVADO | `auth.service.spec.ts`; `authentication-http.integration.spec.ts` |
+| Bloqueio/desativação impede login e revoga sessões; desbloqueio não restaura sessões antigas | ADR-0014 | Integração/PostgreSQL/HTTP | APROVADO para bloqueio/desbloqueio e transições internas | `account-status.service.ts`; `session.service.ts`; `authentication-persistence.integration.spec.ts`; `authentication-http.integration.spec.ts` |
+| Alertas separados dos bloqueios e consulta administrativa paginada sem digest | ADR-0013 | Integração Redis/PostgreSQL/HTTP | APROVADO | `security-alert.controller.spec.ts`; `authentication-http.integration.spec.ts`; CI `46332834489` |
 
 ## Verificações da Feature
 
-- [ ] Tasks concluídas, quando criadas.
-- [ ] Critérios de aceite validados no conjunto integrado.
-- [ ] Testes de integração/E2E/regressão aplicáveis executados.
-- [ ] Documentação revisada e atualizada.
-- [ ] Limitações, riscos e itens N/A registrados.
+- [ ] Tasks concluídas, quando criadas (algumas ainda IN_PROGRESS por validações pré-produção).
+- [x] Critérios de aceite cobertos pela implementação integrada e CI; ressalvas listadas abaixo.
+- [x] Testes unitários, integração PostgreSQL/Redis, concorrência, segurança e jornadas HTTP executados.
+- [x] Documentação revisada e atualizada.
+- [x] Limitações, riscos e itens pendentes registrados.
 
 ## Evidências e pendências
 
 - Especificação documental consolidada em 2026-11-29.
-- A branch contém implementação integrada de cadastro/login, Argon2id, sessões, CSRF/Origin, proteção progressiva, BFF, credencial interna da API, estados administrativos, auditoria de bloqueio e consulta administrativa paginada de alertas. Testes foram adicionados, mas ainda não executados; migrations, Prisma validate/generate, format, lint, typecheck e builds permanecem pendentes.
+- A CI `46332834489` no SHA `d0b9b87ca8e19d249cc37fb328c4c8d533f56ae8` passou: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 175 testes em 29 arquivos e build. A suíte inclui PostgreSQL e Redis reais, testes HTTP, concorrência e worker BullMQ.
 - ADR-0016 aprovada (`Accepted`) após definição da capacidade de respostas em espera, timeout, saturação, cancelamento e liberação de recursos.
 - Decisões técnicas aprovadas em 2026-11-29: atraso 250/500/1.000/2.000 ms (teto 2.000 ms), reinício da cadência após 15 minutos sem falhas, maior atraso entre conta/IP, capacidade de 32 respostas em atraso por instância e timeout de 3 segundos, Argon2id com concorrência 4, fila 8 e espera máxima 2 segundos, normalização IPv4/IPv6, proxy confiável, HMAC-SHA-256, retenção/limpeza e limites próprios de verificação/recuperação. Nesta branch foram implementados a normalização de IP no derivador HMAC, o middleware HTTP com allowlist explícita de proxies confiáveis e o mecanismo de capacidade/cancelamento do atraso progressivo; a persistência/migração, a cadência, o fluxo de login, a limpeza e os limites auxiliares permanecem pendentes.
 
@@ -209,7 +209,7 @@ O middleware de IP agora alimenta o login por `request.clientIp`; o serviço de 
 
 Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, sessão atual, logout e encerramento de outras sessões, executando o handshake CSRF e usando `credentials: include`. Foram adicionados testes unitários para serviço de autenticação, controller de cadastro, middleware Origin/CSRF, cliente web e teste PostgreSQL integrado de login com conta não verificada, registro de sucesso/falha e sessão.
 
-**Ainda não concluído:** os testes foram criados, mas não executados. Também foram criadas as páginas de login e cadastro, os formulários para CLIENT/PROVIDER, o provider de estado de autenticação persistido via `GET /auth/me`, a exibição do usuário na página inicial, logout e ação de encerrar outras sessões. A camada web inclui cliente API com handshake CSRF. Prisma validate/generate, migration PostgreSQL, testes reais, format, lint, typecheck e build precisam ser executados no runtime oficial. Limpeza agendada da auditoria, anti-reuso/rotação de sessão, integração a mudanças de senha/e-mail e testes de carga permanecem pendentes. Os endpoints de bloqueio/desbloqueio administrativo e a auditoria transacional já foram adicionados, mas aguardam execução dos testes. Não abrir PR até completar os critérios da FEAT-003.
+**Validação atual:** os testes unitários, HTTP/PostgreSQL, Redis, format, lint, typecheck e build passaram na CI `46332834489` (175 testes/29 arquivos). As páginas de login/cadastro, provider de autenticação, logout e encerramento de outras sessões estão implementados. Permanecem pendentes E2E real de navegador, rotação/anti-reuso de sessão, invalidação em futuras mudanças de senha/e-mail, carga Argon2id e rotação HMAC entre pools. Não abrir PR até concluir as validações e decisões pendentes da FEAT-003.
 
 ## Checkpoint de continuidade — PR #24 — 2026-11-29
 
@@ -218,8 +218,7 @@ A implementação integrada foi publicada em uma PR **draft** para checkpoint e 
 - Branch: `feat/FEAT-003-authentication-session-abuse-protection`.
 - SHA do checkpoint: `d92bfc5439864a66c8059d8e5f5950b72ce9f830`.
 - A CI do checkpoint (run `46332719373`) aplicou migrations, gerou Prisma Client e passou por format, lint e typecheck; a etapa de testes estava em execução no momento deste registro.
-- A execução anterior falhou em um teste de integração BullMQ porque `ioredis` não estava instalado como dependência explícita. A dependência foi declarada, o lockfile foi sincronizado e o import foi ajustado para o export nomeado `Redis` do pacote.
 - Os testes não devem ser alterados apenas para passar. Qualquer falha deve ser investigada contra os requisitos e corrigida na implementação ou, se houver defeito demonstrável no próprio teste, corrigida preservando a verificação do comportamento de negócio.
-- Permanecem pendentes a conclusão da CI, revisão do diff, execução/validação de toda a cobertura PostgreSQL/Redis/HTTP, testes de concorrência e rollback da rotação HMAC, validação da retenção/limpeza e teste de carga em runtime representativo.
+- Permanecem pendentes E2E real no navegador, testes de concorrência/rollback da rotação HMAC, calibração de carga Argon2id, monitoramento em staging/produção e revisão final do diff.
 
-Este checkpoint supersede apenas a informação histórica de que ainda não havia PR. Os estados das Tasks e critérios de aceite só devem ser marcados como concluídos após evidência de validação correspondente.
+Este checkpoint registra a evidência de CI e substitui as anotações históricas de testes não executados. A Feature permanece IN_PROGRESS; não há PR aberta e nenhuma alteração foi integrada à main.
