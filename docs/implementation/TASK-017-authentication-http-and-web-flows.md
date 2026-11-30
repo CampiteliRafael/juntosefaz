@@ -71,6 +71,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 | Origin exato e CSRF ausente/divergente/duplicado | Unitário | Implementado; execução pendente | `auth-security.middleware.spec.ts` |
 | Credencial interna obrigatória e comparação segura | Unitário | Implementado; execução pendente | `internal-api-auth.middleware.spec.ts` |
 | BFF encaminha apenas cabeçalhos permitidos, cookies, Origin, CSRF e cadeia de IP | Unitário | Implementado; execução pendente | `api-proxy.spec.ts` |
+| API rejeita chamadas sem credencial interna | Integração HTTP | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
 | Cliente web executa handshake CSRF e envia cookies/headers | Unitário | Implementado; execução pendente | `auth-client.spec.ts` |
 | Cadastro, login, sessão atual, logout e cookies via HTTP | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
 | CSRF vinculado à sessão impede token forjado | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
