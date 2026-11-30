@@ -68,7 +68,7 @@ Estes parâmetros substituem as pendências correspondentes da seção anterior.
 
 - O navegador utiliza somente endpoints same-origin `/api/*` do Next.js.
 - Foi implementado Route Handler catch-all em `apps/web/src/app/api/[...path]/route.ts`, com proxy em `apps/web/src/lib/api-proxy.ts`.
-- O BFF encaminha somente os cabeçalhos necessários (`Cookie`, `Origin`, `X-CSRF-Token`, `Content-Type` e `Accept`), sem repassar `Authorization`, cabeçalhos hop-by-hop ou cabeçalhos de identidade arbitrários.
+- O BFF encaminha somente os cabeçalhos necessários (`Cookie`, `Origin`, `X-CSRF-Token`, `Content-Type`, `Accept` e `X-Forwarded-For`), sem repassar `Authorization`, cabeçalhos hop-by-hop ou cabeçalhos de identidade arbitrários. O X-Forwarded-For só é confiável quando o ingresso que atende o Next.js sobrescreve/anexa o IP real; o NestJS só confia no peer BFF quando configurado em `TRUSTED_PROXY_CIDRS`.
 - O BFF preserva múltiplos `Set-Cookie`, códigos HTTP e cabeçalhos de resposta explicitamente permitidos.
 - Limite de corpo de 1 MiB, timeout de 15 segundos, sem retry automático; timeout retorna 504 e indisponibilidade retorna 503 com mensagem genérica.
 - A comunicação servidor-servidor inclui `X-Internal-Api-Key`. A API exige `API_INTERNAL_SHARED_SECRET` com pelo menos 32 caracteres e compara o digest em tempo constante. Requisições sem credencial ou com valor inválido são rejeitadas.
