@@ -75,7 +75,7 @@ describe('ServiceRequestService', () => {
     );
     const now = new Date('2026-11-30T12:00:00.000Z');
 
-    const result = await service.create(clientId, requestInput, [], now);
+    await service.create(clientId, requestInput, [], now);
 
     expect(result.status).toBe('OPEN');
     expect(result.publishedAt).toEqual(now);
