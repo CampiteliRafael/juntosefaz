@@ -26,7 +26,7 @@ Fora do escopo: avaliações, chat, upload de portfólio, geolocalização, reco
 - Nome profissional usa correspondência parcial case-insensitive; cidade/estado usam igualdade case-insensitive; categoria/modalidade usam membership nas listas do perfil.
 - Ordenação estável por nome profissional e ID.
 - Paginação padrão 20 e máximo 100.
-- Resposta pública não inclui nome civil, e-mail, telefone ou dados de autenticação.
+- Resposta pública não inclui nome civil, e-mail, telefone, UUID interno da conta ou dados de autenticação; usa somente o UUID do perfil.
 - Perfil começa ativo por padrão, compatível com a regra aprovada de cadastro/publicação.
 - Auditoria persistida para atualização, ativação e desativação.
 - Desativar perfil não cancela propostas/contratações já existentes; somente impede novas propostas.
@@ -68,7 +68,7 @@ O BFF aplica allowlist de rotas/métodos e encaminha cookies, Origin e token CSR
 | Busca aplica filtros e retorna somente perfil ativo | 5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts`, `provider-profiles.spec.ts` |
 | Perfil privado não aparece na consulta pública | 5.3/5.4 | Unitário/E2E | Pendente | `provider-profile.service.spec.ts` |
 | Atualização registra auditoria | 5.3 | Unitário/Integração | Pendente | `provider-profile.service.spec.ts` |
-| Desativação remove da busca e reativação restaura visibilidade; perfil público não expõe telefone | 5.8 | E2E | Pendente | `provider-profile.spec.ts`, `provider-profiles.spec.ts` |
+| Desativação remove da busca e reativação restaura visibilidade; perfil público não expõe telefone | 5.8 | E2E | Pendente | `provider-profiles.spec.ts` |
 | Prestador inativo não envia novas propostas | 5.8 | Unitário/Regressão | Pendente | `proposal.service.spec.ts` |
 | Cadastro de prestador funciona isoladamente | 5.2 | E2E | Pendente | `provider-registration.spec.ts` |\n| Rotas protegidas redirecionam conforme sessão e papel | 5.2/5.4 | E2E | Pendente | `provider-profile.spec.ts`, `provider-profiles.spec.ts` |
 
@@ -94,4 +94,4 @@ O BFF aplica allowlist de rotas/métodos e encaminha cookies, Origin e token CSR
 
 - Branch: `feat/FEAT-006-provider-profiles-and-discovery`
 - Commits de implementação: ver histórico da branch.
-- PR: ainda não aberta; abrir somente após executar e corrigir as verificações aplicáveis.
+- PR #42: https://github.com/CampiteliRafael/juntosefaz/pull/42 (rascunho; validações de CI pendentes).
