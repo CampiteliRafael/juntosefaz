@@ -124,6 +124,7 @@ O alerta mantém um snapshot HMAC para consulta administrativa e retenção de 1
 ```mermaid
 erDiagram
   USER ||--o{ SESSION : owns
+  USER ||--o{ SESSION_AUDIT_EVENT : generates
   USER ||--o{ ACCOUNT_ADMIN_AUDIT : actor_or_target
   AUTH_ATTEMPT_STATE o|--o{ AUTH_ATTEMPT_EVENT : records
   USER ||--o| CLIENT_PROFILE : has
@@ -154,8 +155,15 @@ A janela móvel de 15 minutos é calculada consultando os eventos vinculados ao 
 
 A migração HMAC deve operar em transação, sob coordenação PostgreSQL por identidade lógica, preservando o estado mais restritivo e reatribuindo eventos sem duplicar falhas. Alertas também são registros dependentes da versão HMAC e precisam ser migrados/reconciliados antes de remover a chave anterior. A chave anterior permanece até não haver registros dependentes, respeitando o mínimo de 24 horas após a rotação (ADR-0018).
 
-Os modelos e índices foram adicionados ao Prisma e à migration `20261129220000_authentication_session_abuse_persistence`. A integração dos serviços, transações, coordenação de locks, migração HMAC, rotina de retenção e testes PostgreSQL permanecem nas próximas etapas da FEAT-003; schema/migration não representam autenticação funcional.
+Os modelos e índices foram adicionados ao Prisma e às migrations `20261129220000_authentication_session_abuse_persistence` e `20261129240000_security_alert_query_index`. Os serviços de autenticação, transações, coordenação de locks e migração HMAC sob demanda estão integrados; validação Prisma/PostgreSQL e testes reais permanecem pendentes. A rotina de retenção/limpeza e a operação de rotação HMAC ainda não foram implementadas.
 
+
+## 5.1. Sessões e auditoria administrativa
+
+- `Session`: sessão persistida, hash do cookie e hash CSRF, prazos ocioso/absoluto e motivo de revogação.
+- `SessionAuditEvent`: evento de criação, renovação, logout, expiração, revogação ou encerramento de outras sessões. Registra usuário, ação, instante, motivo e quantidade afetada; não armazena cookie, token nem identificador bruto da sessão.
+- `AccountAdminAudit`: ator, usuário-alvo, ação de bloqueio/desbloqueio, justificativa e instante. A escrita ocorre na mesma transação da alteração de estado e revogação.
+- A retenção aprovada para auditoria de sessões e administração é de 180 dias; a rotina automática de limpeza ainda está pendente.
 ## 6. Pagamentos
 
 Uma contratação possui duas etapas independentes:
