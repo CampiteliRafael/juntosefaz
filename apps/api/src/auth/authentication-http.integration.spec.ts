@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../app.module.js';
 import { createAuthSecurityMiddleware } from './auth-security.middleware.js';
 import { createClientIpMiddleware } from './client-ip.middleware.js';
+import { createClientIpMiddleware } from './client-ip.middleware.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 import { SessionService } from './session.service.js';
