@@ -1529,6 +1529,108 @@ describe.skipIf(!testDatabaseUrl)(
       },
     );
 
+
+    it(
+      'serializes account and IP failures across independent PostgreSQL pools',
+      async () => {
+        if (!prisma || !attemptStateService) {
+          throw new Error('Integration setup did not run.');
+        }
+
+        const secondPrisma = new PrismaService();
+        await secondPrisma.$connect();
+        const secondService = new AuthAttemptStateService(
+          new AuthAttemptTransactionService(secondPrisma),
+        );
+        const version = `cross-pool-${randomUUID().slice(0, 8)}`;
+        const accountDigest = randomBytes(32).toString('hex');
+        const ipDigest = randomBytes(32).toString('hex');
+        const identities = [
+          {
+            identifierType: 'ACCOUNT' as const,
+            candidates: { active: { version, digest: accountDigest } },
+          },
+          {
+            identifierType: 'IP' as const,
+            candidates: { active: { version, digest: ipDigest } },
+          },
+        ];
+        const now = new Date();
+
+        try {
+          const results = await Promise.all(
+            Array.from({ length: 5 }, (_, index) => {
+              const service =
+                index % 2 === 0 ? attemptStateService : secondService;
+              return service.recordInvalidAttempt(
+                identities,
+                randomUUID(),
+                now,
+              );
+            }),
+          );
+          expect(
+            results.filter((result) => result.penaltyActive),
+          ).toHaveLength(1);
+
+          const digests = [accountDigest, ipDigest];
+          const states = await prisma.authAttemptState.findMany({
+            where: {
+              identifierVersion: version,
+              identifierDigest: { in: digests },
+            },
+          });
+          stateIds.push(...states.map((state) => state.id));
+          const events = await prisma.authAttemptEvent.findMany({
+            where: { stateId: { in: states.map((state) => state.id) } },
+          });
+          eventIds.push(...events.map((event) => event.id));
+          const alerts = await prisma.securityAlert.findMany({
+            where: {
+              identifierVersion: version,
+              identifierDigest: { in: digests },
+            },
+          });
+          alertIds.push(...alerts.map((alert) => alert.id));
+
+          expect(states).toHaveLength(2);
+          expect(
+            states.every(
+              (state) =>
+                state.progressionLevel === 1 &&
+                state.penaltyUntil?.getTime() === now.getTime() + 60_000,
+            ),
+          ).toBe(true);
+          expect(events).toHaveLength(10);
+          expect(alerts).toHaveLength(2);
+        } finally {
+          const states = await prisma.authAttemptState.findMany({
+            where: {
+              identifierVersion: version,
+              identifierDigest: { in: [accountDigest, ipDigest] },
+            },
+            select: { id: true },
+          });
+          stateIds.push(...states.map((state) => state.id));
+          const events = await prisma.authAttemptEvent.findMany({
+            where: { stateId: { in: states.map((state) => state.id) } },
+            select: { id: true },
+          });
+          eventIds.push(...events.map((event) => event.id));
+          const alerts = await prisma.securityAlert.findMany({
+            where: {
+              identifierVersion: version,
+              identifierDigest: { in: [accountDigest, ipDigest] },
+            },
+            select: { id: true },
+          });
+          alertIds.push(...alerts.map((alert) => alert.id));
+          await secondPrisma.$disconnect();
+        }
+      },
+      30_000,
+    );
+
     it(
       'reconciles previous and active HMAC states without losing events or alerts',
       async () => {
