@@ -104,6 +104,15 @@ export class ProposalService {
     this.assertUuid(requestId, 'service request');
     await this.serviceRequests.expireDueRequests(now);
     const provider = await this.requireUser(providerId, 'PROVIDER');
+    const providerProfile = await this.prisma.providerProfile.findUnique({
+      where: { userId: provider.id },
+      select: { isActive: true },
+    });
+    if (!providerProfile?.isActive) {
+      throw new ForbiddenException(
+        'Activate your public profile before sending new proposals.',
+      );
+    }
     const parsed = parseProposalInput(input);
 
     try {
