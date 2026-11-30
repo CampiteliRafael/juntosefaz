@@ -210,6 +210,8 @@ As decisões e os documentos devem ser revisados pelo responsável pelo projeto.
 
 ### Stack completa em Docker
 
+O ambiente Compose local utiliza o servidor Next.js em modo desenvolvimento para manter o BFF e a API na mesma rede HTTP isolada.
+
 ```powershell
 Copy-Item .env.example .env
 # Edite .env: defina senhas/segredos locais próprios (não use os exemplos em ambientes compartilhados).
