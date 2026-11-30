@@ -68,6 +68,6 @@ Este complemento atualiza as observações históricas acima que descreviam a mi
 - `AuthAttemptStateService` migra e reconcilia estado, eventos e snapshots de alertas dentro da transação que registra a tentativa. Novas gravações usam somente a versão ativa.
 - O teste PostgreSQL `reconciles previous and active HMAC states without losing events or alerts` valida a reconciliação concorrente entre dois pools independentes.
 - O teste `rolls back every HMAC migration write when a later event insert fails` força uma violação de unicidade após a reconciliação começar e confirma que os registros de estado, eventos e alertas são restaurados integralmente pelo rollback da transação.
-- Ambos os cenários passaram na CI #335 (`46336699682`), junto com 177 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck, build e 3 jornadas E2E Chromium.
+- Ambos os cenários passaram na CI #392 (`46338549342`), junto com 182 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck, build e 3 jornadas E2E Chromium.
 
 **Pendências operacionais:** a rotação ainda exige procedimento coordenado entre todas as instâncias, comprovação de que não há estados/alertas dependentes da chave anterior e validação em ambiente representativo. A chave anterior permanece obrigatória por pelo menos 24 horas e até que não existam registros dependentes; o sucesso dos testes de migração/rollback não autoriza removê-la automaticamente. Não iniciar outra rotação enquanto a anterior ainda estiver em uso.
