@@ -1790,69 +1790,91 @@ describe.skipIf(!testDatabaseUrl)(
       });
       alertIds.push(accountAlert.id, ipAlert.id);
 
-      const result = await attemptStateService.recordInvalidAttempt(
-        [
-          {
-            identifierType: 'ACCOUNT',
-            candidates: {
-              active: { version: 'v-active', digest: '5'.repeat(64) },
-              previous: { version: 'v-previous', digest: '6'.repeat(64) },
-            },
-          },
-          {
-            identifierType: 'IP',
-            candidates: {
-              active: { version: 'v-active', digest: '8'.repeat(64) },
-              previous: { version: 'v-previous', digest: '7'.repeat(64) },
-            },
-          },
-        ],
-        randomUUID(),
-        now,
-      );
-
-      expect(result.penaltyActive).toBe(true);
-      expect(result.delayMs).toBe(250);
-
-      const remainingStates = await prisma.authAttemptState.findMany({
-        where: {
-          identifierDigest: {
-            in: [
-              '5'.repeat(64),
-              '6'.repeat(64),
-              '7'.repeat(64),
-              '8'.repeat(64),
-            ],
+      const identities = [
+        {
+          identifierType: 'ACCOUNT' as const,
+          candidates: {
+            active: { version: 'v-active', digest: '5'.repeat(64) },
+            previous: { version: 'v-previous', digest: '6'.repeat(64) },
           },
         },
-      });
-      stateIds.push(...remainingStates.map((state) => state.id));
-      expect(remainingStates).toHaveLength(2);
-      expect(
-        remainingStates.every(
-          (state) => state.identifierVersion === 'v-active',
-        ),
-      ).toBe(true);
-      expect(
-        remainingStates.find((state) => state.identifierType === 'ACCOUNT')
-          ?.progressionLevel,
-      ).toBe(2);
-
-      const migratedEvents = await prisma.authAttemptEvent.findMany({
-        where: { stateId: { in: remainingStates.map((state) => state.id) } },
-      });
-      eventIds.push(...migratedEvents.map((event) => event.id));
-      expect(migratedEvents).toHaveLength(5);
-
-      const migratedAlerts = await prisma.securityAlert.findMany({
-        where: {
-          triggerEventId: { in: [uniquePreviousEvent.id, ipPreviousEvent.id] },
+        {
+          identifierType: 'IP' as const,
+          candidates: {
+            active: { version: 'v-active', digest: '8'.repeat(64) },
+            previous: { version: 'v-previous', digest: '7'.repeat(64) },
+          },
         },
-      });
-      expect(migratedAlerts).toHaveLength(2);
-      expect(
-        migratedAlerts.every((alert) => alert.identifierVersion === 'v-active'),
-      ).toBe(true);
+      ];
+      const secondPrisma = new PrismaService();
+      await secondPrisma.$connect();
+
+      try {
+        const secondService = new AuthAttemptStateService(
+          new AuthAttemptTransactionService(secondPrisma),
+        );
+        const results = await Promise.all([
+          attemptStateService.recordInvalidAttempt(
+            identities,
+            randomUUID(),
+            now,
+          ),
+          secondService.recordInvalidAttempt(identities, randomUUID(), now),
+        ]);
+
+        expect(results.every((result) => result.penaltyActive)).toBe(true);
+        expect(results.map((result) => result.delayMs).sort()).toEqual([
+          250, 500,
+        ]);
+
+        const remainingStates = await prisma.authAttemptState.findMany({
+          where: {
+            identifierDigest: {
+              in: [
+                '5'.repeat(64),
+                '6'.repeat(64),
+                '7'.repeat(64),
+                '8'.repeat(64),
+              ],
+            },
+          },
+        });
+        stateIds.push(...remainingStates.map((state) => state.id));
+        expect(remainingStates).toHaveLength(2);
+        expect(
+          remainingStates.every(
+            (state) => state.identifierVersion === 'v-active',
+          ),
+        ).toBe(true);
+        const migratedAccount = remainingStates.find(
+          (state) => state.identifierType === 'ACCOUNT',
+        );
+        expect(migratedAccount?.progressionLevel).toBe(2);
+        expect(migratedAccount?.delayFailureCount).toBe(2);
+
+        const migratedEvents = await prisma.authAttemptEvent.findMany({
+          where: { stateId: { in: remainingStates.map((state) => state.id) } },
+        });
+        eventIds.push(...migratedEvents.map((event) => event.id));
+        expect(migratedEvents).toHaveLength(7);
+
+        const migratedAlerts = await prisma.securityAlert.findMany({
+          where: {
+            triggerEventId: {
+              in: [uniquePreviousEvent.id, ipPreviousEvent.id],
+            },
+          },
+        });
+        alertIds.push(...migratedAlerts.map((alert) => alert.id));
+        expect(migratedAlerts).toHaveLength(2);
+        expect(
+          migratedAlerts.every(
+            (alert) => alert.identifierVersion === 'v-active',
+          ),
+        ).toBe(true);
+      } finally {
+        await secondPrisma.$disconnect();
+      }
     });
 
     it('makes alert creation idempotent for a triggering event and alert type', async () => {
