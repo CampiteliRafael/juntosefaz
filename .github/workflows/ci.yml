@@ -8,7 +8,6 @@ on:
   pull_request:
     branches:
       - main
-      - 'feat/FEAT-003-authentication-session-abuse-protection'
 
 permissions:
   contents: write
@@ -95,11 +94,6 @@ jobs:
 
       - name: Generate Prisma Client
         run: pnpm --filter @juntosefaz/api prisma:generate
-
-
-      - name: Format isolated HMAC rollback test
-        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'test/')
-        run: pnpm exec prettier --write apps/api/src/auth/authentication-persistence.integration.spec.ts .github/workflows/ci.yml
 
       - name: Check formatting
         run: pnpm format:check
