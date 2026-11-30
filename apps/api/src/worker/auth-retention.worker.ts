@@ -1,5 +1,5 @@
 import { Queue, Worker } from 'bullmq';
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import type { AuthRetentionCleanupResult } from '../auth/auth-retention.service.js';
 
 export const AUTH_RETENTION_QUEUE_NAME = 'auth-retention';
