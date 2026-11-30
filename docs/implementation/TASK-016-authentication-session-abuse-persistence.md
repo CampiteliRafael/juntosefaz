@@ -101,7 +101,7 @@ A rotação do identificador, proteção anti-reuso e transação de revogação
 
 - `apps/api/prisma/schema.prisma`
 - `apps/api/src/auth/authentication-persistence.integration.spec.ts`
-- `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql`, `apps/api/prisma/migrations/20261129230000_account_access_status/migration.sql`, `apps/api/prisma/migrations/20261129233000_account_admin_audit/migration.sql` e `apps/api/prisma/migrations/20261129240000_security_alert_query_index/migration.sql`
+- `apps/api/prisma/migrations/20261129220000_authentication_session_abuse_persistence/migration.sql`, `apps/api/prisma/migrations/20261129230000_account_access_status/migration.sql`, `apps/api/prisma/migrations/20261129233000_account_admin_audit/migration.sql`, `apps/api/prisma/migrations/20261129234500_session_lifecycle_audit/migration.sql` e `apps/api/prisma/migrations/20261129240000_security_alert_query_index/migration.sql`
 - `docs/07-data-model.md`
 - `docs/implementation/TASK-016-authentication-session-abuse-persistence.md`
 - `docs/implementation/FEAT-003-authentication-and-progressive-throttling.md`
@@ -131,7 +131,7 @@ Para cada identidade, o serviço:
 
 Os cenários de integração PostgreSQL cobrem o primeiro limiar, todos os limiares/durações aprovados (5/7/10/12/15 e ciclos 15/120), reset após 24 horas, não extensão da penalidade, atraso progressivo, penalidades simultâneas conta/IP com aplicação do maior atraso, alertas 5/5 e 10/15, cinco falhas concorrentes serializadas por advisory lock e reconciliação HMAC ativo/anterior preservando eventos e alertas. Também há cenários de sessão, CSRF, expiração absoluta, logout, encerramento de outras sessões e bloqueio/desbloqueio administrativo.
 
-**Limites atuais:** os testes ainda não foram executados. O serviço está integrado ao login, Argon2id, atraso HTTP e registro de eventos SUCCESS; a migração foi implementada no caminho de consulta, mas ainda precisa de testes dedicados para coexistência de versões, concorrência entre pools e falhas/rollback. A rotina de limpeza, auditoria e o processo operacional de rotação da chave anterior continuam pendentes.
+**Limites atuais:** os testes ainda não foram executados. O serviço está integrado ao login, Argon2id, atraso HTTP e registro de eventos SUCCESS; a migração foi implementada no caminho de consulta, mas ainda precisa de testes dedicados para coexistência de versões, concorrência entre pools e falhas/rollback. A auditoria de sessões e administrativa foi implementada; a rotina de retenção/limpeza e o processo operacional de rotação da chave anterior continuam pendentes.
 
 
 ## Progresso — ciclo de vida de sessões — 2026-11-29
@@ -140,7 +140,7 @@ Foi criado e registrado/exportado o `SessionService`. Ele gera identificadores o
 
 Foram adicionados cenários de integração PostgreSQL para criação e hashes, CSRF correto/incorreto, renovação de inatividade, encerramento de outras sessões, logout e limite absoluto com revogação por expiração.
 
-**Limites:** os testes ainda não foram executados. O serviço está conectado a endpoints HTTP, cookies, middleware de autenticação/CSRF e bloqueio administrativo. Auditoria de sessões, rotação/anti-reuso, invalidação após futuras mudanças de credenciais e limpeza agendada permanecem pendentes.
+**Limites:** os testes ainda não foram executados. O serviço está conectado a endpoints HTTP, cookies, middleware de autenticação/CSRF e bloqueio administrativo. Eventos de auditoria de criação, renovação, expiração, logout, revogação e encerramento de outras sessões são gravados transacionalmente sem cookie/token/ID bruto de sessão. Rotação/anti-reuso, invalidação após futuras mudanças de credenciais e limpeza agendada permanecem pendentes.
 
 ## Integração HTTP — 2026-11-29
 
