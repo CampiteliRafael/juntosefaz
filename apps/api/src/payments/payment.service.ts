@@ -45,17 +45,17 @@ export class PaymentService {
     await this.requireActiveClient(clientId);
 
     const attempt = await this.prisma.$transaction(async (transaction) => {
-      await transaction.$queryRaw<Array<{ id: string }>>\`
+      await transaction.$queryRaw<Array<{ id: string }>>`
         SELECT "id" FROM "contracts"
-        WHERE "id" = \${contractId}::uuid
+        WHERE "id" = ${contractId}::uuid
         FOR UPDATE
-      \`;
-      await transaction.$queryRaw<Array<{ id: string }>>\`
+      `;
+      await transaction.$queryRaw<Array<{ id: string }>>`
         SELECT "id" FROM "payments"
-        WHERE "contract_id" = \${contractId}::uuid
-          AND "stage" = \${paymentStage}::"PaymentStage"
+        WHERE "contract_id" = ${contractId}::uuid
+          AND "stage" = ${paymentStage}::"PaymentStage"
         FOR UPDATE
-      \`;
+      `;
       const payment = await transaction.payment.findUnique({
         where: {
           contractId_stage: { contractId, stage: paymentStage },
@@ -107,7 +107,7 @@ export class PaymentService {
           attemptNumber,
           method: gatewayMethod === 'pix' ? 'PIX' : 'CARD',
           status: 'PROCESSING',
-          gatewayReference: \`jf-\${payment.id}-\${attemptNumber}-\${randomUUID().slice(0, 8)}\`,
+          gatewayReference: `jf-${payment.id}-${attemptNumber}-${randomUUID().slice(0, 8)}`,
         },
       });
     });
@@ -236,11 +236,11 @@ export class PaymentService {
     let expired = 0;
     for (const item of dueContracts) {
       const didExpire = await this.prisma.$transaction(async (transaction) => {
-        await transaction.$queryRaw<Array<{ id: string }>>\`
+        await transaction.$queryRaw<Array<{ id: string }>>`
           SELECT "id" FROM "contracts"
-          WHERE "id" = \${item.id}::uuid
+          WHERE "id" = ${item.id}::uuid
           FOR UPDATE
-        \`;
+        `;
         const contract = await transaction.contract.findUnique({
           where: { id: item.id },
           include: {
@@ -394,7 +394,7 @@ export class PaymentService {
 
   private assertUuid(value: string, entity: string) {
     if (!UUID_PATTERN.test(value)) {
-      throw new BadRequestException(\`Invalid \${entity} identifier.\`);
+      throw new BadRequestException(`Invalid ${entity} identifier.`);
     }
   }
 }
