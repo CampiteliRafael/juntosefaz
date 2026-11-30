@@ -3,6 +3,7 @@ import { config as loadEnv } from 'dotenv';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Argon2AdmissionService } from '../auth/argon2-admission.service.js';
 import { PasswordHasherService } from '../auth/password-hasher.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UserProfileService } from './user-profile.service.js';
@@ -21,6 +22,7 @@ const emailPrefix = `task010-${randomUUID()}-`;
 describe.skipIf(!testDatabaseUrl)('UserProfileService integration', () => {
   let prisma: PrismaService | undefined;
   let service: UserProfileService | undefined;
+  let admission: Argon2AdmissionService | undefined;
   let originalDatabaseUrl: string | undefined;
   const createdUserIds: string[] = [];
 
@@ -56,7 +58,11 @@ describe.skipIf(!testDatabaseUrl)('UserProfileService integration', () => {
     process.env.DATABASE_URL = testDatabaseUrl;
     prisma = new PrismaService();
     await prisma.$connect();
-    service = new UserProfileService(prisma, new PasswordHasherService());
+    admission = new Argon2AdmissionService();
+    service = new UserProfileService(
+      prisma,
+      new PasswordHasherService(admission),
+    );
   }, 20_000);
 
   afterAll(async () => {
@@ -73,6 +79,7 @@ describe.skipIf(!testDatabaseUrl)('UserProfileService integration', () => {
         });
       }
 
+      await admission?.onModuleDestroy();
       await prisma.$disconnect();
     }
 
@@ -169,7 +176,9 @@ describe.skipIf(!testDatabaseUrl)('UserProfileService integration', () => {
   });
 
   it('rolls back user creation when provider profile persistence fails', async () => {
-    if (!service || !prisma) throw new Error('Integration setup did not run.');
+    if (!service || !prisma) {
+      throw new Error('Integration setup did not run.');
+    }
 
     const email = `${emailPrefix}rollback@example.test`;
     await expect(

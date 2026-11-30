@@ -1,6 +1,7 @@
 import { createHmac, hkdfSync, timingSafeEqual } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { normalizeEmailAddress } from '../users/email-address.js';
+import { normalizeIpAddress } from './client-ip.js';
 
 export type AuthIdentifierPurpose = 'ACCOUNT' | 'IP';
 
@@ -178,7 +179,7 @@ export class AuthIdentifierService {
   ): string {
     return purpose === 'ACCOUNT'
       ? normalizeEmailAddress(value).emailNormalized
-      : value;
+      : normalizeIpAddress(value);
   }
 
   private getKeyring(): HmacKeyring {

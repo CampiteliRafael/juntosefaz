@@ -8,7 +8,7 @@
 
 ## Objetivo e escopo
 
-Implementar a geração, persistência protegida, substituição e consumo de tokens de verificação de e-mail. A verificação bem-sucedida atualiza `User.emailVerifiedAt` no backend. A implementação segue as decisões aprovadas: validade de 24 horas, token de uso único, novo token invalida o anterior e somente hash do token é persistido.
+Implementar o primitivo interno de ciclo de vida de tokens de verificação de e-mail, sem expor um fluxo de entrega. A decisão posterior do responsável mantém verificação de e-mail desativada e apenas simulada: nenhum endpoint de emissão, link/token ao usuário, envio ou confirmação real deverá ser habilitado nesta Feature.
 
 ### Modelo técnico adotado
 
@@ -19,17 +19,17 @@ Implementar a geração, persistência protegida, substituição e consumo de to
 - Consumir token e atualizar `emailVerifiedAt` na mesma transação.
 - Consumo atômico: chamadas concorrentes não podem validar o mesmo token mais de uma vez.
 - Após confirmar o e-mail, invalidar outros tokens ainda ativos do usuário.
-- O token em texto puro existe somente em memória e é retornado ao chamador interno para futura entrega; não registrar em logs nem expor em resposta pública.
+- O primitivo existente retorna o token somente ao chamador interno; ele não pode ser conectado a endpoint público, mecanismo local de depuração, logs ou entrega nesta Feature. Como o fluxo está desativado, não chamar `issueToken` em jornadas reais.
 
 ## Fora do escopo
 
 - Endpoints HTTP para cadastro, reenvio e confirmação.
-- Mecanismo local/restrito de disponibilização dos links. O token service não envia e-mail e não expõe token ao navegador.
+- A disponibilização de links/tokens foi explicitamente desativada pelo responsável; não implementar mecanismo local/restrito nesta Feature.
 - Rate limiting específico para cadastro, reenvio e confirmação.
 - Recuperação de senha e seus tokens.
 - Sessões, CSRF, login, bloqueios progressivos, estados de conta e provisionamento administrativo.
 
-O mecanismo local de entrega dos links continua pendente de especificação técnica e deve permanecer restrito ao ambiente de desenvolvimento, sem resposta pública da API ou logs comuns. Não implementar envio real de e-mail.
+A entrega de links/tokens e o envio de e-mails estão desativados, não são pendências técnicas desta Feature e não devem ser implementados. A ativação futura exige nova aprovação. O serviço de token permanece um primitivo interno já testado, sem integração com jornadas ou endpoints.
 
 ## Critérios de conclusão
 
@@ -81,4 +81,4 @@ O procedimento atual é GitHub-first, conforme a seção 4.5 de `docs/11-develop
 - TASK-009 concluída; TASK-010 concluída e integrada à `main` pelo commit `5c8b3ea3af4a315106c742da676058ef334eab70`, CI #131 aprovada.
 - A implementação da TASK-011 foi integrada à `main` pela PR #10 (merge commit `fedabecd6fa8b6934e50cc4448a94b699c6fd9aa`); o commit `80768124f06d97028a19114148abda7e94a187ba` contém ajuste posterior de formatação.
 - As verificações locais reportadas pelo responsável passaram: 33/33 testes, typecheck, lint, formatação e builds Web/API. A CI remota #151 também aprovou 33/33 testes, incluindo os 7 testes de integração da TASK-011 com PostgreSQL real.
-- O mecanismo local de entrega dos links permanece fora desta Task e não será improvisado.
+- Nenhum mecanismo local de entrega de links será criado; o fluxo permanece desativado e demonstrativo.

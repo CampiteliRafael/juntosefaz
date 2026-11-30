@@ -17,63 +17,48 @@
 
 Estratégia geral aprovada: cadastro e login por e-mail e senha, com sessão identificada por cookie `HttpOnly`, `SameSite=Lax`, `Path=/`, sem atributo `Domain` e com `Secure` habilitado em produção/HTTPS (desabilitado somente no desenvolvimento local por HTTP). O Next.js fornece as interfaces; o NestJS autentica, valida sessões e aplica autorização no backend.
 
-Os registros de sessão serão persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. O navegador acessará a API por um BFF/Proxy no Next.js; esse encaminhamento não transfere ao BFF a autoridade de autenticação ou autorização, que permanece no NestJS. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. A política aprovada é expirar sessões após 30 minutos de inatividade, com duração máxima absoluta de 24 horas desde a criação; atividade válida renova somente o prazo de inatividade.
+Os registros de sessão são persistidos no PostgreSQL e gerenciados pelo NestJS, com acesso à persistência integrado ao Prisma. O navegador acessa somente a API web same-origin do Next.js por um BFF/Proxy; esse encaminhamento não transfere ao BFF a autoridade de autenticação ou autorização, que permanece no NestJS. Redis será reservado às filas BullMQ, não ao armazenamento de sessões. A política aprovada é expirar sessões após 30 minutos de inatividade, com duração máxima absoluta de 24 horas desde a criação; atividade válida renova somente o prazo de inatividade.
 
-### Verificação de e-mail e recuperação de senha no MVP
+### Verificação de e-mail e recuperação de senha
 
-A verificação de endereço de e-mail e a recuperação de senha fazem parte do MVP, mas não utilizarão um provedor real de envio de mensagens nesta versão:
+Por decisão explícita do responsável, ambos os fluxos permanecem desativados e são apenas simulações nesta entrega:
 
-- Os fluxos deverão gerar links/tokens por mecanismo local/simulado, disponível no ambiente de desenvolvimento para permitir validação e testes.
-- A confirmação de e-mail deverá ser validada pelo backend; não poderá ser inferida por navegação ou alteração feita somente no frontend.
-- O token de verificação de e-mail terá validade de 24 horas e o token de recuperação de senha, 30 minutos. Ambos serão de uso único, invalidados após utilização; emitir um novo token invalida o anterior do mesmo fluxo. Persistir somente representação protegida do token, nunca o valor original.
-- Os links serão acessíveis somente por mecanismo restrito ao ambiente local de desenvolvimento, sem inclusão em respostas públicas da API ou logs comuns. Limites de solicitação e controles complementares contra abuso serão definidos na implementação.
-- A recuperação deverá preservar respostas que não revelem se um endereço possui conta cadastrada.
-- O envio externo de e-mail permanece desativado e fora do MVP. Não configurar nem declarar integração com provedor de e-mail nesta etapa.
+- Não gerar tokens nem links, nem disponibilizá-los em ambiente local, logs, respostas ou ferramentas de depuração.
+- Não implementar endpoints de emissão, reenvio ou confirmação de verificação de e-mail.
+- Não implementar endpoints de recuperação/redefinição de senha.
+- Não enviar e-mails ou integrar provedores externos.
+- Não alterar `emailVerifiedAt` nem a senha por essas jornadas.
+- Contas com `emailVerifiedAt = null` podem autenticar e utilizar normalmente a plataforma, respeitadas as permissões do papel e o estado administrativo da conta.
 
-### Proteção CSRF aprovada
+A tabela técnica de tokens existente não é utilizada por essas jornadas nesta entrega.
 
-Como a autenticação utiliza cookies enviados automaticamente pelo navegador, a aplicação adotará proteção CSRF baseada em token, complementada por validação da origem:
+### Proteção CSRF e validação de Origin
 
-- O NestJS será responsável por emitir e validar um token CSRF associado à sessão autenticada.
-- O Next.js obterá o token por um mecanismo disponibilizado pela API e o enviará em um cabeçalho HTTP próprio nas requisições que alteram estado. Como o Next.js atua como BFF/Proxy, o encaminhamento deverá preservar o cabeçalho CSRF e os elementos de sessão necessários de forma explícita e segura.
-- O backend exigirá e validará o token nas operações mutáveis, incluindo métodos como POST, PUT, PATCH e DELETE. Requisições de leitura não deverão provocar alterações de estado.
-- O backend validará o cabeçalho `Origin` contra allowlist explícita por ambiente, sem curingas. Requisições mutáveis sem `Origin` ou com origem não autorizada serão rejeitadas; não haverá fallback automático para `Referer`.
-- Os atributos `SameSite`, `HttpOnly` e `Secure` permanecem como camadas complementares; não substituem a validação do token CSRF.
-- A configuração CORS deverá ser restritiva e coerente com as origens efetivamente utilizadas pela aplicação.
+- Cookie CSRF: `juntosefaz_csrf`, acessível ao JavaScript.
+- Cabeçalho: `X-CSRF-Token`.
+- O BFF obtém o token em `GET /api/auth/csrf` e o envia em operações mutáveis.
+- O middleware NestJS valida double-submit entre cookie e cabeçalho usando comparação de digest em tempo constante.
+- Em rotas autenticadas, o backend valida também o hash CSRF persistido na sessão.
+- `POST`, `PUT`, `PATCH` e `DELETE` exigem `Origin` exato presente em `AUTH_ALLOWED_ORIGINS`; ausência, origem desconhecida ou cabeçalhos CSRF ausentes/divergentes são rejeitados.
+- Não há fallback para `Referer`. Cookies mantêm `SameSite=Lax`, `Path=/`, sem `Domain`; cookie de sessão é HttpOnly. `Secure` é obrigatório em produção/HTTPS.
+- A validação de Origin permanece no NestJS mesmo com BFF; CORS não é habilitado no bootstrap da API porque o navegador não a acessa diretamente.
 
-O token CSRF permanecerá válido durante a sessão; uma nova sessão receberá token novo e logout ou revogação invalidará o token anterior. O endpoint de obtenção do token, o nome do cabeçalho próprio e a allowlist concreta de origens por ambiente serão definidos durante a implementação. A estratégia está aprovada documentalmente, mas ainda não está implementada nem testada.
+O cliente web e os middlewares HTTP foram implementados na branch FEAT-003; testes unitários e HTTP foram criados, mas ainda não executados.
 
-A política de invalidação e gerenciamento de sessões está definida no ADR-0014. Permanecem pendentes a implementação técnica da revogação imediata transacional, a operação para encerrar outras sessões, a rotação/anti-reuso do identificador e a limpeza de sessões expiradas/revogadas. A implementação do serviço Argon2id foi concluída na TASK-009. A TASK-012 integrou à `main` um gate global de verificação coordenado por locks consultivos do PostgreSQL (quatro execuções, oito aguardando e timeout de dois segundos). A suíte de integração PostgreSQL da PR #18 validou concorrência entre quatro instâncias/pools independentes, oito posições de espera, rejeição da 13ª requisição e timeout de dois segundos; CI #185 e CI da main #186 passaram. Permanecem pendentes teste de carga e medição de custo operacional em runtime representativo. Também permanecem pendentes os detalhes técnicos do mecanismo local restrito para disponibilizar links de verificação e recuperação, os limites específicos contra abuso desses fluxos, o endpoint/nome do cabeçalho CSRF, a allowlist concreta de Origins por ambiente, os detalhes finais de CORS/proxy e os detalhes operacionais complementares da progressão de bloqueios de autenticação. O algoritmo Argon2id, a biblioteca `argon2@0.44.0` e o baseline de memória de 19 MiB (19.456 KiB), 2 iterações e paralelismo 1 foram aprovados no ADR-0012 e implementados na TASK-009; a CI #116 validou instalação frozen, testes e build. O gate de admissão/concorrência foi implementado e testado na TASK-012. A medição de custo Argon2id e o teste de carga em runtime representativo permanecem pendentes antes de produção.
+### Sessões e BFF
 
-- Armazenar senhas somente como hashes Argon2id, gerados no backend. A implementação usa `argon2@0.44.0`, com baseline aprovado de 19 MiB (19.456 KiB), 2 iterações e paralelismo 1 (ADR-0012/TASK-009). Nunca armazenar senhas em texto puro. O gate global de verificação foi implementado na TASK-012 e validado por integração PostgreSQL; teste de carga e calibração em runtime representativo permanecem pendentes antes de produção.
-- Proteger sessões e tokens contra exposição.
-- Persistir somente os dados necessários à sessão; não armazenar o identificador bruto do cookie em claro.
-- Configurar Redis para acesso restrito e não incluir segredos ou dados pessoais desnecessários nos payloads de jobs.
-- Aplicar autorização no backend em toda operação protegida.
-- Verificar propriedade e participação em cada recurso.
-- Proteger operações administrativas com permissões específicas.
-- Aplicar rate limiting geral de 100 requisições por minuto por IP, retornando HTTP 429 ao exceder. Rotas de autenticação, verificação e recuperação possuem controles específicos.
-- Aplicar penalidade temporária progressiva para falhas inválidas conforme ADR-0013: chaves independentes por conta e IP, janela móvel de 15 minutos, limiares 5/7/10/12/15 e durações 1/5/15/30/60 minutos; ciclos seguintes de 15 falhas aplicam 120 minutos. A progressão reinicia após 24 horas sem falhas, não após login bem-sucedido. Não há bloqueio permanente automático por falhas.
-- Conforme alternativa B, penalidades automáticas não rejeitam antecipadamente credenciais corretas: o backend verifica a senha e permite autenticação válida se não houver restrição independente. Falhas adicionais durante a penalidade não prolongam o prazo. Bloqueio administrativo por comprometimento continua impedindo autenticação e revogando sessões.
-- A alternativa B aumenta o risco de consumo de CPU por tentativas durante a penalidade. O gate global inicial de admissão e concorrência foi implementado na TASK-012, com quatro verificações ativas e oito posições de espera. Antes de produção, calibrar esses limites com teste de carga, sem converter a penalidade progressiva em bloqueio absoluto.
-- A proposta de atraso progressivo para falhas inválidas confirmadas durante penalidade está registrada na [ADR-0016](./adr/0016-progressive-invalid-login-response-delay.md), atualmente `Proposed`. O atraso só ocorre após a verificação Argon2id confirmar senha inválida; credenciais válidas não recebem atraso artificial. O estado de cadência é independente da progressão de bloqueios do ADR-0013 e não estende penalidades.
-- A espera deverá ser assíncrona, sem bloquear event loop, e limitada em quantidade de verificações simultâneas e respostas pendentes. Uma espera assíncrona ainda mantém recursos da requisição/conexão ocupados; limites, timeouts e saturação precisam ser definidos e testados.
-- Permanecem sem definição/aprovação os valores e a função de progressão do atraso, teto, janela/expiração do estado de cadência, admissão pré-Argon2id, concorrência máxima, capacidade de respostas em espera e comportamento de saturação. Não implementar nem presumir parâmetros antes de calibrá-los e aprová-los.
-- Derivar chaves de conta/IP com HMAC ou proteção equivalente, manter o segredo fora do banco e logs, atualizar contadores atomicamente no PostgreSQL e usar somente IP obtido de conexão confiável ou proxy explicitamente configurado. Definir IPv4/IPv6, redes compartilhadas, rotação/retention HMAC e comportamento em indisponibilidade do banco antes de codificar.
-- Os controles de login não substituem limites próprios para verificação de e-mail e recuperação de senha. Não confundir limiares de bloqueio com alertas de segurança.
-- Não revelar detalhes operacionais que facilitem contornar os controles.
-- Invalidar somente a sessão atual no logout; invalidar todas as sessões após alteração de senha, recuperação de senha concluída, alteração de e-mail confirmada, bloqueio administrativo ou encerramento/desativação da conta.
-- Permitir ao usuário encerrar todas as outras sessões, preservando a sessão atual; não exigir painel completo de dispositivos no MVP.
-- Bloqueio temporário por tentativas de login não invalida, por si só, sessões existentes; bloqueio administrativo por suspeita de comprometimento invalida todas as sessões.
-- Desativar o perfil público de prestador não invalida a sessão da conta.
-- Gerar identificador de sessão novo após autenticação bem-sucedida e impedir reutilização de identificadores anteriores.
+O NestJS mantém autoridade de autenticação, validação de sessão, CSRF, autorização e casos de uso. O navegador acessa somente endpoints same-origin `/api/*` do Next.js. Route Handler BFF encaminha ao NestJS servidor-servidor e preserva cookies, múltiplos `Set-Cookie`, Origin, CSRF e a cadeia X-Forwarded-For somente quando `BFF_TRUSTED_INGRESS=true` e o ingresso confiável sobrescreve/anexa o IP real. A API exige `X-Internal-Api-Key`, validado em tempo constante contra `API_INTERNAL_SHARED_SECRET`; o segredo existe somente no servidor Next.js e na API, nunca no navegador ou repositório.
+
+O BFF aplica limite de corpo de 1 MiB, timeout de 15 segundos, sem retry automático e encaminhamento seletivo de cabeçalhos. A API também limita o parser JSON a 1 MiB. Em produção, `API_INTERNAL_URL` deve usar HTTPS e a API deve permanecer em rede privada. O ingresso diante do Next.js deve sobrescrever/anexar o IP real; a API só confia no peer BFF quando listado em `TRUSTED_PROXY_CIDRS`.
+
+A implementação está na branch FEAT-003; testes do proxy, credencial interna e integração HTTP foram adicionados, mas ainda não executados. A segmentação de rede deve ser validada no ambiente de implantação.
 
 ## 3. Dados e API
 
 - Validar e normalizar entradas no backend.
 - Aplicar limites de tamanho, paginação e frequência.
 - Evitar SQL injection, XSS, CSRF e acesso indevido a objetos.
-- Restringir CORS às origens necessárias.
+- O navegador não acessa diretamente a API; validar o Origin original encaminhado pelo BFF por allowlist explícita no NestJS. CORS não é habilitado no bootstrap da API.
 - Usar HTTPS em ambientes externos.
 - Não retornar stack traces ou detalhes de infraestrutura.
 - Evitar exposição de dados pessoais em listagens e logs.
@@ -103,6 +88,16 @@ A política de invalidação e gerenciamento de sessões está definida no ADR-0
 Registrar ator, ação, recurso, instante e resultado para eventos relevantes. Não registrar senhas, tokens, dados completos de cartão, códigos de segurança ou conteúdo pessoal desnecessário.
 
 Logs devem permitir diagnóstico sem revelar segredos. Definir retenção e acesso restrito.
+
+### Administração de contas e alertas de segurança — FEAT-003
+
+- Somente contas `ACTIVE` com papel `ADMIN` ou `SUPER_ADMIN` podem bloquear/desbloquear contas `CLIENT` e `PROVIDER`.
+- Justificativa é obrigatória (1–1000 caracteres após trim) em toda operação. A alteração de estado, revogação das sessões e trilha de auditoria são persistidas na mesma transação PostgreSQL.
+- Contas administrativas não podem ser alvo desses endpoints. A gestão de contas `ADMIN`/`SUPER_ADMIN` fica fora deste escopo.
+- Bloqueio permanece ativo até desbloqueio explícito. Desbloqueio não reativa sessões antigas. `DEACTIVATED` permanece terminal e não é exposto por esses endpoints.
+- A consulta `GET /api/v1/admin/security/alerts` exige sessão de administrador ativa, paginação limitada e filtro de prioridade. Retorna apenas metadados do alerta; digest HMAC, e-mail e IP bruto não são expostos.
+- A rotina de retenção/limpeza de auditoria e alertas (180 dias) ainda precisa ser implementada e validada. Até lá, não há exclusão automática por prazo.
+
 
 ## 7. Uploads e conteúdo do usuário
 
@@ -136,12 +131,11 @@ Este documento não representa certificação ou auditoria formal de segurança.
 - Expiração por inatividade de 30 minutos e duração absoluta máxima de 24 horas, controladas pelo NestJS.
 
 ### Verificação de e-mail e recuperação
-- Token de verificação de e-mail: validade de 24 horas.
-- Token de recuperação de senha: validade de 30 minutos.
-- Ambos são de uso único e invalidados após utilização. A emissão de novo token invalida o anterior do mesmo fluxo.
-- Persistir somente representação protegida do token, nunca o valor original.
-- Links acessíveis somente por mecanismo restrito ao ambiente local de desenvolvimento; não os incluir em respostas públicas da API nem em logs comuns.
-- Não haverá envio real por provedor de e-mail no MVP.
+- Os fluxos permanecem desativados/simulados nesta entrega.
+- Não gerar nem disponibilizar tokens/links, inclusive no ambiente local.
+- Não criar endpoints de emissão, reenvio, confirmação ou recuperação.
+- Não enviar e-mails, alterar `emailVerifiedAt` ou redefinir senhas por essas jornadas.
+- Contas não verificadas podem autenticar normalmente.
 
 ### CSRF e origem
 - Token CSRF associado à sessão e válido durante a sessão. Nova sessão recebe token novo; logout ou revogação invalida o token anterior.
@@ -150,16 +144,18 @@ Este documento não representa certificação ou auditoria formal de segurança.
 - Requisições mutáveis sem `Origin` são rejeitadas; não há fallback automático para `Referer`.
 
 ### BFF e API
-- O navegador acessa somente o Next.js; o BFF encaminha chamadas server-to-server ao NestJS.
-- A API NestJS será privada na rede interna no MVP.
-- A comunicação interna exige credencial compartilhada configurada em variável de ambiente, não exposta ao navegador, logs ou repositório.
-- Encaminhar somente cookies e cabeçalhos necessários, preservando `Origin` original e token CSRF. Não confiar em cabeçalhos de identidade enviados pelo cliente.
-- Timeout padrão: 15 segundos; limite geral do corpo: 1 MB. Uploads têm limites próprios a definir na implementação.
+- O navegador acessa somente o Next.js por `/api/*`; Route Handler BFF same-origin encaminha chamadas server-to-server ao NestJS.
+- A API NestJS permanece privada na rede interna e exige `X-Internal-Api-Key`, validado em tempo constante contra `API_INTERNAL_SHARED_SECRET`.
+- `API_INTERNAL_URL` e a credencial são configurações exclusivas do servidor; a mesma credencial é fornecida à API e ao Next.js. Em produção, a URL interna deve usar HTTPS.
+- Encaminhar somente cookies, `Set-Cookie`, `Origin`, CSRF e conteúdo necessários; `X-Forwarded-For` só é encaminhado com `BFF_TRUSTED_INGRESS=true`, quando o ingresso diante do Next.js sobrescreve/anexa o IP real. A API só confia no peer BFF se estiver em `TRUSTED_PROXY_CIDRS`; não confiar em cabeçalhos de identidade enviados pelo cliente.
+- Timeout padrão: 15 segundos; limite geral do corpo: 1 MiB no BFF e parser JSON da API. Sem retry automático. Uploads terão limites próprios.
 - Rate limiting geral: 100 requisições/minuto/IP; excesso retorna HTTP 429. Rotas de autenticação e tokens mantêm limites específicos.
 - Paginação: padrão de 20 e máximo de 100 registros por página, processada no backend.
 
 ### Auditoria e alertas
 - Gerar alerta para 5 tentativas negadas em 5 minutos e alerta de prioridade elevada para 10 tentativas negadas em 15 minutos.
+- Bloqueio/desbloqueio de conta exige ADMIN/SUPER_ADMIN ativo, alvo CLIENT/PROVIDER e justificativa obrigatória; estado, revogação de sessões e auditoria são gravados na mesma transação.
+- Auditoria administrativa registra ator, alvo, ação, justificativa e instante, com retenção aprovada de 180 dias. Rotina de limpeza ainda pendente.
 - A contagem é independente por usuário e por IP.
 - Registrar alertas no PostgreSQL e disponibilizá-los na área administrativa, sem notificações externas no MVP.
 - A política progressiva de bloqueio temporário permanece definida no ADR-0013; parâmetros numéricos de progressão que não estejam expressos nesta documentação não devem ser presumidos.
@@ -185,23 +181,21 @@ A progressão é independente por chave de conta e IP. A penalidade ativa mais l
 ### Riscos e controles obrigatórios
 
 - **Negação de serviço contra contas:** não rejeitar antecipadamente uma tentativa por penalidade automática de conta; verificar credenciais e permitir acesso válido, salvo restrição independente.
-- **Redes compartilhadas/NAT:** penalidade de IP não deve se tornar bloqueio permanente; avaliar falsos positivos e definir escopo IPv4/IPv6 antes da implementação.
+- **Redes compartilhadas/NAT:** penalidade de IP não deve se tornar bloqueio permanente; IPs são tratados individualmente, com normalização canônica IPv4/IPv6 aprovada no ADR-0013.
 - **Ataques distribuídos:** manter controle por conta além do IP; não confiar exclusivamente em endereços de origem.
 - **Falsificação de IP:** confiar em cabeçalhos Forwarded/X-Forwarded-For somente de proxies conhecidos e configurados.
 - **Enumeração e vazamento:** respostas genéricas; chaves derivadas por HMAC ou mecanismo equivalente; não registrar e-mails/IPs brutos sem necessidade.
 - **Concorrência:** transações/atualizações atômicas no PostgreSQL e testes sob requisições simultâneas.
 - **Consumo de CPU:** dimensionar limite de admissão/concorrência para login e Argon2id independentemente da penalidade, preservando a alternativa B.
-- **Eficácia da penalidade:** a proposta de atraso progressivo após confirmação de senha inválida está registrada na ADR-0016 (`Proposed`). Atraso, teto, janela/expiração e limites de recursos ainda precisam de definição e aprovação; não confundir essa cadência com os níveis/durações do ADR-0013.
-- **Falha de infraestrutura:** definir comportamento em indisponibilidade do PostgreSQL, latência e limpeza/retention antes da implementação.
+- **Eficácia da penalidade:** atraso progressivo pós-confirmação de senha inválida está aprovado no ADR-0016; credenciais válidas não recebem atraso e a cadência não altera a penalidade do ADR-0013.
+- **Falha de infraestrutura:** PostgreSQL/HMAC/locks obrigatórios falham fechados. Limpeza/retention e testes de carga ainda precisam ser concluídos.
 
-Os alertas aprovados (5 tentativas negadas em 5 minutos; 10 em 15 minutos para prioridade elevada) continuam independentes dos limiares de penalidade. Os controles específicos para verificação e recuperação também permanecem separados.
-
-A política está aprovada e documentada, mas não implementada nem testada. Os parâmetros técnicos listados como pendentes no ADR-0013 precisam ser definidos antes de codificar.
+Os alertas aprovados (5 tentativas negadas em 5 minutos; 10 em 15 minutos para prioridade elevada) são independentes dos limiares de penalidade. Os estados, eventos e alertas persistidos foram implementados parcialmente; testes PostgreSQL e rotina de retenção ainda estão pendentes. Os fluxos de verificação/recuperação não são implementados nesta entrega.
 
 
 ### Verificação de e-mail — TASK-011
 
-A implementação inicial gera tokens com 32 bytes criptograficamente seguros, codificação Base64URL e validade de 24 horas. Somente o hash SHA-256 é persistido; o token original não deve ser armazenado ou registrado em logs. Tokens anteriores não usados são invalidados ao emitir um novo; a confirmação é de uso único e atualiza `emailVerifiedAt` atomicamente. A disponibilização local/restrita dos links permanece pendente e não pode expor tokens em respostas públicas ou logs comuns.
+A estrutura técnica de persistência de tokens existe, mas a jornada de verificação está desativada/simulada por decisão do responsável. Nenhum token/link é gerado ou disponibilizado, nenhum e-mail é enviado, nenhum endpoint de emissão/reenvio/confirmação é exposto e `emailVerifiedAt` permanece inalterado. Contas não verificadas podem autenticar normalmente.
 
 
 ## Decisões técnicas complementares de autenticação — 2026-11-29
@@ -213,4 +207,4 @@ O responsável aprovou, para orientar a implementação da proteção progressiv
 - Identificadores protegidos com HMAC-SHA-256 e chaves derivadas separadas por finalidade; endereço IP exato IPv4/IPv6, sem agrupamento de prefixo; cabeçalhos encaminhados somente de proxies explicitamente confiáveis.
 - Fail-closed quando o PostgreSQL estiver indisponível ou não for possível aplicar os controles obrigatórios com segurança.
 
-A ADR-0016 continua Proposed até a definição da capacidade máxima de respostas aguardando atraso e dos detalhes operacionais pendentes. A rotação/versionamento HMAC foi aprovada no ADR-0018: uma chave ativa e uma anterior, migração atômica dos estados, gravação somente na versão ativa e retenção mínima de 24 horas após a rotação, estendida enquanto houver registros antigos. A normalização canônica IPv4/IPv6, a retenção/limpeza geral dos estados e os limites específicos de verificação/recuperação permanecem pendentes. A derivação HMAC e os controles persistidos ainda não estão implementados ou testados.
+A ADR-0016 está Accepted. A espera limitada foi implementada com no máximo 32 respostas pendentes por instância, sem fila adicional, timeout máximo de 3 segundos, cancelamento em desconexão e HTTP 503 genérico na saturação. A rotação/versionamento HMAC foi aprovada no ADR-0018: uma chave ativa e uma anterior, migração atômica dos estados, gravação somente na versão ativa e retenção mínima de 24 horas após a rotação, estendida enquanto houver registros antigos. A derivação HMAC, normalização IPv4/IPv6, resolução de IP e persistência parcial de estados/eventos/alertas foram implementadas nesta branch; testes ainda não executados, migração HMAC concorrente e rotina de retenção/limpeza continuam pendentes.

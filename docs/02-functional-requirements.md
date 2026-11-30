@@ -424,8 +424,8 @@ Os requisitos desta seção fazem parte do **MVP**, pois cadastro, identidade, a
 |---|---|---|
 | Cadastro de clientes e prestadores | MVP | Cadastro público com escolha de um único papel. |
 | Autenticação e segurança de sessão | MVP | Inclui logout, expiração, renovação segura e limitação de tentativas. |
-| Verificação de e-mail | MVP | Fluxo funcional com mecanismo local/simulado; sem envio real. |
-| Recuperação de senha | MVP | Fluxo funcional com mecanismo local/simulado; sem envio real. |
+| Verificação de e-mail | MVP (simulação) | Fluxo demonstrativo desativado: sem envio, sem links/tokens disponibilizados e sem alteração real do estado de verificação. |
+| Recuperação de senha | MVP (simulação) | Fluxo demonstrativo desativado: sem envio, sem links/tokens disponibilizados e sem redefinição real de senha. |
 | Perfil do prestador e edição | MVP | Inclui ativação e desativação do perfil público. |
 | Busca e consulta de prestadores | MVP | Necessária para o cliente localizar prestadores. |
 | Encerramento de conta e tratamento de dados | MVP | Respeita obrigações em andamento, retenção necessária e privacidade. |
@@ -434,7 +434,7 @@ Os requisitos desta seção fazem parte do **MVP**, pois cadastro, identidade, a
 
 **Regra de cadastro administrativo:** não haverá cadastro público de contas ADMIN ou SUPER_ADMIN. A primeira conta SUPER_ADMIN deverá ser provisionada por procedimento seguro no ambiente de implantação; novas contas administrativas serão criadas somente por um SUPER_ADMIN autorizado, conforme as regras de administração já aprovadas.
 
-Os fluxos locais/simulados de verificação de e-mail e recuperação de senha deverão ser testáveis e não poderão ser confundidos com envio real de mensagens.
+Os fluxos de verificação de e-mail e recuperação de senha serão somente demonstrativos nesta entrega. Não poderão emitir ou disponibilizar links/tokens, enviar mensagens, confirmar e-mail ou redefinir senha. A interface deverá identificá-los como simulação/desativados e não poderá sugerir que a operação foi concluída. A ausência de verificação de e-mail não restringe cadastro, autenticação, acesso à conta ou uso das funcionalidades da plataforma; `emailVerifiedAt = null` é um estado permitido e não constitui condição de bloqueio.
 
 
 ### 5.1. Tipos de conta
@@ -474,7 +474,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - Cidade e estado de atuação, opcionais.
 - Modalidades de atendimento aceitas: presencial, remoto ou ambas.
 
-- O perfil deverá estar associado a uma conta PROVIDER com endereço de e-mail confirmado.
+- O perfil deverá estar associado a uma conta PROVIDER ativa. A ausência de verificação de e-mail (`emailVerifiedAt = null`) não impede a criação, ativação, publicação ou utilização do perfil.
 - O prestador poderá atualizar suas informações de perfil; os campos e regras de validação serão definidos na especificação técnica.
 - O prestador poderá desativar temporariamente e reativar seu perfil, desde que a conta esteja em situação regular.
 - Enquanto o perfil estiver inativo, não deverá aparecer nas buscas públicas e o prestador não poderá enviar novas propostas.
@@ -494,22 +494,19 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 
 ### 5.5. Recuperação de senha
 
-- Clientes, prestadores e administradores deverão poder solicitar a redefinição de senha por e-mail.
-- O usuário deverá informar o endereço de e-mail associado à sua conta para iniciar o processo.
-- O sistema deverá enviar um link de redefinição com token seguro, de uso único e validade limitada.
-- Após a redefinição bem-sucedida, o token deverá ser invalidado e a nova senha passará a ser utilizada para autenticação.
-- A resposta à solicitação não deverá revelar se determinado endereço de e-mail possui uma conta cadastrada.
-- No MVP, o fluxo de recuperação deverá gerar o link de redefinição por meio de um mecanismo simulado/local de desenvolvimento, sem integração real com provedor de envio de e-mails. A integração com um serviço externo ficará como evolução futura.
-- O prazo de validade do link, os limites de solicitação e os detalhes de implementação segura serão definidos na especificação técnica.
+- A interface poderá apresentar a opção de recuperação de senha somente como simulação desativada.
+- A simulação não deverá solicitar dados para iniciar um fluxo real, gerar ou disponibilizar links/tokens, enviar mensagens, alterar a senha ou sugerir que a recuperação foi concluída.
+- Não haverá endpoint de solicitação, emissão, reenvio ou consumo de token de recuperação nesta entrega.
+- A ativação de recuperação real dependerá de decisão futura e de implementação própria, incluindo controles de abuso e invalidação de sessões.
 
 ### 5.6. Verificação de endereço de e-mail
 
-- Após o cadastro, o sistema deverá gerar um link para confirmação do endereço de e-mail informado. No MVP, o link deverá ser disponibilizado por um mecanismo simulado/local de desenvolvimento, sem integração real com provedor de envio de e-mails.
-- O usuário deverá confirmar o endereço antes de acessar as funcionalidades principais da plataforma.
-- O link deverá utilizar token seguro, de uso único e validade limitada.
-- O sistema deverá permitir solicitar a geração de um novo link de confirmação, respeitando limites para evitar abuso. No ambiente de desenvolvimento, o link será disponibilizado sem envio real de e-mail.
-- O sistema não deverá considerar o endereço confirmado apenas porque o usuário acessou uma rota ou alterou dados no front-end; a confirmação deverá ser validada no back-end.
-- A validade do token e os limites de reenvio serão definidos na especificação técnica.
+- A interface poderá apresentar o estado de verificação somente como simulação desativada.
+- A simulação não deverá gerar ou disponibilizar links/tokens, enviar mensagens, confirmar o e-mail ou alterar `emailVerifiedAt`.
+- Não haverá endpoint de emissão, reenvio ou confirmação de token nesta entrega.
+- A conta não poderá ser considerada verificada por ação exclusiva do front-end. O estado real permanece `emailVerifiedAt = null` até uma futura verificação real aprovada.
+- A ausência de verificação não poderá bloquear login, criação/ativação de perfil, busca, propostas, solicitações, contratações ou qualquer outra funcionalidade disponível ao papel da conta.
+- A ativação futura da verificação real dependerá de decisão explícita e de implementação própria.
 
 ### 5.7. Encerramento de conta e dados pessoais
 
@@ -534,7 +531,7 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - O acesso autenticado deverá utilizar sessões com prazo de validade.
 - Ao realizar logout, somente a sessão correspondente deverá ser invalidada, impedindo sua reutilização.
 - Após alteração autenticada de senha, redefinição de senha pelo fluxo de recuperação ou alteração de e-mail confirmada, todas as sessões existentes deverão ser invalidadas, inclusive a sessão atual; será necessário realizar novo login.
-- O bloqueio administrativo da conta deverá invalidar todas as sessões e impedir novas autenticações enquanto o bloqueio estiver ativo. Após desbloqueio, o usuário deverá autenticar-se novamente.
+- A conta deverá possuir estado administrativo `ACTIVE`, `ADMIN_BLOCKED` ou `DEACTIVATED`. Contas novas iniciam em `ACTIVE`; somente contas `ACTIVE` podem autenticar. O bloqueio administrativo e a desativação invalidam todas as sessões e impedem novas autenticações. O desbloqueio de `ADMIN_BLOCKED` retorna a conta para `ACTIVE`, sem restaurar sessões antigas; `DEACTIVATED` é terminal nesta entrega.
 - A desativação ou o encerramento da conta deverá invalidar todas as sessões e impedir novos acessos conforme o processo de encerramento e o tratamento de obrigações pendentes.
 - O usuário deverá poder encerrar todas as outras sessões da conta, preservando a sessão utilizada para solicitar a operação. Não será necessário painel completo de dispositivos no MVP.
 - A penalidade automática progressiva decorrente de tentativas inválidas não deverá invalidar sessões existentes nem impedir antecipadamente a verificação de credenciais corretas. Durante a penalidade, credenciais válidas poderão autenticar, desde que não exista bloqueio administrativo ou outra restrição independente. Bloqueio administrativo por suspeita de comprometimento continuará impedindo autenticação e invalidando todas as sessões.
@@ -546,13 +543,14 @@ O perfil público do prestador deverá apresentar informações que ajudem o cli
 - Ao atingir os limites definidos, deverá aplicar penalidade temporária progressiva por falhas inválidas, sem bloqueio permanente automático por conta ou IP.
 - A progressão será controlada separadamente por chave de conta e IP, avaliadas em conjunto: janela móvel de 15 minutos; 5 falhas = 1 minuto, 7 = 5 minutos, 10 = 15 minutos, 12 = 30 minutos, 15 = 60 minutos e, nos ciclos seguintes, 15 falhas = 120 minutos.
 - A contagem do ciclo é reiniciada após cada penalidade; a progressão da chave retorna ao primeiro nível somente após 24 horas sem novas falhas. Autenticação bem-sucedida não reinicia a progressão.
-- Durante penalidade automática, credenciais corretas poderão autenticar; falhas adicionais não prolongam a penalidade ativa. O efeito operacional de limitação sobre novas tentativas inválidas durante o prazo deverá ser especificado antes da implementação, com resposta genérica e sem expor o estado da chave. Controles independentes de admissão/concorrência, rate limiting geral e bloqueios administrativos permanecem aplicáveis.
-- O backend deverá usar contagem atômica, mensagens genéricas, identificadores derivados protegidos e confiança explícita em proxies para determinar o IP. Detalhes de IPv4/IPv6, admissão/concorrência, HMAC/rotação, retenção e indisponibilidade do armazenamento serão definidos na especificação técnica antes da implementação.
+- Durante penalidade automática, credenciais corretas poderão autenticar; falhas adicionais não prolongam a penalidade ativa. Novas tentativas inválidas durante a penalidade continuam sujeitas ao atraso progressivo do ADR-0016, sem estender a penalidade nem revelar o estado da chave. Controles independentes de admissão/concorrência e bloqueio administrativo permanecem aplicáveis.
+- O backend deverá usar contagem atômica, mensagens genéricas, identificadores derivados protegidos e confiança explícita em proxies para determinar o IP, conforme ADR-0012, ADR-0013, ADR-0016, ADR-0017 e ADR-0018.
 - A duração da sessão permanece de 30 minutos de inatividade, com limite absoluto de 24 horas desde a criação. Detalhes de renovação, armazenamento, revogação e limpeza serão definidos na especificação técnica.
 
 ### 5.10. Regras de negócio
 
 - No cadastro, o usuário deve escolher se deseja criar uma conta de cliente ou de prestador.
+- A autenticação e o uso normal da plataforma não dependem de `emailVerifiedAt`; contas não verificadas seguem as mesmas permissões e regras de autorização definidas para seu papel e estado administrativo.
 - Cada conta terá apenas um papel: `CLIENT` ou `PROVIDER`.
 - O papel será definido no cadastro e não poderá ser alternado livremente pelo usuário após a criação da conta.
 - Uma conta `CLIENT` não poderá executar operações exclusivas de prestador, e uma conta `PROVIDER` não poderá executar operações exclusivas de cliente.
@@ -902,14 +900,14 @@ O administrador terá um painel próprio, separado das interfaces de cliente e p
 
 ### 7.13. Bloqueio administrativo de contas
 
-- Administradores com permissão específica poderão bloquear temporária ou permanentemente contas de clientes e prestadores quando houver indícios ou confirmação de fraude, abuso, violação dos termos da plataforma ou risco relevante à segurança e à operação.
-- Toda ação de bloqueio deverá apresentar motivo e justificativa, identificar o administrador responsável e registrar data/hora em auditoria.
+- Os papéis `ADMIN` e `SUPER_ADMIN` poderão bloquear e desbloquear contas `CLIENT` e `PROVIDER`. Contas administrativas não poderão ser alvo desses endpoints nesta entrega. O bloqueio permanecerá ativo até desbloqueio explícito; não haverá expiração automática.
+- Toda ação de bloqueio ou desbloqueio exigirá justificativa não vazia (máximo de 1000 caracteres), identificará o administrador responsável e registrará ação, conta afetada e data/hora em auditoria.
 - O bloqueio deverá impedir a autenticação e novas operações da conta, além de invalidar suas sessões ativas.
 - O bloqueio não deverá excluir nem alterar automaticamente solicitações, propostas, contratações, pagamentos, ocorrências ou registros de auditoria existentes.
 - Obrigações e operações em andamento deverão permanecer registradas e poderão exigir tratamento administrativo específico, sem presumir cancelamento, culpa ou reembolso automático.
-- O desbloqueio deverá depender de autorização administrativa específica e registrar responsável, data/hora e justificativa.
+- O desbloqueio deverá depender de autorização administrativa e registrar responsável, data/hora e justificativa. Somente contas em `ADMIN_BLOCKED` podem ser desbloqueadas; `DEACTIVATED` não poderá ser reativada nesta entrega.
 - O usuário deverá ser informado sobre o bloqueio e, quando apropriado, sobre os meios para solicitar revisão, sem revelar informações cuja divulgação possa comprometer uma investigação ou a segurança da plataforma.
-- As diferenças entre bloqueio temporário e permanente, critérios, níveis de autorização, prazos de revisão e efeitos operacionais serão detalhados na especificação técnica e nos termos da plataforma.
+- O bloqueio não altera nem exclui solicitações, propostas, contratações, pagamentos ou ocorrências existentes. A revisão/contestação de bloqueios permanece fora do escopo desta entrega.
 
 ### 7.14. Revisão de bloqueios administrativos
 

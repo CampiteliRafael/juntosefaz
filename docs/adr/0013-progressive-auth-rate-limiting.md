@@ -63,7 +63,7 @@ Esta ADR registra uma decisão de política. A limitação e os bloqueios ainda 
 - A contagem de alertas será independente por usuário e por IP.
 - Alertas serão registrados no PostgreSQL e consultados na área administrativa; não haverá notificações externas no MVP.
 
-**Nota de rastreabilidade:** a aprovação da progressão dos bloqueios foi confirmada na conversa, mas os valores numéricos exatos da sequência de bloqueios não estão presentes de forma verificável no conteúdo recuperado para esta atualização. Por isso, não são inventados nem substituídos pelos limiares de alerta acima, que são uma política distinta. A sequência e suas durações devem ser consolidadas antes de codificar esse controle.
+**Nota de rastreabilidade:** os valores numéricos da progressão foram aprovados e estão consolidados na tabela do complemento de 2026-11-29 abaixo. Eles são independentes dos limiares de alerta, que constituem uma política distinta.
 
 Os parâmetros gerais acima complementam esta ADR. A calibração numérica foi registrada no complemento aprovado em 2026-11-29. Os limiares de alerta continuam sendo uma política distinta da progressão.
 
@@ -106,12 +106,12 @@ Esta exceção não se aplica a bloqueios administrativos. Bloqueio administrati
 - Não revelar se a conta existe, qual chave acionou a penalidade, o nível de progressão ou os limites internos. Manter respostas públicas genéricas e coerentes para credenciais inválidas.
 - Usar transações/atualizações atômicas no PostgreSQL para evitar que requisições concorrentes ultrapassem limiares ou apliquem progressões inconsistentes.
 - Proteger identificadores de conta e origem com HMAC ou mecanismo equivalente com segredo fora do banco; não usar hash simples de e-mail como proteção contra enumeração offline.
-- Normalizar e-mail de forma consistente antes de derivar a chave. Definir tratamento de IPv4/IPv6, incluindo eventual agrupamento de prefixos, na especificação técnica.
+- Normalizar e-mail de forma consistente antes de derivar a chave. A normalização IPv4/IPv6 aprovada está descrita no complemento técnico de 2026-11-29; não há agrupamento por prefixo.
 - Confiar em cabeçalhos Forwarded/X-Forwarded-For somente quando a requisição vier de proxy explicitamente confiável e configurado. Caso contrário, usar o endereço remoto observado pelo servidor.
 - Não registrar senhas, tokens, cookies ou valores brutos desnecessários de identificadores nos logs e eventos de auditoria.
-- Definir retenção, limpeza de estados expirados, rotação do segredo HMAC e comportamento em indisponibilidade do armazenamento antes da implementação.
-- Aplicar controles específicos também às rotas de verificação de e-mail e recuperação de senha; os limiares desses fluxos não são definidos por esta sequência de login.
-- O rate limiting geral aprovado (100 requisições/minuto/IP) permanece independente. A proteção de admissão para login e o limite de concorrência/custo Argon2id precisam ser calibrados e documentados antes da implementação.
+- A retenção/limpeza e a rotação/versionamento HMAC foram definidos nos complementos aprovados de 2026-11-29; a implementação e os testes permanecem pendentes.
+- Aplicar os limites específicos aprovados para verificação de e-mail e recuperação de senha (3/h por conta e 10/h por IP), independentes da sequência de login.
+- O rate limiting geral aprovado (100 requisições/minuto/IP) permanece independente. A admissão Argon2id inicial está definida no ADR-0017; validação de carga e calibração em runtime representativo permanecem pendentes.
 
 ### Alertas — política separada
 
@@ -122,17 +122,16 @@ Permanecem válidos, sem alterar a progressão acima:
 
 Os limiares de alerta não são limiares de bloqueio.
 
-### Pendências técnicas antes de codificar
+### Estado da implementação
 
-- Definir o efeito operacional da penalidade sobre novas tentativas inválidas durante o período (por exemplo, controle de cadência/resposta após verificação), sem revelar a penalidade nem impedir credenciais corretas. A penalidade precisa ter efeito real contra repetição; apenas registrar estado ou retornar a mesma falha sem limitar a cadência não reduz tentativas.
-- Limite de admissão e concorrência para a rota de login, compatível com Argon2id e com a alternativa B.
-- Normalização e agrupamento de IPv4/IPv6, confiança em proxy e proteção contra abuso de redes compartilhadas.
-- Algoritmo/segredo HMAC, rotação e retenção dos identificadores derivados.
-- Política de falha segura em indisponibilidade do PostgreSQL e limites de latência.
-- Limites próprios para verificação de e-mail e recuperação de senha.
-- Estratégia de limpeza e observabilidade sem exposição de dados sensíveis.
+As decisões sobre efeito da penalidade, atraso progressivo, admissão Argon2id, normalização IPv4/IPv6, proxy confiável, HMAC/rotação, retenção/limpeza e limites específicos de verificação/recuperação foram aprovadas e consolidadas nesta ADR e nas ADRs relacionadas. A normalização IPv4/IPv6, derivação HMAC e resolução de IP via middleware HTTP estão parcialmente implementadas na branch da FEAT-003; contadores, eventos, penalidades, alertas e integração ao login ainda não foram implementados. Testes da branch, parâmetros operacionais de timeout/latência do PostgreSQL e observabilidade/auditoria permanecem pendentes.
 
-Esta política foi aprovada documentalmente; **não está implementada nem testada**.
+A política progressiva completa foi aprovada documentalmente; **ainda não está implementada nem testada de ponta a ponta**.
+
+
+## Registro de implementação da persistência — TASK-016
+
+O schema Prisma e a migration `20261129220000_authentication_session_abuse_persistence` materializam `AuthAttemptState`, `AuthAttemptEvent` e `SecurityAlert`. O estado armazena somente tipo/versão/digest HMAC e os campos de progressão/cadência; eventos individuais registram resultados SUCCESS e INVALID_CREDENTIALS (somente falhas inválidas entram nas contagens) e alertas preservam snapshots HMAC. A janela móvel deverá ser calculada pelos eventos. A aplicação da migration e os testes PostgreSQL ainda estão pendentes; contadores, transações, locks, penalidades, alertas e limpeza não estão funcionais.
 
 
 ## Complemento técnico aprovado — 2026-11-29
@@ -144,4 +143,42 @@ O responsável aprovou, para orientar a implementação da proteção progressiv
 - Cabeçalhos `Forwarded`/`X-Forwarded-For` somente serão confiáveis quando a conexão vier de proxy explicitamente confiável e configurado; caso contrário, utilizar o endereço remoto observado pelo servidor.
 - Em indisponibilidade do PostgreSQL ou impossibilidade de consultar/atualizar os controles obrigatórios com segurança, falhar de forma segura (fail-closed), sem autenticar ignorando a proteção e sem substituir o estado persistente por estado volátil local.
 
-Os detalhes de rotação/versionamento do segredo HMAC, período de compatibilidade, retenção/limpeza, normalização completa de IPv4/IPv6 e limites específicos de verificação/recuperação ainda exigem especificação antes de implementar os respectivos fluxos.
+Os detalhes de rotação/versionamento do segredo HMAC, período de compatibilidade, retenção/limpeza, normalização IPv4/IPv6 e limites específicos de verificação/recuperação foram aprovados nos complementos técnicos de 2026-11-29. A implementação e validação permanecem pendentes.
+
+
+## Complemento técnico aprovado — 2026-11-29 (normalização, retenção e limites auxiliares)
+
+### Identificação e normalização de IP
+
+- Validar endereços com as APIs padrão de rede do Node.js (node:net), rejeitando valores inválidos, identificadores de zona IPv6 e representações ambíguas.
+- Persistir IPv4 em representação decimal canônica.
+- Persistir IPv6 em representação comprimida e em letras minúsculas.
+- Converter endereços IPv4 mapeados em IPv6 (::ffff:x.x.x.x) para a identidade IPv4 correspondente.
+- Utilizar o endereço exato, sem agrupamento por prefixo.
+- Sem proxy confiável configurado, utilizar exclusivamente o endereço remoto observado na conexão.
+- Confiar em Forwarded/X-Forwarded-For somente quando o peer imediato pertencer a uma lista explícita de proxies/CIDRs confiáveis. Percorrer a cadeia da direita para a esquerda, descartando proxies confiáveis até encontrar o primeiro endereço não confiável.
+- Rejeitar cadeias malformadas; limitar o cabeçalho encaminhado a 4 KiB e a cadeia a 10 endereços. Não habilitar confiança indiscriminada em proxies.
+
+### Retenção e limpeza
+
+| Estado/dado | Retenção aprovada |
+|---|---|
+| Estado de penalidade por conta/IP | Até não existir penalidade ativa e decorrerem 48 horas desde a última falha |
+| Eventos individuais de autenticação | 90 dias |
+| Alertas de segurança | 180 dias |
+| Sessões expiradas ou revogadas | 30 dias após expiração/revogação |
+| Tokens de verificação/recuperação utilizados ou expirados | 7 dias após utilização/expiração |
+| Auditoria de segurança | 180 dias |
+
+A limpeza será agendada, executada em lotes limitados e sem bloquear autenticação. Estados com penalidade ativa não poderão ser removidos. Falhas de limpeza não podem antecipar exclusões. A retenção deve preservar a janela móvel de 15 minutos, a progressão de 24 horas e a migração HMAC. A chave HMAC anterior permanece disponível até não haver registros dependentes dela, respeitando o mínimo de 24 horas definido no ADR-0018. Logs e auditoria não armazenarão senhas, tokens originais, e-mails ou IPs brutos.
+
+### Limites específicos de verificação e recuperação
+
+| Operação | Limite por conta/endereço | Limite por IP |
+|---|---:|---:|
+| Solicitar/reemitir verificação de e-mail | 3 por hora | 10 por hora |
+| Solicitar recuperação de senha | 3 por hora | 10 por hora |
+
+Os limites são independentes da penalidade de login. Contadores serão persistidos no PostgreSQL e associados a identificadores HMAC. Respostas serão genéricas e não revelarão a existência, estado de verificação ou elegibilidade da conta. A emissão de token continuará invalidando o token anterior do mesmo fluxo. Falha em controles obrigatórios ou indisponibilidade do PostgreSQL resulta em fail-closed.
+
+Essas decisões são aprovadas documentalmente, mas ainda não implementadas nem testadas.

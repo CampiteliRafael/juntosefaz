@@ -1,6 +1,6 @@
 # Guia de Ambiente e Operação
 
- > Status: FEAT-001 e FEAT-002 concluídas; TASK-005 a TASK-008 concluídas. PostgreSQL local, volume persistente, Prisma 7.10.1, healthcheck HTTP e teste de integração PostgreSQL dedicado foram validados. A FEAT-003 permanece em andamento; decisões complementares de segurança foram documentadas, mas ainda não implementadas. A CI #151 aplicou migrations, executou a integração real e aprovou formatação, lint, typecheck, 33 testes e builds.
+ > Status: FEAT-001 e FEAT-002 concluídas; FEAT-003 em andamento. Nesta branch foram adicionados cadastro/login, sessões persistidas e auditadas, CSRF/Origin, proteção progressiva, BFF Next.js, autenticação interna da API, bloqueio/desbloqueio administrativo auditado e limpeza recorrente via BullMQ/Redis. A CI Linux `46332834489` passou no SHA `d0b9b87ca8e19d249cc37fb328c4c8d533f56ae8`: migrations PostgreSQL, Prisma generate, format, lint, typecheck, 175 testes em 29 arquivos e build.
 
 ## 1. Objetivo
 
@@ -49,15 +49,23 @@ Variáveis:
 - `DATABASE_URL`: conexão do Prisma com PostgreSQL, carregada pela API a partir do arquivo `.env` na raiz do monorepo.
 - `DATABASE_URL_TEST`: conexão opcional para os testes de integração PostgreSQL, obrigatoriamente apontando para um banco dedicado diferente de `DATABASE_URL`.
 - `JUNTOS_SE_FAZ_API_TOKEN`: token Bearer do Staging, somente no backend.
-- `REDIS_URL`: conexão do BullMQ com Redis; será utilizada quando as filas forem implementadas.\n- `AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION` e `AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64`: versão pública e segredo Base64 da chave HMAC ativa para identificadores de autenticação.\n- `AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION` e `AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64`: par opcional da chave anterior, usado somente durante a compatibilidade de rotação. Configure as duas variáveis juntas ou nenhuma.
+- `API_INTERNAL_SHARED_SECRET`: segredo aleatório com pelo menos 32 caracteres, compartilhado entre a API e o servidor Next.js; configure no `.env` raiz e em `apps/web/.env.local`, sem versionar o valor real.
+- `API_INTERNAL_URL`: URL interna base da API NestJS, exclusiva do servidor Next.js (ex.: `http://127.0.0.1:3001` local); em produção deve usar HTTPS e nunca receber prefixo `NEXT_PUBLIC_`.
+- `BFF_TRUSTED_INGRESS`: manter `false` por padrão; definir `true` somente quando o proxy/ingress à frente do Next.js sobrescrever/anexar o IP real do cliente.
+- `REDIS_PASSWORD`: senha obrigatória do Redis local no Compose.
+- `REDIS_PORT`: porta local publicada do Redis; padrão 6379.
+- `REDIS_URL`: conexão do worker BullMQ com Redis; use `redis://` local e `rediss://` com TLS em ambientes gerenciados.
+- `AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION` e `AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64`: versão pública e segredo Base64 da chave HMAC ativa para identificadores de autenticação.
+- `AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION` e `AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64`: par opcional da chave anterior, usado somente durante a compatibilidade de rotação. Configure as duas variáveis juntas ou nenhuma.
+- `TRUSTED_PROXY_CIDRS`: lista opcional, separada por vírgulas, de CIDRs dos proxies reversos explicitamente confiáveis. Ausente/vazia significa não confiar em nenhum proxy e ignorar cabeçalhos encaminhados.
 
 Não exponha URLs de conexão nem tokens em variáveis públicas do frontend, logs, commits ou evidências.
 
 ## 5. Docker e Docker Compose
 
-A composição atual inicia somente o PostgreSQL, necessário à fundação de persistência da FEAT-002. Redis será adicionado quando a implementação de filas BullMQ exigir o serviço, evitando infraestrutura sem consumidor.
+A composição inicia PostgreSQL e Redis. PostgreSQL atende à persistência da aplicação; Redis atende ao worker BullMQ de retenção da FEAT-003.
 
-O arquivo `compose.yaml` define a imagem `postgres:17-alpine`, volume nomeado `postgres_data`, healthcheck por `pg_isready` e publicação da porta em `127.0.0.1` (padrão 5432). O serviço exige `POSTGRES_PASSWORD`; copie `.env.example` para `.env` e substitua a senha de exemplo. Essa senha é exclusivamente para desenvolvimento local.
+O arquivo `compose.yaml` define PostgreSQL `17-alpine` e Redis `7-alpine`, ambos com healthcheck, volumes nomeados (`postgres_data` e `redis_data`) e portas publicadas somente em `127.0.0.1`. PostgreSQL exige `POSTGRES_PASSWORD`; Redis exige `REDIS_PASSWORD`, persiste com AOF e usa `maxmemory-policy noeviction`. Copie `.env.example` para `.env` e substitua as senhas de exemplo. Essas credenciais são exclusivamente para desenvolvimento local.
 
 Comandos na raiz do repositório:
 
@@ -65,9 +73,9 @@ Comandos na raiz do repositório:
 cp .env.example .env
 # Edite .env e substitua POSTGRES_PASSWORD
 docker compose config
-docker compose up -d postgres
+docker compose up -d postgres redis
 docker compose ps
-docker compose logs -f postgres
+docker compose logs -f postgres redis
 docker compose down
 ```
 
@@ -84,7 +92,7 @@ Requisitos para a evolução do Compose:
 - Serviços com versões controladas.
 - Separar criação de migrações em desenvolvimento da aplicação controlada de migrações versionadas.
 
-Redis está aprovado como infraestrutura do BullMQ. A topologia e a quantidade de workers serão definidas conforme os casos de uso; não adicionar outros serviços sem requisito concreto.
+Redis está configurado como infraestrutura do BullMQ. O worker de retenção usa a fila `auth-retention`, scheduler estável com execução inicial imediata e recorrência horária, concorrência 1, cinco tentativas com backoff exponencial e retenção limitada dos jobs concluídos/falhos. Cada execução limpa até 500 registros por tabela em uma transação; execuções subsequentes drenam o backlog sem excluir estados/sessões ativos. Execute `pnpm --filter @juntosefaz/api build` antes de `pnpm --filter @juntosefaz/api worker:retention`; em produção, mantenha o worker como processo separado da API e configure `REDIS_URL` com autenticação e TLS. Caracteres especiais na senha devem ser percent-encoded na URL. Não adicionar outros serviços sem requisito concreto.
 
 ## 6. Persistência e migrações
 
@@ -217,9 +225,9 @@ As seguintes configurações foram aprovadas para orientar a implementação:
 - Allowlist de `Origin` explícita por ambiente; não usar curingas.
 - O BFF deverá preservar os cabeçalhos/cookies necessários ao contrato de sessão e CSRF e remover cabeçalhos hop-by-hop ou não confiáveis.
 - Rate limiting geral: 100 requisições por minuto por IP; controles específicos de autenticação e tokens são independentes.
-- Os links locais de verificação de e-mail e recuperação de senha deverão ser disponibilizados somente por mecanismo restrito ao ambiente de desenvolvimento, sem respostas públicas da API ou logs comuns.
+- Verificação de e-mail e recuperação de senha permanecem desativadas e somente simuladas. Não criar mecanismos locais de disponibilização de links/tokens, endpoints de depuração ou envio de e-mails.
 
-Os nomes finais das variáveis, portas, topologia de rede, configuração de proxy confiável e comandos serão definidos quando a infraestrutura for criada. Nenhum serviço ou variável é considerado implementado nesta fase.
+A configuração `TRUSTED_PROXY_CIDRS` é lida no startup da API e validada; CIDR inválido impede a inicialização. O middleware HTTP usa o endereço do socket e só considera `Forwarded`/`X-Forwarded-For` quando o peer imediato pertence à allowlist. Não configure redes amplas sem confirmar que todos os hosts do intervalo são proxies sob controle operacional.
 
 
 ### PostgreSQL no GitHub Actions
@@ -233,3 +241,56 @@ A API utiliza `argon2@0.44.0` para gerar e verificar hashes Argon2id, com baseli
 
  
 As chaves HMAC devem ser geradas independentemente com pelo menos 32 bytes aleatórios (por exemplo, `openssl rand -base64 32`) e fornecidas somente ao backend por configuração segura. Não copie valores reais para `.env.example`, documentação, logs ou Git. A API carrega e valida o keyring na primeira derivação e o mantém em cache durante a vida do processo; configuração ausente/inválida falha de forma fechada quando o serviço é utilizado. Uma rotação exige atualização coordenada das variáveis e reinício de todas as instâncias, sem convivência de versões ativas divergentes. A versão ativa é a única retornada para gravação; a versão anterior aparece somente nos candidatos de consulta. A rotação deve seguir o [ADR-0018](adr/0018-versioned-auth-hmac-identifiers.md), incluindo retenção mínima de 24 horas e até a migração de todos os registros antigos.
+
+
+## Autenticação web, Origins e CSRF
+
+Configure `AUTH_ALLOWED_ORIGINS` no ambiente da API com uma lista separada por vírgulas de origens exatas (scheme + host + porta), sem caminhos ou barra final. Exemplo local: `http://localhost:3000`. Produção deve listar somente os domínios web oficiais. A lista vazia não autoriza requisições que alteram estado; a API falha fechada. Em produção, somente Origins HTTPS são aceitas. O navegador não acessa a API diretamente.
+
+O navegador chama somente o Next.js na mesma origem, por meio de `/api/*`. O Route Handler BFF encaminha ao NestJS o `Origin` original, `Cookie`, `X-CSRF-Token` e `X-Forwarded-For` recebido do ingresso; o encaminhamento só é habilitado com `BFF_TRUSTED_INGRESS=true`, após garantir que o proxy/ingress diante do Next.js sobrescreve ou anexa o IP real do cliente e nunca confia cegamente no valor enviado pelo navegador. No NestJS, `TRUSTED_PROXY_CIDRS` deve listar somente o endereço/rede privada do BFF; a API valida o Origin permitido, o double-submit CSRF e, nas rotas autenticadas, o hash vinculado à sessão no PostgreSQL. O NestJS também exige `X-Internal-Api-Key`, validado em tempo constante contra `API_INTERNAL_SHARED_SECRET`; sem a credencial, a requisição é rejeitada. CORS não é habilitado no bootstrap da API, pois o navegador não a acessa diretamente.
+
+Endpoints da API disponíveis sob o prefixo interno `/api/v1` (expostos ao navegador pelo prefixo same-origin `/api` do Next.js):
+- `POST /auth/register`: cadastra conta CLIENT ou PROVIDER; não cria sessão automaticamente.
+- `GET /auth/csrf`: emite/renova token CSRF e cookie legível pelo frontend.
+- `POST /auth/login`: recebe e-mail/senha, cria sessão e cookies.
+- `GET /auth/me`: valida sessão e retorna o usuário atual.
+- `POST /auth/logout`: revoga a sessão atual.
+- `POST /auth/sessions/close-others`: encerra outras sessões do usuário.
+- `POST /admin/accounts/:userId/block`: bloqueia conta CLIENT/PROVIDER com justificativa, somente ADMIN/SUPER_ADMIN.
+- `POST /admin/accounts/:userId/unblock`: desbloqueia conta ADMIN_BLOCKED com justificativa, somente ADMIN/SUPER_ADMIN.
+
+Cookie de sessão: `juntosefaz_session`, HttpOnly, SameSite=Lax, Path=/, sem Domain; Secure em produção/HTTPS. Cookie CSRF: `juntosefaz_csrf`, SameSite=Lax, Path=/, sem HttpOnly, sem Domain; Secure em produção/HTTPS. O token CSRF não substitui a validação de sessão. Não registrar cookies, tokens ou cabeçalhos de autenticação em logs.
+
+
+**Topologia web/API:** o navegador mantém os cookies na origem da aplicação Next.js e os envia ao BFF same-origin. O BFF encaminha os cookies servidor-servidor à API privada. Assim, o navegador não depende de cookies cross-site nem de CORS entre web e API; manter `SameSite=Lax` conforme ADR-0014.
+
+
+Para desenvolvimento local, a API lê `AUTH_ALLOWED_ORIGINS` e `API_INTERNAL_SHARED_SECRET` do arquivo `.env` na raiz do repositório. O Next.js lê `API_INTERNAL_URL` e o mesmo `API_INTERNAL_SHARED_SECRET` a partir de `apps/web/.env.local`: copie `apps/web/.env.example` e configure o mesmo segredo aleatório nos dois ambientes. Em CI/produção, injete ambos como secrets/configuração exclusiva do servidor; não use variáveis `NEXT_PUBLIC_*`.
+
+
+## Rotação operacional de chaves HMAC de autenticação
+
+A rotação segue o ADR-0018 e deve ser coordenada para todas as instâncias da API. Não existe rehash offline: os valores originais de e-mail/IP não são persistidos e um digest HMAC antigo não permite derivar o digest novo.
+
+1. Gere uma chave nova com pelo menos 32 bytes aleatórios, por exemplo `openssl rand -base64 32`, e escolha uma versão inédita.
+2. Prepare a configuração idêntica em todas as instâncias: versão/chave novas como `AUTH_IDENTIFIER_HMAC_ACTIVE_*` e versão/chave atuais como `AUTH_IDENTIFIER_HMAC_PREVIOUS_*`.
+3. Faça uma troca coordenada de todas as instâncias, sem coexistência de versões ativas divergentes. Reinicie os processos para recarregar o keyring.
+4. Monitore erros de autenticação, falhas de migração e o volume de registros antigos. A migração é sob demanda: ocorre quando uma tentativa de autenticação fornece novamente o identificador bruto e permite calcular os dois digests.
+5. Antes de remover a chave anterior, aguarde no mínimo 24 horas e confirme que a consulta abaixo não retorna linhas para a versão antiga (ou que todas as contagens sejam zero):
+
+```sql
+SELECT 'auth_attempt_states' AS source, identifier_type, COUNT(*) AS remaining
+FROM auth_attempt_states
+WHERE identifier_version = 'VERSAO_ANTERIOR'
+GROUP BY identifier_type
+UNION ALL
+SELECT 'security_alerts' AS source, identifier_type, COUNT(*) AS remaining
+FROM security_alerts
+WHERE identifier_version = 'VERSAO_ANTERIOR'
+GROUP BY identifier_type;
+```
+
+6. Se houver qualquer linha/contagem, mantenha a chave anterior. Registros de identidades inativas podem permanecer antigos até uma nova autenticação ou até a retenção autorizada removê-los; não altere digests manualmente nem apague estados/alertas para forçar a conclusão.
+7. Somente quando não houver dependências, remova o par `AUTH_IDENTIFIER_HMAC_PREVIOUS_*` de todas as instâncias em uma nova troca coordenada. Não inicie outra rotação enquanto a anterior estiver configurada.
+
+**Rollback operacional:** diante de falhas de migração, mantenha as duas chaves configuradas e reverta o código de forma coordenada. Não remova a chave anterior nem edite registros diretamente. A atomicidade de estados, eventos e alertas foi validada no teste PostgreSQL de rollback da FEAT-003 (CI #392); isso não substitui o ensaio de rotação em staging.

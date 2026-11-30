@@ -52,9 +52,43 @@ describe('AuthIdentifierService', () => {
     const service = new AuthIdentifierService();
 
     expect(service.deriveForWrite('same-value', 'ACCOUNT').digest).not.toBe(
-      service.deriveForWrite('same-value', 'IP').digest,
+      service.deriveForWrite('203.0.113.10', 'IP').digest,
     );
   });
+
+  it('normalizes equivalent IPv6 representations before deriving identifiers', () => {
+    configureActiveKey();
+
+    const service = new AuthIdentifierService();
+
+    expect(service.deriveForWrite('2001:0DB8:0:0:0:0:0:1', 'IP')).toEqual(
+      service.deriveForWrite('2001:db8::1', 'IP'),
+    );
+  });
+
+  it('normalizes IPv4-mapped IPv6 addresses to the IPv4 identity', () => {
+    configureActiveKey();
+
+    const service = new AuthIdentifierService();
+
+    expect(service.deriveForWrite('::ffff:192.0.2.10', 'IP')).toEqual(
+      service.deriveForWrite('192.0.2.10', 'IP'),
+    );
+    expect(service.deriveForWrite('::ffff:c000:20a', 'IP')).toEqual(
+      service.deriveForWrite('192.0.2.10', 'IP'),
+    );
+  });
+
+  it.each(['not-an-ip', '192.0.2.999', 'fe80::1%eth0', '192.000.2.10'])(
+    'rejects invalid or ambiguous IP input: %s',
+    (ip) => {
+      configureActiveKey();
+
+      expect(() =>
+        new AuthIdentifierService().deriveForWrite(ip, 'IP'),
+      ).toThrow(TypeError);
+    },
+  );
 
   it('derives a different identifier for a different key version', () => {
     configureActiveKey();

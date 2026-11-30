@@ -21,6 +21,13 @@ const MAX_WAIT_MS = 2_000;
 const POLL_INTERVAL_MS = 25;
 const MAX_CONNECTIONS = ACTIVE_LOCKS.length + QUEUE_LOCKS.length;
 
+export class Argon2AdmissionCancelledError extends Error {
+  constructor() {
+    super('The authentication request was cancelled.');
+    this.name = 'Argon2AdmissionCancelledError';
+  }
+}
+
 export class Argon2AdmissionUnavailableError extends Error {
   constructor() {
     super('Authentication is temporarily unavailable.');
@@ -52,7 +59,9 @@ export class Argon2AdmissionService implements OnModuleDestroy {
     await this.pool.end();
   }
 
-  async run<T>(operation: () => Promise<T>): Promise<T> {
+  async run<T>(operation: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+    if (signal?.aborted) throw new Argon2AdmissionCancelledError();
+
     const client = await this.acquireClient();
     let activeLock: bigint | undefined;
     let queueLock: bigint | undefined;
@@ -60,6 +69,7 @@ export class Argon2AdmissionService implements OnModuleDestroy {
 
     try {
       try {
+        if (signal?.aborted) throw new Argon2AdmissionCancelledError();
         activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS);
         if (activeLock === undefined) {
           queueLock = await this.tryAnyLock(client, QUEUE_LOCKS);
@@ -69,12 +79,11 @@ export class Argon2AdmissionService implements OnModuleDestroy {
 
           const deadline = Date.now() + MAX_WAIT_MS;
           while (Date.now() < deadline) {
-            await new Promise((resolve) =>
-              setTimeout(
-                resolve,
-                Math.min(POLL_INTERVAL_MS, deadline - Date.now()),
-              ),
+            await this.waitForPoll(
+              Math.min(POLL_INTERVAL_MS, deadline - Date.now()),
+              signal,
             );
+            if (signal?.aborted) throw new Argon2AdmissionCancelledError();
             if (Date.now() >= deadline) break;
             activeLock = await this.tryAnyLock(client, ACTIVE_LOCKS, deadline);
             if (activeLock !== undefined) break;
@@ -88,8 +97,14 @@ export class Argon2AdmissionService implements OnModuleDestroy {
           await this.unlock(client, queueLock);
           queueLock = undefined;
         }
+        if (signal?.aborted) throw new Argon2AdmissionCancelledError();
       } catch (error) {
-        if (error instanceof Argon2AdmissionUnavailableError) throw error;
+        if (
+          error instanceof Argon2AdmissionUnavailableError ||
+          error instanceof Argon2AdmissionCancelledError
+        ) {
+          throw error;
+        }
         discardClient = true;
         throw new Argon2AdmissionUnavailableError();
       }
@@ -107,6 +122,32 @@ export class Argon2AdmissionService implements OnModuleDestroy {
       client.release(discardClient);
       this.checkedOutConnections -= 1;
     }
+  }
+
+  private waitForPoll(delayMs: number, signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) {
+      return Promise.reject(new Argon2AdmissionCancelledError());
+    }
+
+    return new Promise<void>((resolve, reject) => {
+      let settled = false;
+      const cleanup = (): void => {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', onAbort);
+      };
+      const finish = (error?: Error): void => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) reject(error);
+        else resolve();
+      };
+      const onAbort = (): void => finish(new Argon2AdmissionCancelledError());
+
+      const timer = setTimeout(() => finish(), delayMs);
+      signal?.addEventListener('abort', onAbort, { once: true });
+      if (signal?.aborted) onAbort();
+    });
   }
 
   private async acquireClient(): Promise<PoolClient> {

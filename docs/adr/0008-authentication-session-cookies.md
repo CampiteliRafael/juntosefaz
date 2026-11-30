@@ -29,9 +29,10 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 - O backend limitará tentativas de autenticação conforme a política progressiva aprovada no ADR-0013. Penalidades automáticas por falhas inválidas não rejeitam antecipadamente credenciais corretas; controles independentes de admissão e bloqueios administrativos continuam aplicáveis.
 - Os atributos `SameSite`, `HttpOnly` e `Secure` serão camadas complementares, não substitutos do token CSRF.
 - A interface não será fonte de autoridade para permissões. Toda autorização será aplicada no backend.
-- A verificação de endereço de e-mail fará parte do MVP. Após o cadastro, o backend gerará token/link de confirmação seguro, de uso único e com validade limitada; a confirmação será validada no backend antes do acesso às funcionalidades principais.
-- A recuperação de senha também fará parte do MVP, com geração local/simulada de link/token seguro, de uso único e com validade limitada.
-- Os links dos dois fluxos serão disponibilizados por mecanismo local/simulado no ambiente de desenvolvimento. O envio real de e-mails por provedor externo ficará desativado e fora do MVP, como evolução futura.
+- A verificação de endereço de e-mail não terá fluxo operacional ativo no MVP: será apresentada somente como simulação. Não enviar e-mails, não disponibilizar links/tokens ao usuário e não habilitar confirmação real do endereço nesta entrega.
+- A ausência de verificação de e-mail não restringe cadastro, autenticação, acesso à conta ou uso das funcionalidades da plataforma. Contas com `emailVerifiedAt = null` são elegíveis ao login e seguem as permissões normais de seu papel e estado administrativo; a simulação não altera esse campo.
+- A recuperação de senha permanecerá desativada como operação real e será apresentada somente como simulação. Não enviar e-mails, não disponibilizar links/tokens ao usuário e não permitir redefinição real por esse fluxo nesta entrega.
+- A simulação não deverá criar mecanismo local de entrega de links, endpoint de depuração, resposta pública com token ou exposição de token em logs. Integração com provedor de e-mail e ativação dos fluxos reais ficam fora desta entrega e exigirão decisão futura.
 - A política de invalidação e gerenciamento de sessões será a definida no ADR-0014: logout invalida somente a sessão atual; eventos relevantes de segurança e estado da conta invalidam todas as sessões; o usuário pode encerrar as demais sessões manualmente.
 - O identificador de sessão será novo após autenticação bem-sucedida, sem reutilização de identificadores anteriores.
 
@@ -46,10 +47,9 @@ Adotar cadastro e login com **e-mail e senha**, com as seguintes responsabilidad
 ### Decisões ainda pendentes
 Esta ADR não define:
 - Nome, domínio e path do cookie, além dos detalhes técnicos da renovação do identificador da sessão.
-- Endpoint e formato de entrega do token CSRF, cabeçalho HTTP, ciclo de renovação e comportamento para requisições sem Origin.
-- Lista final de origens autorizadas e configuração CORS.
+- Estratégia de comunicação Next.js ↔ NestJS (proxy/BFF ou comunicação direta).
 - Parâmetros operacionais do Argon2id para hash de senha (algoritmo definido no ADR-0012).
-- Detalhes técnicos dos mecanismos locais/simulados de verificação e recuperação (disponibilização dos links no ambiente de desenvolvimento, validade dos tokens, limites de solicitação e proteção contra abuso).
+- Qualquer futura ativação operacional da verificação/recuperação, incluindo entrega de links, tokens, validade, endpoints e controles de abuso, dependerá de aprovação explícita.
 - Detalhes operacionais ainda pendentes da limitação progressiva: limite de admissão/concorrência do login, parâmetros Argon2id, tratamento de IPv4/IPv6, proxies confiáveis, HMAC/rotação, retenção, indisponibilidade do armazenamento e limites de verificação/recuperação (ADR-0013).
 - Política geral de invalidação e gerenciamento de sessões definida no ADR-0014; detalhes técnicos de revogação, encerramento de outras sessões, rotação do identificador e limpeza permanecem pendentes.
 - Estratégia de comunicação Next.js ↔ NestJS (proxy/BFF ou comunicação direta).
@@ -75,7 +75,7 @@ Revisar esta decisão se requisitos de segurança, implantação ou integração
 - Token de recuperação de senha válido por 30 minutos.
 - Ambos de uso único; invalidados após uso. Um novo token invalida o anterior do mesmo fluxo.
 - Armazenar somente hash/representação protegida do token.
-- Links disponibilizados somente por mecanismo restrito ao ambiente de desenvolvimento, sem exposição em respostas públicas da API ou logs comuns.
+- Nenhum link/token será disponibilizado ao usuário ou por mecanismo de desenvolvimento nesta entrega. Os fluxos são exclusivamente demonstrativos e não alteram o estado real de verificação da conta nem a senha.
 - Envio real por provedor de e-mail permanece fora do MVP.
 
 Os detalhes operacionais acima substituem as pendências correspondentes descritas anteriormente nesta ADR. Parâmetros Argon2id, limpeza/rotação técnica de sessões e limites específicos contra abuso ainda serão definidos na implementação.
@@ -86,3 +86,21 @@ Os detalhes operacionais acima substituem as pendências correspondentes descrit
 A limitação progressiva de tentativas segue os parâmetros e o comportamento definidos no ADR-0013: chaves independentes por conta e IP, progressão em janela móvel de 15 minutos, níveis de 1/5/15/30/60/120 minutos e reinício após 24 horas sem falhas.
 
 Conforme alternativa B aprovada, uma penalidade automática não impede a verificação de credenciais corretas nem, isoladamente, impede a criação de sessão. Bloqueios administrativos e demais restrições independentes continuam impedindo autenticação conforme suas próprias regras. A implementação deverá proteger o custo de verificação Argon2id por controles de admissão/concorrência independentes, ainda pendentes de calibração.
+
+
+## Complemento aprovado — CSRF e Origins — 2026-11-29
+
+- Cookie de sessão: `juntosefaz_session`.
+- Cookie CSRF: `juntosefaz_csrf`, acessível ao JavaScript, SameSite=Lax, Path=/, sem Domain e Secure em produção/HTTPS.
+- Cabeçalho CSRF: `X-CSRF-Token`.
+- Endpoint de obtenção/renovação: `GET /api/v1/auth/csrf`. Antes do login, o endpoint emite token para o fluxo pré-autenticação; com sessão ativa, rotaciona o token e atualiza seu hash persistido.
+- Toda requisição POST/PUT/PATCH/DELETE exige Origin exato na allowlist e correspondência entre cookie CSRF e cabeçalho. Nas rotas autenticadas, o token também deve corresponder ao hash CSRF associado à sessão.
+- A allowlist é configurada por ambiente na variável `AUTH_ALLOWED_ORIGINS`, separada por vírgulas, contendo somente origens exatas sem caminho. A ausência de configuração não autoriza operações mutáveis.
+- CORS usa a mesma allowlist e credenciais habilitadas.
+- Endpoints: `POST /api/v1/auth/register`, `GET /api/v1/auth/csrf`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout` e `POST /api/v1/auth/sessions/close-others`.
+- Cookie de sessão HttpOnly; cookie CSRF legível pelo frontend. Ambos usam SameSite=Lax, Path=/ e sem Domain. Secure é habilitado em produção/HTTPS.
+
+
+## Estado da implementação — 2026-11-29
+
+O complemento aprovado de Origins/CSRF foi implementado parcialmente na branch FEAT-003: middleware global, CORS com credenciais, allowlist por `AUTH_ALLOWED_ORIGINS`, cookies `juntosefaz_session`/`juntosefaz_csrf`, cabeçalho `X-CSRF-Token` e endpoint `GET /api/v1/auth/csrf`. O backend também expõe cadastro, login, sessão atual, logout e encerramento de outras sessões. Testes unitários e integração foram adicionados, mas ainda não executados. A validação E2E e a integração da interface Next.js permanecem pendentes.

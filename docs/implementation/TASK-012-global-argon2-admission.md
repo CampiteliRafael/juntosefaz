@@ -14,6 +14,7 @@ Aplicar o limite aprovado de quatro verificações Argon2id simultâneas, oito r
 ## Escopo implementado
 
 - Serviço Argon2AdmissionService usando locks consultivos de sessão PostgreSQL para quatro slots globais de execução e oito slots globais de espera.
+- O `AbortSignal` cancela requisições antes da admissão ou enquanto aguardam slot, liberando lock de fila e conexão; uma operação Argon2 nativa já iniciada não pode ser interrompida.
 - Recusa genérica quando não há slot de espera ou quando o prazo de admissão expira.
 - Liberação dos locks em finally; o PostgreSQL libera locks de sessão quando a conexão é encerrada.
 - Pool dedicado limitado a doze conexões verificadas por processo e fail-closed em erros de persistência/coordenação.
@@ -40,7 +41,7 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - Atraso progressivo do ADR-0016 e limite de respostas aguardando esse atraso.
 - Contadores progressivos, HMAC, alertas, cadastro, recuperação e sessões.
 - Política de admissão para hashing de novas senhas, verificação de e-mail ou recuperação.
-- Teste de carga e calibração de produção.
+- Teste de carga e calibração no runtime oficial: BLOQUEADO até existir ambiente representativo com CPU/memória e perfil de tráfego definidos.
 
 ## Arquivos alterados
 
@@ -64,11 +65,14 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - CI da main #186, SHA `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`: APROVADA após merge da PR #18.
 - PR #18 integrada pelo commit `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`.
 - Teste de carga no runtime oficial: BLOQUEADO, permanece obrigatório antes de produção; não impede a conclusão desta Task de implementação e integração.
+- Cancelamento de espera Argon2, prevenção de sessão órfã e regressão de abort no atraso progressivo: aprovados na CI #392 (`46338549342`).
 - Execução #46306892186: REPROVADA nos testes (37 aprovados, 1 falhou); correção do mock registrada na branch de follow-up.
 
 ## Critérios de aceite
 
 - [x] No máximo quatro operações Argon2id verificadoras simultâneas entre instâncias/pools independentes (CI #185).
+- [x] Cancelamento de requisições aguardando admissão e liberação do lock global de fila (CI #392).
+- [x] Login abortado durante verificação não cria sessão; abort durante persistência de sucesso revoga a sessão recém-criada (CI #392).
 - [x] No máximo oito requisições aguardando admissão global (CI #185).
 - [x] Espera máxima de dois segundos, validada com PostgreSQL real (CI #185).
 - [x] Saturação/erro do PostgreSQL falha de forma fechada e genérica (testes unitários da PR #19 e CI #189).
@@ -83,7 +87,7 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 - 2026-11-29: correções de tipagem, timeout, liberação de locks e formatação integradas pelas PRs #15/#16 e commit `87168926a0b385e16e59b52e38ddabd2d90bebce`. CI #167/#171 da PR #15 e CI da main #46307471756 passaram.
 - PR #18 integrada pelo commit `4c76feec67829f0fdf4b88560dafd6f3760f4fa0`; CI #185 da PR e CI #186 da main aprovadas. Os cenários de slots globais, fila, rejeição da 13ª requisição e timeout de dois segundos passaram.
 - PR #19 integrada pelo commit `6594e29e48325501f59d6a28538afe3bd983ecf0`; CI #189 da PR no SHA `9249bcdfcb06fe830ebb1efa4f0149d96073a0b8` e CI #190 da main no SHA `6594e29e48325501f59d6a28538afe3bd983ecf0` APROVADAS. O responsável confirmou `pnpm check` local aprovado após integrar as PRs.
-- O teste de carga no runtime oficial continua pendente e obrigatório antes de produção.
+- BLOQUEADO: teste de carga, benchmark de memória/CPU e calibração no runtime oficial exigem ambiente representativo; não são inferidos a partir da CI.
 
 
 ## Complemento de validação — integração PostgreSQL

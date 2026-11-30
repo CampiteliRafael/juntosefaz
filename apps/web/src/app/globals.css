@@ -42,3 +42,159 @@ p {
   color: #526078;
   line-height: 1.6;
 }
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.auth-page {
+  place-items: center;
+  background: #f1f5f9;
+}
+
+.auth-card {
+  display: grid;
+  width: min(100%, 28rem);
+  gap: 1rem;
+  padding: 2rem;
+  border: 1px solid #dbe2ea;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 12px 36px rgb(15 23 42 / 8%);
+}
+
+.auth-card-wide {
+  width: min(100%, 40rem);
+}
+
+.auth-brand {
+  width: fit-content;
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-card h1 {
+  font-size: 2rem;
+}
+
+.auth-form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.auth-form label,
+.auth-fieldset legend {
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.auth-form input,
+.auth-form select,
+.auth-form textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+.auth-form textarea {
+  resize: vertical;
+}
+
+.auth-form input:focus,
+.auth-form select:focus,
+.auth-form textarea:focus {
+  outline: 2px solid #64748b;
+  outline-offset: 2px;
+}
+
+.auth-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1rem;
+  border: 1px solid #172033;
+  border-radius: 0.5rem;
+  background: #172033;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.auth-button-secondary {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #172033;
+}
+
+.auth-button-link {
+  width: fit-content;
+}
+
+.auth-switch,
+.auth-muted {
+  font-size: 0.875rem;
+}
+
+.auth-switch a {
+  color: #172033;
+  font-weight: 700;
+}
+
+.auth-muted {
+  margin-top: 0.5rem;
+  color: #64748b;
+}
+
+.auth-error {
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
+.auth-feedback {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.auth-feedback h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.auth-fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+}
+
+.auth-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.auth-check input {
+  width: auto;
+  min-height: auto;
+}

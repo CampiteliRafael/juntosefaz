@@ -83,3 +83,64 @@ A penalidade automática:
 - não reinicia a progressão após login bem-sucedido: o reinício ocorre somente após 24 horas sem novas falhas, conforme ADR-0013.
 
 O complemento esclarece a distinção entre penalidade automática de tentativas inválidas e bloqueio administrativo; não modifica os demais eventos de invalidação de sessão.
+
+
+## Complemento técnico aprovado — 2026-11-29 (retenção de sessões)
+
+- Sessões expiradas ou revogadas serão mantidas por 30 dias após o instante de expiração/revogação e então elegíveis à limpeza.
+- A limpeza será agendada, em lotes limitados, sem interferir na validação ou revogação de sessões ativas.
+- A falha da rotina de limpeza não poderá restaurar nem revalidar sessões revogadas.
+- A auditoria de segurança relacionada à criação, renovação, revogação e encerramento de sessões terá retenção de 180 dias, sem registrar identificadores de sessão brutos ou cookies.
+- A implementação técnica da revogação transacional/imediata, endpoint de encerramento das outras sessões e proteção anti-reuso continua pendente; esta definição de retenção não substitui esses requisitos.
+
+Os períodos foram aprovados; não constituem evidência de implementação.
+
+
+## Registro de implementação da persistência — TASK-016
+
+O schema Prisma e a migration `20261129220000_authentication_session_abuse_persistence` materializam a tabela `sessions` com hash do identificador do cookie, hash do token CSRF, timestamps de atividade/expiração e motivo de revogação. A relação com User é restrita; constraints garantem a ordem dos prazos e a consistência entre instante e motivo de revogação. O `SessionService`, endpoints HTTP e encerramento das demais sessões foram implementados na branch; testes de integração e aplicação das migrations em PostgreSQL ainda pendentes. Rotação do identificador e anti-reuso permanecem não implementados.
+
+
+## Registro de implementação parcial — TASK-016 — 2026-11-29
+
+O `SessionService` foi criado na branch FEAT-003 para criação de sessões persistidas com hashes de cookie/CSRF, validação com renovação de inatividade limitada pelo prazo absoluto, verificação CSRF em tempo constante, logout, revogação em lote e encerramento das demais sessões preservando a atual. Testes de integração PostgreSQL foram adicionados, mas ainda não executados.
+
+A integração HTTP e a auditoria de ciclo de vida estão implementadas na branch, mas os testes e a validação em PostgreSQL real continuam pendentes. Rotação/anti-reuso e limpeza agendada permanecem não implementadas. Este registro não marca a política de sessões como funcionalmente concluída.
+
+## Estado da implementação HTTP — 2026-11-29
+
+O endpoint `POST /api/v1/auth/sessions/close-others` foi implementado e exige sessão ativa e CSRF vinculado à sessão. `POST /api/v1/auth/logout` revoga a sessão atual. A validação/renovação de sessão é utilizada por `GET /api/v1/auth/me`. A integração de invalidação em eventos de mudança de senha/e-mail permanece pendente. Os endpoints `POST /api/v1/admin/accounts/:userId/block` e `/unblock` aplicam autorização ADMIN/SUPER_ADMIN a contas CLIENT/PROVIDER, exigem justificativa e persistem auditoria na mesma transação da mudança de estado e revogação das sessões. A tabela `SessionAuditEvent` registra criação, renovação, expiração, logout, revogação e encerramento de outras sessões, sem cookie, token ou identificador bruto de sessão. A limpeza agendada de auditoria, rotação/anti-reuso de sessão e testes executados continuam pendentes.
+
+
+## Complemento aprovado — 2026-11-29 (estados administrativos da conta)
+
+A entidade User deverá persistir um estado administrativo:
+
+- `ACTIVE`: estado inicial de toda conta nova; permite autenticação e sessões.
+- `ADMIN_BLOCKED`: bloqueio administrativo; impede autenticação e invalida todas as sessões.
+- `DEACTIVATED`: conta desativada/encerrada; impede autenticação e invalida todas as sessões.
+
+Transições permitidas nesta entrega:
+
+- `ACTIVE -> ADMIN_BLOCKED`.
+- `ADMIN_BLOCKED -> ACTIVE` por desbloqueio autorizado; sessões antigas permanecem revogadas.
+- `DEACTIVATED` é terminal nesta entrega; não há reativação nem endpoint de desativação nesta TASK-017. A transição para esse estado dependerá do fluxo de encerramento de conta, que exige especificação e aprovação próprias.
+
+A penalidade automática do ADR-0013 não altera o estado administrativo e não substitui bloqueio/desativação. O backend verifica o estado antes de criar sessão. A criação, validação de sessão e transição de estado são serializadas por lock transacional da linha User, evitando que uma sessão seja criada ou validada após o bloqueio/desativação ter sido confirmado.
+
+Os papéis autorizados, justificativa obrigatória e auditoria das operações foram definidos no complemento aprovado de 2026-11-29 e implementados na TASK-017.
+
+
+## Complemento aprovado — 2026-11-29 (autorização e auditoria de bloqueio administrativo)
+
+- Somente contas ativas com papel `ADMIN` ou `SUPER_ADMIN` podem bloquear/desbloquear contas `CLIENT` e `PROVIDER`. Estes endpoints não realizam desativação/encerramento de conta.
+- Contas administrativas não podem ser alvo dos endpoints de bloqueio/desbloqueio nesta entrega.
+- Cada bloqueio/desbloqueio exige justificativa obrigatória, aparada, de 1 a 1000 caracteres.
+- O bloqueio não expira automaticamente; permanece até desbloqueio explícito.
+- O desbloqueio só é permitido a partir de `ADMIN_BLOCKED`; contas `DEACTIVATED` não podem ser reativadas nesta entrega.
+- Atualização do estado, revogação de todas as sessões e registro de auditoria são atômicos na mesma transação. O desbloqueio não restaura sessões anteriores.
+- A auditoria registra ator, alvo, ação, justificativa e data/hora; retenção aprovada de 180 dias. Não registra cookies, tokens, senha, e-mail ou IP bruto.
+- O bloqueio não altera nem exclui solicitações, propostas, contratações, pagamentos, ocorrências ou obrigações existentes.
+- A revisão/contestação de bloqueios não integra esta entrega.
+
+Essas regras não definem o procedimento de provisionamento de contas administrativas nem autorizam cadastro público de ADMIN/SUPER_ADMIN.

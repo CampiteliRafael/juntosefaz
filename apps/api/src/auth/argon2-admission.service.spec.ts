@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Pool, PoolClient } from 'pg';
 import {
+  Argon2AdmissionCancelledError,
   Argon2AdmissionService,
   Argon2AdmissionUnavailableError,
 } from './argon2-admission.service.js';
@@ -104,6 +105,55 @@ describe('Argon2AdmissionService', () => {
     );
     expect(operation).not.toHaveBeenCalled();
     expect(release).toHaveBeenCalledWith(true);
+  });
+
+  it('cancels a queued request and releases its queue lock after disconnect', async () => {
+    const controller = new AbortController();
+    const query = vi.fn(
+      async (statement: string | { text?: string }, values?: unknown[]) => {
+        const text = typeof statement === 'string' ? statement : statement.text;
+        if (text?.includes('pg_try_advisory_lock')) {
+          const locked = values?.[0] === '2026112902001';
+          if (locked) controller.abort();
+          return { rows: [{ locked }] };
+        }
+        return { rows: [] };
+      },
+    );
+    const release = vi.fn();
+    const client = { query, release } as unknown as PoolClient;
+    const pool = {
+      connect: vi.fn(async () => client),
+      end: vi.fn(async () => undefined),
+    } as unknown as Pool;
+    const service = new Argon2AdmissionService(pool);
+    const operation = vi.fn(async () => true);
+
+    await expect(
+      service.run(operation, controller.signal),
+    ).rejects.toBeInstanceOf(Argon2AdmissionCancelledError);
+
+    expect(operation).not.toHaveBeenCalled();
+    expect(query).toHaveBeenCalledWith(
+      'SELECT pg_advisory_unlock($1::bigint)',
+      ['2026112902001'],
+    );
+    expect(release).toHaveBeenCalledWith(false);
+  });
+
+  it('rejects an already-aborted request before acquiring a database connection', async () => {
+    const database = createPool([]);
+    const service = new Argon2AdmissionService(database.pool);
+    const controller = new AbortController();
+    controller.abort();
+    const operation = vi.fn(async () => true);
+
+    await expect(
+      service.run(operation, controller.signal),
+    ).rejects.toBeInstanceOf(Argon2AdmissionCancelledError);
+
+    expect(database.connect).not.toHaveBeenCalled();
+    expect(operation).not.toHaveBeenCalled();
   });
 
   it('closes its PostgreSQL pool on module shutdown', async () => {

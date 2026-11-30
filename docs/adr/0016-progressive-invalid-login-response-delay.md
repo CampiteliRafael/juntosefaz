@@ -1,6 +1,6 @@
 # ADR-0016 — Atraso progressivo para tentativas inválidas durante penalidade de autenticação
 
-- **Estado:** Proposed
+- **Estado:** Accepted
 - **Data:** 2026-11-29
 - **Relacionada:** ADR-0013 — Limitação progressiva de tentativas de autenticação
 
@@ -17,7 +17,7 @@ Sem um controle adicional, tentativas inválidas repetidas durante a penalidade 
 - **Atraso progressivo após confirmar credenciais inválidas:** mantém a verificação necessária à alternativa B e reduz a cadência das respostas inválidas; exige limites de concorrência e de respostas em espera.
 - **Aumentar o custo do Argon2id progressivamente:** pode elevar o custo do atacante, mas também aumenta diretamente o risco de exaustão de CPU/memória e degradação para usuários legítimos.
 
-## Decisão proposta
+## Decisão
 
 Adotar atraso progressivo de resposta **somente depois que a verificação de credenciais confirmar uma senha inválida**, quando houver penalidade automática ativa para a chave de conta ou IP aplicável.
 
@@ -60,7 +60,7 @@ Regras complementares aprovadas:
 - A espera na fila será limitada por quantidade e tempo.
 - Quando a fila estiver cheia ou a espera máxima expirar, a requisição será recusada com resposta genérica de indisponibilidade temporária, sem revelar o estado de autenticação.
 - Os valores são baseline inicial, não resultado de benchmark. Deverão ser avaliados em testes de carga no runtime oficial antes de produção.
-- A capacidade máxima de respostas que permanecem aguardando o atraso progressivo ainda precisa ser definida. Não se presume que o limite da fila de admissão cubra automaticamente esse segundo conjunto de requisições.
+- A capacidade máxima de respostas aguardando atraso foi aprovada: 32 por instância, sem fila adicional, com timeout de 3 segundos, saturação HTTP 503 e cancelamento/liberação de recursos conforme o complemento técnico ao final desta ADR.
 
 ## Identificação de conta e origem — decisões aprovadas em 2026-11-29
 
@@ -70,7 +70,7 @@ Regras complementares aprovadas:
 - Confiar em `Forwarded`/`X-Forwarded-For` somente quando a conexão vier de proxy explicitamente confiável e configurado. Caso contrário, usar o endereço remoto observado pelo servidor.
 - A normalização de e-mail deverá ser idêntica à utilizada no cadastro.
 
-A estratégia de rotação do segredo HMAC, período de compatibilidade entre versões, armazenamento da versão da chave e retenção/limpeza dos estados ainda precisam de especificação operacional.
+A estratégia de rotação HMAC, compatibilidade entre versões e retenção/limpeza dos estados está definida nas ADRs 0013 e 0018.
 
 ## Indisponibilidade do PostgreSQL — decisão aprovada em 2026-11-29
 
@@ -78,13 +78,12 @@ Adotar comportamento **fail-closed** para autenticação quando o PostgreSQL est
 
 ## Pendências antes da implementação
 
-- Definir a capacidade máxima de respostas aguardando atraso, política de timeout/cancelamento e liberação de recursos associados.
-- Especificar rotação/versionamento do segredo HMAC, compatibilidade transitória e retenção/limpeza.
-- Definir limites específicos para verificação de e-mail e recuperação de senha.
+- Concluir a integração do mecanismo de atraso ao fluxo de login e testar saturação HTTP 503, timeout, cancelamento e liberação de recursos.
+- Implementar e testar os limites específicos aprovados para verificação de e-mail e recuperação de senha.
 - Validar em teste de carga a capacidade Argon2id e o impacto dos limites de admissão em credenciais corretas.
 - Detalhar observabilidade/auditoria sem registrar senhas, tokens, cookies ou identificadores brutos desnecessários.
 
-Esta ADR permanece **Proposed** porque a capacidade de respostas aguardando atraso e detalhes operacionais necessários ainda não foram definidos. Os parâmetros explicitamente aprovados neste documento não autorizam a implementação de itens pendentes nem alteram as regras já aceitas no ADR-0013.
+Esta ADR está **Accepted** após a aprovação da capacidade de respostas aguardando atraso e dos detalhes operacionais. O mecanismo de espera limitada, cancelamento e resposta genérica HTTP 503 foi implementado na TASK-014, mas ainda não está integrado ao fluxo de login. Testes, integração HTTP de cancelamento e calibração de carga permanecem pendentes.
 
 ## Consequências
 
@@ -99,7 +98,7 @@ Esta ADR permanece **Proposed** porque a capacidade de respostas aguardando atra
 ### Custos, riscos e cuidados
 
 - A verificação Argon2id continua necessária antes de identificar uma senha inválida e, portanto, continua consumindo CPU/memória.
-- Uma resposta postergada mantém recursos associados à requisição/conexão até sua conclusão; o limite específico de respostas em espera continua pendente.
+- Uma resposta postergada mantém recursos associados à requisição/conexão até sua conclusão; o limite aprovado é 32 respostas aguardando atraso por instância, com cancelamento e liberação imediata.
 - Limites de admissão muito restritivos podem afetar usuários legítimos, inclusive aqueles com credenciais corretas. A calibração deve considerar esse impacto e não pode ser confundida com a penalidade automática.
 - O estado adicional de cadência precisa de proteção contra enumeração, abuso distribuído, concorrência e crescimento indefinido.
 - Não registrar senhas, cookies, tokens ou identificadores brutos desnecessários em logs.
@@ -110,3 +109,21 @@ Esta ADR permanece **Proposed** porque a capacidade de respostas aguardando atra
 Reavaliar a decisão após testes de carga, concorrência, abuso distribuído, latência e falsos positivos. A decisão deverá ser revista se o atraso não reduzir a cadência de tentativas inválidas, se produzir diferenças exploráveis para enumeração ou se degradar de forma desproporcional a autenticação legítima.
 
 Os parâmetros aprovados são decisões documentais. Esta ADR não representa implementação nem evidência de teste funcional.
+
+
+## Complemento técnico aprovado — 2026-11-29 (capacidade e ciclo de vida das respostas)
+
+O responsável aprovou os seguintes limites operacionais para o atraso progressivo:
+
+- Máximo de 32 respostas simultaneamente aguardando atraso por instância da API.
+- Não haverá fila adicional de respostas atrasadas. Ao atingir a capacidade, novas requisições receberão indisponibilidade temporária genérica HTTP 503.
+- O atraso será implementado com temporizador assíncrono, sem bloquear o event loop.
+- Timeout máximo de 3 segundos para a etapa de atraso.
+- Cancelar o temporizador e liberar imediatamente a posição quando o cliente desconectar ou a requisição for cancelada.
+- Liberar a posição em todos os caminhos: resposta concluída, erro, timeout e cancelamento.
+- O atraso somente será aplicado depois de Argon2id confirmar senha inválida durante penalidade automática. Credenciais válidas não receberão atraso artificial.
+- A saturação não poderá revelar se o limite foi acionado por conta, IP ou estado de penalidade.
+
+O limite de 32 é um parâmetro inicial por processo, sujeito a teste de carga e calibração antes de produção. O atraso permanece conforme a progressão já aprovada: 250 ms, 500 ms, 1 s e teto de 2 s; a cadência reinicia após 15 minutos sem falhas durante a penalidade, e quando conta e IP estiverem penalizados será aplicado o maior atraso, não a soma.
+
+A ADR-0016 passa a Accepted após a aprovação dos parâmetros operacionais. Isso não representa implementação nem aprovação para produção. Testes de carga, concorrência, cancelamento e liberação de recursos são obrigatórios na entrega da FEAT-003.

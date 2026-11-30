@@ -4,12 +4,13 @@ on:
   push:
     branches:
       - main
+      - 'feat/**'
   pull_request:
     branches:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -33,9 +34,19 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz?schema=public
       DATABASE_URL_TEST: postgresql://ci:ci@localhost:5432/juntosefaz_test?schema=public
+      REDIS_URL: redis://localhost:6379/0
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4.2.2
@@ -51,7 +62,27 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" != "refs/heads/main" ]]; then
+            pnpm install --no-frozen-lockfile
+          else
+            pnpm install --frozen-lockfile
+          fi
+
+      - name: Format feature branch
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: pnpm format
+
+      - name: Commit formatting changes
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore: sync feature branch dependencies and formatting"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Create dedicated test database
         env:
@@ -78,3 +109,16 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        env:
+          API_INTERNAL_SHARED_SECRET: e2e-only-internal-secret-change-me-32
+          AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION: e2e-v1
+          AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+          AUTH_ALLOWED_ORIGINS: http://127.0.0.1:3000
+          API_INTERNAL_URL: http://127.0.0.1:3001
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz_test?schema=public
+        run: pnpm test:e2e

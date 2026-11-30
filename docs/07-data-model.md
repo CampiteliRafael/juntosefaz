@@ -1,13 +1,13 @@
 # Modelo de Dados
 
-> Status: modelo conceitual. PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. Os registros de sessão também serão persistidos no PostgreSQL. Tipos físicos, nomes de tabelas/colunas, índices e cardinalidades finais serão definidos na modelagem e nas migrações.
+> Status: modelo conceitual do domínio. PostgreSQL, Prisma ORM e Prisma Migrate foram aprovados. User, perfis, tokens técnicos, sessões, estados/eventos de autenticação e alertas já possuem modelos Prisma e migrations; as demais entidades continuam conceituais e terão seus detalhes físicos definidos conforme cada Feature.
 
 ## 1. Tecnologia de persistência aprovada
 
 - **Banco de dados:** PostgreSQL.
 - O PostgreSQL está aprovado como banco relacional.
 - Prisma ORM será utilizado como camada de acesso tipada e Prisma Migrate para versionar e aplicar migrações.
-- A versão do servidor e os detalhes físicos do schema serão definidos na implementação.
+- A versão do servidor será definida na implantação; os detalhes físicos de cada entidade são registrados no schema Prisma e nas migrations correspondentes.
 - O esquema físico deverá utilizar recursos relacionais e restrições do PostgreSQL quando adequados, com migrações versionadas.
 
 ## 2. Princípios
@@ -22,13 +22,14 @@
 
 ## 3. Entidades conceituais
 
-Os registros de sessão serão persistidos no PostgreSQL. A modelagem física deverá armazenar somente os dados necessários à validação, expiração e revogação da sessão, sem persistir o valor bruto do identificador apresentado no cookie.
+As sessões e os controles de autenticação persistem no PostgreSQL. Os identificadores apresentados ao cliente e os valores originais de e-mail/IP não são armazenados; os detalhes físicos estão descritos nas seções 3.3 a 3.6.
 
 | Entidade | Responsabilidade |
 |---|---|
 | User | Identidade, credenciais protegidas, estado da conta e papel |
 | Session | Sessão autenticada do usuário, identificador protegido, validade e encerramento |
-| AuthAttemptState | Estado agregado de falhas, nível progressivo, janela e penalidade por chave derivada de conta ou IP |
+| AuthAttemptState | Estado de progressão e penalidade por chave HMAC de conta ou IP |
+| AuthAttemptEvent | Evento individual de autenticação associado a uma identidade protegida |
 | SecurityAlert | Alerta de segurança por limiares de tentativas negadas, com escopo e prioridade |
 | ClientProfile | Informações específicas do cliente |
 | ProviderProfile | Informações específicas do prestador e disponibilidade |
@@ -40,13 +41,14 @@ Os registros de sessão serão persistidos no PostgreSQL. A modelagem física de
 | Occurrence | Manifestação ou disputa relacionada à contratação |
 | OccurrenceMessage | Mensagem vinculada à ocorrência |
 | Notification | Notificação interna e seu ciclo de leitura/expiração/exclusão |
-| AuditEvent | Registro de ação relevante e ator responsável |
+| AuditEvent | Registro genérico de ação relevante e ator responsável |
+| AccountAdminAudit | Registro de auditoria de bloqueio/desbloqueio administrativo, justificativa e responsáveis |
 
 ### 3.1. Modelo físico inicial de contas e perfis (TASK-010)
 
-A primeira implementação física materializa as entidades conceituais abaixo, sem antecipar estados de conta ainda não especificados:
+A implementação física de User inclui o estado administrativo da conta, definido na FEAT-003:
 
-- **User:** `id` UUID, `fullName`, `email` aparado para exibição/contato, `emailNormalized` (trim + lowercase) com unicidade, `passwordHash` Argon2id, `role` (`CLIENT`, `PROVIDER`, `ADMIN`, `SUPER_ADMIN`), `emailVerifiedAt` nullable, `createdAt` e `updatedAt`.
+- **User:** `id` UUID, `fullName`, `email` aparado para exibição/contato, `emailNormalized` (trim + lowercase) com unicidade, `passwordHash` Argon2id, `role` (`CLIENT`, `PROVIDER`, `ADMIN`, `SUPER_ADMIN`), `status` (`ACTIVE`, `ADMIN_BLOCKED`, `DEACTIVATED`, padrão `ACTIVE`), `emailVerifiedAt` nullable, `createdAt` e `updatedAt`.
 - **ClientProfile:** relação 1:1 com User e telefone opcional.
 - **ProviderProfile:** relação 1:1 com User, nome profissional/comercial, descrição dos serviços, telefone, cidade/estado opcionais, categorias (`ServiceCategory[]`) e modalidades (`ServiceMode[]`).
 
@@ -54,21 +56,77 @@ As operações públicas de criação aceitam somente `CLIENT` e `PROVIDER`; con
 
 O campo `emailNormalized` remove espaços externos e aplica lowercase; não remove pontos nem sufixos `+` e não aplica regras específicas de provedores. O valor original aparado permanece em `email`. Essa normalização é uma convenção técnica para unicidade e busca, não uma regra de equivalência específica de provedor.
 
-Esta etapa não define estado de bloqueio/encerramento da conta, sessões, tokens de verificação/recuperação nem ativação pública do perfil. Esses comportamentos permanecem sujeitos às decisões e Tasks próprias.
+Somente `ACTIVE` permite autenticação e criação/validação de sessões. `ADMIN_BLOCKED` e `DEACTIVATED` impedem autenticação e invalidam todas as sessões. `ADMIN_BLOCKED` pode retornar a `ACTIVE` por desbloqueio autorizado, sem restaurar sessões; `DEACTIVATED` é terminal nesta entrega. As transições são serializadas com criação/validação de sessão por lock da linha User. Somente atores ativos com papel `ADMIN` ou `SUPER_ADMIN` podem bloquear/desbloquear contas `CLIENT` ou `PROVIDER`; contas administrativas não são alvos desses endpoints.
 
 ### 3.2. Tokens de verificação de e-mail (TASK-011)
 
 `EmailVerificationToken` pertence a um User e armazena somente `tokenHash` SHA-256, `expiresAt`, `usedAt`, `invalidatedAt` e `createdAt`. O hash é único; índices por usuário/data e expiração apoiam o ciclo de vida. A exclusão do User é restrita enquanto existirem tokens/registros associados.
 
-O token original é gerado com 32 bytes criptograficamente seguros e codificado em Base64URL; existe apenas em memória para entrega interna futura. A validade aprovada é de 24 horas. A emissão substitui tokens anteriores não usados; a confirmação consome o token e atualiza `emailVerifiedAt` na mesma transação.
+A tabela e o primitivo técnico de token foram implementados anteriormente, mas não integram a jornada desta entrega. Por decisão do responsável, a verificação permanece desativada e simulada: nenhum token é emitido em jornadas de usuário, nenhum link é disponibilizado, nenhuma mensagem é enviada e `emailVerifiedAt` não é alterado. Não criar mecanismo local/restrito de entrega ou depuração. A eventual ativação exige aprovação futura.
 
-A tabela não representa a entrega do link. O mecanismo local/restrito de disponibilização, sem envio real de e-mail, resposta pública ou logs comuns, permanece pendente em Task própria.
+### 3.3. Auditoria de bloqueio administrativo (TASK-017)
+
+A tabela `account_admin_audits` registra cada transição administrativa efetivada:
+
+- `actorId` e `targetUserId`: referências a contas administrativas e contas CLIENT/PROVIDER afetadas.
+- `action`: `ADMIN_BLOCK` ou `ADMIN_UNBLOCK`.
+- `reason`: justificativa obrigatória, aparada, entre 1 e 1000 caracteres.
+- `createdAt`: instante da operação.
+
+A gravação da auditoria, atualização do estado e revogação de sessões ocorre na mesma transação. As relações usam `ON DELETE RESTRICT`; os índices permitem consulta por alvo, ator e data. A retenção aprovada para auditoria é de 180 dias; rotina de limpeza ainda pendente. A tabela não possui campos dedicados para senha, cookie, token, e-mail ou IP; a justificativa é texto fornecido pelo administrador e não deve incluir segredos ou dados pessoais desnecessários.
+
+### 3.4. Sessões (TASK-016)
+
+A tabela física `sessions` persiste uma sessão por autenticação bem-sucedida:
+
+- `id`: UUID interno.
+- `userId`: usuário proprietário.
+- `tokenHash`: SHA-256 do identificador aleatório opaco enviado no cookie; o valor original nunca é persistido.
+- `csrfTokenHash`: SHA-256 do token CSRF associado à sessão; o token original não é persistido.
+- `createdAt`, `lastSeenAt`, `idleExpiresAt` e `absoluteExpiresAt`: ciclo de vida da sessão.
+- `revokedAt` e `revocationReason`: revogação explícita e motivo aprovado no ADR-0014.
+
+A constraint garante que a expiração ociosa não ultrapasse a absoluta e que instante/motivo de revogação sejam consistentes. O índice único do hash do cookie impede identificadores persistidos duplicados. Índices por usuário e datas de expiração/revogação apoiam validação, encerramento e limpeza. A relação com User usa exclusão restrita.
+
+A aplicação deverá calcular a expiração ociosa como o menor valor entre atividade válida + 30 minutos e expiração absoluta. Sessões expiradas/revogadas permanecem por 30 dias após o evento correspondente e só então podem ser limpas. A persistência não implementa, por si só, a rotação do identificador ou a proteção anti-reuso, que continuam pendentes no ADR-0014.
+
+### 3.5. Estado e eventos de tentativas de autenticação (TASK-016)
+
+A tabela `auth_attempt_states` mantém um estado independente para cada identidade lógica de conta ou IP:
+
+- `identifierType`: ACCOUNT ou IP.
+- `identifierVersion` e `identifierDigest`: versão pública e digest HMAC-SHA-256 hexadecimal; e-mail/IP bruto nunca é persistido.
+- `progressionLevel`: nível progressivo atual, iniciado em zero.
+- `lastFailureAt` e `penaltyUntil`: referência à última falha e fim da penalidade ativa.
+- `delayFailureCount` e `delayLastFailureAt`: cadência separada do atraso ADR-0016.
+- Timestamps de criação e atualização.
+
+A unicidade por tipo + versão + digest evita estados duplicados para a mesma chave HMAC. A contagem móvel de 15 minutos e os limiares são calculados a partir dos eventos, não de um contador agregado que perderia a precisão da janela. Atualizações concorrentes, progressão, cadência e migração HMAC deverão ser executadas em transações PostgreSQL com coordenação por identidade lógica.
+
+A tabela `auth_attempt_events` registra cada tentativa de autenticação por identidade afetada, com resultado `INVALID_CREDENTIALS` ou `SUCCESS`; somente eventos `INVALID_CREDENTIALS` participam da contagem de falhas e dos alertas. Uma tentativa recebe um UUID de correlação comum para seus eventos de conta e IP; a combinação tentativa + estado é única. O evento guarda somente o tipo de resultado e o instante, sem e-mail/IP, senha ou token. `stateId` é uma referência UUID opaca, sem FK, para permitir que o estado inativo seja limpo após 48 horas sem falhas e sem penalidade ativa enquanto o evento permanece por 90 dias. O UUID não contém informação pessoal e continua servindo como correlação histórica sem manter a linha de estado. O UUID de correlação não identifica o usuário.
+
+Os eventos dos últimos 15 minutos são a fonte para os limiares de progressão e de alertas. Login bem-sucedido não zera progressão nem é convertido em evento de falha. Falhas durante penalidade não avançam nem prolongam a penalidade ativa, conforme ADR-0013.
+
+### 3.6. Alertas de segurança (TASK-016)
+
+A tabela `security_alerts` registra ocorrências de alerta independentes das penalidades:
+
+- Identidade protegida por tipo, versão e digest HMAC.
+- Tipo do limiar: 5 falhas em 5 minutos ou 10 falhas em 15 minutos.
+- Prioridade STANDARD ou HIGH, respectivamente.
+- UUID do evento que disparou o alerta, contagem observada, início/fim da janela e instante do disparo.
+- Timestamps de criação.
+
+O alerta mantém um snapshot HMAC para consulta administrativa e retenção de 180 dias, sem FK para o estado de 48 horas ou evento de 90 dias. A unicidade por evento disparador + tipo torna a gravação idempotente para o mesmo cruzamento de limiar. Não há envio externo nem estado de acknowledgement definido nesta entrega; a consulta é administrativa conforme ADR-0013.
 
 ## 4. Relações conceituais
 
 ```mermaid
 erDiagram
   USER ||--o{ SESSION : owns
+  USER ||--o{ SESSION_AUDIT_EVENT : generates
+  USER ||--o{ ACCOUNT_ADMIN_AUDIT : actor_or_target
+  AUTH_ATTEMPT_STATE o|--o{ AUTH_ATTEMPT_EVENT : records
   USER ||--o| CLIENT_PROFILE : has
   USER ||--o| PROVIDER_PROFILE : has
   USER ||--o{ SERVICE_REQUEST : creates
@@ -87,25 +145,25 @@ O diagrama é conceitual e não substitui as regras de cardinalidade e integrida
 
 ## 5. Controle de tentativas de autenticação
 
-A política progressiva aprovada no ADR-0013 requer persistência no PostgreSQL do estado de contagem por chave de conta e por IP, de forma independente. Os identificadores serão armazenados como versão + digest HMAC-SHA-256, nunca como e-mail/IP bruto. Conforme ADR-0018, a rotação admite uma chave ativa e uma anterior; consultas durante a compatibilidade derivam ambos os identificadores e a migração do estado antigo para a versão ativa ocorre atomicamente, preservando eventos e progressão. A chave anterior permanece disponível por pelo menos 24 horas após a rotação e até não haver registros que dependam dela. A modelagem física ainda será definida na implementação; não há migration nem tabela implementada nesta etapa.
+A modelagem física aprovada e materializada na TASK-016 utiliza:
 
-Campos conceituais a avaliar para AuthAttemptState:
-- Identificador interno e tipo da chave (ACCOUNT ou IP).
-- Identificador derivado protegido (HMAC ou mecanismo equivalente), nunca e-mail ou IP bruto como chave persistida sem proteção.
-- Início/fim da janela de contagem e contador do ciclo atual.
-- Nível atual da progressão.
-- Instante da última falha e instante final da penalidade ativa.
-- Datas de criação e atualização.
+- `AuthAttemptState`: uma linha por tipo + versão + digest HMAC, com nível progressivo, última falha, penalidade e cadência de atraso.
+- `AuthAttemptEvent`: evento individual de autenticação, com UUID de tentativa correlacionando as identidades de conta e IP; somente eventos inválidos contam para progressão.
+- `SecurityAlert`: snapshot de alerta por identidade HMAC, limiar e evento disparador.
 
-Restrições conceituais:
-- Unicidade por tipo de chave e identificador derivado.
-- Atualização atômica/transacional para suportar tentativas concorrentes.
-- Reinício do nível após 24 horas sem falhas; login bem-sucedido não zera a progressão.
-- A expiração da penalidade não apaga o nível; a limpeza de registros inativos depende de política de retenção a definir.
-- Não armazenar senhas, cookies, tokens de sessão ou valores brutos de identificadores em logs.
+A janela móvel de 15 minutos é calculada consultando os eventos vinculados ao estado. Os índices compostos por estado/instante suportam essas consultas; o índice de instante global apoia retenção. A limpeza remove estados somente após não haver penalidade ativa e 48 horas desde a última falha. A referência UUID dos eventos não possui FK, preservando os eventos por 90 dias mesmo após a limpeza do estado. Alertas preservam seu digest HMAC por 180 dias e não dependem da existência do estado/evento original.
 
-Os alertas de segurança permanecem uma responsabilidade distinta e poderão exigir entidade/estrutura própria para prioridade, chave de agregação, janela e estado de tratamento. A estrutura física deverá evitar duplicar ou confundir alertas com penalidades.
+A migração HMAC deve operar em transação, sob coordenação PostgreSQL por identidade lógica, preservando o estado mais restritivo e reatribuindo eventos sem duplicar falhas. Alertas também são registros dependentes da versão HMAC e precisam ser migrados/reconciliados antes de remover a chave anterior. A chave anterior permanece até não haver registros dependentes, respeitando o mínimo de 24 horas após a rotação (ADR-0018).
 
+Os modelos e índices foram adicionados ao Prisma e às migrations `20261129220000_authentication_session_abuse_persistence` e `20261129240000_security_alert_query_index`. Os serviços de autenticação, transações, coordenação de locks e migração HMAC sob demanda estão integrados; validação Prisma/PostgreSQL e testes reais permanecem pendentes. A rotina de retenção/limpeza e a operação de rotação HMAC ainda não foram implementadas.
+
+
+## 5.1. Sessões e auditoria administrativa
+
+- `Session`: sessão persistida, hash do cookie e hash CSRF, prazos ocioso/absoluto e motivo de revogação.
+- `SessionAuditEvent`: evento de criação, renovação, logout, expiração, revogação ou encerramento de outras sessões. Registra usuário, ação, instante, motivo e quantidade afetada; não armazena cookie, token nem identificador bruto da sessão.
+- `AccountAdminAudit`: ator, usuário-alvo, ação de bloqueio/desbloqueio, justificativa e instante. A escrita ocorre na mesma transação da alteração de estado e revogação.
+- A retenção aprovada para auditoria de sessões e administração é de 180 dias. O `AuthRetentionService` implementa exclusão transacional em lotes limitados para sessões, estados/eventos/alertas, tokens e auditorias; o worker BullMQ executa a limpeza em recorrência horária, com retry e logs agregados.
 ## 6. Pagamentos
 
 Uma contratação possui duas etapas independentes:
