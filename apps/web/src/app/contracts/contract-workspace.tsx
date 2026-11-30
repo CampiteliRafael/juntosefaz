@@ -340,8 +340,7 @@ function PaymentStageCard({
     contract.status === expectedContractStatus &&
     payment.status !== 'PAID' &&
     !activeAttempt &&
-    (stage === 'FINAL' ||
-      new Date(payment.dueAt).getTime() > Date.now());
+    (stage === 'FINAL' || new Date(payment.dueAt).getTime() > Date.now());
 
   return (
     <section className="contracts-payment-stage">
