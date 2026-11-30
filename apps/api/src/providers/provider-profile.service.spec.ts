@@ -72,7 +72,8 @@ describe('ProviderProfileService', () => {
         take: 5,
       }),
     );
-    const publicSelection = prisma.providerProfile.findMany.mock.calls[0][0].select;
+    const publicSelection =
+      prisma.providerProfile.findMany.mock.calls[0][0].select;
     expect(publicSelection).not.toHaveProperty('phone');
     expect(publicSelection).not.toHaveProperty('user');
   });

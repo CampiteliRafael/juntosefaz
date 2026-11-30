@@ -96,10 +96,13 @@ export async function searchProviders(query: ProviderSearch) {
 }
 
 export async function getPublicProvider(profileId: string) {
-  const response = await fetch(`/api/providers/${encodeURIComponent(profileId)}`, {
-    credentials: 'include',
-    cache: 'no-store',
-  });
+  const response = await fetch(
+    `/api/providers/${encodeURIComponent(profileId)}`,
+    {
+      credentials: 'include',
+      cache: 'no-store',
+    },
+  );
   return readResponse<PublicProviderProfile>(response);
 }
 
