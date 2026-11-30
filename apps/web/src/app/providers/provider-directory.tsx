@@ -27,6 +27,7 @@ export function ProviderDirectory() {
   const [query, setQuery] = useState<ProviderSearch>({ page: 1, pageSize: 10 });
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
+  const [totalResults, setTotalResults] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -37,6 +38,7 @@ export function ProviderDirectory() {
       const result = await searchProviders(next);
       setItems(result.items);
       setTotalPages(result.pagination.totalPages);
+      setTotalResults(result.pagination.total);
       setPage(result.pagination.page);
     } catch (cause) {
       setError(
@@ -177,7 +179,7 @@ export function ProviderDirectory() {
       <section className="requests-panel">
         <div className="requests-list-heading">
           <h2>Prestadores disponíveis</h2>
-          <span>{items.length} resultado(s)</span>
+          <span>{totalResults} resultado(s)</span>
         </div>
         {busy ? (
           <p role="status">Buscando prestadores...</p>
