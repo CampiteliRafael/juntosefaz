@@ -31,7 +31,15 @@ export class ContractService {
       where:
         user.role === 'CLIENT' ? { clientId: userId } : { providerId: userId },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      include: {
+      select: {
+        id: true,
+        totalAmountCents: true,
+        status: true,
+        acceptedAt: true,
+        initialPaymentDueAt: true,
+        completedAt: true,
+        finalPaymentDueAt: true,
+        finalPaymentReminderAt: true,
         serviceRequest: {
           select: { id: true, title: true, city: true, state: true },
         },
@@ -40,8 +48,26 @@ export class ContractService {
         },
         payments: {
           orderBy: { stage: 'asc' },
-          include: {
-            attempts: { orderBy: { attemptNumber: 'desc' } },
+          select: {
+            id: true,
+            stage: true,
+            amountCents: true,
+            status: true,
+            dueAt: true,
+            paidAt: true,
+            attempts: {
+              orderBy: { attemptNumber: 'desc' },
+              select: {
+                id: true,
+                attemptNumber: true,
+                method: true,
+                status: true,
+                environment: true,
+                simulated: true,
+                createdAt: true,
+                completedAt: true,
+              },
+            },
           },
         },
       },
