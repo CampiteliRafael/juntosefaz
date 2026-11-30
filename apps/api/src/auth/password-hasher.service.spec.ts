@@ -36,25 +36,24 @@ describe('PasswordHasherService', () => {
     await expect(service.verify(password, encodedHash)).resolves.toBe(true);
   });
 
-  it(
-    'forwards request cancellation to global admission for hash and verify',
-    async () => {
-    const controller = new AbortController();
-    run.mockClear();
-    forwardedSignals.length = 0;
 
-    const anotherHash = await service.hash(
-      'another-synthetic-password',
-      controller.signal,
-    );
-    await service.verify(password, anotherHash, controller.signal);
+      const controller = new AbortController();
+      run.mockClear();
+      forwardedSignals.length = 0;
 
-    expect(run).toHaveBeenCalledTimes(2);
-    expect(forwardedSignals).toEqual([
-      controller.signal,
-      controller.signal,
-    ]);
-  });
+      const anotherHash = await service.hash(
+        'another-synthetic-password',
+        controller.signal,
+      );
+      await service.verify(password, anotherHash, controller.signal);
+
+      expect(run).toHaveBeenCalledTimes(2);
+      expect(forwardedSignals).toEqual([
+        controller.signal,
+        controller.signal,
+      ]);
+    },
+  );
 
   it('rejects an incorrect password', async () => {
     await expect(
@@ -75,31 +74,29 @@ describe('PasswordHasherService', () => {
     expect(service.needsRehash(encodedHash)).toBe(false);
   });
 
-  it(
-    'requests rehashing when the stored Argon2id parameters are outdated',
-    async () => {
-    const outdatedHash = await argon2.hash(password, {
-      type: argon2.argon2id,
-      memoryCost: 8 * 1024,
-      timeCost: 1,
-      parallelism: 1,
-    });
 
-    expect(service.needsRehash(outdatedHash)).toBe(true);
-  });
+      const outdatedHash = await argon2.hash(password, {
+        type: argon2.argon2id,
+        memoryCost: 8 * 1024,
+        timeCost: 1,
+        parallelism: 1,
+      });
 
-  it(
-    'requests rehashing when the stored hash uses another Argon2 variant',
-    async () => {
-    const legacyHash = await argon2.hash(password, {
-      type: argon2.argon2i,
-      memoryCost: 19 * 1024,
-      timeCost: 2,
-      parallelism: 1,
-    });
+      expect(service.needsRehash(outdatedHash)).toBe(true);
+    },
+  );
 
-    expect(service.needsRehash(legacyHash)).toBe(true);
-  });
+
+      const legacyHash = await argon2.hash(password, {
+        type: argon2.argon2i,
+        memoryCost: 19 * 1024,
+        timeCost: 2,
+        parallelism: 1,
+      });
+
+      expect(service.needsRehash(legacyHash)).toBe(true);
+    },
+  );
 
   it('rejects an empty password before hashing or verification', async () => {
     await expect(service.hash('')).rejects.toThrow(TypeError);
