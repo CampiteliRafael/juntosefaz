@@ -302,7 +302,7 @@ A composição executa a aplicação completa, além da infraestrutura:
 
 | Serviço | Responsabilidade | Acesso |
 |---|---|---|
-| web | Next.js em modo produção | http://localhost:3000 |
+| web | Next.js em modo desenvolvimento (HTTP local) | http://localhost:3000 |
 | api | NestJS, porta interna 3001 | Somente rede interna do Compose |
 | worker | Worker BullMQ de retenção | Somente rede interna do Compose |
 | migrate | Aplicação única das migrations versionadas | Executa antes de API e worker |
