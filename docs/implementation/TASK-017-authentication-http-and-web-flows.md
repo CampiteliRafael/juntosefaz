@@ -48,7 +48,9 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 - [x] Cliente web, provider de sessão, páginas e formulários implementados.
 - [x] Interface permite logout e encerrar outras sessões.
 - [x] Endpoints administrativos de bloqueio/desbloqueio com autorização por papel, justificativa obrigatória e auditoria transacional.
-- [x] Proxy BFF same-origin com limite 1 MiB, timeout 15s, forwarding seletivo de cabeçalhos e Set-Cookie implementado.\n- [x] API exige credencial interna em todas as requisições do bootstrap.\n- [ ] Testes unitários executados e aprovados.
+- [x] Proxy BFF same-origin com limite 1 MiB, timeout 15s, forwarding seletivo de cabeçalhos e Set-Cookie implementado.
+- [x] API exige credencial interna em todas as requisições do bootstrap.
+- [ ] Testes unitários executados e aprovados.
 - [ ] Testes PostgreSQL de integração executados e aprovados.
 - [ ] E2E HTTP executado e aprovado.
 - [ ] Build web/API, lint, typecheck e format:check executados e aprovados.
@@ -66,7 +68,9 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 | Conta inexistente usa Argon2 e resposta genérica | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Credencial inválida aplica atraso; credencial correta não | Unitário | Implementado; execução pendente | `auth.service.spec.ts` |
 | Cadastro CLIENT/PROVIDER e bloqueio de papéis administrativos | Unitário | Implementado; execução pendente | `auth.controller.spec.ts` |
-| Origin exato e CSRF ausente/divergente/duplicado | Unitário | Implementado; execução pendente | `auth-security.middleware.spec.ts` |\n| Credencial interna obrigatória e comparação segura | Unitário | Implementado; execução pendente | `internal-api-auth.middleware.spec.ts` |\n| BFF encaminha apenas cabeçalhos permitidos, cookies, Origin e CSRF | Unitário | Implementado; execução pendente | `api-proxy.spec.ts` |
+| Origin exato e CSRF ausente/divergente/duplicado | Unitário | Implementado; execução pendente | `auth-security.middleware.spec.ts` |
+| Credencial interna obrigatória e comparação segura | Unitário | Implementado; execução pendente | `internal-api-auth.middleware.spec.ts` |
+| BFF encaminha apenas cabeçalhos permitidos, cookies, Origin e CSRF | Unitário | Implementado; execução pendente | `api-proxy.spec.ts` |
 | Cliente web executa handshake CSRF e envia cookies/headers | Unitário | Implementado; execução pendente | `auth-client.spec.ts` |
 | Cadastro, login, sessão atual, logout e cookies via HTTP | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
 | CSRF vinculado à sessão impede token forjado | E2E/PostgreSQL | Implementado; execução pendente | `authentication-http.integration.spec.ts` |
