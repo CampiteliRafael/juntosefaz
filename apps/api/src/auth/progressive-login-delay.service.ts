@@ -60,11 +60,11 @@ export class ProgressiveLoginDelayService implements OnModuleDestroy {
 
     return new Promise<void>((resolve, reject) => {
       let settled = false;
-      const delayTimer = setTimeout(() => finish(), delayMs);
       const timeoutTimer = setTimeout(
         () => finish(new LoginDelayTimeoutError()),
         MAX_WAIT_MS,
       );
+      const delayTimer = setTimeout(() => finish(), delayMs);
 
       const cleanup = (): void => {
         clearTimeout(delayTimer);
@@ -85,6 +85,7 @@ export class ProgressiveLoginDelayService implements OnModuleDestroy {
 
       this.pending.set(id, finish);
       signal?.addEventListener('abort', onAbort, { once: true });
+      if (signal?.aborted) onAbort();
     });
   }
 }
