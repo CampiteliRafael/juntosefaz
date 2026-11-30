@@ -46,7 +46,7 @@ SELECT
   CURRENT_TIMESTAMP
 FROM "contracts"
 WHERE "status" = 'AWAITING_INITIAL_PAYMENT'
-ON CONFLICT ("contract_id", "stage") DO NOTHING;
+;
 
 CREATE TABLE "payment_attempts" (
   "id" UUID NOT NULL,
