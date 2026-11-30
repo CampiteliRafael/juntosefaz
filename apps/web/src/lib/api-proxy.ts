@@ -138,11 +138,16 @@ export async function proxyToApi(
   }
   headers.set('X-Internal-Api-Key', config.secret);
 
+  const upstreamBody = body === undefined ? undefined : new ArrayBuffer(body.byteLength);
+  if (body !== undefined && upstreamBody !== undefined) {
+    new Uint8Array(upstreamBody).set(body);
+  }
+
   try {
     const upstream = await fetch(upstreamUrl, {
       method: request.method,
       headers,
-      ...(body === undefined ? {} : { body: Buffer.from(body) }),
+      ...(upstreamBody === undefined ? {} : { body: upstreamBody }),
       cache: 'no-store',
       redirect: 'manual',
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
