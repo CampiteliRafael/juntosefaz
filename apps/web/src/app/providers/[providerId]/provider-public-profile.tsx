@@ -93,7 +93,9 @@ export function ProviderPublicProfile({ providerId }: { providerId: string }) {
       {profile ? (
         <section className="requests-panel">
           <h2>{profile.professionalName}</h2>
-          <p className="provider-profile-description">{profile.servicesDescription}</p>
+          <p className="provider-profile-description">
+            {profile.servicesDescription}
+          </p>
           <dl className="provider-profile-details">
             <div>
               <dt>Localização de atuação</dt>
