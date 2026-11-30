@@ -124,3 +124,21 @@ jobs:
           API_INTERNAL_URL: http://127.0.0.1:3001
           DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz_test?schema=public
         run: pnpm test:e2e
+
+      - name: Commit Playwright lockfile to validation branch
+        if: always() && github.event_name == 'pull_request' && startsWith(github.head_ref, 'test/')
+        env:
+          VALIDATION_BRANCH: ${{ github.head_ref }}
+        run: |
+          cp pnpm-lock.yaml "$RUNNER_TEMP/pnpm-lock.yaml"
+          git fetch origin "$VALIDATION_BRANCH"
+          git checkout --detach FETCH_HEAD
+          cp "$RUNNER_TEMP/pnpm-lock.yaml" pnpm-lock.yaml
+          git add pnpm-lock.yaml
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: sync Playwright lockfile"
+          git push origin "HEAD:$VALIDATION_BRANCH"
