@@ -131,17 +131,19 @@ describe('Next.js API BFF proxy', () => {
     expect(rejected.status).toBe(405);
     expect(fetchMock).toHaveBeenCalledOnce();
   });
-  it('allows only POST for explicit admin account action routes', async () => {
+  it('allows POST for admin account actions', async () => {
     const fetchMock = vi.fn(
-      async () => new Response(JSON.stringify({ status: 'ADMIN_BLOCKED' }), {
-        status: 200,
-      }),
+      async () =>
+        new Response(JSON.stringify({ status: 'ADMIN_BLOCKED' }), {
+          status: 200,
+        }),
     );
     vi.stubGlobal('fetch', fetchMock);
     const userId = '123e4567-e89b-42d3-a456-426614174000';
+    const route = `/admin/accounts/${userId}/block`;
 
     const allowed = await proxyToApi(
-      new Request(`https://web.example.test/api/admin/accounts/${userId}/block`, {
+      new Request(`https://web.example.test${route}`, {
         method: 'POST',
         body: JSON.stringify({ reason: 'Policy violation' }),
       }),
@@ -149,11 +151,11 @@ describe('Next.js API BFF proxy', () => {
     );
     expect(allowed.status).toBe(200);
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
-      `/api/v1/admin/accounts/${userId}/block`,
+      `/api/v1${route}`,
     );
 
     const rejected = await proxyToApi(
-      new Request(`https://web.example.test/api/admin/accounts/${userId}/block`),
+      new Request(`https://web.example.test${route}`),
       ['admin', 'accounts', userId, 'block'],
     );
     expect(rejected.status).toBe(405);
