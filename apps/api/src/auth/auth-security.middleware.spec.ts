@@ -139,6 +139,7 @@ describe('auth security middleware', () => {
         csrfHeader: 'opaque-token',
       },
     );
-    expect(next).toHaveBeenCalledOnceWith();
+    expect(next).toHaveBeenCalledOnce();
+    expect(next).toHaveBeenCalledWith();
   });
 });
