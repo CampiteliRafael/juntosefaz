@@ -58,7 +58,7 @@ A implementação está na branch FEAT-003; testes do proxy, credencial interna 
 - Validar e normalizar entradas no backend.
 - Aplicar limites de tamanho, paginação e frequência.
 - Evitar SQL injection, XSS, CSRF e acesso indevido a objetos.
-- Restringir CORS às origens necessárias.
+- O navegador não acessa diretamente a API; validar o Origin original encaminhado pelo BFF por allowlist explícita no NestJS. CORS não é habilitado no bootstrap da API.
 - Usar HTTPS em ambientes externos.
 - Não retornar stack traces ou detalhes de infraestrutura.
 - Evitar exposição de dados pessoais em listagens e logs.
@@ -121,12 +121,11 @@ Este documento não representa certificação ou auditoria formal de segurança.
 - Expiração por inatividade de 30 minutos e duração absoluta máxima de 24 horas, controladas pelo NestJS.
 
 ### Verificação de e-mail e recuperação
-- Token de verificação de e-mail: validade de 24 horas.
-- Token de recuperação de senha: validade de 30 minutos.
-- Ambos são de uso único e invalidados após utilização. A emissão de novo token invalida o anterior do mesmo fluxo.
-- Persistir somente representação protegida do token, nunca o valor original.
-- Links acessíveis somente por mecanismo restrito ao ambiente local de desenvolvimento; não os incluir em respostas públicas da API nem em logs comuns.
-- Não haverá envio real por provedor de e-mail no MVP.
+- Os fluxos permanecem desativados/simulados nesta entrega.
+- Não gerar nem disponibilizar tokens/links, inclusive no ambiente local.
+- Não criar endpoints de emissão, reenvio, confirmação ou recuperação.
+- Não enviar e-mails, alterar `emailVerifiedAt` ou redefinir senhas por essas jornadas.
+- Contas não verificadas podem autenticar normalmente.
 
 ### CSRF e origem
 - Token CSRF associado à sessão e válido durante a sessão. Nova sessão recebe token novo; logout ou revogação invalida o token anterior.
@@ -135,11 +134,11 @@ Este documento não representa certificação ou auditoria formal de segurança.
 - Requisições mutáveis sem `Origin` são rejeitadas; não há fallback automático para `Referer`.
 
 ### BFF e API
-- O navegador acessa somente o Next.js; o BFF encaminha chamadas server-to-server ao NestJS.
-- A API NestJS será privada na rede interna no MVP.
-- A comunicação interna exige credencial compartilhada configurada em variável de ambiente, não exposta ao navegador, logs ou repositório.
-- Encaminhar somente cookies e cabeçalhos necessários, preservando `Origin` original e token CSRF. Não confiar em cabeçalhos de identidade enviados pelo cliente.
-- Timeout padrão: 15 segundos; limite geral do corpo: 1 MB. Uploads têm limites próprios a definir na implementação.
+- O navegador acessa somente o Next.js por `/api/*); Route Handler BFF same-origin encaminha chamadas server-to-server ao NestJS.
+- A API NestJS permanece privada na rede interna e exige `X-Internal-Api-Key`, validado em tempo constante contra `API_INTERNAL_SHARED_SECRET`.
+- `API_INTERNAL_URL` e a credencial são configurações exclusivas do servidor; a mesma credencial é fornecida à API e ao Next.js. Em produção, a URL interna deve usar HTTPS.
+- Encaminhar somente cookies, `Set-Cookie`, `Origin`, CSRF, conteúdo e `X-Forwarded-For) necessários; não confiar em cabeçalhos de identidade enviados pelo cliente. O ingresso diante do Next.js deve sobrescrever/anexar o IP real, e a API só confia no peer BFF se estiver em `TRUSTED_PROXY_CIDRS`.
+- Timeout padrão: 15 segundos; limite geral do corpo: 1 MiB no BFF e parser JSON da API. Sem retry automático. Uploads terão limites próprios.
 - Rate limiting geral: 100 requisições/minuto/IP; excesso retorna HTTP 429. Rotas de autenticação e tokens mantêm limites específicos.
 - Paginação: padrão de 20 e máximo de 100 registros por página, processada no backend.
 
@@ -170,18 +169,16 @@ A progressão é independente por chave de conta e IP. A penalidade ativa mais l
 ### Riscos e controles obrigatórios
 
 - **Negação de serviço contra contas:** não rejeitar antecipadamente uma tentativa por penalidade automática de conta; verificar credenciais e permitir acesso válido, salvo restrição independente.
-- **Redes compartilhadas/NAT:** penalidade de IP não deve se tornar bloqueio permanente; avaliar falsos positivos e definir escopo IPv4/IPv6 antes da implementação.
+- **Redes compartilhadas/NAT:** penalidade de IP não deve se tornar bloqueio permanente; IPs são tratados individualmente, com normalização canônica IPv4/IPv6 aprovada no ADR-0013.
 - **Ataques distribuídos:** manter controle por conta além do IP; não confiar exclusivamente em endereços de origem.
 - **Falsificação de IP:** confiar em cabeçalhos Forwarded/X-Forwarded-For somente de proxies conhecidos e configurados.
 - **Enumeração e vazamento:** respostas genéricas; chaves derivadas por HMAC ou mecanismo equivalente; não registrar e-mails/IPs brutos sem necessidade.
 - **Concorrência:** transações/atualizações atômicas no PostgreSQL e testes sob requisições simultâneas.
 - **Consumo de CPU:** dimensionar limite de admissão/concorrência para login e Argon2id independentemente da penalidade, preservando a alternativa B.
-- **Eficácia da penalidade:** a proposta de atraso progressivo após confirmação de senha inválida está registrada na ADR-0016 (`Proposed`). Atraso, teto, janela/expiração e limites de recursos ainda precisam de definição e aprovação; não confundir essa cadência com os níveis/durações do ADR-0013.
-- **Falha de infraestrutura:** definir comportamento em indisponibilidade do PostgreSQL, latência e limpeza/retention antes da implementação.
+- **Eficácia da penalidade:** atraso progressivo pós-confirmação de senha inválida está aprovado no ADR-0016; credenciais válidas não recebem atraso e a cadência não altera a penalidade do ADR-0013.
+- **Falha de infraestrutura:** PostgreSQL/HMAC/locks obrigatórios falham fechados. Limpeza/retention e testes de carga ainda precisam ser concluídos.
 
-Os alertas aprovados (5 tentativas negadas em 5 minutos; 10 em 15 minutos para prioridade elevada) continuam independentes dos limiares de penalidade. Os controles específicos para verificação e recuperação também permanecem separados.
-
-A política está aprovada e documentada, mas não implementada nem testada. Os parâmetros técnicos listados como pendentes no ADR-0013 precisam ser definidos antes de codificar.
+Os alertas aprovados (5 tentativas negadas em 5 minutos; 10 em 15 minutos para prioridade elevada) são independentes dos limiares de penalidade. Os estados, eventos e alertas persistidos foram implementados parcialmente; testes PostgreSQL e rotina de retenção ainda estão pendentes. Os fluxos de verificação/recuperação não são implementados nesta entrega.
 
 
 ### Verificação de e-mail — TASK-011
@@ -198,4 +195,4 @@ O responsável aprovou, para orientar a implementação da proteção progressiv
 - Identificadores protegidos com HMAC-SHA-256 e chaves derivadas separadas por finalidade; endereço IP exato IPv4/IPv6, sem agrupamento de prefixo; cabeçalhos encaminhados somente de proxies explicitamente confiáveis.
 - Fail-closed quando o PostgreSQL estiver indisponível ou não for possível aplicar os controles obrigatórios com segurança.
 
-A ADR-0016 está Accepted. A implementação da espera limitada estabelece no máximo 32 respostas pendentes por instância, sem fila adicional, timeout máximo de 3 segundos, cancelamento em desconexão e HTTP 503 genérico na saturação. A rotação/versionamento HMAC foi aprovada no ADR-0018: uma chave ativa e uma anterior, migração atômica dos estados, gravação somente na versão ativa e retenção mínima de 24 horas após a rotação, estendida enquanto houver registros antigos. A normalização canônica IPv4/IPv6, a retenção/limpeza geral dos estados e os limites específicos de verificação/recuperação permanecem pendentes. A derivação HMAC e os controles persistidos ainda não estão implementados ou testados.
+A ADR-0016 está Accepted. A espera limitada foi implementada com no máximo 32 respostas pendentes por instância, sem fila adicional, timeout máximo de 3 segundos, cancelamento em desconexão e HTTP 503 genérico na saturação. A rotação/versionamento HMAC foi aprovada no ADR-0018: uma chave ativa e uma anterior, migração atômica dos estados, gravação somente na versão ativa e retenção mínima de 24 horas após a rotação, estendida enquanto houver registros antigos. A derivação HMAC, normalização IPv4/IPv6, resolução de IP e persistência parcial de estados/eventos/alertas foram implementadas nesta branch; testes ainda não executados, migração HMAC concorrente e rotina de retenção/limpeza continuam pendentes.
