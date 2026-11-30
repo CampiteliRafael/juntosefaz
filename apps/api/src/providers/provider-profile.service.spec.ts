@@ -72,6 +72,9 @@ describe('ProviderProfileService', () => {
         take: 5,
       }),
     );
+    const publicSelection = prisma.providerProfile.findMany.mock.calls[0][0].select;
+    expect(publicSelection).not.toHaveProperty('phone');
+    expect(publicSelection).not.toHaveProperty('user');
   });
 
   it('rejects invalid search categories', async () => {
@@ -111,6 +114,19 @@ describe('ProviderProfileService', () => {
         action: 'PROFILE_UPDATED',
       },
     });
+  });
+
+  it('rejects unexpected profile fields before persisting changes', async () => {
+    await expect(
+      service.update(providerId, {
+        professionalName: 'Serviços Profissionais',
+        servicesDescription: 'Instalação e suporte técnico.',
+        serviceCategories: ['TECHNOLOGY'],
+        serviceModes: ['REMOTE'],
+        role: 'ADMIN',
+      }),
+    ).rejects.toThrow('Unexpected provider profile field.');
+    expect(prisma.providerProfile.update).not.toHaveBeenCalled();
   });
 
   it('audits deactivation and activation events', async () => {
