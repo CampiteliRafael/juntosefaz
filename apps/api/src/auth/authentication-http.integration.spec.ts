@@ -13,7 +13,9 @@ import { createClientIpMiddleware } from './client-ip.middleware.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 import { SessionService } from './session.service.js';
-import { createInternalApiAuthMiddleware } from './internal-api-auth.middleware.js';
+import {
+  createInternalApiAuthMiddleware,
+} from './internal-api-auth.middleware.js';
 
 const envPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -170,7 +172,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     }
   });
 
-  it('allows administrators to browse paginated security alerts without raw identifiers', async () => {
+  it(
+    'allows administrators to browse paginated security alerts without raw identifiers',
+    async () => {
     if (!app) throw new Error('HTTP integration app is unavailable.');
     const prisma = app.get(PrismaService);
     const hasher = app.get(PasswordHasherService);
@@ -335,7 +339,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     }
   }, 30_000);
 
-  it('rejects direct API requests without the internal BFF credential', async () => {
+  it(
+    'rejects direct API requests without the internal BFF credential',
+    async () => {
     const missing = await fetch(`${baseUrl}/auth/csrf`);
     expect(missing.status).toBe(403);
 
@@ -345,7 +351,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     expect(invalid.status).toBe(403);
   });
 
-  it('registers, logs in, reads the session and logs out over HTTP', async () => {
+  it(
+    'registers, logs in, reads the session and logs out over HTTP',
+    async () => {
     const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
     expect(csrfResponse.status).toBe(200);
     const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
@@ -502,7 +510,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     expect(afterLogout.status).toBe(401);
   });
 
-  it('allows ADMIN/SUPER_ADMIN to audit client account block/unblock', async () => {
+  it(
+    'allows ADMIN/SUPER_ADMIN to audit client account block/unblock',
+    async () => {
     if (!app) throw new Error('HTTP integration app is unavailable.');
     const prisma = app.get(PrismaService);
     const hasher = app.get(PasswordHasherService);
@@ -743,7 +753,8 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         superAdminCookies,
         'juntosefaz_csrf',
       );
-      const superAdminCookie = `${superAdminSessionCookie}; ${superAdminCsrfCookie}`;
+      const superAdminCookie =
+        `${superAdminSessionCookie}; ${superAdminCsrfCookie}`;
       const superAdminCsrf = cookieValue(superAdminCsrfCookie);
 
       const superAdminBlock = await apiFetch(
@@ -818,24 +829,38 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       await prisma.accountAdminAudit.deleteMany({
         where: {
           OR: [
-            { actorId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
-            { targetUserId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
+            {
+              actorId: {
+                in: [admin.id, target.id, otherAdmin.id, nonAdmin.id],
+              },
+            },
+            {
+              targetUserId: {
+                in: [admin.id, target.id, otherAdmin.id, nonAdmin.id],
+              },
+            },
           ],
         },
       });
       await prisma.sessionAuditEvent.deleteMany({
-        where: { userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
+        where: {
+          userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
+        },
       });
       await prisma.session.deleteMany({
         where: { userId: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
       });
       await prisma.user.deleteMany({
-        where: { id: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] } },
+        where: {
+          id: { in: [admin.id, target.id, otherAdmin.id, nonAdmin.id] },
+        },
       });
     }
   }, 30_000);
 
-  it('rejects state-changing requests without an allowed Origin and CSRF token', async () => {
+  it(
+    'rejects state-changing requests without an allowed Origin and CSRF token',
+    async () => {
     const response = await apiFetch(`${baseUrl}/auth/logout`, {
       method: 'POST',
       headers: {
