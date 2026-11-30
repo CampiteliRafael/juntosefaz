@@ -19,7 +19,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 
 - `POST /api/v1/auth/register`: cadastro público CLIENT/PROVIDER; papéis administrativos são rejeitados; duplicidade retorna conflito.
 - `GET /api/v1/auth/csrf`: emite token pré-autenticação ou preserva/renova o token vinculado à sessão.
-- `POST /api/v1/auth/login`: valida credenciais com Argon2id e admissão global; grava eventos SUCCESS/INVALID_CREDENTIALS; aplica penalidade e atraso aprovados; cria sessão persistida.
+- `POST /api/v1/auth/login`: valida credenciais com Argon2id e admissão global; grava eventos SUCCESS/INVALID_CREDENTIALS; aplica penalidade e atraso aprovados; cria sessão persistida. Requisições desconectadas cancelam a espera na admissão; login válido abortado não cria sessão, e abort durante persistência revoga a sessão recém-criada.
 - `GET /api/v1/auth/me`: valida sessão, renova expiração ociosa e retorna usuário.
 - `POST /api/v1/auth/logout`: valida CSRF vinculado à sessão, revoga a sessão atual e limpa cookies.
 - `POST /api/v1/auth/sessions/close-others`: encerra outras sessões preservando a atual.
@@ -93,7 +93,7 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 
 ## Evidências
 
-Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection`. A CI #392 (`46338549342`) passou. A PR draft #24 foi fechada por ter sido aberta antes da conclusão; uma única PR será criada após completar os itens pendentes e revisar integralmente o diff.
+Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection`. A CI #392 (`46338549342`) passou com 182 testes e 3 jornadas E2E. A PR draft #24 foi fechada por ter sido aberta antes da conclusão; uma única PR será criada após completar os itens pendentes e revisar integralmente o diff.
 
 
 ## Testes E2E com Playwright
