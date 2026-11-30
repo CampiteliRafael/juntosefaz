@@ -390,6 +390,7 @@ model Contract {
   @@index([clientId, status, createdAt], map: "contracts_client_status_created_idx")
   @@index([providerId, status, createdAt], map: "contracts_provider_status_created_idx")
   @@index([initialPaymentDueAt, status], map: "contracts_initial_payment_due_status_idx")
+  @@index([finalPaymentDueAt, status], map: "contracts_final_payment_due_status_idx")
   @@map("contracts")
 }
 
