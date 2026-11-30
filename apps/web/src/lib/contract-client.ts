@@ -16,8 +16,6 @@ export interface PaymentAttempt {
   attemptNumber: number;
   method: PaymentMethod;
   status: PaymentStatus;
-  gatewayPaymentId: string | null;
-  gatewayStatus: string | null;
   environment: string;
   simulated: boolean;
   createdAt: string;
