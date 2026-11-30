@@ -867,7 +867,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     });
     expect(mismatchedCsrfResponse.status).toBe(403);
   });
-  it('cancels a pending progressive login delay when the HTTP client disconnects', async () => {
+  it(
+    'cancels a pending progressive login delay when the HTTP client disconnects',
+    async () => {
     if (!app) throw new Error('HTTP integration app is unavailable.');
 
     const delayService = app.get(ProgressiveLoginDelayService);
@@ -950,6 +952,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     }
 
     expect(cancelledPendingRequest).toBe(true);
-  }, 30_000);
-
+    },
+    30_000,
+  );
 });
