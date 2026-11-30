@@ -154,6 +154,11 @@ describe('AuthService', () => {
       ),
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
 
+    expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
+      'correct-password',
+      'argon-hash',
+      controller.signal,
+    );
     expect(deps.sessions.create).not.toHaveBeenCalled();
     expect(deps.attempts.recordSuccessfulAttempt).not.toHaveBeenCalled();
   });
