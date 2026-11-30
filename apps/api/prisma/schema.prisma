@@ -73,6 +73,25 @@ enum ContractStatus {
   CANCELLED
 }
 
+enum PaymentStage {
+  INITIAL
+  FINAL
+}
+
+enum PaymentMethod {
+  PIX
+  CARD
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  CANCELLED
+  EXPIRED
+}
+
 enum SessionRevocationReason {
   LOGOUT
   PASSWORD_CHANGED
@@ -358,10 +377,14 @@ model Contract {
   initialPaymentDueAt   DateTime       @map("initial_payment_due_at") @db.Timestamptz(3)
   createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  completedAt           DateTime?      @map("completed_at") @db.Timestamptz(3)
+  finalPaymentDueAt     DateTime?      @map("final_payment_due_at") @db.Timestamptz(3)
+  finalPaymentReminderAt DateTime?     @map("final_payment_reminder_at") @db.Timestamptz(3)
   serviceRequest        ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   proposal              Proposal       @relation(fields: [proposalId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   client                User           @relation("ContractClient", fields: [clientId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   provider              User           @relation("ContractProvider", fields: [providerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  payments              Payment[]
 
   @@index([serviceRequestId, createdAt], map: "contracts_service_request_created_idx")
   @@index([clientId, status, createdAt], map: "contracts_client_status_created_idx")
@@ -382,4 +405,43 @@ model ServiceRequestAttachment {
 
   @@index([serviceRequestId, createdAt], map: "service_request_attachments_request_created_idx")
   @@map("service_request_attachments")
+}
+
+model Payment {
+  id          String        @id @default(uuid()) @db.Uuid
+  contractId  String        @map("contract_id") @db.Uuid
+  stage       PaymentStage
+  amountCents Int           @map("amount_cents")
+  status      PaymentStatus @default(PENDING)
+  dueAt       DateTime      @map("due_at") @db.Timestamptz(3)
+  paidAt      DateTime?     @map("paid_at") @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  contract    Contract      @relation(fields: [contractId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  attempts    PaymentAttempt[]
+
+  @@unique([contractId, stage], map: "payments_contract_stage_key")
+  @@index([status, dueAt], map: "payments_status_due_idx")
+  @@map("payments")
+}
+
+model PaymentAttempt {
+  id               String        @id @default(uuid()) @db.Uuid
+  paymentId        String        @map("payment_id") @db.Uuid
+  attemptNumber    Int           @map("attempt_number")
+  method           PaymentMethod
+  status           PaymentStatus @default(PENDING)
+  gatewayReference String        @unique @map("gateway_reference") @db.VarChar(160)
+  gatewayPaymentId String?       @map("gateway_payment_id") @db.VarChar(160)
+  gatewayStatus    String?       @map("gateway_status") @db.VarChar(32)
+  environment      String        @default("staging") @db.VarChar(16)
+  simulated        Boolean       @default(true)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  completedAt      DateTime?     @map("completed_at") @db.Timestamptz(3)
+  payment          Payment       @relation(fields: [paymentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([paymentId, attemptNumber], map: "payment_attempts_payment_number_key")
+  @@index([paymentId, status], map: "payment_attempts_payment_status_idx")
+  @@map("payment_attempts")
 }
