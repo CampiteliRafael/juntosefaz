@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { request as httpRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { config as loadEnv } from 'dotenv';
 import { dirname, resolve } from 'node:path';
@@ -13,6 +14,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 import { SessionService } from './session.service.js';
 import { createInternalApiAuthMiddleware } from './internal-api-auth.middleware.js';
+import { ProgressiveLoginDelayService } from './progressive-login-delay.service.js';
 
 const envPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -865,4 +867,89 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     });
     expect(mismatchedCsrfResponse.status).toBe(403);
   });
+  it('cancels a pending progressive login delay when the HTTP client disconnects', async () => {
+    if (!app) throw new Error('HTTP integration app is unavailable.');
+
+    const delayService = app.get(ProgressiveLoginDelayService);
+    const csrfResponse = await apiFetch(`${baseUrl}/auth/csrf`);
+    expect(csrfResponse.status).toBe(200);
+    const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
+    const csrfCookie = cookiePair(
+      csrfResponse.headers.getSetCookie(),
+      'juntosefaz_csrf',
+    );
+    const requestEmail = `disconnect-${testId}@example.test`;
+    let cancelledPendingRequest = false;
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const pendingBefore = delayService.pendingCount;
+      let responseStatus: number | undefined;
+      let intentionallyDestroyed = false;
+      let resolveResponse!: () => void;
+      let rejectResponse!: (error: Error) => void;
+      const responseFinished = new Promise<void>((resolve, reject) => {
+        resolveResponse = resolve;
+        rejectResponse = reject;
+      });
+      const request = httpRequest(
+        new URL(`${baseUrl}/auth/login`),
+        {
+          method: 'POST',
+          headers: {
+            'X-Internal-Api-Key': internalApiSecret,
+            Origin: origin,
+            Cookie: csrfCookie,
+            'X-CSRF-Token': csrfPayload.csrfToken,
+            'Content-Type': 'application/json',
+          },
+        },
+        (response) => {
+          responseStatus = response.statusCode;
+          response.resume();
+          response.once('end', resolveResponse);
+        },
+      );
+      request.once('error', (error: Error) => {
+        if (intentionallyDestroyed) resolveResponse();
+        else rejectResponse(error);
+      });
+      request.end(
+        JSON.stringify({
+          email: requestEmail,
+          password: 'synthetic-invalid-password',
+        }),
+      );
+
+      for (
+        let poll = 0;
+        poll < 150 &&
+        delayService.pendingCount === pendingBefore &&
+        responseStatus === undefined;
+        poll += 1
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+
+      if (delayService.pendingCount > pendingBefore) {
+        intentionallyDestroyed = true;
+        request.destroy();
+        for (
+          let poll = 0;
+          poll < 200 && delayService.pendingCount > pendingBefore;
+          poll += 1
+        ) {
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+        expect(delayService.pendingCount).toBe(pendingBefore);
+        cancelledPendingRequest = true;
+        break;
+      }
+
+      await responseFinished;
+      expect(responseStatus).toBe(401);
+    }
+
+    expect(cancelledPendingRequest).toBe(true);
+  }, 30_000);
+
 });
