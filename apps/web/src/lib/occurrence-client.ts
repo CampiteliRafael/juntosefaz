@@ -213,3 +213,13 @@ export function occurrenceAttachmentUrl(
 ) {
   return `/api/occurrences/${encodeURIComponent(occurrenceId)}/attachments/${encodeURIComponent(attachmentId)}`;
 }
+
+export async function getOccurrence(
+  occurrenceId: string,
+): Promise<Occurrence> {
+  const response = await fetch(
+    `/api/occurrences/${encodeURIComponent(occurrenceId)}`,
+    { credentials: 'include', cache: 'no-store' },
+  );
+  return readResponse<Occurrence>(response);
+}
