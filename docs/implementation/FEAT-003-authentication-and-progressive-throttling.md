@@ -152,15 +152,15 @@ As propostas abaixo foram aprovadas pelo responsável e incorporadas aos ADRs 00
 - Retenção de estado de penalidade (48h sem falha e sem penalidade ativa), eventos de autenticação (90 dias), alertas (180 dias), sessões expiradas/revogadas (30 dias), tokens usados/expirados (7 dias) e auditoria (180 dias).
 - Limites independentes para solicitação/reenvio de verificação de e-mail (3/h por conta e 10/h por IP) e recuperação de senha (3/h por conta e 10/h por IP).
 
-**Importante:** esta atualização é documental. Nenhum endpoint, contador, job de limpeza, controle de atraso integrado ao login, rate limit auxiliar ou migração HMAC foi implementado por ela. A resolução de IP por middleware e a infraestrutura limitada de atraso foram adicionadas posteriormente nesta branch. Os critérios de aceite e cenários de teste permanecem pendentes até implementação e evidência real.
+**Contexto histórico:** no momento em que as decisões foram registradas, esta atualização era documental. Nas etapas seguintes da mesma branch foram implementados os endpoints de autenticação, persistência de tentativas/alertas, atraso integrado ao login, resolução de IP, HMAC versionado e endpoints administrativos. A execução dos testes, migração concorrente/rotação operacional e rotinas de retenção continuam pendentes.
 
 ## Pendências técnicas remanescentes
 
 - Definir/validar timeouts e limites de latência do PostgreSQL nos fluxos obrigatórios.
-- Definir a estratégia física de modelagem, índices, migrations e coordenação concorrente para os estados de autenticação e sessões.
+- Validar Prisma Client e migrations em PostgreSQL real; os modelos, índices, migrations e coordenação transacional já foram adicionados.
 - Não implementar mecanismo local de disponibilização de links/tokens nem envio de e-mails. Verificação e recuperação são apenas simulações desativadas conforme decisão do responsável; qualquer ativação real depende de aprovação futura.
-- Definir a allowlist concreta de Origins por ambiente, nome do cabeçalho CSRF e endpoint de obtenção do token, respeitando ADR-0008/DEC-008.
-- Detalhar auditoria/observabilidade e alertas sem registrar identificadores brutos ou segredos.
+- Configurar `AUTH_ALLOWED_ORIGINS` por ambiente e validar a topologia de rede privada do BFF; nomes de cookie/cabeçalho e endpoint CSRF já foram definidos e implementados.
+- Concluir auditoria de sessões e observabilidade, além da limpeza/retensão automática dos alertas e auditorias, sem registrar identificadores brutos ou segredos.
 - Executar testes de carga e calibração do Argon2id/admissão em runtime representativo antes de produção.
 
 Nenhuma pendência acima autoriza presumir comportamento não aprovado; decisões que alterem regras de negócio ou arquitetura devem ser submetidas ao responsável.
@@ -170,12 +170,12 @@ Nenhuma pendência acima autoriza presumir comportamento não aprovado; decisõe
 
 A modelagem física foi aprovada e materializada na branch. O Prisma agora descreve Session, AuthAttemptState, AuthAttemptEvent e SecurityAlert; a migration `20261129220000_authentication_session_abuse_persistence` cria as tabelas, enums, índices, constraints e relações. A migration `20261129240000_security_alert_query_index` adiciona índice composto para paginação por prioridade/instante/ID. O modelo não persiste cookie/token CSRF original, e-mail ou IP bruto. Estados HMAC têm unicidade por tipo/versão/digest; eventos individuais sobrevivem à limpeza do estado por referência UUID opaca sem FK; alertas mantêm snapshot HMAC e retenção independente de 180 dias. Foi criada a suíte `apps/api/src/auth/authentication-persistence.integration.spec.ts` para validar constraints, unicidade, preservação de eventos e idempotência de alertas.
 
-A TASK-016 permanece IN_PROGRESS: Prisma validate/generate, aplicação da migration em PostgreSQL real, testes de integração e verificações de qualidade ainda não foram executados nesta sessão. Não há login, sessão funcional, contadores, penalidades, alertas ou migração HMAC integrada.
+A TASK-016 permanece IN_PROGRESS: Prisma validate/generate, aplicação das migrations em PostgreSQL real, testes de integração e verificações de qualidade ainda não foram executados nesta sessão. Os serviços de login, sessão, contadores, penalidades, alertas e migração HMAC sob demanda já estão integrados; faltam validação automatizada, concorrência entre pools e operação de rotação/limpeza.
 
 
 ## Progresso — coordenação de identidades — 2026-11-29
 
-Criado e registrado no módulo NestJS o `AuthAttemptTransactionService`, com locks consultivos transacionais por identidade HMAC e aquisição em ordem numérica determinística. Testes unitários cobrem ordenação, deduplicação, isolamento por tipo/versão e falha fechada. A integração com os serviços de autenticação, migração HMAC e testes reais de concorrência PostgreSQL permanece pendente. A suíte não foi executada nesta sessão.
+Criado e registrado no módulo NestJS o `AuthAttemptTransactionService`, com locks consultivos transacionais por identidade HMAC e aquisição em ordem numérica determinística. Testes unitários cobrem ordenação, deduplicação, isolamento por tipo/versão e falha fechada. O coordenador está integrado aos serviços de autenticação e migração HMAC sob demanda; testes reais de concorrência PostgreSQL entre pools ainda permanecem pendentes. A suíte não foi executada nesta sessão.
 
 
 ## Progresso — persistência de tentativas e proteção progressiva — 2026-11-29
