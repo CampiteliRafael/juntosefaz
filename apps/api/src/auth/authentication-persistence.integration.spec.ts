@@ -956,6 +956,7 @@ describe.skipIf(!testDatabaseUrl)(
         const old91Days = new Date(now.getTime() - 91 * 24 * 60 * 60_000);
         const old181Days = new Date(now.getTime() - 181 * 24 * 60 * 60_000);
         const recent = new Date(now.getTime() - 30 * 24 * 60 * 60_000);
+        const recentStateTime = new Date(now.getTime() - 24 * 60 * 60_000);
         const suffix = randomUUID();
         const stateDigest = randomBytes(32).toString('hex');
         const activePenaltyDigest = randomBytes(32).toString('hex');
@@ -1059,7 +1060,7 @@ describe.skipIf(!testDatabaseUrl)(
             identifierType: 'ACCOUNT',
             identifierVersion: 'retention-v1',
             identifierDigest: recentStateDigest,
-            lastFailureAt: recent,
+            lastFailureAt: recentStateTime,
           },
         });
         stateIds.push(staleState.id, activePenaltyState.id, recentState.id);
