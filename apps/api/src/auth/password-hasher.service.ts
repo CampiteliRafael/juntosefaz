@@ -7,22 +7,30 @@ import { PASSWORD_HASH_OPTIONS } from './password-hash-options.js';
 export class PasswordHasherService {
   constructor(private readonly admission: Argon2AdmissionService) {}
 
-  async hash(password: string): Promise<string> {
+  async hash(password: string, signal?: AbortSignal): Promise<string> {
     this.assertPassword(password);
 
     return this.admission.run(() =>
       argon2.hash(password, PASSWORD_HASH_OPTIONS),
+      signal,
     );
   }
 
-  async verify(password: string, encodedHash: string): Promise<boolean> {
+  async verify(
+    password: string,
+    encodedHash: string,
+    signal?: AbortSignal,
+  ): Promise<boolean> {
     this.assertPassword(password);
 
     if (typeof encodedHash !== 'string' || encodedHash.length === 0) {
       throw new TypeError('A non-empty encoded password hash is required.');
     }
 
-    return this.admission.run(() => argon2.verify(encodedHash, password));
+    return this.admission.run(
+      () => argon2.verify(encodedHash, password),
+      signal,
+    );
   }
 
   needsRehash(encodedHash: string): boolean {
