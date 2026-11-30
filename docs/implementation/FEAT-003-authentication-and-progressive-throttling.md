@@ -224,4 +224,4 @@ Foi criado `apps/web/src/lib/auth-client.ts` com chamadas de cadastro, login, se
 
 ## Testes E2E de navegador
 
-A adoção do Playwright foi aprovada. A suíte cobre jornadas reais de cadastro, login, sessão persistente, logout e encerramento de outras sessões em Chromium. A execução na CI é obrigatória para concluir a validação de FEAT-003; a existência dos testes ou a configuração do workflow não equivale a aprovação. A suíte também verifica o comportamento aprovado de contas com `emailVerifiedAt = null`: login e uso normal permanecem permitidos.
+A adoção do Playwright foi aprovada. A suíte cobre jornadas reais de cadastro, login, sessão persistente, logout e encerramento de outras sessões em Chromium. A execução na CI, incluindo migrations, testes de integração e jornadas de navegador, é obrigatória para concluir a validação de FEAT-003; a existência dos testes ou a configuração do workflow não equivale a aprovação. A suíte também verifica o comportamento aprovado de contas com `emailVerifiedAt = null`: login e uso normal permanecem permitidos.
