@@ -26,6 +26,8 @@ import { PaymentGatewayService } from './payments/payment-gateway.service.js';
 import { PaymentService } from './payments/payment.service.js';
 import { ContractController } from './contracts/contract.controller.js';
 import { ContractService } from './contracts/contract.service.js';
+import { ProviderProfileController } from './providers/provider-profile.controller.js';
+import { ProviderProfileService } from './providers/provider-profile.service.js';
 
 @Module({
   controllers: [
