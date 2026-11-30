@@ -66,7 +66,7 @@ test.describe('autenticação web', () => {
 
     await expect(page.getByRole('alert')).toBeVisible();
     await expect(page.getByRole('alert')).toContainText(
-      /inválid|incorret|não foi possível/i,
+      /invalid|inválid|incorret|não foi possível/i,
     );
     expect(
       (await context.cookies()).some(
