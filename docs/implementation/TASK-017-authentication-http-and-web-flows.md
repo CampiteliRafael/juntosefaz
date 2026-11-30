@@ -84,16 +84,16 @@ A verificação de e-mail e recuperação de senha permanecem desativadas/simula
 
 ## Limitações e pendências
 
-- A CI `46336699682` no SHA `CI #335` passou: 177 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck e build. Inclui integração Redis do worker de retenção.
+- A CI #335 (`46336699682`) passou: 177 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck, build e 3 jornadas E2E. Inclui integração Redis do worker de retenção.
 - O BFF e a autenticação interna da API estão implementados conforme ADR-0011. A rede privada/segmentação de acesso à API precisa ser validada no ambiente de implantação.
 - O estado de conta, autorização ADMIN/SUPER_ADMIN, bloqueio/desbloqueio de CLIENT/PROVIDER e auditoria transacional estão implementados; a validação automatizada ainda aguarda execução.
-- A rotina de retenção/limpeza da auditoria está implementada e testada via BullMQ/Redis. Rotação/anti-reuso de sessão e testes de carga permanecem pendentes; a suíte E2E de autenticação no navegador foi aprovada na CI #335. Alteração de senha/e-mail e recuperação/verificação reais estão desativadas nesta entrega.
+- A rotina de retenção/limpeza da auditoria está implementada e testada via BullMQ/Redis. Rotação/anti-reuso de sessão aguardam aprovação explícita de escopo (ADR-0014); testes de carga estão bloqueados até existir runtime representativo. A suíte E2E de autenticação no navegador foi aprovada na CI #335. Alteração de senha/e-mail e recuperação/verificação reais estão desativadas nesta entrega.
 - A interface atual cobre a jornada inicial de autenticação; autorização/guards de operações de domínio devem ser integrados conforme os módulos protegidos forem implementados.
 - Não existem endpoints reais de verificação de e-mail ou recuperação de senha.
 
 ## Evidências
 
-Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection`. A CI `46336699682` passou no SHA `CI #335`. A PR draft #24 foi fechada por ter sido aberta antes da conclusão; uma única PR será criada após completar os itens pendentes e revisar integralmente o diff.
+Implementação na branch `feat/FEAT-003-authentication-session-abuse-protection`. A CI #335 (`46336699682`) passou. A PR draft #24 foi fechada por ter sido aberta antes da conclusão; uma única PR será criada após completar os itens pendentes e revisar integralmente o diff.
 
 
 ## Testes E2E com Playwright
