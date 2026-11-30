@@ -59,10 +59,7 @@ export class Argon2AdmissionService implements OnModuleDestroy {
     await this.pool.end();
   }
 
-  async run<T>(
-    operation: () => Promise<T>,
-    signal?: AbortSignal,
-  ): Promise<T> {
+  async run<T>(operation: () => Promise<T>, signal?: AbortSignal): Promise<T> {
     if (signal?.aborted) throw new Argon2AdmissionCancelledError();
 
     const client = await this.acquireClient();
@@ -147,8 +144,7 @@ export class Argon2AdmissionService implements OnModuleDestroy {
         if (error) reject(error);
         else resolve();
       };
-      const onAbort = (): void =>
-        finish(new Argon2AdmissionCancelledError());
+      const onAbort = (): void => finish(new Argon2AdmissionCancelledError());
 
       timer = setTimeout(() => finish(), delayMs);
       signal?.addEventListener('abort', onAbort, { once: true });

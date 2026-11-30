@@ -136,9 +136,7 @@ describe('AuthService', () => {
     expect(deps.sessions.create).not.toHaveBeenCalled();
   });
 
-  it(
-    'does not create a session when the client disconnects during Argon2 verification',
-    async () => {
+  it('does not create a session when the client disconnects during Argon2 verification', async () => {
     const deps = createDependencies();
     const controller = new AbortController();
     deps.passwordHasher.verify.mockImplementationOnce(async () => {
@@ -163,9 +161,7 @@ describe('AuthService', () => {
     expect(deps.attempts.recordSuccessfulAttempt).not.toHaveBeenCalled();
   });
 
-  it(
-    'revokes a newly-created session when the client disconnects during success persistence',
-    async () => {
+  it('revokes a newly-created session when the client disconnects during success persistence', async () => {
     const deps = createDependencies();
     const controller = new AbortController();
     deps.attempts.recordSuccessfulAttempt.mockImplementationOnce(async () => {
