@@ -190,7 +190,7 @@ export function ProviderDirectory() {
         ) : null}
         <div className="requests-list">
           {items.map((item) => (
-            <article className="request-card" key={item.userId}>
+            <article className="request-card" key={item.id}>
               <div className="request-card-heading">
                 <h3>{item.professionalName}</h3>
                 <span className="request-status request-status-open">
@@ -232,7 +232,7 @@ export function ProviderDirectory() {
               </dl>
               <Link
                 className="auth-button auth-button-secondary auth-button-link"
-                href={`/providers/${item.userId}`}
+                href={`/providers/${item.id}`}
               >
                 Ver perfil
               </Link>
