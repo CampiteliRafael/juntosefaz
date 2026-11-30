@@ -34,12 +34,6 @@ async function bootstrap(): Promise<void> {
   app.use(createInternalApiAuthMiddleware(internalApiSecret));
   app.use(createClientIpMiddleware(trustedProxyCidrs));
   app.use(createAuthSecurityMiddleware(allowedOrigins));
-  app.enableCors({
-    origin: allowedOrigins,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
-  });
   app.enableShutdownHooks();
   app.setGlobalPrefix('api/v1');
 
