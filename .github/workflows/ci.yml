@@ -65,7 +65,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" != "refs/heads/main" ]]; then
+          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" != "refs/heads/main" ]] || [[ "${GITHUB_EVENT_NAME}" == "pull_request" && "${GITHUB_HEAD_REF}" == test/* ]]; then
             pnpm install --no-frozen-lockfile
           else
             pnpm install --frozen-lockfile
