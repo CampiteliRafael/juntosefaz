@@ -285,7 +285,8 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         expect(firstPage.alerts[0]).not.toHaveProperty('identifierDigest');
 
         const secondPageResponse = await apiFetch(
-          `${baseUrl}/admin/security/alerts?priority=HIGH&limit=1&cursor=${firstPage.nextCursor}`,
+          `${baseUrl}/admin/security/alerts?priority=HIGH&limit=1` +
+            `&cursor=${firstPage.nextCursor}`,
           { headers: { Cookie: sessionCookie } },
         );
         expect(secondPageResponse.status).toBe(200);
@@ -298,7 +299,8 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         expect(secondPage.nextCursor).toBeNull();
 
         const mismatchedCursorResponse = await apiFetch(
-          `${baseUrl}/admin/security/alerts?priority=STANDARD&cursor=${firstPage.nextCursor}`,
+          `${baseUrl}/admin/security/alerts?priority=STANDARD` +
+            `&cursor=${firstPage.nextCursor}`,
           { headers: { Cookie: sessionCookie } },
         );
         expect(mismatchedCursorResponse.status).toBe(404);
