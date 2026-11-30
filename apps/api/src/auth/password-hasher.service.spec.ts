@@ -5,9 +5,7 @@ import { Argon2AdmissionService } from './argon2-admission.service.js';
 import { PasswordHasherService } from './password-hasher.service.js';
 
 describe('PasswordHasherService', () => {
-  const run = vi.fn(
-    async <T>(operation: () => Promise<T>) => operation(),
-  );
+  const run = vi.fn(async <T>(operation: () => Promise<T>) => operation());
   const admission = { run } as unknown as Argon2AdmissionService;
   const service = new PasswordHasherService(admission);
   const password = 'synthetic-password-for-unit-tests';
