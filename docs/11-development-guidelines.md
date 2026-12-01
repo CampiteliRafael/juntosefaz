@@ -51,7 +51,7 @@ Consulte os documentos de acordo com o impacto da tarefa:
 | docs/02-functional-requirements.md | Requisitos e comportamentos funcionais. |
 | docs/03-implementation-and-documentation-guide.md | Organização e processo de implementação. |
 | docs/04-architecture.md | Arquitetura, módulos, responsabilidades e dependências. |
-| docs/05-design-system.md | Interface, componentes, responsividade e acessibilidade. |
+| docs/05-design-system.md | Interface, componentes, responsividade e acessibilidade. |\n| docs/12-screen-map-and-navigation.md | Inventário de rotas, telas por perfil, estados e navegação. |
 | docs/06-api-guidelines.md | Endpoints, contratos, validações e erros da API. |
 | docs/07-data-model.md | Entidades, relacionamentos e integridade dos dados. |
 | docs/08-testing-and-ci.md | Estratégia de testes e pipeline de CI. |
