@@ -773,7 +773,9 @@ p {
   font: inherit;
   font-weight: 700;
   text-decoration: none;
-  transition: background 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
 }
 
 .public-button:hover {
@@ -1175,6 +1177,10 @@ p {
   font-size: 1rem;
 }
 
+body:has(.home-private) .notification-bell {
+  display: none;
+}
+
 .home-private {
   background: #f6f8f5;
 }
@@ -1235,7 +1241,11 @@ p {
   overflow: hidden;
   border-radius: 1.35rem;
   background:
-    radial-gradient(circle at 84% 50%, rgb(216 239 170 / 22%), transparent 22rem),
+    radial-gradient(
+      circle at 84% 50%,
+      rgb(216 239 170 / 22%),
+      transparent 22rem
+    ),
     var(--home-brand-950);
 }
 
@@ -1309,7 +1319,10 @@ p {
   background: #fff;
   color: inherit;
   text-decoration: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .private-action-card:hover {
