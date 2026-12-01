@@ -40,10 +40,7 @@ describe('AuthIdentifierService', () => {
     configureActiveKey();
 
     expect(
-      new AuthIdentifierService().deriveForWrite(
-        'user@example.com',
-        'ACCOUNT',
-      ),
+      new AuthIdentifierService().deriveForWrite('user@example.com', 'ACCOUNT'),
     ).toEqual({
       version: 'v2',
       digest:
