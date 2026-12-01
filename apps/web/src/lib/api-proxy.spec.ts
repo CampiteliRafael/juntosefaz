@@ -381,3 +381,53 @@ describe('Next.js API BFF proxy', () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 });
+
+
+describe('notification BFF routes', () => {
+  it('allows only the documented notification methods and paths', async () => {
+    const fetchMock = createFetchMock(
+      () => new Response(JSON.stringify({ items: [] }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const notificationId = '123e4567-e89b-42d3-a456-426614174000';
+
+    const list = await proxyToApi(
+      new Request('https://web.example.test/api/notifications?page=1'),
+      ['notifications'],
+    );
+    expect(list.status).toBe(200);
+
+    const count = await proxyToApi(
+      new Request('https://web.example.test/api/notifications/unread-count'),
+      ['notifications', 'unread-count'],
+    );
+    expect(count.status).toBe(200);
+
+    const read = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/notifications/${notificationId}/read`,
+        { method: 'PATCH' },
+      ),
+      ['notifications', notificationId, 'read'],
+    );
+    expect(read.status).toBe(200);
+
+    const readAll = await proxyToApi(
+      new Request('https://web.example.test/api/notifications/read-all', {
+        method: 'POST',
+      }),
+      ['notifications', 'read-all'],
+    );
+    expect(readAll.status).toBe(200);
+
+    const unsupported = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/notifications/${notificationId}/read`,
+        { method: 'DELETE' },
+      ),
+      ['notifications', notificationId, 'read'],
+    );
+    expect(unsupported.status).toBe(405);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+});
