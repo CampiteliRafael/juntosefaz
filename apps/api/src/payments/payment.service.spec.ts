@@ -281,6 +281,38 @@ describe('PaymentService', () => {
     expect(transaction.notification.upsert).toHaveBeenCalledTimes(2);
   });
 
+  it('notifies the client when a Staging payment attempt is declined', async () => {
+    prisma.paymentAttempt.findFirst.mockResolvedValue({
+      id: attemptId,
+      paymentId,
+      status: 'PENDING',
+      gatewayPaymentId: 'payments_demo',
+      payment: { contract: { clientId } },
+    });
+    gateway.performAction.mockResolvedValue({
+      ...pendingGatewayResponse,
+      status: 'declined',
+    });
+
+    await service.simulateAction(
+      clientId,
+      paymentId,
+      attemptId,
+      'decline',
+      now,
+    );
+
+    expect(transaction.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          type: 'PAYMENT_FAILED',
+          userId: clientId,
+          resourceId: contractId,
+        }),
+      }),
+    );
+  });
+
   it('cancels an unpaid initial contract after the deadline and reopens a still-valid request', async () => {
     const requestId = '123e4567-e89b-42d3-a456-426614174005';
     prisma.contract.findMany.mockResolvedValue([{ id: contractId }]);
