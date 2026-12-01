@@ -34,6 +34,9 @@ CREATE TYPE "OccurrenceAuditAction" AS ENUM (
 
 ALTER TABLE "contract_refunds"
   ADD COLUMN "occurrence_id" UUID;
+ALTER TABLE "contract_refunds"
+  ADD CONSTRAINT "contract_refunds_single_origin_check"
+    CHECK (("cancellation_id" IS NOT NULL AND "occurrence_id" IS NULL) OR ("cancellation_id" IS NULL AND "occurrence_id" IS NOT NULL));
 
 CREATE TABLE "occurrences" (
   "id" UUID NOT NULL,
