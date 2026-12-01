@@ -82,6 +82,65 @@ export class OccurrenceController {
     return this.occurrences.listAdmin(session.userId, status);
   }
 
+  @Get('admin/occurrence-assignees')
+  @Header('Cache-Control', 'no-store')
+  async listAvailableAdmins(@Req() request: IncomingMessage) {
+    const session = await this.requireSession(request);
+    return this.occurrences.listAvailableAdmins(session.userId);
+  }
+
+  @Post('admin/occurrences/:occurrenceId/assign')
+  @HttpCode(HttpStatus.OK)
+  async assign(
+    @Param('occurrenceId') occurrenceId: string,
+    @Body() body: Record<string, unknown>,
+    @Req() request: IncomingMessage,
+  ) {
+    const session = await this.requireSession(request, true);
+    return this.occurrences.assign(
+      session.userId,
+      occurrenceId,
+      body?.newAdminId,
+      body?.reason,
+    );
+  }
+
+  @Post('admin/occurrences/:occurrenceId/conflicts')
+  @HttpCode(HttpStatus.CREATED)
+  async declareConflict(
+    @Param('occurrenceId') occurrenceId: string,
+    @Body() body: Record<string, unknown>,
+    @Req() request: IncomingMessage,
+  ) {
+    const session = await this.requireSession(request, true);
+    return this.occurrences.declareConflict(
+      session.userId,
+      occurrenceId,
+      body?.reason,
+    );
+  }
+
+  @Post('admin/occurrences/:occurrenceId/conflicts/:conflictId/review')
+  @HttpCode(HttpStatus.OK)
+  async reviewConflict(
+    @Param('occurrenceId') occurrenceId: string,
+    @Param('conflictId') conflictId: string,
+    @Body() body: Record<string, unknown>,
+    @Req() request: IncomingMessage,
+  ) {
+    const session = await this.requireSession(request, true);
+    return this.occurrences.reviewConflict(
+      session.userId,
+      occurrenceId,
+      conflictId,
+      {
+        decision: body?.decision,
+        reason: body?.reason,
+        newAdminId: body?.newAdminId,
+      },
+    );
+  }
+
   @Get('occurrences/:occurrenceId')
   @Header('Cache-Control', 'private, no-store')
   async findOne(
