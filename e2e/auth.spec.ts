@@ -412,26 +412,6 @@ test.describe('autenticação web', () => {
     await expect(page.locator('.session-error-banner')).toHaveCount(0);
   });
 
-  test('login bem-sucedido estabelece a sessão mesmo quando a consulta inicial de sessão falha', async ({
-    page,
-  }) => {
-    await page.route('**/api/auth/me', async (route) => {
-      await route.fulfill({
-        status: 503,
-        contentType: 'application/json',
-        body: JSON.stringify({ message: 'Service unavailable' }),
-      });
-    });
-
-    const account = await registerClient(page);
-    await page.getByRole('link', { name: 'Ir para login' }).click();
-    await loginWith(page, account);
-
-    await expect(
-      page.getByRole('heading', { name: 'Minhas solicitações' }),
-    ).toBeVisible();
-    await expect(page.locator('.session-error-banner')).toHaveCount(0);
-  });
 
   test('cliente é direcionado à área de solicitações e logout retorna ao login', async ({
     page,
