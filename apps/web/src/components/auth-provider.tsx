@@ -63,7 +63,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         <div className="session-error-banner" role="alert">
           <span>{sessionError}</span>
           <button
-            disabled={loading}
             onClick={() => void refresh()}
             type="button"
           >
