@@ -52,7 +52,8 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     image: ponte-servicos-api:local
-    command: ['pnpm', '--filter', '@ponte-servicos/api', 'prisma:migrate:deploy']
+    command:
+      ['pnpm', '--filter', '@ponte-servicos/api', 'prisma:migrate:deploy']
     restart: 'no'
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-ponte_servicos}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@postgres:5432/${POSTGRES_DB:-ponte_servicos}?schema=public

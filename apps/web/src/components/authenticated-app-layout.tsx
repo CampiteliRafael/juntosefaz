@@ -158,11 +158,7 @@ export function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
       <header className="app-header">
         <div className="app-header-inner">
           <div className="app-header-top">
-            <Link
-              className="public-brand"
-              href="/"
-              aria-label="Ponte, início"
-            >
+            <Link className="public-brand" href="/" aria-label="Ponte, início">
               <span className="brand-mark" aria-hidden="true">
                 J
               </span>

@@ -81,8 +81,7 @@ describe('SecurityAlertController', () => {
       controller.listAlerts(undefined, undefined, undefined, request as never),
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
-    request.headers.cookie =
-      'ponte_session=first; ponte_session=second';
+    request.headers.cookie = 'ponte_session=first; ponte_session=second';
     await expect(
       controller.listAlerts(undefined, undefined, undefined, request as never),
     ).rejects.toBeInstanceOf(UnauthorizedException);

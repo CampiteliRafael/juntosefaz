@@ -422,10 +422,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     };
     expect(refreshedCsrf.csrfToken).toBe(cookieValue(csrfCookie));
     expect(
-      cookiePair(
-        csrfRefreshResponse.headers.getSetCookie(),
-        'ponte_session',
-      ),
+      cookiePair(csrfRefreshResponse.headers.getSetCookie(), 'ponte_session'),
     ).toBe(sessionCookie);
 
     const secondLoginResponse = await apiFetch(`${baseUrl}/auth/login`, {
@@ -738,10 +735,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         superAdminCookies,
         'ponte_session',
       );
-      const superAdminCsrfCookie = cookiePair(
-        superAdminCookies,
-        'ponte_csrf',
-      );
+      const superAdminCsrfCookie = cookiePair(superAdminCookies, 'ponte_csrf');
       const superAdminCookie = `${superAdminSessionCookie}; ${superAdminCsrfCookie}`;
       const superAdminCsrf = cookieValue(superAdminCsrfCookie);
 
