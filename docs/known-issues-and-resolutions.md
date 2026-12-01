@@ -25,7 +25,7 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Arquivos afetados:** `apps/api/src/proposals/proposal.service.ts`, `apps/api/src/proposals/proposal.service.spec.ts`, `apps/api/src/payments/payment.service.ts`, `apps/api/src/payments/payment.service.spec.ts`, `apps/api/src/contracts/contract.service.ts`, `apps/api/src/contracts/contract.service.spec.ts`, `apps/api/src/auth/authentication-http.integration.spec.ts`, `apps/api/src/health/database-health.integration.spec.ts`.
 - **Commits:** `8d123d266590eac8347e9ba4457570e9135808ce` (ProposalService), `90bde43e6189231d946ffebf129443c4de59eee7` (teste de propostas), `6bb9ba5022979e00c6c4116245241341c7608f29` (diagnóstico de bootstrap), `deaee9f2ed62d07a109d4c277f65682ab42df392` e `2a6ba826e67904d6f59ef61a5c4a6f5d78e20744` (injeção em pagamentos e contratos), `5afcab512eedc65105961b521c394977e0fecfe6` e `ad301ca33638f7fedfe3253943b9e8c5b7a235ea` (testes correspondentes).
 - **Prevenção:** não instanciar manualmente providers Nest dentro de construtores de outros providers. Usar injeção pelo container e `@Inject(token)` quando for útil tornar o token explícito. Em testes que inicializam o Nest, propagar erros de bootstrap em vez de abortar o processo.
-- **Estado da validação:** correção aplicada; CI completa para o SHA final ainda pendente. Não considerar o incidente/Feature validados até testes, build e E2E da PR #44 passarem.
+- **Estado da validação:** correção validada; CI #1073 (run ID `46547165869`) concluiu com sucesso no SHA `abf3c033d45c17f4a40f41d274845937aedaa218`, incluindo testes, build, Docker smoke test e E2E da PR #44.
 
 
 ---
@@ -41,5 +41,5 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Arquivo afetado:** `e2e/service-requests.spec.ts`.
 - **Commit:** `320d42f8cf9359f87392072e21a3f310b0fcc202`.
 - **Prevenção:** em listas que legitimamente podem conter registros com o mesmo título, validar quantidade/escopo do item e usar seletores dentro do card correspondente; não assumir unicidade do texto de apresentação. Manter seletores acessíveis e expectativas que expressem a cardinalidade esperada.
-- **Estado da validação:** correção aplicada; nova CI para o SHA final pendente.
+- **Estado da validação:** correção validada na CI #1073 (run ID `46547165869`), conclusão `success`, no SHA `abf3c033d45c17f4a40f41d274845937aedaa218`.
 
