@@ -10,7 +10,7 @@ export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { user, loading, refresh } = useAuth();
+  const { user, loading, setAuthenticatedUser } = useAuth();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
@@ -40,11 +40,11 @@ export function LoginForm() {
     setError('');
     setPending(true);
     try {
-      await login({ email, password });
+      const result = await login({ email, password });
       setPassword('');
-      // Keep the protected layout in sync with the authenticated session
-      // before it evaluates whether the initial-password route is accessible.
-      await refresh();
+      // The login response already contains the authenticated user. Publish it
+      // directly so protected layouts do not depend on a second /auth/me call.
+      setAuthenticatedUser(result.user);
     } catch (cause) {
       setError(
         cause instanceof Error
