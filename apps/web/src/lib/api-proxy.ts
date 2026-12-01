@@ -51,6 +51,8 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
   ['auth/logout', 'POST'],
   ['auth/sessions/close-others', 'POST'],
   ['admin/security/alerts', 'GET'],
+  ['admin/refunds', 'GET'],
+  ['admin/occurrence-assignees', 'GET'],
   ['service-requests', 'GET,POST'],
   ['proposals/mine', 'GET'],
   ['contracts/mine', 'GET'],
@@ -95,6 +97,8 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
   ['auth/logout', 'POST'],
   ['auth/sessions/close-others', 'POST'],
   ['admin/security/alerts', 'GET'],
+  ['admin/refunds', 'GET'],
+  ['admin/occurrence-assignees', 'GET'],
   ['service-requests', 'GET,POST'],
   ['proposals/mine', 'GET'],
   ['contracts/mine', 'GET'],
@@ -139,6 +143,8 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
   ['auth/logout', 'POST'],
   ['auth/sessions/close-others', 'POST'],
   ['admin/security/alerts', 'GET'],
+  ['admin/refunds', 'GET'],
+  ['admin/occurrence-assignees', 'GET'],
   ['service-requests', 'GET,POST'],
   ['proposals/mine', 'GET'],
   ['contracts/mine', 'GET'],
@@ -172,7 +178,7 @@ const CONTRACT_ACTION_ROUTE = new RegExp(
 ,
   'i',
 );
-const ADMIN_REFUND_ROUTE = new RegExp(
+const ADMIN_REFUND_ACTION_ROUTE = new RegExp(
   `^admin/refunds/${UUID_PATTERN}/(?:simulate-confirmation|simulate-decline)const MAX_REQUEST_BODY_BYTES = 1_048_576;
 const UPSTREAM_TIMEOUT_MS = 15_000;
 const EXPOSED_API_ROUTES = new Map<string, string>([
@@ -183,6 +189,146 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
   ['auth/logout', 'POST'],
   ['auth/sessions/close-others', 'POST'],
   ['admin/security/alerts', 'GET'],
+  ['admin/refunds', 'GET'],
+  ['admin/occurrence-assignees', 'GET'],
+  ['service-requests', 'GET,POST'],
+  ['proposals/mine', 'GET'],
+  ['contracts/mine', 'GET'],
+]);
+const UUID_PATTERN =
+  '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
+const PROVIDER_PROFILE_ROUTE = new RegExp(
+  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
+  'i',
+);
+const SERVICE_REQUEST_ROUTE = new RegExp(
+  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
+  'i',
+);
+const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
+  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
+  'i',
+);
+const PROPOSAL_ROUTE = new RegExp(
+  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
+  'i',
+);
+const ADMIN_ACCOUNT_ROUTE = new RegExp(
+  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
+  'i',
+);
+const CONTRACT_ACTION_ROUTE = new RegExp(
+  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
+  'i',
+);
+,
+  'i',
+);
+const CONTRACT_OCCURRENCE_ROUTE = new RegExp(
+  `^contracts/${UUID_PATTERN}/occurrencesconst MAX_REQUEST_BODY_BYTES = 1_048_576;
+const UPSTREAM_TIMEOUT_MS = 15_000;
+const EXPOSED_API_ROUTES = new Map<string, string>([
+  ['auth/csrf', 'GET'],
+  ['auth/register', 'POST'],
+  ['auth/login', 'POST'],
+  ['auth/me', 'GET'],
+  ['auth/logout', 'POST'],
+  ['auth/sessions/close-others', 'POST'],
+  ['admin/security/alerts', 'GET'],
+  ['admin/refunds', 'GET'],
+  ['admin/occurrence-assignees', 'GET'],
+  ['service-requests', 'GET,POST'],
+  ['proposals/mine', 'GET'],
+  ['contracts/mine', 'GET'],
+]);
+const UUID_PATTERN =
+  '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
+const PROVIDER_PROFILE_ROUTE = new RegExp(
+  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
+  'i',
+);
+const SERVICE_REQUEST_ROUTE = new RegExp(
+  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
+  'i',
+);
+const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
+  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
+  'i',
+);
+const PROPOSAL_ROUTE = new RegExp(
+  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
+  'i',
+);
+const ADMIN_ACCOUNT_ROUTE = new RegExp(
+  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
+  'i',
+);
+const CONTRACT_ACTION_ROUTE = new RegExp(
+  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
+  'i',
+);
+,
+  'i',
+);
+const OCCURRENCE_ROUTE = new RegExp(
+  `^occurrences/(?:mine|${UUID_PATTERN}(?:/(?:messages|review|attachments/${UUID_PATTERN}))?)const MAX_REQUEST_BODY_BYTES = 1_048_576;
+const UPSTREAM_TIMEOUT_MS = 15_000;
+const EXPOSED_API_ROUTES = new Map<string, string>([
+  ['auth/csrf', 'GET'],
+  ['auth/register', 'POST'],
+  ['auth/login', 'POST'],
+  ['auth/me', 'GET'],
+  ['auth/logout', 'POST'],
+  ['auth/sessions/close-others', 'POST'],
+  ['admin/security/alerts', 'GET'],
+  ['admin/refunds', 'GET'],
+  ['admin/occurrence-assignees', 'GET'],
+  ['service-requests', 'GET,POST'],
+  ['proposals/mine', 'GET'],
+  ['contracts/mine', 'GET'],
+]);
+const UUID_PATTERN =
+  '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
+const PROVIDER_PROFILE_ROUTE = new RegExp(
+  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
+  'i',
+);
+const SERVICE_REQUEST_ROUTE = new RegExp(
+  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
+  'i',
+);
+const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
+  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
+  'i',
+);
+const PROPOSAL_ROUTE = new RegExp(
+  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
+  'i',
+);
+const ADMIN_ACCOUNT_ROUTE = new RegExp(
+  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
+  'i',
+);
+const CONTRACT_ACTION_ROUTE = new RegExp(
+  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
+  'i',
+);
+,
+  'i',
+);
+const ADMIN_OCCURRENCES_ROUTE = new RegExp(
+  `^admin/occurrences(?:/${UUID_PATTERN}(?:/(?:assign|decision|review-decision|close|duplicate|conflicts|conflicts/${UUID_PATTERN}/review|messages/${UUID_PATTERN}/moderate))?)?const MAX_REQUEST_BODY_BYTES = 1_048_576;
+const UPSTREAM_TIMEOUT_MS = 15_000;
+const EXPOSED_API_ROUTES = new Map<string, string>([
+  ['auth/csrf', 'GET'],
+  ['auth/register', 'POST'],
+  ['auth/login', 'POST'],
+  ['auth/me', 'GET'],
+  ['auth/logout', 'POST'],
+  ['auth/sessions/close-others', 'POST'],
+  ['admin/security/alerts', 'GET'],
+  ['admin/refunds', 'GET'],
+  ['admin/occurrence-assignees', 'GET'],
   ['service-requests', 'GET,POST'],
   ['proposals/mine', 'GET'],
   ['contracts/mine', 'GET'],
@@ -257,19 +403,21 @@ function getAllowedMethods(routePath: string): string | undefined {
     return /(?:withdraw|reject|accept)$/i.test(routePath) ? 'POST' : 'PATCH';
   }
   if (ADMIN_ACCOUNT_ROUTE.test(routePath)) return 'POST';
-  if (CONTRACT_ACTION_ROUTE.test(routePath) ||
+  if (
+    CONTRACT_ACTION_ROUTE.test(routePath) ||
     PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath) ||
     CONTRACT_CANCELLATION_ROUTE.test(routePath) ||
     CANCELLATION_ACTION_ROUTE.test(routePath) ||
-    ADMIN_REFUND_ROUTE.test(routePath)) {
+    ADMIN_REFUND_ACTION_ROUTE.test(routePath)
+  ) {
     return 'POST';
   }
   if (CONTRACT_OCCURRENCE_ROUTE.test(routePath)) return 'POST';
   if (OCCURRENCE_ROUTE.test(routePath)) {
-    if (routePath === 'occurrences/mine' || /\/attachments\//.test(routePath)) {
+    if (routePath === 'occurrences/mine' || /\\/attachments\\//.test(routePath)) {
       return 'GET';
     }
-    if (/\/(?:messages|review)$/.test(routePath)) return 'POST';
+    if (/\\/(?:messages|review)$/.test(routePath)) return 'POST';
     return 'GET';
   }
   if (ADMIN_OCCURRENCES_ROUTE.test(routePath)) {
@@ -398,10 +546,10 @@ export async function proxyToApi(
   if (request.method !== 'GET') {
     try {
       const maxBodyBytes =
-        ((routePath === 'service-requests' && request.method === 'POST') ||
-          (routePath.startsWith('occurrences/') &&
-            routePath.endsWith('/messages') &&
-            request.method === 'POST'))
+        (routePath === 'service-requests' && request.method === 'POST') ||
+        (routePath.startsWith('occurrences/') &&
+          routePath.endsWith('/messages') &&
+          request.method === 'POST')
           ? 16 * 1024 * 1024
           : MAX_REQUEST_BODY_BYTES;
       body = await readLimitedBody(request, maxBodyBytes);
