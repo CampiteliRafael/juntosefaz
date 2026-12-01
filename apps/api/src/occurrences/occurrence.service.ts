@@ -392,6 +392,8 @@ export class OccurrenceService {
           authorId: true,
           body: true,
           createdAt: true,
+          hiddenAt: true,
+          moderationReason: true,
           attachments: {
             select: {
               id: true,
