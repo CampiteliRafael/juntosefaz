@@ -89,7 +89,9 @@ async function createRequest(page: Page, title: string) {
     .getByLabel('Prazo desejado para execução')
     .fill(futureLocalDateTime(5));
   await page.getByRole('button', { name: 'Publicar solicitação' }).click();
-  await expect(page.getByRole('status')).toContainText('Solicitação publicada');
+  await expect(page.locator('.requests-notice')).toContainText(
+    'Solicitação publicada',
+  );
 }
 
 test('cliente e prestador concluem contratação e as duas etapas simuladas do Staging', async ({
