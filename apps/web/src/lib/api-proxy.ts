@@ -41,325 +41,31 @@ const CONTRACT_ACTION_ROUTE = new RegExp(
   'i',
 );
 const PAYMENT_ATTEMPT_ACTION_ROUTE = new RegExp(
-  `^payments/${UUID_PATTERN}/attempts/${UUID_PATTERN}/(?:simulate-approval|simulate-decline)const MAX_REQUEST_BODY_BYTES = 1_048_576;
-const UPSTREAM_TIMEOUT_MS = 15_000;
-const EXPOSED_API_ROUTES = new Map<string, string>([
-  ['auth/csrf', 'GET'],
-  ['auth/register', 'POST'],
-  ['auth/login', 'POST'],
-  ['auth/me', 'GET'],
-  ['auth/logout', 'POST'],
-  ['auth/sessions/close-others', 'POST'],
-  ['admin/security/alerts', 'GET'],
-  ['admin/refunds', 'GET'],
-  ['admin/occurrence-assignees', 'GET'],
-  ['service-requests', 'GET,POST'],
-  ['proposals/mine', 'GET'],
-  ['contracts/mine', 'GET'],
-]);
-const UUID_PATTERN =
-  '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
-const PROVIDER_PROFILE_ROUTE = new RegExp(
-  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
-  'i',
-);
-const SERVICE_REQUEST_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
-  'i',
-);
-const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
-  'i',
-);
-const PROPOSAL_ROUTE = new RegExp(
-  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
-  'i',
-);
-const ADMIN_ACCOUNT_ROUTE = new RegExp(
-  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
-  'i',
-);
-const CONTRACT_ACTION_ROUTE = new RegExp(
-  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
-  'i',
-);
-,
+  `^payments/${UUID_PATTERN}/attempts/${UUID_PATTERN}/(?:simulate-approval|simulate-decline)$`,
   'i',
 );
 const CONTRACT_CANCELLATION_ROUTE = new RegExp(
-  `^contracts/${UUID_PATTERN}/cancellationsconst MAX_REQUEST_BODY_BYTES = 1_048_576;
-const UPSTREAM_TIMEOUT_MS = 15_000;
-const EXPOSED_API_ROUTES = new Map<string, string>([
-  ['auth/csrf', 'GET'],
-  ['auth/register', 'POST'],
-  ['auth/login', 'POST'],
-  ['auth/me', 'GET'],
-  ['auth/logout', 'POST'],
-  ['auth/sessions/close-others', 'POST'],
-  ['admin/security/alerts', 'GET'],
-  ['admin/refunds', 'GET'],
-  ['admin/occurrence-assignees', 'GET'],
-  ['service-requests', 'GET,POST'],
-  ['proposals/mine', 'GET'],
-  ['contracts/mine', 'GET'],
-]);
-const UUID_PATTERN =
-  '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
-const PROVIDER_PROFILE_ROUTE = new RegExp(
-  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
-  'i',
-);
-const SERVICE_REQUEST_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
-  'i',
-);
-const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
-  'i',
-);
-const PROPOSAL_ROUTE = new RegExp(
-  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
-  'i',
-);
-const ADMIN_ACCOUNT_ROUTE = new RegExp(
-  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
-  'i',
-);
-const CONTRACT_ACTION_ROUTE = new RegExp(
-  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
-  'i',
-);
-,
+  `^contracts/${UUID_PATTERN}/cancellations$`,
   'i',
 );
 const CANCELLATION_ACTION_ROUTE = new RegExp(
-  `^cancellations/${UUID_PATTERN}/(?:respond|withdraw)const MAX_REQUEST_BODY_BYTES = 1_048_576;
-const UPSTREAM_TIMEOUT_MS = 15_000;
-const EXPOSED_API_ROUTES = new Map<string, string>([
-  ['auth/csrf', 'GET'],
-  ['auth/register', 'POST'],
-  ['auth/login', 'POST'],
-  ['auth/me', 'GET'],
-  ['auth/logout', 'POST'],
-  ['auth/sessions/close-others', 'POST'],
-  ['admin/security/alerts', 'GET'],
-  ['admin/refunds', 'GET'],
-  ['admin/occurrence-assignees', 'GET'],
-  ['service-requests', 'GET,POST'],
-  ['proposals/mine', 'GET'],
-  ['contracts/mine', 'GET'],
-]);
-const UUID_PATTERN =
-  '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
-const PROVIDER_PROFILE_ROUTE = new RegExp(
-  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
-  'i',
-);
-const SERVICE_REQUEST_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
-  'i',
-);
-const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
-  'i',
-);
-const PROPOSAL_ROUTE = new RegExp(
-  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
-  'i',
-);
-const ADMIN_ACCOUNT_ROUTE = new RegExp(
-  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
-  'i',
-);
-const CONTRACT_ACTION_ROUTE = new RegExp(
-  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
-  'i',
-);
-,
+  `^cancellations/${UUID_PATTERN}/(?:respond|withdraw)$`,
   'i',
 );
 const ADMIN_REFUND_ACTION_ROUTE = new RegExp(
-  `^admin/refunds/${UUID_PATTERN}/(?:simulate-confirmation|simulate-decline)const MAX_REQUEST_BODY_BYTES = 1_048_576;
-const UPSTREAM_TIMEOUT_MS = 15_000;
-const EXPOSED_API_ROUTES = new Map<string, string>([
-  ['auth/csrf', 'GET'],
-  ['auth/register', 'POST'],
-  ['auth/login', 'POST'],
-  ['auth/me', 'GET'],
-  ['auth/logout', 'POST'],
-  ['auth/sessions/close-others', 'POST'],
-  ['admin/security/alerts', 'GET'],
-  ['admin/refunds', 'GET'],
-  ['admin/occurrence-assignees', 'GET'],
-  ['service-requests', 'GET,POST'],
-  ['proposals/mine', 'GET'],
-  ['contracts/mine', 'GET'],
-]);
-const UUID_PATTERN =
-  '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
-const PROVIDER_PROFILE_ROUTE = new RegExp(
-  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
-  'i',
-);
-const SERVICE_REQUEST_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
-  'i',
-);
-const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
-  'i',
-);
-const PROPOSAL_ROUTE = new RegExp(
-  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
-  'i',
-);
-const ADMIN_ACCOUNT_ROUTE = new RegExp(
-  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
-  'i',
-);
-const CONTRACT_ACTION_ROUTE = new RegExp(
-  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
-  'i',
-);
-,
+  `^admin/refunds/${UUID_PATTERN}/(?:simulate-confirmation|simulate-decline)$`,
   'i',
 );
 const CONTRACT_OCCURRENCE_ROUTE = new RegExp(
-  `^contracts/${UUID_PATTERN}/occurrencesconst MAX_REQUEST_BODY_BYTES = 1_048_576;
-const UPSTREAM_TIMEOUT_MS = 15_000;
-const EXPOSED_API_ROUTES = new Map<string, string>([
-  ['auth/csrf', 'GET'],
-  ['auth/register', 'POST'],
-  ['auth/login', 'POST'],
-  ['auth/me', 'GET'],
-  ['auth/logout', 'POST'],
-  ['auth/sessions/close-others', 'POST'],
-  ['admin/security/alerts', 'GET'],
-  ['admin/refunds', 'GET'],
-  ['admin/occurrence-assignees', 'GET'],
-  ['service-requests', 'GET,POST'],
-  ['proposals/mine', 'GET'],
-  ['contracts/mine', 'GET'],
-]);
-const UUID_PATTERN =
-  '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
-const PROVIDER_PROFILE_ROUTE = new RegExp(
-  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
-  'i',
-);
-const SERVICE_REQUEST_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
-  'i',
-);
-const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
-  'i',
-);
-const PROPOSAL_ROUTE = new RegExp(
-  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
-  'i',
-);
-const ADMIN_ACCOUNT_ROUTE = new RegExp(
-  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
-  'i',
-);
-const CONTRACT_ACTION_ROUTE = new RegExp(
-  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
-  'i',
-);
-,
+  `^contracts/${UUID_PATTERN}/occurrences$`,
   'i',
 );
 const OCCURRENCE_ROUTE = new RegExp(
-  `^occurrences/(?:mine|${UUID_PATTERN}(?:/(?:messages|review|attachments/${UUID_PATTERN}))?)const MAX_REQUEST_BODY_BYTES = 1_048_576;
-const UPSTREAM_TIMEOUT_MS = 15_000;
-const EXPOSED_API_ROUTES = new Map<string, string>([
-  ['auth/csrf', 'GET'],
-  ['auth/register', 'POST'],
-  ['auth/login', 'POST'],
-  ['auth/me', 'GET'],
-  ['auth/logout', 'POST'],
-  ['auth/sessions/close-others', 'POST'],
-  ['admin/security/alerts', 'GET'],
-  ['admin/refunds', 'GET'],
-  ['admin/occurrence-assignees', 'GET'],
-  ['service-requests', 'GET,POST'],
-  ['proposals/mine', 'GET'],
-  ['contracts/mine', 'GET'],
-]);
-const UUID_PATTERN =
-  '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
-const PROVIDER_PROFILE_ROUTE = new RegExp(
-  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
-  'i',
-);
-const SERVICE_REQUEST_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
-  'i',
-);
-const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
-  'i',
-);
-const PROPOSAL_ROUTE = new RegExp(
-  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
-  'i',
-);
-const ADMIN_ACCOUNT_ROUTE = new RegExp(
-  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
-  'i',
-);
-const CONTRACT_ACTION_ROUTE = new RegExp(
-  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
-  'i',
-);
-,
+  `^occurrences/(?:mine|${UUID_PATTERN}(?:/(?:messages|review|attachments/${UUID_PATTERN}))?)$`,
   'i',
 );
 const ADMIN_OCCURRENCES_ROUTE = new RegExp(
-  `^admin/occurrences(?:/${UUID_PATTERN}(?:/(?:assign|decision|review-decision|close|duplicate|conflicts|conflicts/${UUID_PATTERN}/review|messages/${UUID_PATTERN}/moderate))?)?const MAX_REQUEST_BODY_BYTES = 1_048_576;
-const UPSTREAM_TIMEOUT_MS = 15_000;
-const EXPOSED_API_ROUTES = new Map<string, string>([
-  ['auth/csrf', 'GET'],
-  ['auth/register', 'POST'],
-  ['auth/login', 'POST'],
-  ['auth/me', 'GET'],
-  ['auth/logout', 'POST'],
-  ['auth/sessions/close-others', 'POST'],
-  ['admin/security/alerts', 'GET'],
-  ['admin/refunds', 'GET'],
-  ['admin/occurrence-assignees', 'GET'],
-  ['service-requests', 'GET,POST'],
-  ['proposals/mine', 'GET'],
-  ['contracts/mine', 'GET'],
-]);
-const UUID_PATTERN =
-  '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
-const PROVIDER_PROFILE_ROUTE = new RegExp(
-  '^providers(?:/(?:me(?:/(?:activate|deactivate))?|' + UUID_PATTERN + '))?$',
-  'i',
-);
-const SERVICE_REQUEST_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}(?:/(cancel|proposals))?$`,
-  'i',
-);
-const SERVICE_REQUEST_ATTACHMENT_ROUTE = new RegExp(
-  `^service-requests/${UUID_PATTERN}/attachments/${UUID_PATTERN}$`,
-  'i',
-);
-const PROPOSAL_ROUTE = new RegExp(
-  `^proposals/${UUID_PATTERN}(?:/(withdraw|reject|accept))?$`,
-  'i',
-);
-const ADMIN_ACCOUNT_ROUTE = new RegExp(
-  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
-  'i',
-);
-const CONTRACT_ACTION_ROUTE = new RegExp(
-  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
-  'i',
-);
-,
+  `^admin/occurrences(?:/${UUID_PATTERN}(?:/(?:assign|decision|review-decision|close|duplicate|conflicts|conflicts/${UUID_PATTERN}/review|messages/${UUID_PATTERN}/moderate))?)?$`,
   'i',
 );
 const FORWARDED_REQUEST_HEADERS = [
@@ -379,52 +85,6 @@ const FORWARDED_RESPONSE_HEADERS = [
   'www-authenticate',
   'x-content-type-options',
 ] as const;
-
-function getAllowedMethods(routePath: string): string | undefined {
-  const exposed = EXPOSED_API_ROUTES.get(routePath);
-  if (exposed) return exposed;
-  if (PROVIDER_PROFILE_ROUTE.test(routePath)) {
-    return routePath === 'providers' ||
-      (routePath.split('/').length === 2 && !routePath.endsWith('/me'))
-      ? 'GET'
-      : routePath === 'providers/me'
-        ? 'GET,PATCH'
-        : 'POST';
-  }
-  if (SERVICE_REQUEST_ROUTE.test(routePath)) {
-    return routePath.endsWith('/cancel')
-      ? 'POST'
-      : routePath.endsWith('/proposals')
-        ? 'GET,POST'
-        : 'GET';
-  }
-  if (SERVICE_REQUEST_ATTACHMENT_ROUTE.test(routePath)) return 'GET';
-  if (PROPOSAL_ROUTE.test(routePath)) {
-    return /(?:withdraw|reject|accept)$/i.test(routePath) ? 'POST' : 'PATCH';
-  }
-  if (ADMIN_ACCOUNT_ROUTE.test(routePath)) return 'POST';
-  if (
-    CONTRACT_ACTION_ROUTE.test(routePath) ||
-    PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath) ||
-    CONTRACT_CANCELLATION_ROUTE.test(routePath) ||
-    CANCELLATION_ACTION_ROUTE.test(routePath) ||
-    ADMIN_REFUND_ACTION_ROUTE.test(routePath)
-  ) {
-    return 'POST';
-  }
-  if (CONTRACT_OCCURRENCE_ROUTE.test(routePath)) return 'POST';
-  if (OCCURRENCE_ROUTE.test(routePath)) {
-    if (routePath === 'occurrences/mine' || /\\/attachments\\//.test(routePath)) {
-      return 'GET';
-    }
-    if (/\\/(?:messages|review)$/.test(routePath)) return 'POST';
-    return 'GET';
-  }
-  if (ADMIN_OCCURRENCES_ROUTE.test(routePath)) {
-    return routePath === 'admin/occurrences' ? 'GET' : 'POST';
-  }
-  return undefined;
-}
 
 class RequestBodyTooLargeError extends Error {}
 
@@ -528,7 +188,49 @@ export async function proxyToApi(
     return jsonError(400, 'Invalid API path.');
   }
   const routePath = pathSegments.join('/');
-  const allowedMethods = getAllowedMethods(routePath);
+  const allowedMethods =
+    EXPOSED_API_ROUTES.get(routePath) ??
+    (PROVIDER_PROFILE_ROUTE.test(routePath)
+      ? routePath === 'providers' ||
+        (routePath.split('/').length === 2 && !routePath.endsWith('/me'))
+        ? 'GET'
+        : routePath === 'providers/me'
+          ? 'GET,PATCH'
+          : 'POST'
+      : SERVICE_REQUEST_ROUTE.test(routePath)
+        ? routePath.endsWith('/cancel')
+          ? 'POST'
+          : routePath.endsWith('/proposals')
+            ? 'GET,POST'
+            : 'GET'
+        : SERVICE_REQUEST_ATTACHMENT_ROUTE.test(routePath)
+          ? 'GET'
+          : PROPOSAL_ROUTE.test(routePath)
+            ? /(?:withdraw|reject|accept)$/i.test(routePath)
+              ? 'POST'
+              : 'PATCH'
+            : ADMIN_ACCOUNT_ROUTE.test(routePath)
+              ? 'POST'
+              : CONTRACT_ACTION_ROUTE.test(routePath) ||
+                  PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath) ||
+                  CONTRACT_CANCELLATION_ROUTE.test(routePath) ||
+                  CANCELLATION_ACTION_ROUTE.test(routePath) ||
+                  ADMIN_REFUND_ACTION_ROUTE.test(routePath)
+                ? 'POST'
+                : CONTRACT_OCCURRENCE_ROUTE.test(routePath)
+                  ? 'POST'
+                  : OCCURRENCE_ROUTE.test(routePath)
+                    ? routePath === 'occurrences/mine' ||
+                      /\\/attachments\\//.test(routePath)
+                      ? 'GET'
+                      : /\\/(?:messages|review)$/.test(routePath)
+                        ? 'POST'
+                        : 'GET'
+                    : ADMIN_OCCURRENCES_ROUTE.test(routePath)
+                      ? routePath === 'admin/occurrences'
+                        ? 'GET'
+                        : 'POST'
+                      : undefined);
   const expectedMethods = allowedMethods?.split(',');
   if (expectedMethods === undefined) {
     return jsonError(404, 'API route not found.');
