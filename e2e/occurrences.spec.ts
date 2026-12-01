@@ -260,6 +260,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
     const reviewAdminPage = await reviewAdminContext.newPage();
 
     try {
+      console.info('[E2E][occurrences] starting super-admin bootstrap login');
       await signInAndChangeInitialPassword(
         superAdminPage,
         superAdminEmail,
@@ -267,6 +268,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         superAdminPassword,
       );
 
+      console.info('[E2E][occurrences] super-admin login completed');
       const initialAdmin = credentials('AdministradorInicial');
       const reviewAdmin = credentials('AdministradorRevisao');
       const initialAdminPassword = 'E2e!InitialAdminPassword2026';
@@ -281,6 +283,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         reviewAdmin.fullName,
         reviewAdmin.email,
       );
+      console.info('[E2E][occurrences] admin accounts provisioned; changing initial passwords');
       await signInAndChangeInitialPassword(
         initialAdminPage,
         initialAdmin.email,
@@ -294,6 +297,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         reviewAdminPassword,
       );
 
+      console.info('[E2E][occurrences] admin accounts authenticated');
       const client = credentials('ClienteOcorrencia');
       const provider = credentials('PrestadorOcorrencia');
       const professionalName = 'Prestador E2E Ocorrências';
@@ -302,8 +306,10 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
       const firstReason = `Falha de execução ${randomUUID().slice(0, 8)}`;
       const secondReason = `Fato adicional ${randomUUID().slice(0, 8)}`;
 
+      console.info('[E2E][occurrences] registering client and provider');
       await registerAndLoginClient(page, client);
       await registerAndLoginProvider(providerPage, provider, professionalName);
+      console.info('[E2E][occurrences] accounts registered; creating contracts');
       await createContract(
         page,
         providerPage,
@@ -317,6 +323,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         professionalName,
       );
 
+      console.info('[E2E][occurrences] contracts created; opening occurrence');
       const occurrenceId = await openOccurrence(
         page,
         firstContractTitle,
@@ -337,12 +344,14 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         'evidencia-inicial.pdf',
       );
 
+      console.info('[E2E][occurrences] occurrence and initial evidence created; notifying provider');
       await providerPage.goto('/notifications');
       await expect(
         providerPage.getByRole('heading', {
           name: 'Nova ocorrência na contratação',
         }),
       ).toBeVisible();
+      console.info('[E2E][occurrences] initial decision recorded; requesting review');
       await providerPage.goto(`/occurrences/${occurrenceId}`);
       await providerPage
         .getByLabel('Nova mensagem')
@@ -370,6 +379,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         page.getByRole('link', { name: /resposta-prestador\.pdf/ }),
       ).toBeVisible();
 
+      console.info('[E2E][occurrences] provider response registered; opening second occurrence');
       await openOccurrence(
         page,
         firstContractTitle,
@@ -391,6 +401,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         }),
       ).toBeVisible();
 
+      console.info('[E2E][occurrences] both occurrences visible; assigning initial administrator');
       await assignOccurrence(
         superAdminPage,
         firstReason,
@@ -427,6 +438,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
       await expect(providerPage.getByRole('status')).toContainText(
         'Solicitação de revisão registrada',
       );
+      console.info('[E2E][occurrences] review requested; assigning review administrator');
       await assignOccurrence(superAdminPage, firstReason, reviewAdmin.fullName);
       await reviewAdminPage.goto(`/occurrences/${occurrenceId}`);
       await reviewAdminPage
@@ -452,6 +464,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
       await expect(page.getByText('INITIAL: PROCEDENT')).toBeVisible();
       await expect(page.getByText('REVIEW: INCONCLUSIVE')).toBeVisible();
 
+      console.info('[E2E][occurrences] final review decision recorded; testing consensual cancellation');
       await page.goto('/contracts');
       const contract = page.locator('.contract-card').filter({
         has: page.getByRole('heading', { name: secondContractTitle }),
@@ -489,6 +502,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
       ).toBeVisible();
       await expect(cancelledContract).toContainText('CONSENSUAL');
 
+      console.info('[E2E][occurrences] consensual cancellation completed; blocking client account');
       await initialAdminPage.goto('/admin/users');
       await initialAdminPage.getByLabel('Nome ou e-mail').fill(client.email);
       await initialAdminPage.getByRole('button', { name: 'Pesquisar' }).click();
@@ -509,6 +523,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         initialAdminPage.getByText(/Conta bloqueada\. Sessões encerradas:/),
       ).toBeVisible();
 
+      console.info('[E2E][occurrences] client blocked; submitting public account review');
       await page.goto('/account-review');
       await page.getByLabel('E-mail da conta').fill(client.email);
       await page.getByLabel('Senha atual da conta').fill(client.password);
@@ -523,6 +538,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         ),
       ).toBeVisible();
       const reviewToken = await page.locator('code').innerText();
+      console.info('[E2E][occurrences] admin decision recorded; checking public decision status');
       await page.getByLabel('Código de consulta').fill(reviewToken);
       await page.getByRole('button', { name: 'Consultar' }).click();
       await expect(
@@ -531,6 +547,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         }),
       ).toBeVisible();
 
+      console.info('[E2E][occurrences] review request submitted; admin deciding review');
       await reviewAdminPage.goto('/admin/users');
       const reviewSection = reviewAdminPage.locator(
         'section[aria-labelledby="block-reviews-heading"]',
@@ -553,13 +570,16 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
       await expect(
         page.getByText('Decisão: REVOKE_BLOCK', { exact: true }),
       ).toBeVisible();
+      console.info('[E2E][occurrences] decision visible to client; attempting restored account login');
       await signIn(page, client.email, client.password);
       await page.waitForURL('**/requests');
     } finally {
-      await superAdminContext.close();
-      await providerContext.close();
-      await initialAdminContext.close();
-      await reviewAdminContext.close();
+      await Promise.allSettled([
+        superAdminContext.close(),
+        providerContext.close(),
+        initialAdminContext.close(),
+        reviewAdminContext.close(),
+      ]);
     }
   });
 });
