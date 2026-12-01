@@ -24,6 +24,8 @@ export interface OccurrenceMessage {
   authorId: string;
   body: string;
   createdAt: string;
+  hiddenAt: string | null;
+  moderationReason: string | null;
   attachments: OccurrenceAttachment[];
 }
 
