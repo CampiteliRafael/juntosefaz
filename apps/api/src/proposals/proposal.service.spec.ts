@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProposalService } from './proposal.service.js';
+import { NotificationService } from '../notifications/notification.service.js';
 
 const clientId = '123e4567-e89b-42d3-a456-426614174000';
 const providerId = '123e4567-e89b-42d3-a456-426614174001';
@@ -79,7 +80,11 @@ describe('ProposalService', () => {
     serviceRequests = {
       expireDueRequests: vi.fn().mockResolvedValue({ count: 0 }),
     };
-    service = new ProposalService(prisma as never, serviceRequests as never);
+    service = new ProposalService(
+      prisma as never,
+      serviceRequests as never,
+      new NotificationService(prisma as never),
+    );
   });
 
   it('creates a pending proposal for an open request as an active provider', async () => {
