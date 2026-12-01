@@ -412,7 +412,6 @@ test.describe('autenticação web', () => {
     await expect(page.locator('.session-error-banner')).toHaveCount(0);
   });
 
-
   test('cliente é direcionado à área de solicitações e logout retorna ao login', async ({
     page,
     context,
