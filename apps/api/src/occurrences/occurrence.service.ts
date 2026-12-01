@@ -5,7 +5,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PaymentGatewayService } from '../payments/payment-gateway.service.js';
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -99,7 +101,10 @@ function parseAttachments(files: UploadedOccurrenceAttachment[]) {
 
 @Injectable()
 export class OccurrenceService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly gateway: PaymentGatewayService,
+  ) {}
 
   async open(
     actorId: string,
@@ -293,7 +298,7 @@ export class OccurrenceService {
           },
         },
         auditEvents: { orderBy: { createdAt: 'asc' } },
-        refunds: { orderBy: { createdAt: 'desc' } },
+        refund: true,
       },
     });
     if (!occurrence) throw new NotFoundException('Occurrence not found.');
@@ -420,12 +425,16 @@ export class OccurrenceService {
   async decide(
     actorId: string,
     occurrenceId: string,
-    input: { result: unknown; reason: unknown },
+    input: {
+      result: unknown;
+      responsibleParty?: unknown;
+      reason: unknown;
+    },
     now = new Date(),
   ) {
     this.assertUuid(occurrenceId, 'occurrence');
     await this.requireAdmin(actorId);
-    const result = this.parseResult(input.result);
+    const decision = this.parseDecision(input.result, input.responsibleParty);
     const reason = requiredText(input.reason, 'Decision reason', 5_000);
     return this.prisma.$transaction(async (transaction) => {
       const occurrence = await transaction.occurrence.findUnique({
@@ -458,7 +467,8 @@ export class OccurrenceService {
         where: { id: occurrenceId },
         data: {
           status: 'DECIDED',
-          decisionResult: result,
+          decisionResult: decision.result,
+          decisionResponsibleParty: decision.responsibleParty,
           decisionReason: reason,
           decidedById: actorId,
           decisionPublishedAt: now,
@@ -467,6 +477,7 @@ export class OccurrenceService {
           id: true,
           status: true,
           decisionResult: true,
+          decisionResponsibleParty: true,
           decisionReason: true,
           decidedById: true,
           decisionPublishedAt: true,
@@ -546,12 +557,16 @@ export class OccurrenceService {
   async decideReview(
     actorId: string,
     occurrenceId: string,
-    input: { result: unknown; reason: unknown },
+    input: {
+      result: unknown;
+      responsibleParty?: unknown;
+      reason: unknown;
+    },
     now = new Date(),
   ) {
     this.assertUuid(occurrenceId, 'occurrence');
     await this.requireAdmin(actorId);
-    const result = this.parseResult(input.result);
+    const decision = this.parseDecision(input.result, input.responsibleParty);
     const reason = requiredText(input.reason, 'Review decision reason', 5_000);
     return this.prisma.$transaction(async (transaction) => {
       const occurrence = await transaction.occurrence.findUnique({
@@ -575,7 +590,7 @@ export class OccurrenceService {
       if (occurrence.decidedById === actorId) {
         const otherAdmins = await transaction.user.count({
           where: {
-            role: 'ADMIN',
+            role: { in: ['ADMIN', 'SUPER_ADMIN'] },
             status: 'ACTIVE',
             id: { not: actorId },
           },
@@ -590,7 +605,8 @@ export class OccurrenceService {
         where: { id: occurrenceId },
         data: {
           status: 'CLOSED',
-          reviewResult: result,
+          reviewResult: decision.result,
+          reviewResponsibleParty: decision.responsibleParty,
           reviewDecisionReason: reason,
           reviewedById: actorId,
           reviewedAt: now,
@@ -600,6 +616,7 @@ export class OccurrenceService {
           id: true,
           status: true,
           reviewResult: true,
+          reviewResponsibleParty: true,
           reviewDecisionReason: true,
           reviewedById: true,
           reviewedAt: true,
@@ -614,8 +631,17 @@ export class OccurrenceService {
           reason,
         },
       });
-      return updated;
+      const refund =
+        decision.result === 'PROCEDENT' &&
+        decision.responsibleParty === 'PROVIDER'
+          ? await this.createOccurrenceRefund(transaction, occurrenceId, actorId)
+          : null;
+      return { updated, refund };
     });
+    const refund = result.refund
+      ? await this.registerGatewayRefund(result.refund.id)
+      : null;
+    return { occurrence: result.updated, refund };
   }
 
   async closeAfterReviewWindow(
@@ -625,12 +651,14 @@ export class OccurrenceService {
   ) {
     this.assertUuid(occurrenceId, 'occurrence');
     await this.requireAdmin(actorId);
-    return this.prisma.$transaction(async (transaction) => {
+    const result = await this.prisma.$transaction(async (transaction) => {
       const occurrence = await transaction.occurrence.findUnique({
         where: { id: occurrenceId },
         select: {
           id: true,
           status: true,
+          decisionResult: true,
+          decisionResponsibleParty: true,
           decisionPublishedAt: true,
           reviewRequestedAt: true,
         },
@@ -658,8 +686,17 @@ export class OccurrenceService {
           reason: 'Review window elapsed without a review request.',
         },
       });
-      return updated;
+      const refund =
+        occurrence.decisionResult === 'PROCEDENT' &&
+        occurrence.decisionResponsibleParty === 'PROVIDER'
+          ? await this.createOccurrenceRefund(transaction, occurrenceId, actorId)
+          : null;
+      return { updated, refund };
     });
+    const refund = result.refund
+      ? await this.registerGatewayRefund(result.refund.id)
+      : null;
+    return { occurrence: result.updated, refund };
   }
 
   async moderateMessage(
@@ -769,16 +806,159 @@ export class OccurrenceService {
     return actor;
   }
 
-  private parseResult(value: unknown) {
-    if (
-      value === 'PROCEDENT' ||
-      value === 'PARTIALLY_PROCEDENT' ||
-      value === 'UNFOUNDED' ||
-      value === 'INCONCLUSIVE'
-    ) {
-      return value;
+  private parseDecision(
+    resultValue: unknown,
+    responsiblePartyValue: unknown,
+  ): {
+    result: 'PROCEDENT' | 'PARTIALLY_PROCEDENT' | 'UNFOUNDED' | 'INCONCLUSIVE';
+    responsibleParty: 'CLIENT' | 'PROVIDER' | null;
+  } {
+    const allowedResults = [
+      'PROCEDENT',
+      'PARTIALLY_PROCEDENT',
+      'UNFOUNDED',
+      'INCONCLUSIVE',
+    ];
+    if (typeof resultValue !== 'string' || !allowedResults.includes(resultValue)) {
+      throw new BadRequestException('Invalid occurrence decision result.');
     }
-    throw new BadRequestException('Invalid occurrence decision result.');
+    const requiresResponsibleParty =
+      resultValue === 'PROCEDENT' || resultValue === 'PARTIALLY_PROCEDENT';
+    if (
+      requiresResponsibleParty &&
+      responsiblePartyValue !== 'CLIENT' &&
+      responsiblePartyValue !== 'PROVIDER'
+    ) {
+      throw new BadRequestException(
+        'A responsible party is required for a procedent decision.',
+      );
+    }
+    if (!requiresResponsibleParty && responsiblePartyValue !== undefined && responsiblePartyValue !== null) {
+      throw new BadRequestException(
+        'A responsible party is not allowed for this decision result.',
+      );
+    }
+    return {
+      result: resultValue as 'PROCEDENT' | 'PARTIALLY_PROCEDENT' | 'UNFOUNDED' | 'INCONCLUSIVE',
+      responsibleParty: requiresResponsibleParty
+        ? (responsiblePartyValue as 'CLIENT' | 'PROVIDER')
+        : null,
+    };
+  }
+
+  private async createOccurrenceRefund(
+    transaction: {
+      contract: { findUnique: (args: unknown) => Promise<unknown> };
+      contractRefund: {
+        findMany: (args: unknown) => Promise<Array<{ amountCents: number }>>;
+        create: (args: unknown) => Promise<{ id: string }>;
+      };
+      occurrence: { findUnique: (args: unknown) => Promise<unknown> };
+      occurrenceAudit: { create: (args: unknown) => Promise<unknown> };
+    },
+    occurrenceId: string,
+    actorId: string,
+  ) {
+    const occurrence = await transaction.occurrence.findUnique({
+      where: { id: occurrenceId },
+      select: {
+        contractId: true,
+        contract: {
+          select: {
+            payments: {
+              where: { status: 'PAID' },
+              select: { amountCents: true },
+            },
+          },
+        },
+      },
+    }) as {
+      contractId: string;
+      contract: { payments: Array<{ amountCents: number }> };
+    } | null;
+    if (!occurrence) throw new NotFoundException('Occurrence not found.');
+    const paidAmountCents = occurrence.contract.payments.reduce(
+      (total, payment) => total + payment.amountCents,
+      0,
+    );
+    const existingRefunds = await transaction.contractRefund.findMany({
+      where: {
+        contractId: occurrence.contractId,
+        status: { in: ['PENDING', 'PROCESSING', 'REFUNDED'] },
+      },
+      select: { amountCents: true },
+    });
+    const alreadyRequestedCents = existingRefunds.reduce(
+      (total, refund) => total + refund.amountCents,
+      0,
+    );
+    const remainingAmountCents = Math.max(
+      0,
+      paidAmountCents - alreadyRequestedCents,
+    );
+    if (remainingAmountCents === 0) return null;
+    const refund = await transaction.contractRefund.create({
+      data: {
+        contractId: occurrence.contractId,
+        occurrenceId,
+        requestedById: actorId,
+        amountCents: remainingAmountCents,
+        reason: 'Full refund requested after a procedent decision against the provider.',
+        gatewayReference: `jf-occurrence-refund-${occurrenceId}-${randomUUID()}`,
+      },
+      select: { id: true },
+    });
+    await transaction.occurrenceAudit.create({
+      data: {
+        occurrenceId,
+        actorId,
+        action: 'REFUND_CREATED',
+        reason: 'Full refund request created after final procedent decision against provider.',
+      },
+    });
+    return refund;
+  }
+
+  private async registerGatewayRefund(refundId: string) {
+    const refund = await this.prisma.contractRefund.findUniqueOrThrow({
+      where: { id: refundId },
+      select: { id: true, amountCents: true, gatewayReference: true, occurrenceId: true },
+    });
+    try {
+      const response = await this.gateway.createRefund({
+        amountCents: refund.amountCents,
+        reference: refund.gatewayReference,
+      });
+      if (response.status !== 'pending') {
+        throw new Error('Unexpected initial refund status.');
+      }
+      return this.prisma.contractRefund.update({
+        where: { id: refundId },
+        data: {
+          status: 'PENDING',
+          gatewayRefundId: response.id,
+          gatewayStatus: response.status,
+          environment: response.environment,
+          simulated: response.simulated,
+        },
+      });
+    } catch {
+      await this.prisma.contractRefund.update({
+        where: { id: refundId },
+        data: { status: 'FAILED', gatewayStatus: 'gateway_error' },
+      });
+      if (refund.occurrenceId) {
+        await this.prisma.occurrenceAudit.create({
+          data: {
+            occurrenceId: refund.occurrenceId,
+            actorId: '00000000-0000-4000-8000-000000000000',
+            action: 'REFUND_FAILED',
+            reason: 'The gateway did not create the simulated refund resource.',
+          },
+        });
+      }
+      return null;
+    }
   }
 
   private assertUuid(value: string, entity: string) {
