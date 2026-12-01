@@ -25,12 +25,12 @@ describe('ProposalService', () => {
     user: { findUnique: ReturnType<typeof vi.fn> };
     serviceRequest: {
       findUnique: ReturnType<typeof vi.fn>;
-      findMany: ReturnType<typeof vi.fn>;
       update: ReturnType<typeof vi.fn>;
     };
     proposal: {
       create: ReturnType<typeof vi.fn>;
       findUnique: ReturnType<typeof vi.fn>;
+      findMany: ReturnType<typeof vi.fn>;
       update: ReturnType<typeof vi.fn>;
       updateMany: ReturnType<typeof vi.fn>;
     };
