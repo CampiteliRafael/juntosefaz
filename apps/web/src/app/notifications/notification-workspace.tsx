@@ -113,7 +113,10 @@ export function NotificationWorkspace() {
           <p>Acompanhe atualizações das suas solicitações e contratações.</p>
         </div>
         <div className="notification-actions">
-          <Link className="auth-button auth-button-secondary auth-button-link" href="/requests">
+          <Link
+            className="auth-button auth-button-secondary auth-button-link"
+            href="/requests"
+          >
             Voltar
           </Link>
           <button
@@ -127,7 +130,11 @@ export function NotificationWorkspace() {
         </div>
       </header>
 
-      {error ? <p className="auth-error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="auth-error" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       <section className="requests-panel" aria-label="Lista de notificações">
         <h2>
@@ -186,7 +193,9 @@ export function NotificationWorkspace() {
           >
             Anterior
           </button>
-          <span>Página {result.page} de {result.totalPages}</span>
+          <span>
+            Página {result.page} de {result.totalPages}
+          </span>
           <button
             className="auth-button auth-button-secondary"
             type="button"

@@ -39,11 +39,15 @@ function readCookie(request: IncomingMessage, name: string): string | null {
 function parsePositiveQuery(value: string | undefined, fallback: number) {
   if (value === undefined) return fallback;
   if (!/^\d+$/.test(value)) {
-    throw new BadRequestException('Pagination values must be positive integers.');
+    throw new BadRequestException(
+      'Pagination values must be positive integers.',
+    );
   }
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed < 1) {
-    throw new BadRequestException('Pagination values must be positive integers.');
+    throw new BadRequestException(
+      'Pagination values must be positive integers.',
+    );
   }
   return parsed;
 }
@@ -79,7 +83,9 @@ export class NotificationController {
   @Header('Cache-Control', 'no-store')
   async unreadCount(@Req() request: IncomingMessage) {
     const session = await this.requireSession(request);
-    return { unreadCount: await this.notifications.unreadCount(session.userId) };
+    return {
+      unreadCount: await this.notifications.unreadCount(session.userId),
+    };
   }
 
   @Patch('notifications/:notificationId/read')
@@ -102,10 +108,7 @@ export class NotificationController {
     return this.notifications.markAllRead(session.userId);
   }
 
-  private async requireSession(
-    request: IncomingMessage,
-    requireCsrf = false,
-  ) {
+  private async requireSession(request: IncomingMessage, requireCsrf = false) {
     const cookie = readCookie(request, SESSION_COOKIE_NAME);
     if (!cookie) throw new UnauthorizedException('Authentication required.');
     const session = await this.sessions.validateAndTouch(cookie);

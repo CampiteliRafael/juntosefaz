@@ -152,7 +152,8 @@ export class ContractService {
         userId: contract.clientId,
         type: 'SERVICE_COMPLETED',
         title: 'Serviço marcado como concluído',
-        message: 'O prestador informou a conclusão do serviço. Consulte a contratação para acompanhar o pagamento final.',
+        message:
+          'O prestador informou a conclusão do serviço. Consulte a contratação para acompanhar o pagamento final.',
         resourceType: 'CONTRACT',
         resourceId: contractId,
         eventKey: `service-completed:${contractId}`,

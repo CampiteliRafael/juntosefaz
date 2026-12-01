@@ -50,9 +50,7 @@ describe('NotificationService', () => {
         readAt: null,
       },
     ]);
-    prisma.notification.count
-      .mockResolvedValueOnce(1)
-      .mockResolvedValueOnce(1);
+    prisma.notification.count.mockResolvedValueOnce(1).mockResolvedValueOnce(1);
     prisma.serviceRequest.findFirst.mockResolvedValue({ id: resourceId });
 
     const result = await service.listMine(userId, 2, 10);
@@ -108,9 +106,9 @@ describe('NotificationService', () => {
 
   it('returns not found instead of exposing another user notification', async () => {
     prisma.notification.findFirst.mockResolvedValue(null);
-    await expect(
-      service.markRead(userId, notificationId),
-    ).rejects.toThrow('Notification not found.');
+    await expect(service.markRead(userId, notificationId)).rejects.toThrow(
+      'Notification not found.',
+    );
   });
 
   it('marks all and deletes expired notifications only for their own lifecycle', async () => {
@@ -127,7 +125,9 @@ describe('NotificationService', () => {
 
   it('creates an idempotent notification with a 90-day expiration', async () => {
     const transaction = {
-      notification: { upsert: vi.fn().mockResolvedValue({ id: notificationId }) },
+      notification: {
+        upsert: vi.fn().mockResolvedValue({ id: notificationId }),
+      },
     };
     const result = await service.createInTransaction(transaction as never, {
       userId,

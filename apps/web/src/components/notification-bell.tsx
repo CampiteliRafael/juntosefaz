@@ -47,7 +47,10 @@ export function NotificationBell() {
       <span aria-hidden="true">♢</span>
       <span>Notificações</span>
       {unreadCount > 0 ? (
-        <span className="notification-badge" aria-label={`${unreadCount} não lidas`}>
+        <span
+          className="notification-badge"
+          aria-label={`${unreadCount} não lidas`}
+        >
           {unreadCount > 99 ? '99+' : unreadCount}
         </span>
       ) : null}

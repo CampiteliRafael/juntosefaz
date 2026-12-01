@@ -36,7 +36,9 @@ describe('ContractService', () => {
       payment: {
         create: vi.fn().mockResolvedValue({ id: 'final-payment-id' }),
       },
-      notification: { upsert: vi.fn().mockResolvedValue({ id: 'notification-id' }) },
+      notification: {
+        upsert: vi.fn().mockResolvedValue({ id: 'notification-id' }),
+      },
     };
     prisma = {
       user: {

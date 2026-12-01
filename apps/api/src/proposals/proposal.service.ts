@@ -135,7 +135,13 @@ export class ProposalService {
 
         const request = await transaction.serviceRequest.findUnique({
           where: { id: requestId },
-          select: { id: true, clientId: true, title: true, status: true, expiresAt: true },
+          select: {
+            id: true,
+            clientId: true,
+            title: true,
+            status: true,
+            expiresAt: true,
+          },
         });
         if (!request) {
           throw new NotFoundException('Service request not found.');
@@ -463,7 +469,8 @@ export class ProposalService {
         userId: proposal.providerId,
         type: 'PROPOSAL_ACCEPTED',
         title: 'Sua proposta foi aceita',
-        message: 'O cliente aceitou sua proposta. A contratação aguarda o pagamento inicial.',
+        message:
+          'O cliente aceitou sua proposta. A contratação aguarda o pagamento inicial.',
         resourceType: 'CONTRACT',
         resourceId: contract.id,
         eventKey: `proposal-accepted:${proposal.id}:${proposal.providerId}`,

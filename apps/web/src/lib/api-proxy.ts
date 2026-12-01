@@ -196,8 +196,8 @@ export async function proxyToApi(
                 ? 'PATCH'
                 : CONTRACT_ACTION_ROUTE.test(routePath) ||
                     PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath)
-                ? 'POST'
-                : undefined);
+                  ? 'POST'
+                  : undefined);
   const expectedMethods = allowedMethods?.split(',');
   if (expectedMethods === undefined) {
     return jsonError(404, 'API route not found.');

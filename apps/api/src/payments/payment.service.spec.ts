@@ -66,7 +66,11 @@ describe('PaymentService', () => {
           amountCents: 62_750,
           status: 'PENDING',
           dueAt,
-          contract: { clientId, providerId, status: 'AWAITING_INITIAL_PAYMENT' },
+          contract: {
+            clientId,
+            providerId,
+            status: 'AWAITING_INITIAL_PAYMENT',
+          },
           attempts: [],
         }),
         update: vi.fn().mockResolvedValue({}),
@@ -89,7 +93,12 @@ describe('PaymentService', () => {
             stage: 'INITIAL',
             contractId,
             status: 'PENDING',
-            contract: { id: contractId, clientId, providerId, status: 'AWAITING_INITIAL_PAYMENT' },
+            contract: {
+              id: contractId,
+              clientId,
+              providerId,
+              status: 'AWAITING_INITIAL_PAYMENT',
+            },
           },
         }),
         findUniqueOrThrow: vi.fn().mockResolvedValue({
@@ -113,7 +122,9 @@ describe('PaymentService', () => {
       },
       proposal: { update: vi.fn().mockResolvedValue({}) },
       serviceRequest: { update: vi.fn().mockResolvedValue({}) },
-      notification: { upsert: vi.fn().mockResolvedValue({ id: 'notification-id' }) },
+      notification: {
+        upsert: vi.fn().mockResolvedValue({ id: 'notification-id' }),
+      },
     };
     prisma = {
       user: {

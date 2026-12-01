@@ -382,7 +382,6 @@ describe('Next.js API BFF proxy', () => {
   });
 });
 
-
 describe('notification BFF routes', () => {
   it('allows only the documented notification methods and paths', async () => {
     const fetchMock = createFetchMock(

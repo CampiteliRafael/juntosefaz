@@ -55,7 +55,9 @@ export class NotificationService {
     const parsedPage = this.parsePositiveInteger(page, 'page');
     const parsedPageSize = this.parsePositiveInteger(pageSize, 'pageSize');
     if (parsedPageSize > MAX_PAGE_SIZE) {
-      throw new BadRequestException('pageSize exceeds the maximum allowed value.');
+      throw new BadRequestException(
+        'pageSize exceeds the maximum allowed value.',
+      );
     }
 
     const now = new Date();

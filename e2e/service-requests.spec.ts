@@ -229,7 +229,9 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
     page.getByRole('heading', { name: 'Nova proposta recebida' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Marcar todas como lidas' }).click();
-  await expect(page.getByRole('heading', { name: /0 não lidas/ })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /0 não lidas/ }),
+  ).toBeVisible();
 
   const providerTwoContext = await browser.newContext({ baseURL });
   const providerTwoPage = await providerTwoContext.newPage();

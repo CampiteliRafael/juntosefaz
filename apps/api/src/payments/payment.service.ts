@@ -155,7 +155,8 @@ export class PaymentService {
               userId: payment.contract.clientId,
               type: 'PAYMENT_FAILED',
               title: 'Falha no pagamento',
-              message: 'Não foi possível concluir a tentativa de pagamento. Você pode consultar o histórico e tentar novamente.',
+              message:
+                'Não foi possível concluir a tentativa de pagamento. Você pode consultar o histórico e tentar novamente.',
               resourceType: 'CONTRACT',
               resourceId: payment.contractId,
               eventKey: `payment-failed:${attempt.id}:${payment.contract.clientId}`,
@@ -261,7 +262,8 @@ export class PaymentService {
             userId: contract.clientId,
             type: 'FINAL_PAYMENT_OVERDUE',
             title: 'Pagamento final pendente',
-            message: 'O prazo de 24 horas para o pagamento do saldo terminou. A contratação continua ativa.',
+            message:
+              'O prazo de 24 horas para o pagamento do saldo terminou. A contratação continua ativa.',
             resourceType: 'CONTRACT',
             resourceId: contract.id,
             eventKey: `final-payment-overdue:${contract.id}`,
@@ -440,7 +442,8 @@ export class PaymentService {
           userId: attempt.payment.contract.clientId,
           type: 'PAYMENT_FAILED',
           title: 'Pagamento não aprovado',
-          message: 'A tentativa de pagamento não foi aprovada. Consulte a contratação para verificar o histórico.',
+          message:
+            'A tentativa de pagamento não foi aprovada. Consulte a contratação para verificar o histórico.',
           resourceType: 'CONTRACT',
           resourceId: attempt.payment.contractId,
           eventKey: `payment-failed:${attempt.id}:${attempt.payment.contract.clientId}`,
