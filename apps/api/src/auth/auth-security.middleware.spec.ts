@@ -82,7 +82,7 @@ describe('auth security middleware', () => {
     expect(
       invoke(middleware, {
         origin: 'https://attacker.example',
-        cookie: 'juntosefaz_csrf=token',
+        cookie: 'ponte_csrf=token',
         csrfHeader: 'token',
       }).mock.calls[0]?.[0],
     ).toBeInstanceOf(ForbiddenException);
@@ -94,8 +94,8 @@ describe('auth security middleware', () => {
     ]);
     for (const [cookie, header] of [
       ['', 'token'],
-      ['juntosefaz_csrf=token', 'wrong'],
-      ['juntosefaz_csrf=token', ''],
+      ['ponte_csrf=token', 'wrong'],
+      ['ponte_csrf=token', ''],
     ]) {
       const next = invoke(middleware, {
         origin: 'https://app.example.test',
@@ -111,7 +111,7 @@ describe('auth security middleware', () => {
       createAuthSecurityMiddleware(['https://app.example.test']),
       {
         origin: 'https://app.example.test',
-        cookie: 'juntosefaz_csrf=first-token; juntosefaz_csrf=second-token',
+        cookie: 'ponte_csrf=first-token; ponte_csrf=second-token',
         csrfHeader: 'first-token',
       },
     );
@@ -123,7 +123,7 @@ describe('auth security middleware', () => {
       createAuthSecurityMiddleware(['https://app.example.test']),
       {
         origin: 'https://app.example.test',
-        cookie: 'juntosefaz_csrf=token',
+        cookie: 'ponte_csrf=token',
         csrfHeader: ['token', 'attacker-token'],
       },
     );
@@ -135,7 +135,7 @@ describe('auth security middleware', () => {
       createAuthSecurityMiddleware(['https://app.example.test']),
       {
         origin: 'https://app.example.test',
-        cookie: 'other=value; juntosefaz_csrf=opaque-token',
+        cookie: 'other=value; ponte_csrf=opaque-token',
         csrfHeader: 'opaque-token',
       },
     );

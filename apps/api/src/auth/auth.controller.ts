@@ -27,7 +27,7 @@ import { CSRF_COOKIE_NAME } from './auth-security.middleware.js';
 import { SessionService } from './session.service.js';
 import { UserProfileService } from '../users/user-profile.service.js';
 
-const SESSION_COOKIE_NAME = 'juntosefaz_session';
+const SESSION_COOKIE_NAME = 'ponte_session';
 
 type AuthRequest = IncomingMessage & {
   clientIp?: string;

@@ -95,5 +95,5 @@ O BFF aplica allowlist de rotas/métodos e encaminha cookies, Origin e token CSR
 
 - Branch: `feat/FEAT-006-provider-profiles-and-discovery`
 - Commits de implementação: ver histórico da branch.
-- PR #42: https://github.com/CampiteliRafael/juntosefaz/pull/42, merged em 2026-11-30 (merge commit `3e8655d0378f81fc53888c1a7737852e72b4234e`).
+- PR #42: https://github.com/CampiteliRafael/ponte-servicos/pull/42, merged em 2026-11-30 (merge commit `3e8655d0378f81fc53888c1a7737852e72b4234e`).
 - CI run #870: sucesso em todas as etapas no SHA `7267980b3d64abf1b66f49448c463043c35325be`.

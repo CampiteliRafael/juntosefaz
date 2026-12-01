@@ -79,10 +79,10 @@ A execução local dos testes de health foi reportada pelo responsável: o teste
 
 ## Registro da falha de CI e correção aplicada (2026-11-28)
 
-A execução [#46211826767, job 141187063804](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46211826767/job/141187063804) falhou durante o typecheck da API porque o Prisma Client não existia no runner limpo. O ambiente local não reproduzia a falha porque já possuía o artefato gerado.
+A execução [#46211826767, job 141187063804](https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46211826767/job/141187063804) falhou durante o typecheck da API porque o Prisma Client não existia no runner limpo. O ambiente local não reproduzia a falha porque já possuía o artefato gerado.
 
 Correção técnica aplicada diretamente à `main`:
-- O workflow agora executa `pnpm --filter @juntosefaz/api prisma:generate` depois da instalação frozen e antes do typecheck.
+- O workflow agora executa `pnpm --filter @ponte-servicos/api prisma:generate` depois da instalação frozen e antes do typecheck.
 - A etapa fornece uma `DATABASE_URL` PostgreSQL fictícia somente para carregar a configuração Prisma. A geração do cliente não estabelece conexão com o banco.
 - Nenhum schema, modelo, tabela, migration ou regra de negócio foi alterado.
 
@@ -91,5 +91,5 @@ A alteração está registrada no commit do workflow `f483eeb96c36381d32f117a17a
 ## Limitações e riscos
 
 - A integração real depende de PostgreSQL local e de um banco dedicado de testes. Não executar testes contra o banco de desenvolvimento ou produção.
-- A CI #151 subiu PostgreSQL 17, aplicou migrations e executou o teste de integração HTTP real; resultado registrado em https://github.com/CampiteliRafael/juntosefaz/actions/runs/46302254611.
+- A CI #151 subiu PostgreSQL 17, aplicou migrations e executou o teste de integração HTTP real; resultado registrado em https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46302254611.
 - A execução local completa de `pnpm check` foi reportada como aprovada em 2026-11-28 (exit code 0). A CI #151 aprovou 33 testes em 9 arquivos, incluindo a integração PostgreSQL e o teste do endpoint geral. Os critérios desta Task estão atendidos.

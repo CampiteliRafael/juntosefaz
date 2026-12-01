@@ -6,7 +6,7 @@ test('prestador cria conta com dados profissionais e consegue autenticar', async
 }) => {
   const account = {
     fullName: 'Prestador Cadastro E2E',
-    email: `e2e-provider-registration-${randomUUID()}@juntosefaz.test`,
+    email: `e2e-provider-registration-${randomUUID()}@ponte-servicos.test`,
     password: 'E2e!SecurePassword2026',
     professionalName: 'Serviços de Tecnologia E2E',
   };

@@ -31,11 +31,11 @@ describe('Next.js API BFF proxy', () => {
     });
     upstream.headers.append(
       'Set-Cookie',
-      'juntosefaz_session=opaque; HttpOnly; SameSite=Lax; Path=/',
+      'ponte_session=opaque; HttpOnly; SameSite=Lax; Path=/',
     );
     upstream.headers.append(
       'Set-Cookie',
-      'juntosefaz_csrf=csrf; SameSite=Lax; Path=/',
+      'ponte_csrf=csrf; SameSite=Lax; Path=/',
     );
     const fetchMock = createFetchMock(upstream);
     vi.stubGlobal('fetch', fetchMock);
@@ -46,7 +46,7 @@ describe('Next.js API BFF proxy', () => {
         method: 'POST',
         headers: {
           Origin: 'https://web.example.test',
-          Cookie: 'juntosefaz_session=opaque; juntosefaz_csrf=csrf',
+          Cookie: 'ponte_session=opaque; ponte_csrf=csrf',
           'X-CSRF-Token': 'csrf',
           'X-Forwarded-For': '203.0.113.8',
           'Content-Type': 'application/json',
@@ -71,7 +71,7 @@ describe('Next.js API BFF proxy', () => {
     const headers = new Headers(init?.headers);
     expect(headers.get('x-internal-api-key')).toBe(internalSecret);
     expect(headers.get('origin')).toBe('https://web.example.test');
-    expect(headers.get('cookie')).toContain('juntosefaz_session=opaque');
+    expect(headers.get('cookie')).toContain('ponte_session=opaque');
     expect(headers.get('x-csrf-token')).toBe('csrf');
     expect(headers.get('x-forwarded-for')).toBe('203.0.113.8');
     expect(headers.has('authorization')).toBe(false);
@@ -83,7 +83,7 @@ describe('Next.js API BFF proxy', () => {
     const forwardedCookies = response.headers.getSetCookie();
     expect(forwardedCookies).toHaveLength(2);
     expect(forwardedCookies[0]).toContain('HttpOnly');
-    expect(forwardedCookies[1]).toContain('juntosefaz_csrf=csrf');
+    expect(forwardedCookies[1]).toContain('ponte_csrf=csrf');
   });
 
   it('omits forwarded IP without trusted ingress', async () => {

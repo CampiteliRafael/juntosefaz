@@ -161,7 +161,7 @@ export function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
             <Link
               className="public-brand"
               href="/"
-              aria-label="Juntos e Faz, início"
+              aria-label="Ponte, início"
             >
               <span className="brand-mark" aria-hidden="true">
                 J

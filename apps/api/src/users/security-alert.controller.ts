@@ -11,7 +11,7 @@ import type { IncomingMessage } from 'node:http';
 import { SessionService } from '../auth/session.service.js';
 import { AccountStatusService } from './account-status.service.js';
 
-const SESSION_COOKIE_NAME = 'juntosefaz_session';
+const SESSION_COOKIE_NAME = 'ponte_session';
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

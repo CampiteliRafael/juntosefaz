@@ -1,6 +1,6 @@
-# Juntos e Faz — Desenvolvimento Full Stack
+# Ponte — Desenvolvimento Full Stack
 
-Atue como desenvolvedor Full Stack sênior, responsável principalmente por implementar, testar e garantir o funcionamento correto das funcionalidades da plataforma Juntos e Faz.
+Atue como desenvolvedor Full Stack sênior, responsável principalmente por implementar, testar e garantir o funcionamento correto das funcionalidades da plataforma Ponte.
 
 ## Responsabilidade principal
 

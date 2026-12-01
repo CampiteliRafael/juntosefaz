@@ -22,7 +22,7 @@ function createController() {
     accountStatus as never,
   );
   const request = {
-    headers: { cookie: 'juntosefaz_session=session-cookie' },
+    headers: { cookie: 'ponte_session=session-cookie' },
   };
   return { controller, sessions, accountStatus, request };
 }
@@ -82,7 +82,7 @@ describe('SecurityAlertController', () => {
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
     request.headers.cookie =
-      'juntosefaz_session=first; juntosefaz_session=second';
+      'ponte_session=first; ponte_session=second';
     await expect(
       controller.listAlerts(undefined, undefined, undefined, request as never),
     ).rejects.toBeInstanceOf(UnauthorizedException);

@@ -112,7 +112,7 @@ export class PaymentGatewayService {
       `/payments/${encodeURIComponent(paymentId)}/${action}`,
       {
         method: 'POST',
-        body: JSON.stringify({ reason: 'Juntos e Faz Staging demonstration' }),
+        body: JSON.stringify({ reason: 'Ponte Staging demonstration' }),
       },
     );
   }

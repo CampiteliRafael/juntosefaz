@@ -11,7 +11,7 @@
 Criar a aplicação NestJS mínima em `apps/api`, integrada ao monorepo, com TypeScript estrito, scripts reais de desenvolvimento/build/typecheck e um endpoint técnico para comprovar que o servidor inicia e responde.
 
 Incluído:
-- Manifesto privado `@juntosefaz/api` com dependências NestJS.
+- Manifesto privado `@ponte-servicos/api` com dependências NestJS.
 - NestJS 12.6.3, CLI 12.0.15 e Schematics 12.0.17, versões estáveis atuais consultadas em 2026-11-28.
 - TypeScript 6.0.3 e módulos ESM/NodeNext, compatíveis com o Node.js 26.13.1 aprovado.
 - Módulo raiz e controller de status mínimos.
@@ -59,9 +59,9 @@ O endpoint retorna somente o identificador técnico do serviço e o estado `ok`.
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
 | Instalação de dependências | Instalação | Aprovado | Execução local de `pnpm install` com pnpm 12.18.0 confirmada durante a TASK-002; instalação da API integrada ao workspace |
-| Typecheck | Estático | Aprovado | `pnpm --filter @juntosefaz/api typecheck` finalizado sem erros no PowerShell local (2026-11-28) |
-| Build NestJS | Build | Aprovado | `pnpm --filter @juntosefaz/api build` finalizado sem erros no PowerShell local (2026-11-28) |
-| Inicialização e `GET /api/v1` | Smoke test HTTP | Aprovado | `Invoke-RestMethod http://localhost:3001/api/v1` retornou `service=juntosefaz-api` e `status=ok` no PowerShell local (2026-11-28) |
+| Typecheck | Estático | Aprovado | `pnpm --filter @ponte-servicos/api typecheck` finalizado sem erros no PowerShell local (2026-11-28) |
+| Build NestJS | Build | Aprovado | `pnpm --filter @ponte-servicos/api build` finalizado sem erros no PowerShell local (2026-11-28) |
+| Inicialização e `GET /api/v1` | Smoke test HTTP | Aprovado | `Invoke-RestMethod http://localhost:3001/api/v1` retornou `service=ponte-servicos-api` e `status=ok` no PowerShell local (2026-11-28) |
 | Testes unitários/integração | N/A nesta etapa | N/A | Não há regras de domínio, persistência ou integração; harness será configurado na TASK-004 |
 
 ## Qualidade e documentação
@@ -82,6 +82,6 @@ O endpoint retorna somente o identificador técnico do serviço e o estado `ok`.
 
 ## Evidências
 
-- Validação local informada pelo responsável em 2026-11-28: `pnpm install` previamente executado com pnpm 12.18.0; `pnpm --filter @juntosefaz/api typecheck` e `pnpm --filter @juntosefaz/api build` finalizaram sem erros; `Invoke-RestMethod http://localhost:3001/api/v1` retornou `service=juntosefaz-api` e `status=ok`.
+- Validação local informada pelo responsável em 2026-11-28: `pnpm install` previamente executado com pnpm 12.18.0; `pnpm --filter @ponte-servicos/api typecheck` e `pnpm --filter @ponte-servicos/api build` finalizaram sem erros; `Invoke-RestMethod http://localhost:3001/api/v1` retornou `service=ponte-servicos-api` e `status=ok`.
 - Fontes oficiais consultadas para compatibilidade e versões: [NestJS version compatibility](https://docs.nestjs.com/faq/versions), [NestJS migration guide](https://docs.nestjs.com/migration-guide), [NestJS releases](https://github.com/nestjs/nest/releases), [Nest CLI no npm](https://www.npmjs.com/package/@nestjs/cli) e [Nest Schematics no npm](https://www.npmjs.com/package/@nestjs/schematics).
 - Implementação registrada na branch `main`; verificações locais executadas no ambiente Windows do responsável. Prettier, lint e suíte de testes automatizados centralizados foram concluídos posteriormente na TASK-004.

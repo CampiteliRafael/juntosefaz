@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 function credentials(prefix: string) {
   return {
     fullName: `Pessoa ${prefix} E2E`,
-    email: `e2e-${prefix.toLowerCase()}-${randomUUID()}@juntosefaz.test`,
+    email: `e2e-${prefix.toLowerCase()}-${randomUUID()}@ponte-servicos.test`,
     password: 'E2e!SecurePassword2026',
   };
 }

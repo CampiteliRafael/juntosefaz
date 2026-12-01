@@ -7,7 +7,7 @@ describe('AppController', () => {
     const controller = new AppController();
 
     expect(controller.getStatus()).toEqual({
-      service: 'juntosefaz-api',
+      service: 'ponte-servicos-api',
       status: 'ok',
     });
   });

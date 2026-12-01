@@ -3,7 +3,7 @@ import { ForbiddenException } from '@nestjs/common';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-export const CSRF_COOKIE_NAME = 'juntosefaz_csrf';
+export const CSRF_COOKIE_NAME = 'ponte_csrf';
 export const CSRF_HEADER_NAME = 'x-csrf-token';
 
 export function parseAllowedOrigins(value: string | undefined): string[] {

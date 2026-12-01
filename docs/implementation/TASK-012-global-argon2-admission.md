@@ -56,8 +56,8 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 
 - Inspeção remota do código e das dependências: realizada.
 - Typecheck local pelo responsável: REPROVADO antes da correção, com erros TS2769 e TS2339 relatados nesta tarefa.
-- CI #167 da PR #15, SHA `4c0003e435c96fbfc78e6d4862d29981d90f62c1`: APROVADO — instalação frozen, migrations, geração Prisma, formatação, lint, typecheck, 38 testes em 10 arquivos e build. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46307018482).
-- CI #171 da PR #15, SHA `b29693a536f811f9a451ceae505ab9a0dae487ca`: APROVADO. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46307138695).
+- CI #167 da PR #15, SHA `4c0003e435c96fbfc78e6d4862d29981d90f62c1`: APROVADO — instalação frozen, migrations, geração Prisma, formatação, lint, typecheck, 38 testes em 10 arquivos e build. [Execução](https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46307018482).
+- CI #171 da PR #15, SHA `b29693a536f811f9a451ceae505ab9a0dae487ca`: APROVADO. [Execução](https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46307138695).
 - PR #15 integrada pelo commit `56dd2d54f1f7e3bf80b09b930d4326c869d73da7`; CI da main #46307177812 APROVADA.
 - PR #16 integrada pelo commit `42fb6151ec880c6bc4d89eca33b8bc44e2343814`; a CI #46307283369 falhou somente em formatação. Correção no commit `87168926a0b385e16e59b52e38ddabd2d90bebce`; CI da main #46307471756 APROVADA.
 - Testes de integração PostgreSQL para concorrência entre instâncias/pools independentes, capacidade de fila, timeout de dois segundos e liberação dos locks: APROVADOS nas CI #185 (PR #18) e #189 (PR #19).
@@ -113,8 +113,8 @@ Foi acrescentada asserção de regressão para garantir que a consulta seja cham
 
 ## Encerramento — 2026-11-29
 
-- PR #19: [test(auth): strengthen Argon2 admission fail-closed coverage](https://github.com/CampiteliRafael/juntosefaz/pull/19), merge commit `6594e29e48325501f59d6a28538afe3bd983ecf0`.
-- CI da PR #19: [execução #189](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46309457884), SHA `9249bcdfcb06fe830ebb1efa4f0149d96073a0b8`, APROVADA.
-- CI da main: [execução #190](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46309503128), SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`, APROVADA; instalação frozen, migrations, Prisma Client, formatação, lint, typecheck, testes e build concluídos.
+- PR #19: [test(auth): strengthen Argon2 admission fail-closed coverage](https://github.com/CampiteliRafael/ponte-servicos/pull/19), merge commit `6594e29e48325501f59d6a28538afe3bd983ecf0`.
+- CI da PR #19: [execução #189](https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46309457884), SHA `9249bcdfcb06fe830ebb1efa4f0149d96073a0b8`, APROVADA.
+- CI da main: [execução #190](https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46309503128), SHA `6594e29e48325501f59d6a28538afe3bd983ecf0`, APROVADA; instalação frozen, migrations, Prisma Client, formatação, lint, typecheck, testes e build concluídos.
 - Validação local completa `pnpm check`: APROVADA conforme confirmação do responsável após atualização do projeto local.
 - A TASK-012 está concluída para o escopo de implementação e testes automatizados. Teste de carga, benchmark de memória/CPU e calibração no runtime oficial continuam como requisito pré-produção e não são declarados concluídos.

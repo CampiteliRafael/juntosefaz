@@ -69,7 +69,7 @@ O ambiente local desta sessão não possui Node.js 26.13.1, pnpm 12.18.0 ou Dock
 
 ## Evidência CI — 2026-11-29
 
-- CI #125: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279017145 — `success`, commit `5009411861548103ef6d5a1cfb30773436eebe4e`.
+- CI #125: https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46279017145 — `success`, commit `5009411861548103ef6d5a1cfb30773436eebe4e`.
 - A migration `20261129193000_user_profile_persistence` foi aplicada com sucesso no PostgreSQL 17 dedicado de teste.
 - Prisma Client gerado; formatação, lint, typecheck e build aprovados.
 - Testes: 7 arquivos e 22 testes aprovados, incluindo 4 testes de integração do `UserProfileService` executados contra PostgreSQL real.
@@ -79,7 +79,7 @@ O ambiente local desta sessão não possui Node.js 26.13.1, pnpm 12.18.0 ou Dock
 
 ## Evidência CI final — 2026-11-29
 
-- CI #127: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279270128 — `success`, commit `c36f9180b6b3967aeb5a227f74e3aa5291b34977`.
+- CI #127: https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46279270128 — `success`, commit `c36f9180b6b3967aeb5a227f74e3aa5291b34977`.
 - Migration aplicada no PostgreSQL 17 dedicado; Prisma Client gerado; formatação, lint, typecheck e build aprovados.
 - Testes: 7 arquivos e 23 testes aprovados, incluindo 5 testes de integração do `UserProfileService` contra PostgreSQL real.
 - O teste de rollback provoca falha na persistência do perfil após a criação do User dentro da transação e confirma que nenhum User órfão permanece.
@@ -89,7 +89,7 @@ O ambiente local desta sessão não possui Node.js 26.13.1, pnpm 12.18.0 ou Dock
 
 ## Evidência pós-merge — 2026-11-29
 
-- PR #8 integrada por squash: https://github.com/CampiteliRafael/juntosefaz/pull/8.
+- PR #8 integrada por squash: https://github.com/CampiteliRafael/ponte-servicos/pull/8.
 - Commit da `main`: `5c8b3ea3af4a315106c742da676058ef334eab70`.
-- CI #131 da `main`: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279485757 — `success`. Migração PostgreSQL, Prisma Client, formatação, lint, typecheck, 23 testes e build aprovados.
+- CI #131 da `main`: https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46279485757 — `success`. Migração PostgreSQL, Prisma Client, formatação, lint, typecheck, 23 testes e build aprovados.
 - TASK-010 concluída. Estados de conta, sessões, tokens, endpoints HTTP, ativação pública de perfil, rate limiting específico e provisionamento administrativo permanecem fora desta Task.

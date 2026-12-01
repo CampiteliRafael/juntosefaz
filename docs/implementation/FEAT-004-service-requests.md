@@ -8,7 +8,7 @@
 
 ## Objetivo
 
-Entregar a jornada central do marketplace do Juntos e Faz: cliente publica solicitação, prestadores enviam propostas, cliente decide e o aceite gera uma contratação aguardando o pagamento inicial. O escopo se limita ao que conecta essas etapas, sem antecipar pagamentos, execução, ocorrências ou módulos administrativos.
+Entregar a jornada central do marketplace do Ponte: cliente publica solicitação, prestadores enviam propostas, cliente decide e o aceite gera uma contratação aguardando o pagamento inicial. O escopo se limita ao que conecta essas etapas, sem antecipar pagamentos, execução, ocorrências ou módulos administrativos.
 
 ## Incluído
 
@@ -107,7 +107,7 @@ Entregar a jornada central do marketplace do Juntos e Faz: cliente publica solic
 
 ## Evidências
 
-- PR #40: https://github.com/CampiteliRafael/juntosefaz/pull/40 — merged em 2026-11-30; merge commit `ff80aa004eba6f3d4b1ff39077331be0cc0a401b`.
+- PR #40: https://github.com/CampiteliRafael/ponte-servicos/pull/40 — merged em 2026-11-30; merge commit `ff80aa004eba6f3d4b1ff39077331be0cc0a401b`.
 - CI dedicada da PR #40 no SHA `7876c86245d94d264c59666eede5b79e3dc1dbcd`: run #656 registrou falha; não é apresentada como aprovação.
 - Validação integrada posterior da `main` com FEAT-004 já incorporada: CI #1073, run ID `46547165869`, sucesso no SHA `abf3c033d45c17f4a40f41d274845937aedaa218` (branch da PR #44, baseada na `main` atualizada).
 - Execução local pelo assistente nesta auditoria: não realizada.

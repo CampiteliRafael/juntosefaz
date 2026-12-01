@@ -20,7 +20,7 @@ Definir padrões consistentes para contratos HTTP, validação, autenticação, 
 
 A API disponibiliza `GET /api/v1/health/database` para verificar a conectividade real com PostgreSQL por meio do Prisma. O endpoint executa somente a consulta estática `SELECT 1`, sem ler ou alterar dados de negócio.
 
-- Sucesso: HTTP 200 com `{ "service": "juntosefaz-api", "status": "ok", "database": "ok" }`.
+- Sucesso: HTTP 200 com `{ "service": "ponte-servicos-api", "status": "ok", "database": "ok" }`.
 - Falha na consulta: HTTP 503 com mensagem genérica `Database unavailable`.
 - A resposta nunca inclui URL de conexão, credenciais, SQL, stack trace ou mensagem original do driver.
 - Trata-se de uma verificação operacional da API interna; não substitui autenticação/autorização dos recursos de negócio nem deve ser exposta publicamente fora da topologia aprovada.

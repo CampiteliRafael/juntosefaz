@@ -87,7 +87,7 @@ describe.skipIf(!testDatabaseUrl)('Database health integration', () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
-      service: 'juntosefaz-api',
+      service: 'ponte-servicos-api',
       status: 'ok',
       database: 'ok',
     });

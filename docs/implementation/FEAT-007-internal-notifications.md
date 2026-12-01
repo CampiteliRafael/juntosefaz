@@ -70,7 +70,7 @@ Eventos de ocorrências, decisões administrativas e reembolsos serão conectado
 
 ## Verificações e evidências
 
-- PR #44: https://github.com/CampiteliRafael/juntosefaz/pull/44 — merged em 2026-11-30; merge commit `20135b2a18a6456600661f870e3acb5eb004e3a4`.
+- PR #44: https://github.com/CampiteliRafael/ponte-servicos/pull/44 — merged em 2026-11-30; merge commit `20135b2a18a6456600661f870e3acb5eb004e3a4`.
 - CI #1073: run ID `46547165869`, conclusão `success`, SHA `abf3c033d45c17f4a40f41d274845937aedaa218`; incluiu migrations, Prisma, Prettier, ESLint, typecheck, testes, build, Docker smoke test e E2E.
 - Execução local pelo assistente nesta auditoria: não realizada.
 - Limitações: eventos de ocorrências/reembolsos dependem da implementação futura desses domínios; nenhum evento artificial será emitido para esses fluxos nesta entrega. Não há envio de e-mail, SMS ou push.

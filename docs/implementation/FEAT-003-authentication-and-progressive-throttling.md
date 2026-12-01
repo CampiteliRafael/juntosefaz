@@ -113,7 +113,7 @@ A TASK-012 foi concluída e integrada à `main` pelas PRs #14–#19. O gate glob
 ## Progresso da implementação — 2026-11-29
 
 - TASK-009 implementou o serviço Argon2id, a configuração centralizada e 9 testes unitários.
-- CI #116 da PR e CI #121 da main passaram. A execução final da main, no commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`, validou instalação frozen, Prisma Client, formatação, lint, typecheck, 15 testes em 5 arquivos e build. [Execução](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277832280).
+- CI #116 da PR e CI #121 da main passaram. A execução final da main, no commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`, validou instalação frozen, Prisma Client, formatação, lint, typecheck, 15 testes em 5 arquivos e build. [Execução](https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46277832280).
 - A validação documental e a CI #118 também passaram; a PR #6 aguarda integração.
 - No marco inicial da TASK-009, cadastro/login, usuários, sessões, penalidade progressiva, atraso, alertas e endpoints permaneciam fora da Task. A implementação integrada foi adicionada posteriormente na TASK-017 e nas Tasks de persistência.
 
@@ -205,7 +205,7 @@ Foi implementada a primeira jornada HTTP de cadastro e autenticação na API Nes
 - `POST /api/v1/auth/logout`: valida CSRF vinculado à sessão, revoga somente a sessão atual e limpa cookies.
 - `POST /api/v1/auth/sessions/close-others`: valida a sessão/CSRF e encerra as outras sessões preservando a atual.
 
-A API usa `AUTH_ALLOWED_ORIGINS` para allowlist de Origins exatos e middleware global que exige Origin permitido e correspondência do cookie `juntosefaz_csrf` com `X-CSRF-Token` em POST/PUT/PATCH/DELETE. Rotas autenticadas também validam o hash CSRF persistido na sessão. O navegador acessa o BFF same-origin `/api/*`; o NestJS exige `X-Internal-Api-Key` e não habilita CORS para acesso direto do browser. Cookies: `juntosefaz_session` HttpOnly e `juntosefaz_csrf` legível pelo frontend, ambos SameSite=Lax, Path=/, sem Domain e Secure em produção/HTTPS.
+A API usa `AUTH_ALLOWED_ORIGINS` para allowlist de Origins exatos e middleware global que exige Origin permitido e correspondência do cookie `ponte_csrf` com `X-CSRF-Token` em POST/PUT/PATCH/DELETE. Rotas autenticadas também validam o hash CSRF persistido na sessão. O navegador acessa o BFF same-origin `/api/*`; o NestJS exige `X-Internal-Api-Key` e não habilita CORS para acesso direto do browser. Cookies: `ponte_session` HttpOnly e `ponte_csrf` legível pelo frontend, ambos SameSite=Lax, Path=/, sem Domain e Secure em produção/HTTPS.
 
 O middleware de IP agora alimenta o login por `request.clientIp`; o serviço de atraso recebe cancelamento associado ao fechamento da resposta HTTP. O serviço de hash Argon2id passou a usar a mesma admissão global, incluindo operações de hash de cadastro e o caminho de equalização para contas inexistentes.
 
@@ -258,7 +258,7 @@ A CI #392 (`46338549342`) concluiu com sucesso: migrations PostgreSQL, Prisma Cl
 
 ### Estado GitHub
 
-- PR #24: https://github.com/CampiteliRafael/juntosefaz/pull/24 — integrada à `main` em `c04e0be8ad2438bdf573365d76d5c3dcfe61e4ef`.
+- PR #24: https://github.com/CampiteliRafael/ponte-servicos/pull/24 — integrada à `main` em `c04e0be8ad2438bdf573365d76d5c3dcfe61e4ef`.
 - PRs temporárias #25 e #26: fechadas, sem merge; foram usadas apenas na investigação/validação E2E.
 - Ajustes complementares: `fix/FEAT-003-remaining-validation-post-merge`, criada a partir da `main` atualizada após o merge da PR #24. Nenhum ajuste complementar foi integrado.
 
