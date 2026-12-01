@@ -19,6 +19,16 @@ function formatDate(value: string | null) {
   }).format(new Date(value));
 }
 
+function resultLabel(result: NonNullable<Occurrence['decisionResult']>) {
+  const labels: Record<typeof result, string> = {
+    PROCEDENT: 'Procedente',
+    PARTIALLY_PROCEDENT: 'Parcialmente procedente',
+    UNFOUNDED: 'Improcedente',
+    INCONCLUSIVE: 'Inconclusiva',
+  };
+  return labels[result];
+}
+
 function statusLabel(status: Occurrence['status']) {
   const labels: Record<Occurrence['status'], string> = {
     OPEN: 'Aguardando manifestação',
@@ -184,13 +194,18 @@ export function OccurrenceWorkspace() {
                   </p>
                   {occurrence.decisionResult ? (
                     <div>
-                      <h4>Decisão administrativa: {occurrence.decisionResult}</h4>
+                      <h4>Decisão administrativa: {resultLabel(occurrence.decisionResult)}</h4>
                       <p>{occurrence.decisionReason}</p>
+                      {occurrence.decisionResult === 'PARTIALLY_PROCEDENT' ? (
+                        <p className="auth-muted">
+                          A decisão parcial não gera reembolso automático: o critério proporcional ainda depende de definição de negócio.
+                        </p>
+                      ) : null}
                     </div>
                   ) : null}
                   {occurrence.reviewResult ? (
                     <div>
-                      <h4>Resultado da revisão: {occurrence.reviewResult}</h4>
+                      <h4>Resultado da revisão: {resultLabel(occurrence.reviewResult)}</h4>
                       <p>{occurrence.reviewDecisionReason}</p>
                     </div>
                   ) : null}
