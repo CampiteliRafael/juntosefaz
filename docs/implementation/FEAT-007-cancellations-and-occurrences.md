@@ -25,7 +25,8 @@ Implementar o tratamento de cancelamentos voluntários e consensuais, ocorrênci
 - Mais de uma ocorrência por contratação para fatos distintos; duplicidade é avaliada por pessoa autorizada e exige justificativa auditável.
 - Prazo de 48 horas para manifestação da outra parte; ausência de resposta não significa reconhecimento de culpa.
 - Mensagens e anexos imutáveis, com acesso restrito, validação de arquivos e histórico preservado.
-- Análise humana com os resultados `PROCEDENT`, `PARTIALLY_PROCEDENT`, `UNFOUNDED` e `INCONCLUSIVE`.
+- Análise humana com os resultados `PROCEDENT`, `PARTIALLY_PROCEDENT`, `UNFOUNDED` e `INCONCLUSIVE`; resultados procedentes exigem identificação da parte responsável.
+- Atribuição/redistribuição de responsável por SUPER_ADMIN, declaração de impedimento, revisão por SUPER_ADMIN diferente do declarante e vínculo auditável de ocorrências duplicadas.
 - Decisão fundamentada, comunicação às partes, uma solicitação de revisão em até 48 horas e encerramento somente após o prazo ou a conclusão da revisão.
 - Moderação administrativa por restrição de visualização, sem apagar ou alterar o conteúdo original.
 - Auditoria de eventos, atribuições, impedimentos, decisões, revisões e moderação.
@@ -52,6 +53,8 @@ Implementar o tratamento de cancelamentos voluntários e consensuais, ocorrênci
 - Uma revisão por ocorrência, solicitada em até 48 horas da comunicação da decisão; revisão por administrador diferente sempre que houver disponibilidade.
 - Ocorrência pode ser aberta durante obrigações em andamento ou em até sete dias após `completedAt`.
 - Decisões e efeitos financeiros não alteram automaticamente a contratação ou pagamentos sem ação explícita e registrada.
+- Reembolso por ocorrência procedente contra o prestador só é solicitado após a decisão se tornar final (fim da janela de revisão ou decisão de revisão), pelo saldo ainda não solicitado/reembolsado.
+- Resultado parcialmente procedente não dispara reembolso automático: as regras aprovadas não definem valor/critério proporcional. A decisão fica registrada e a consequência financeira requer definição de negócio antes de automatização.
 - Desistência voluntária do cliente: sem reembolso do sinal de 50% pago.
 - Desistência voluntária do prestador: reembolso integral dos valores pagos.
 - Ocorrência procedente contra o prestador: reembolso integral dos valores pagos.
@@ -101,3 +104,13 @@ Implementar o tratamento de cancelamentos voluntários e consensuais, ocorrênci
 
 - PR: ainda não aberta; será criada após implementação, revisão do diff e validações.
 - CI: pendente.
+
+
+## Implementação iniciada — tarefa interna de cancelamentos e ocorrências
+
+- Migração/modelos adicionados para cancelamentos, reembolsos Staging, ocorrências, mensagens, anexos, auditoria, atribuições e conflitos.
+- API implementa cancelamento unilateral/consensual, abertura e consulta de ocorrências, mensagens e anexos, prazos de resposta/revisão, decisão humana, moderação, duplicidade, atribuição e impedimento.
+- Interfaces web adicionadas para contratos, área do participante, gestão administrativa de ocorrências e fila de reembolsos.
+- Testes unitários adicionados para cancelamentos, acordo bilateral, prazos, resposta, revisão, atribuição, impedimento e reembolso final.
+- Teste E2E adicionado para fluxo real de abertura de ocorrência, resposta da contraparte, desistência do prestador e solicitação de reembolso Staging.
+- Testes locais ainda não executados; dependem do runtime do repositório. CI será a validação executável do SHA final.
