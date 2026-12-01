@@ -43,7 +43,7 @@ Inventário obtido de `apps/web/src/app/**/page.tsx` na branch `main`.
 | `/` | Início público e área privada | Visitante, CLIENT, PROVIDER, ADMIN e SUPER_ADMIN | `HomeContent` | **Implementação nesta branch** — landing pública e dashboards com atalhos por papel; validação CI pendente |
 | `/login` | Entrar | Visitante | `LoginForm` | **Completo no login básico** — autenticação e destino padrão testados; recuperação permanece desativada por decisão aprovada |
 | `/register` | Criar conta | Visitante | `RegisterForm` | **Completo no cadastro básico** — cliente/prestador e perfil inicial cobertos por E2E; verificação simulada/desativada conforme ADR-0008 |
-| `/requests` | Solicitações | Cliente e prestador | `ServiceRequestWorkspace` | **Parcial** — criação/listagem/cancelamento e filtros existem; falta estado inicial de carregamento confiável na lista |
+| `/requests` | Solicitações | Cliente e prestador | `ServiceRequestWorkspace` | **Parcial** — criação/listagem/cancelamento e filtros existem; loading e erro da lista tratados nesta branch; demais estados continuam em revisão |
 | `/requests/[requestId]` | Detalhe da solicitação | Cliente e prestador autorizado | `RequestDetailWorkspace` | **Parcial** — detalhe, anexos e propostas implementados; estados de recurso inexistente/erro são pouco específicos |
 | `/proposals` | Minhas propostas | Prestador | `MyProposalsWorkspace` | **Parcial** — lista/edição/retirada do prestador; propostas recebidas pelo cliente ficam no detalhe de cada solicitação |
 | `/contracts` | Contratações | Cliente e prestador participante | `ContractWorkspace` | **Completo no escopo atual** — estados, pagamentos, tentativas, histórico e identificação de Staging |
@@ -61,10 +61,10 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 | Rota | Status | Evidência principal |
 |---|---|---|
-| `/` | Parcial | `home-content.tsx` contém saudação e atalhos; não oferece landing pública completa nem navegação central por papel. |
+| `/` | Implementação nesta branch | `home-content.tsx` contém landing pública, jornada em etapas, categorias do domínio e dashboards por papel; validação CI pendente. |
 | `/login` | Completo no login básico | `login-form.tsx` e `e2e/auth.spec.ts` validam autenticação e destino padrão. Recuperação está desativada pelo ADR-0008. |
 | `/register` | Completo no cadastro básico | `register-form.tsx`, `e2e/auth.spec.ts` e `e2e/provider-registration.spec.ts` cobrem CLIENT/PROVIDER; verificação é simulada conforme decisão aprovada. |
-| `/requests` | Parcial | `service-request-workspace.tsx` implementa criação/listagem/cancelamento e filtros; o primeiro carregamento pode exibir vazio antes da resposta. |
+| `/requests` | Parcial | `service-request-workspace.tsx` implementa criação/listagem/cancelamento e filtros; loading, vazio e erro inicial agora são estados distintos nesta branch. |
 | `/requests/[requestId]` | Parcial | `request-detail-workspace.tsx` implementa detalhes, anexos e propostas; tratamento visual específico de 404/indisponibilidade é limitado. |
 | `/proposals` | Parcial | `my-proposals-workspace.tsx` é somente a visão do prestador; o cliente consulta propostas recebidas dentro do detalhe da solicitação. |
 | `/contracts` | Completo no escopo atual | `contract-workspace.tsx` apresenta contratação, pagamentos INITIAL/FINAL, tentativas e estados Staging. |
