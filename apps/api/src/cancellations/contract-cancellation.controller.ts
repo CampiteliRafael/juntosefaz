@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   ForbiddenException,
@@ -64,7 +65,7 @@ export class ContractCancellationController {
     const session = await this.requireSession(request, true);
     const decision = body?.decision;
     if (decision !== 'CONFIRM' && decision !== 'REJECT') {
-      throw new ForbiddenException('Invalid cancellation decision.');
+      throw new BadRequestException('Invalid cancellation decision.');
     }
     return this.cancellations.respondToCancellation(
       session.userId,
