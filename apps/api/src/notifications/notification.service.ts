@@ -66,6 +66,17 @@ export class NotificationService {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (parsedPage - 1) * parsedPageSize,
         take: parsedPageSize,
+        select: {
+          id: true,
+          type: true,
+          title: true,
+          message: true,
+          resourceType: true,
+          resourceId: true,
+          createdAt: true,
+          readAt: true,
+          expiresAt: true,
+        },
       }),
       this.prisma.notification.count({ where }),
       this.unreadCount(userId, now),
@@ -108,6 +119,7 @@ export class NotificationService {
     if (updated.count === 1) {
       return this.prisma.notification.findFirstOrThrow({
         where: { id: notificationId, userId },
+        select: { id: true, readAt: true },
       });
     }
 
