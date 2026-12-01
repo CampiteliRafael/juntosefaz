@@ -71,6 +71,7 @@ test.describe('autenticação web', () => {
   test(
     'visitante encontra a página pública e os caminhos de acesso',
     async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
       await page.goto('/');
       await expect(
         page.getByRole('heading', {
@@ -99,6 +100,8 @@ test.describe('autenticação web', () => {
           name: 'Diferentes necessidades. Talentos diversos.',
         }),
       ).toBeVisible();
+      const pageWidth = await page.locator('body').evaluate((body) => body.scrollWidth);
+      expect(pageWidth).toBeLessThanOrEqual(390);
     },
   );
 
@@ -122,6 +125,7 @@ test.describe('autenticação web', () => {
     expect(sessionCookie).toBeDefined();
     expect(sessionCookie?.httpOnly).toBe(true);
 
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('link', { name: 'Início' }).click();
     await expect(
       page.getByRole('heading', {
@@ -137,6 +141,10 @@ test.describe('autenticação web', () => {
     await expect(
       page.getByRole('link', { name: /Encontrar prestadores/ }),
     ).toBeVisible();
+    const dashboardWidth = await page
+      .locator('body')
+      .evaluate((body) => body.scrollWidth);
+    expect(dashboardWidth).toBeLessThanOrEqual(390);
     await page.goto('/login');
     await page.waitForURL('**/requests');
     await expect(
