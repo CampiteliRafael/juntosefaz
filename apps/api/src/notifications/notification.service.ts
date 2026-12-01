@@ -125,6 +125,7 @@ export class NotificationService {
 
     const existing = await this.prisma.notification.findFirst({
       where: { id: notificationId, userId, expiresAt: { gt: now } },
+      select: { id: true, readAt: true },
     });
     if (!existing) {
       throw new NotFoundException('Notification not found.');
