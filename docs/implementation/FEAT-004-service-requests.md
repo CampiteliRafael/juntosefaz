@@ -1,6 +1,6 @@
 # FEAT-004 — Solicitações, propostas e aceite inicial
 
-- **Estado:** IN_PROGRESS
+- **Estado:** DONE — integrada à `main`; validação integrada confirmada na CI #1073.
 - **Data:** 2026-11-30
 - **Requisitos:** RF-001 a RF-018, RF-007 a RF-012, RF-019, RF-020 e RF-021; seções 1 e 2 de [Requisitos Funcionais](../02-functional-requirements.md)
 - **Dependências:** FEAT-002 (PostgreSQL/Prisma); FEAT-003 (sessões, autenticação e proteção CSRF)
@@ -68,47 +68,46 @@ Entregar a jornada central do marketplace do Juntos e Faz: cliente publica solic
 - [x] Aceite atômico, rejeição das demais propostas pendentes e transição da solicitação para CONTRACTED.
 - [x] Criação da contratação AWAITING_INITIAL_PAYMENT com deadline de 24 horas.
 - [x] Interface web para clientes e prestadores.
-- [ ] Testes unitários, integração PostgreSQL e E2E executados na CI do SHA final.
-- [ ] Formatação, lint, typecheck e builds aprovados no SHA final.
-- [ ] Revisão final do diff e documentação.
+- [x] Testes unitários, integração PostgreSQL e E2E executados na CI integrada #1073 (run ID `46547165869`).
+- [x] Formatação, lint, typecheck, build e Docker smoke test aprovados na CI integrada #1073.
+- [x] Revisão e integração pela PR #40; documentação atualizada nesta auditoria.
 
 ## Cenários de validação
 
 | Cenário | Cobertura criada | Resultado |
 |---|---|---|
-| Cliente cria solicitação e consulta as próprias | Unitário + E2E | Implementado; execução pendente |
-| Cliente envia anexo válido e prestador autorizado consegue baixar | Unitário + E2E | Implementado; execução pendente |
-| Prestador descobre solicitações OPEN | Unitário + E2E | Implementado; execução pendente |
-| Cancelamento encerra propostas pendentes | Unitário + E2E | Implementado; execução pendente |
-| Expiração encerra propostas pendentes | Unitário | Implementado; execução pendente |
-| Prestador cria proposta somente para solicitação OPEN | Unitário + E2E | Implementado; execução pendente |
-| Proposta ativa duplicada por prestador é recusada | Unitário + índice PostgreSQL | Implementado; execução pendente |
-| Edição preserva versão anterior | Unitário + E2E | Implementado; execução pendente |
-| Retirada permite novo envio | E2E | Implementado; execução pendente |
-| Cliente recusa proposta própria | Unitário + E2E | Implementado; execução pendente |
-| Aceite rejeita as demais e cria contratação | Unitário + E2E | Implementado; execução pendente |
-| Duplo aceite concorrente é serializado | Lock transacional + constraints | Implementado; teste concorrente de integração pendente |
+| Cliente cria solicitação e consulta as próprias | Unitário + E2E | Aprovado na CI integrada #1073 |
+| Cliente envia anexo válido e prestador autorizado consegue baixar | Unitário + E2E | Aprovado na CI integrada #1073 |
+| Prestador descobre solicitações OPEN | Unitário + E2E | Aprovado na CI integrada #1073 |
+| Cancelamento encerra propostas pendentes | Unitário + E2E | Aprovado na CI integrada #1073 |
+| Expiração encerra propostas pendentes | Unitário | Aprovado na CI integrada #1073 |
+| Prestador cria proposta somente para solicitação OPEN | Unitário + E2E | Aprovado na CI integrada #1073 |
+| Proposta ativa duplicada por prestador é recusada | Unitário + índice PostgreSQL | Aprovado na CI integrada #1073 |
+| Edição preserva versão anterior | Unitário + E2E | Aprovado na CI integrada #1073 |
+| Retirada permite novo envio | E2E | Aprovado na CI integrada #1073 |
+| Cliente recusa proposta própria | Unitário + E2E | Aprovado na CI integrada #1073 |
+| Aceite rejeita as demais e cria contratação | Unitário + E2E | Aprovado na CI integrada #1073 |
+| Duplo aceite concorrente é serializado | Lock transacional + constraints | Implementado; teste concorrente PostgreSQL dedicado permanece pendente |
 
 ## Verificações
 
-- [ ] `pnpm format:check`
-- [ ] `pnpm lint`
-- [ ] `pnpm typecheck`
-- [ ] `pnpm test`
-- [ ] `pnpm build`
-- [ ] Testes E2E Chromium
-- [ ] Migrações Prisma aplicadas em PostgreSQL dedicado
-- [ ] CI verde no commit final
+- [x] `pnpm format:check` — CI #1073
+- [x] `pnpm lint` — CI #1073
+- [x] `pnpm typecheck` — CI #1073
+- [x] `pnpm test` — CI #1073
+- [x] `pnpm build` — CI #1073
+- [x] Testes E2E Chromium — CI #1073
+- [x] Migrações Prisma aplicadas em PostgreSQL dedicado — CI #1073
+- [x] CI #1073 verde no SHA `abf3c033d45c17f4a40f41d274845937aedaa218`
 
-## Pendências para próxima Feature
+## Pendências residuais
 
-1. Fluxo de pagamento inicial e final, adaptador do gateway, tentativas, idempotência e reconciliação.
-2. Expiração da janela de 24 horas para pagamento inicial, cancelamento da contratação e eventual reabertura da solicitação dentro da validade original.
-3. Acompanhamento da contratação e execução do serviço.
-4. Testes de integração concorrente real para duas aceitações simultâneas e criação única de contrato.
+- O teste concorrente PostgreSQL dedicado para dois aceites simultâneos permanece pendente e deve ser acompanhado como risco de regressão.
+- O ciclo de pagamento e execução foi assumido pela FEAT-005, já integrada à `main`.
 
 ## Evidências
 
-- Base da branch: `main` em `60dd3e65044b3012fec88766792e3a6147986111`.
-- PR #40 aberta para revisão: https://github.com/CampiteliRafael/juntosefaz/pull/40. Estado consultado em 2026-11-30: aberta, não integrada e mergeable; CI ainda não declarada verde.
-- Os itens 1–3 de “Pendências para próxima Feature” foram assumidos pela FEAT-005; o teste concorrente PostgreSQL da aceitação permanece pendente da FEAT-004.
+- PR #40: https://github.com/CampiteliRafael/juntosefaz/pull/40 — merged em 2026-11-30; merge commit `ff80aa004eba6f3d4b1ff39077331be0cc0a401b`.
+- CI dedicada da PR #40 no SHA `7876c86245d94d264c59666eede5b79e3dc1dbcd`: run #656 registrou falha; não é apresentada como aprovação.
+- Validação integrada posterior da `main` com FEAT-004 já incorporada: CI #1073, run ID `46547165869`, sucesso no SHA `abf3c033d45c17f4a40f41d274845937aedaa218` (branch da PR #44, baseada na `main` atualizada).
+- Execução local pelo assistente nesta auditoria: não realizada.
