@@ -340,3 +340,11 @@ Os testes E2E devem acompanhar os destinos e conteúdos reais da aplicação ap�
 3. Diferencie erros SQL emitidos por cenários negativos intencionais da exceção que efetivamente encerrou o teste. O log do banco isoladamente não determina a causa.
 4. Corrija a expectativa ou a implementação de acordo com o requisito aprovado; não enfraqueça nem remova cobertura para obter CI verde.
 5. Registre o SHA da execução e repita a validação após cada correção. Somente o resultado do SHA final pode ser usado como evidência de aprovação.
+
+
+## Cobertura de notificações internas (FEAT-007)
+
+- Unitários: idempotência da criação, prazo de 90 dias, isolamento por destinatário, resolução autorizada do destino, leitura individual/em massa e limpeza de vencidas.
+- Integração/E2E: eventos de proposta recebida, aceite/recusa, confirmação de pagamento e conclusão do serviço; leitura individual e em massa na interface.
+- BFF: allowlist de rotas e métodos para listagem, contador e operações de leitura.
+- A execução de CI deverá aplicar a migration PostgreSQL, gerar o Prisma Client e executar os testes E2E sobre a stack real. Não considerar a feature validada apenas pela cobertura unitária.
