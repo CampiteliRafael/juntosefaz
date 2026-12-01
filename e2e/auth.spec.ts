@@ -102,7 +102,6 @@ test.describe('autenticação web', () => {
     );
 
     listMode = 'empty';
-    retryRequested = true;
     await page.getByRole('button', { name: 'Tentar novamente' }).click();
     await expect(page.locator('.requests-empty')).toBeVisible();
   });
@@ -251,6 +250,7 @@ test.describe('autenticação web', () => {
         name: 'O serviço que você precisa. A oportunidade que você procura.',
       }),
     ).toBeVisible();
+    retryRequested = true;
     await page.getByRole('button', { name: 'Tentar novamente' }).click();
     await expect(page.locator('.session-error-banner')).toHaveCount(0);
     await expect(
