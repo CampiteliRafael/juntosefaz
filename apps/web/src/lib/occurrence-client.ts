@@ -37,6 +37,25 @@ export interface Occurrence {
   status: OccurrenceStatus;
   responseDueAt: string;
   counterpartyRespondedAt: string | null;
+  assignedAdminId: string | null;
+  assignments: Array<{
+    id: string;
+    previousAdminId: string | null;
+    newAdminId: string;
+    actorId: string;
+    reason: string;
+    createdAt: string;
+  }>;
+  conflicts: Array<{
+    id: string;
+    administratorId: string;
+    reason: string;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+    reviewedById: string | null;
+    reviewReason: string | null;
+    reviewedAt: string | null;
+    createdAt: string;
+  }>;
   decisionResult: OccurrenceResult | null;
   decisionResponsibleParty: 'CLIENT' | 'PROVIDER' | null;
   decisionReason: string | null;
@@ -161,6 +180,7 @@ export async function listAdminOccurrences(
     client: { id: string; fullName: string };
     provider: { id: string; fullName: string };
   };
+  assignedAdmin: { id: string; fullName: string } | null;
 }>> {
   const query = status ? `?status=${encodeURIComponent(status)}` : '';
   const response = await fetch(`/api/admin/occurrences${query}`, {
@@ -226,4 +246,52 @@ export async function getOccurrence(
     { credentials: 'include', cache: 'no-store' },
   );
   return readResponse<Occurrence>(response);
+}
+
+export interface OccurrenceAssignee {
+  id: string;
+  fullName: string;
+  role: 'ADMIN' | 'SUPER_ADMIN';
+}
+
+export async function listOccurrenceAssignees(): Promise<OccurrenceAssignee[]> {
+  const response = await fetch('/api/admin/occurrence-assignees', {
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  return readResponse<OccurrenceAssignee[]>(response);
+}
+
+export function assignOccurrence(
+  occurrenceId: string,
+  newAdminId: string,
+  reason: string,
+) {
+  return postJson(
+    `admin/occurrences/${encodeURIComponent(occurrenceId)}/assign`,
+    { newAdminId, reason },
+  );
+}
+
+export function declareOccurrenceConflict(
+  occurrenceId: string,
+  reason: string,
+) {
+  return postJson(
+    `admin/occurrences/${encodeURIComponent(occurrenceId)}/conflicts`,
+    { reason },
+  );
+}
+
+export function reviewOccurrenceConflict(
+  occurrenceId: string,
+  conflictId: string,
+  decision: 'APPROVE' | 'REJECT',
+  reason: string,
+  newAdminId?: string,
+) {
+  return postJson(
+    `admin/occurrences/${encodeURIComponent(occurrenceId)}/conflicts/${encodeURIComponent(conflictId)}/review`,
+    { decision, reason, ...(newAdminId ? { newAdminId } : {}) },
+  );
 }
