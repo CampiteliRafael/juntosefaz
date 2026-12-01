@@ -59,6 +59,7 @@ Consulte os documentos de acordo com o impacto da tarefa:
 | docs/10-security.md | Autenticação, autorização, dados e práticas de segurança. |
 | docs/adr/ | Histórico e estado das decisões arquiteturais. |
 | docs/implementation/ | Planejamento, acompanhamento e registro dos fluxos. |
+| docs/known-issues-and-resolutions.md | Sempre antes de trabalhar: histórico de falhas, causas raiz, soluções e prevenção. |
 
 Não é necessário ler todos os documentos em toda tarefa. Leia os relevantes e amplie a consulta quando os impactos atravessarem outras áreas.
 
