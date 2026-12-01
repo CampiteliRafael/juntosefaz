@@ -7,7 +7,7 @@
 
 A aplicação será uma plataforma de contratação de serviços baseada em solicitações de orçamento. Clientes descrevem o serviço de que precisam, prestadores analisam as solicitações e enviam propostas com preço e prazo. Quando o cliente aceita uma proposta, a contratação é realizada com pagamento dividido em duas etapas.
 
-O nome do produto permanece provisório e será definido posteriormente.
+O produto chama-se **Ponte**.
 
 ## 2. Problema e proposta de valor
 
