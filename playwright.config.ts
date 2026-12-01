@@ -18,6 +18,13 @@ function loadRootE2EEnvironment() {
     process.env.JUNTOS_SE_FAZ_API_TOKEN ??= readValue(
       'JUNTOS_SE_FAZ_API_TOKEN',
     );
+    process.env.E2E_SUPER_ADMIN_EMAIL ??= readValue('E2E_SUPER_ADMIN_EMAIL');
+    process.env.E2E_SUPER_ADMIN_BOOTSTRAP_PASSWORD ??= readValue(
+      'E2E_SUPER_ADMIN_BOOTSTRAP_PASSWORD',
+    );
+    process.env.E2E_SUPER_ADMIN_PASSWORD ??= readValue(
+      'E2E_SUPER_ADMIN_PASSWORD',
+    );
   } catch {
     // CI may not have a local .env file; workflow variables remain authoritative.
   }

@@ -64,7 +64,55 @@ As operações administrativas são restritas e registradas. Não compartilhe se
 
 Se a conta estiver bloqueada, acesse `/account-review` e siga as instruções para enviar uma solicitação de revisão. O envio não remove o bloqueio. Guarde o código de consulta apresentado para verificar o resultado posteriormente.
 
-## 6. Pagamentos e limitações desta versão
+## 6. Testar pagamentos manualmente no Gateway Staging
+
+Este roteiro permite que uma pessoa avaliadora percorra o pagamento pela interface.
+Use uma instalação local ou um ambiente preparado pelo responsável pelo projeto.
+O backend precisa ter um token válido do Juntos Se Faz Staging em
+`JUNTOS_SE_FAZ_API_TOKEN`; sem ele, o restante da plataforma continua disponível,
+mas não será possível iniciar pagamentos. O token deve ser fornecido/configurado
+de forma privada, nunca publicado no repositório.
+
+Use duas sessões de navegador, por exemplo uma janela normal e outra anônima, para
+manter as contas de cliente e prestador separadas.
+
+1. Na primeira sessão, crie uma conta como **Cliente** e publique uma solicitação.
+2. Na segunda sessão, crie uma conta como **Prestador**, abra a solicitação e envie
+   uma proposta com preço e prazo.
+3. Volte à sessão do cliente, abra a proposta recebida e aceite-a. A contratação
+   deve aparecer em **Contratações**, aguardando o pagamento do sinal.
+4. Como cliente, inicie o pagamento do sinal via **PIX** e escolha
+   **Simular aprovação no Staging**. A tela deve registrar o pagamento aprovado
+   como simulado.
+5. Na sessão do prestador, abra **Contratações** e marque o serviço como concluído.
+6. Volte à sessão do cliente, inicie o pagamento do saldo via **cartão** e escolha
+   **Simular aprovação no Staging**. A contratação deve aparecer como quitada, com
+   o histórico das duas etapas disponível na mesma tela.
+
+Essas ações são dirigidas ao ambiente Staging e não movimentam dinheiro. Não
+informe dados reais de cartão ou conta. O estado demonstrativo e o histórico de
+tentativas ficam registrados no banco local da aplicação.
+
+Para testar uma recusa, inicie uma tentativa e escolha **Simular recusa**;
+ela permanece no histórico e a interface permite uma nova tentativa quando
+apropriado.
+
+### Jornada automatizada
+
+O teste E2E `e2e/payments.spec.ts` cria contas sintéticas e percorre solicitação,
+proposta, contratação e as duas etapas de pagamento; por isso não é necessário
+preparar registros manualmente nem criar um script separado de seed. Para executá-lo
+no repositório, configure um banco de teste isolado e o token Staging e rode:
+
+```powershell
+pnpm exec playwright test e2e/payments.spec.ts
+```
+
+O teste recusa conexões com bancos cujo nome não identifique explicitamente um
+ambiente de teste/E2E. Consulte [Testes e CI](08-testing-and-ci.md) para a
+configuração local.
+
+## 7. Pagamentos e limitações desta versão
 
 - Os pagamentos e reembolsos do Gateway Staging são simulações: não movimentam dinheiro e não comprovam recebimento ou estorno real.
 - Não informe dados de pagamento reais em ambientes de demonstração.

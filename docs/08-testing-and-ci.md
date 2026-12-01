@@ -121,7 +121,7 @@ Scripts disponíveis no manifesto raiz:
 
 A configuração do Vitest está na raiz e procura testes em `apps/*/src` com sufixos `.spec.ts` ou `.test.ts`. Os testes unitários são executados em ambiente Node; testes de integração podem utilizar infraestrutura local explicitamente configurada, como o PostgreSQL dedicado da TASK-007. Em 2026-11-28, após a remoção do teste temporário de diagnóstico, a suíte completa passou com 4 arquivos e 6 testes.
 
-A aplicação web atual contém somente uma página placeholder estática. Testes unitários de UI permanecem N/A até existir comportamento isolado relevante. A API possui um teste unitário do retorno técnico do AppController.
+A aplicação web contém fluxos funcionais de autenticação, perfil, solicitações, contratações e pagamentos. As jornadas de interface são cobertas pelos testes E2E Playwright em `e2e/`; Vitest cobre testes unitários da API. A cobertura deve ser acompanhada pelos fluxos implementados, não pela descrição histórica de uma página placeholder.
 
 Prettier e ESLint têm responsabilidades separadas. O comando format altera arquivos; format:check é não destrutivo. Não usar format para ocultar diferenças sem revisar o diff.
 
@@ -305,7 +305,9 @@ A suíte foi aprovada na CI #185 da PR #18, SHA `ef34b11933e007557132e3d482ab8af
 
 ### 6.7. Execução local dos testes E2E
 
-O Playwright exige um banco isolado cujo nome contenha test ou e2e. A configuração lê DATABASE_URL_TEST e JUNTOS_SE_FAZ_API_TOKEN do .env da raiz quando não forem definidos no processo, aplica prisma migrate deploy no banco E2E e inicia API/Web em processos próprios. Ela não reutiliza servidores já em execução e recusa executar contra o banco principal.
+O Playwright exige um banco isolado cujo nome contenha test ou e2e. A configuração lê DATABASE_URL_TEST, JUNTOS_SE_FAZ_API_TOKEN e as variáveis E2E_SUPER_ADMIN_EMAIL, E2E_SUPER_ADMIN_BOOTSTRAP_PASSWORD e E2E_SUPER_ADMIN_PASSWORD do .env da raiz quando não forem definidas no processo, aplica prisma migrate deploy no banco E2E e inicia API/Web em processos próprios. Ela não reutiliza servidores já em execução e recusa executar contra o banco principal.
+
+O superadministrador E2E deve existir somente no banco de teste. Para uma base nova, gere a conta com `pnpm --filter @juntosefaz/api bootstrap:super-admin`, definindo temporariamente `DATABASE_URL` como `DATABASE_URL_TEST` e os valores `SUPER_ADMIN_BOOTSTRAP_NAME`, `SUPER_ADMIN_BOOTSTRAP_EMAIL` e `SUPER_ADMIN_BOOTSTRAP_PASSWORD`. Guarde no `.env` local, ignorado pelo Git, as três variáveis `E2E_SUPER_ADMIN_*`; nunca use credenciais de produção.
 
 Na primeira execução local, crie o banco de teste se ainda não existir:
 
@@ -322,11 +324,15 @@ docker compose up -d
 ```
 
 O token real de Staging é lido do .env e permanece no backend. Sem token, a jornada E2E de pagamentos é marcada como SKIPPED; isso não valida a integração externa. O cenário não movimenta dinheiro real, pois utiliza exclusivamente o Gateway Staging.
+
 ## 9. E2E de autenticação e navegação
 
 Os testes E2E devem acompanhar os destinos e conteúdos reais da aplicação após autenticação:
 
 - Login CLIENT e PROVIDER deve aguardar a navegação para /requests e validar, respectivamente, o conteúdo de solicitações do cliente e oportunidades do prestador.
+- As rotas públicas e autenticadas devem renderizar somente seu shell correspondente, sem alterar as URLs existentes.
+- Em telas autenticadas, validar navegação por papel, indicador da rota atual, permanência do cabeçalho durante navegação entre funcionalidades e redirecionamento de visitante antes de exibir conteúdo protegido.
+- No dashboard de CLIENT/PROVIDER, validar prévias recentes de notificações no conteúdo principal. Em outras rotas autenticadas, validar o ícone, contagem indisponível distinta de zero, popover abaixo do ícone, fechamento por Escape e acesso à central.
 - Acessar /login com sessão ativa deve validar o redirecionamento por papel; não deve esperar uma tela intermediária de sucesso.
 - Logout deve validar o retorno a /login, a presença do formulário de autenticação e a remoção do cookie de sessão quando aplicável.
 - Helpers de autenticação usados por outras jornadas (solicitações, perfis, pagamentos etc.) também precisam refletir esses destinos. Ao alterar o fluxo compartilhado, pesquise todas as suítes que fazem login e atualize suas expectativas.

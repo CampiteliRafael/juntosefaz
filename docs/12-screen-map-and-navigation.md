@@ -1,6 +1,6 @@
 # Mapa de Telas e Navegação
 
-> Status: a auditoria estática inicial foi feita em 2026-11-30 sobre a `main` (11 rotas). A atualização local de 2026-12-01 inclui as telas de ocorrências e administração da FEAT-009, além da revisão visual e de contraste da home. CI no SHA final, zoom e tecnologia assistiva permanecem pendentes.
+> Status: atualizado em 2026-12-01 para registrar os shells compartilhados público e autenticado, navegação por papel e acesso contextual às notificações. CI no SHA final, zoom e tecnologia assistiva permanecem pendentes.
 > Escopo: aplicação web do MVP. Este documento organiza a experiência e não altera regras de negócio, permissões, estados ou prazos aprovados.
 
 ## 1. Objetivo
@@ -34,13 +34,20 @@ A auditoria visual e funcional detalhada deverá atualizar os status com evidên
 
 A autorização deve continuar sendo aplicada no backend. Ocultar links na interface é apenas uma medida de apresentação, nunca substitui autorização.
 
+### 3.1 Separação de layouts
+
+- As rotas públicas ficam no grupo `app/(public)`: início, login, cadastro e revisão de bloqueio.
+- As rotas autenticadas ficam no grupo `app/(authenticated)`: solicitações, propostas, contratos, prestadores, perfil, notificações, ocorrências e administração.
+- Os grupos organizam layouts sem alterar as URLs públicas já existentes. O layout autenticado aguarda a verificação de sessão, redireciona visitantes ao login e envia contas com troca de senha obrigatória para `/auth/initial-password`.
+- O shell autenticado mantém identidade e papel da conta, menu de navegação por perfil, opções de sessão e acesso contextual a notificações no cabeçalho. A API continua sendo a autoridade final de acesso.
+
 ## 4. Inventário das rotas existentes
 
 Inventário obtido de `apps/web/src/app/**/page.tsx` na branch local `feat/mvp-final-delivery`.
 
 | Rota | Tela | Perfil principal | Componente de tela | Situação observada |
 |---|---|---|---|---|
-| `/` | Início público e área privada | Visitante, CLIENT, PROVIDER, ADMIN e SUPER_ADMIN | `HomeContent` | **Implementado** — landing pública e dashboards por papel; E2E e revisão visual local aprovados, CI pendente |
+| `/` | Início público e dashboard privado | Visitante, CLIENT, PROVIDER, ADMIN e SUPER_ADMIN | `HomeContent` em `PublicAppLayout`/`AuthenticatedAppLayout` | **Implementado** — landing ou dashboard conforme sessão, atalhos por papel e notificações no dashboard de CLIENT/PROVIDER |
 | `/login` | Entrar | Visitante | `LoginForm` | **Completo no login básico** — autenticação e destino padrão testados; recuperação permanece desativada por decisão aprovada |
 | `/register` | Criar conta | Visitante | `RegisterForm` | **Completo no cadastro básico** — cliente/prestador e perfil inicial cobertos por E2E; verificação simulada/desativada conforme ADR-0008 |
 | `/requests` | Solicitações | Cliente e prestador | `ServiceRequestWorkspace` | **Parcial** — criação/listagem/cancelamento e filtros existem; loading e erro da lista tratados nesta branch; demais estados continuam em revisão |
@@ -50,7 +57,7 @@ Inventário obtido de `apps/web/src/app/**/page.tsx` na branch local `feat/mvp-f
 | `/providers` | Encontrar prestadores | Cliente | `ProviderDirectory` | **Completo** — busca, filtros, paginação, vazio/erro e proteção por papel cobertos |
 | `/providers/[providerId]` | Perfil público do prestador | Cliente | `ProviderPublicProfile` | **Completo no acesso aprovado** — perfil público sem dados privados; acesso restrito a CLIENT conforme FEAT-006 |
 | `/profile` | Meu perfil profissional | Prestador | `ProviderProfileWorkspace` | **Completo no escopo atual** — edição, ativação/desativação e auditoria do perfil |
-| `/notifications` | Notificações | Usuários autenticados | `NotificationWorkspace` | **Completo** — listagem, paginação, leitura individual/em massa e contador global |
+| `/notifications` | Central de notificações | Usuários autenticados | `NotificationWorkspace` | **Completo** — lista/paginação; no restante da área autenticada, o cabeçalho oferece um popover com prévias, leitura e link para a central |
 | `/occurrences` | Minhas ocorrências | CLIENT e PROVIDER | Workspace de ocorrências | **Implementado** — listagem e abertura vinculada à contratação; jornada E2E integrada localmente |
 | `/occurrences/[occurrenceId]` | Detalhe da ocorrência | Partes autorizadas e ADMIN atribuído | Detalhe de ocorrência | **Implementado** — mensagens, evidências, decisões e revisão cobertas na jornada E2E local |
 | `/admin/occurrences` | Atribuição e fila administrativa | SUPER_ADMIN e ADMIN | Gestão administrativa de ocorrências | **Implementado** — atribuição exercitada no E2E; CI final pendente |
@@ -68,7 +75,7 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 | Rota | Status | Evidência principal |
 |---|---|---|
-| `/` | Implementado nesta branch | `home-content.tsx` contém landing pública e dashboards por papel; E2E, revisão visual e verificações automatizadas de contraste/foco aprovados localmente; CI pendente. |
+| `/` | Implementado | `app/(public)/page.tsx`, `PublicAppLayout` e `HomeContent` alternam a landing e o dashboard após verificar sessão; CLIENT/PROVIDER recebem a caixa de notificações no conteúdo. |
 | `/login` | Completo no login básico | `login-form.tsx` e `e2e/auth.spec.ts` validam autenticação e destino padrão. Recuperação está desativada pelo ADR-0008. |
 | `/register` | Completo no cadastro básico | `register-form.tsx`, `e2e/auth.spec.ts` e `e2e/provider-registration.spec.ts` cobrem CLIENT/PROVIDER; verificação é simulada conforme decisão aprovada. |
 | `/requests` | Parcial | `service-request-workspace.tsx` implementa criação/listagem/cancelamento e filtros; loading, vazio e erro inicial agora são estados distintos nesta branch. |
@@ -78,7 +85,7 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 | `/providers` | Completo | `provider-directory.tsx` inclui filtros, paginação, vazio/erro e guard CLIENT; E2E em `e2e/provider-profiles.spec.ts`. |
 | `/providers/[providerId]` | Completo no acesso aprovado | `provider-public-profile.tsx` mostra somente campos públicos e exige papel CLIENT conforme FEAT-006. |
 | `/profile` | Completo no escopo atual | `provider-profile-workspace.tsx` permite editar, ativar/desativar e consultar auditoria; E2E de perfil. |
-| `/notifications` | Completo | `notification-workspace.tsx` e `notification-bell.tsx` implementam lista, leitura e contador; fluxos E2E em `e2e/service-requests.spec.ts`. |
+| `/notifications` | Completo | `notification-workspace.tsx` mantém a central paginada; `notification-bell.tsx` apresenta o popover ancorado abaixo do ícone nas demais telas autenticadas; `notification-inbox.tsx` apresenta prévias no dashboard CLIENT/PROVIDER. |
 | `/occurrences` e `/occurrences/[occurrenceId]` | Implementado e validado na jornada principal | `e2e/occurrences.spec.ts` cobre abertura, resposta e evidência, múltiplos fatos, decisão inicial e revisão. |
 | `/admin/occurrences` | Implementado e validado no fluxo de ocorrência | Atribuição de ADMIN e revisão por administrador distinto cobertas em `e2e/occurrences.spec.ts`. |
 | `/admin/users` e `/account-review` | Implementado e validado na jornada principal | Busca/bloqueio de usuário, pedido de revisão, decisão por outro ADMIN e consulta do resultado cobertos em `e2e/occurrences.spec.ts`. |
@@ -96,7 +103,7 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 - `/proposals` lista somente propostas enviadas pelo prestador. O cliente consulta as recebidas em `/requests/[requestId]`; essa distribuição deve ficar explícita na navegação e no mapa, sem criar uma nova regra de negócio.
 - O login envia CLIENT/PROVIDER para `/requests` e não preserva a rota protegida originalmente solicitada. Os E2E atuais validam o destino padrão, mas não o retorno a deep links.
-- A navegação global permanece distribuída entre o início e as páginas de cada jornada; a home oferece os atalhos principais de CLIENT/PROVIDER, mas não pretende substituir todos os menus locais.
+- **Resolvido nesta atualização:** as rotas públicas e autenticadas usam grupos e layouts próprios, com navegação principal persistente e contextualizada pelo papel em todas as telas autenticadas.
 - **Resolvido na FEAT-008:** falha do contador de notificações aparece como indisponibilidade, não como zero.
 
 **Jornadas do MVP**
@@ -117,18 +124,18 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 **Objetivo:** ser o ponto de entrada claro para a plataforma, explicando a proposta de conectar clientes e prestadores e encaminhando cada pessoa à próxima ação adequada.
 
-**Comportamento atualmente observado:** apresenta nome e descrição curta; visitantes veem ações de login/cadastro; usuários autenticados veem saudação, atalhos condicionais por papel, encerramento de outras sessões e saída.
+**Comportamento atualmente observado:** o layout público mantém marca, links de conteúdo e ações de login/cadastro; o layout autenticado mantém navegação por papel, nome/papel da conta, opções de sessão e conteúdo da rota selecionada.
 
 **Conteúdo implementado:**
 - Visitante: explicar em linguagem simples como funciona a contratação; apresentar etapas da jornada; destacar categorias/serviços sem prometer funcionalidades indisponíveis; oferecer ações de entrar e criar conta.
-- Cliente autenticado: apresentar acesso rápido a criar/acompanhar solicitações, consultar propostas recebidas, encontrar prestadores e acompanhar contratações.
-- Prestador autenticado: apresentar acesso a solicitações disponíveis, propostas enviadas, contratações e gestão do perfil profissional.
-- Administrador/superadministrador: exibir aviso limitado e não oferecer atalhos para módulos administrativos na home.
+- Cliente autenticado: apresentar acesso rápido a solicitações, prestadores, contratações e prévias recentes de notificações; propostas recebidas permanecem no detalhe da solicitação.
+- Prestador autenticado: apresentar acesso rápido a oportunidades, propostas, contratações, perfil e prévias recentes de notificações.
+- Administrador/superadministrador: apresentar atalhos somente para os módulos administrativos disponíveis para o papel.
 - Evitar transformar a página inicial num painel genérico com atalhos sem contexto. Se houver necessidade de indicadores, eles devem refletir dados reais e permissões do usuário.
 
 **Estados:** sessão sendo verificada; visitante; usuário autenticado; erro ao carregar sessão; erro em ação de sessão. Não exibir conteúdo autenticado antes de concluir a verificação da sessão.
 
-**Decisão aplicada na FEAT-008:** a rota `/` atende visitantes com uma landing pública e apresenta início adaptado ao papel para usuários autenticados.
+**Decisão aplicada:** a rota `/` atende visitantes com uma landing pública e apresenta o dashboard autenticado por papel. Os grupos de rota preservam as URLs e escolhem shells distintos. Clientes e prestadores consultam prévias de notificações no conteúdo do dashboard; nas outras telas autenticadas, o acesso é um ícone no cabeçalho que abre um popover abaixo dele.
 
 ### 5.2 Login — `/login`
 
@@ -381,9 +388,9 @@ Próximos passos de validação, sem ampliar o escopo do MVP:
 Este documento é um mapa de planejamento. Não substitui os requisitos funcionais, ADRs, regras de autorização, contratos de API ou critérios de aceite das Features.
 
 
-## 12. Implementação da experiência inicial pública e privada
+## 13. Shells públicos e autenticados
 
-A rota `/` atende duas experiências distintas, selecionadas pela sessão autenticada, sem criar novas permissões ou regras de negócio.
+Os grupos de rota `(public)` e `(authenticated)` separam apresentação e navegação sem alterar os caminhos existentes nem criar permissões ou regras de negócio.
 
 ### Visitante — página pública
 
@@ -393,17 +400,21 @@ A rota `/` atende duas experiências distintas, selecionadas pela sessão autent
 - Categorias apresentadas exclusivamente a partir do catálogo já existente.
 - Não apresenta métricas, avaliações, depoimentos, garantias, preços ou promessas ainda não suportados pelo produto.
 - Se a consulta de sessão falhar, mantém a apresentação pública e oferece nova tentativa; não assume que uma falha de API equivale a logout.
+- Login, cadastro e revisão de bloqueio usam o cabeçalho público compartilhado.
 
 ### Usuário autenticado — início privado
 
-- CLIENT: atalhos para publicar/acompanhamento de solicitações, encontrar prestadores, contratações e notificações. A consulta de propostas recebidas é explicitamente localizada no detalhe da solicitação.
-- PROVIDER: atalhos para oportunidades, propostas enviadas, contratações, perfil profissional e notificações.
-- ADMIN/SUPER_ADMIN: não exibe links para módulos administrativos ainda não implementados; informa a limitação atual e mantém disponível somente a área existente de notificações.
-- Ações de encerrar outras sessões e sair permanecem disponíveis no rodapé da área privada.
+- CLIENT: atalhos para solicitações, prestadores e contratações, além de uma caixa com prévias recentes de notificações e link para a central.
+- PROVIDER: atalhos para oportunidades, propostas, contratações e perfil, além da mesma caixa de notificações.
+- ADMIN/SUPER_ADMIN: atalhos apenas para os módulos disponíveis ao papel; a navegação no cabeçalho segue as permissões de apresentação já existentes.
+- Em outras telas autenticadas, o cabeçalho apresenta somente o ícone de notificações; seu popover abre abaixo do ícone, permite abrir/ler notificações, marcar todas como lidas, fechar com Escape e ir à central completa.
+- Estados de erro da consulta de sessão, da contagem e da lista de notificações são distintos de estados vazios.
+- Ações de encerrar sessões e sair ficam no menu da conta do cabeçalho.
 
 ### Qualidade e validação
 
 - Layout inspecionado em navegador nos viewports 1440×900, 768×1024 e 390×844; sem overflow horizontal aparente.
 - Estados de erro da consulta de sessão e do contador de notificações são distintos de estados vazios.
 - E2E cobre a apresentação pública e os atalhos de CLIENT/PROVIDER.
+- E2E verifica separação dos cabeçalhos, shell persistente entre rotas, popover posicionado abaixo do ícone e notificações no dashboard.
 - Contraste de texto e foco por teclado da landing passaram verificações automatizadas WCAG AA; auditoria completa e validação por tecnologia assistiva permanecem pendentes.

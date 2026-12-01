@@ -91,14 +91,55 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   await providerPage
     .getByLabel('Descrição dos serviços oferecidos')
     .fill('Instalação, configuração e manutenção de redes empresariais.');
+  await expect(
+    providerPage.getByLabel('Descrição dos serviços oferecidos'),
+  ).toHaveValue('Instalação, configuração e manutenção de redes empresariais.');
   await providerPage
     .getByLabel('Cidade de atuação (opcional)')
     .fill('Campo Grande');
   await providerPage.getByLabel('Estado de atuação (opcional)').fill('MS');
+  await expect(
+    providerPage.getByLabel('Descrição dos serviços oferecidos'),
+  ).toHaveValue('Instalação, configuração e manutenção de redes empresariais.');
+  const profileUpdateRequest = providerPage.waitForRequest(
+    (request) =>
+      request.url().endsWith('/api/providers/me') &&
+      request.method() === 'PATCH',
+  );
+  const profileUpdateResponse = providerPage.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/providers/me') &&
+      response.request().method() === 'PATCH',
+  );
   await providerPage.getByRole('button', { name: 'Salvar alterações' }).click();
+  const updateBody = (await profileUpdateRequest).postDataJSON() as {
+    servicesDescription: string;
+  };
+  expect(updateBody.servicesDescription).toBe(
+    'Instalação, configuração e manutenção de redes empresariais.',
+  );
+  const updateResult = (await (await profileUpdateResponse).json()) as {
+    servicesDescription: string;
+  };
+  expect(updateResult.servicesDescription).toBe(
+    'Instalação, configuração e manutenção de redes empresariais.',
+  );
   await expect(providerPage.getByRole('status')).toContainText(
     'Perfil atualizado',
   );
+  const savedDescription = await providerPage.evaluate(async () => {
+    const response = await fetch('/api/providers/me');
+    const profile = (await response.json()) as {
+      servicesDescription: string;
+    };
+    return profile.servicesDescription;
+  });
+  expect(savedDescription).toBe(
+    'Instalação, configuração e manutenção de redes empresariais.',
+  );
+  await expect(
+    providerPage.getByLabel('Descrição dos serviços oferecidos'),
+  ).toHaveValue('Instalação, configuração e manutenção de redes empresariais.');
 
   const clientContext = await browser.newContext({ baseURL });
   const clientPage = await clientContext.newPage();

@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { AuthProvider } from '@/components/auth-provider';
-import { NotificationBell } from '@/components/notification-bell';
 
 export const metadata: Metadata = {
   title: 'Juntos e Faz',
@@ -17,10 +16,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="pt-BR">
       <body>
-        <AuthProvider>
-          {children}
-          <NotificationBell />
-        </AuthProvider>
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

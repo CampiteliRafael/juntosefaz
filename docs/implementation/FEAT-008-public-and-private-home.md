@@ -14,9 +14,9 @@ Não inclui criação de módulos administrativos, mudança de permissões, nova
 ## Critérios de aceite
 
 - [x] Visitante encontra proposta de valor, explicação da jornada, categorias existentes e CTAs de login/cadastro.
-- [x] CLIENT encontra atalhos para solicitações, prestadores, contratações e notificações.
-- [x] PROVIDER encontra atalhos para oportunidades, propostas, contratações, perfil e notificações.
-- [x] ADMIN/SUPER_ADMIN não recebem atalhos para módulos administrativos inexistentes.
+- [x] CLIENT encontra atalhos para solicitações, prestadores e contratações, com prévias de notificações no dashboard.
+- [x] PROVIDER encontra atalhos para oportunidades, propostas, contratações e perfil, com prévias de notificações no dashboard.
+- [x] ADMIN/SUPER_ADMIN recebem atalhos somente para módulos administrativos já disponíveis ao papel.
 - [x] A consulta de sessão diferencia 401 de falha de infraestrutura e permite nova tentativa.
 - [x] A listagem de solicitações diferencia loading, erro e vazio.
 - [x] Falha do contador de notificações não é representada como zero.
@@ -61,7 +61,7 @@ Não inclui criação de módulos administrativos, mudança de permissões, nova
 
 ## Limitações e riscos
 
-- A home não apresenta atalhos administrativos; os módulos administrativos da FEAT-009 permanecem em suas rotas protegidas e não alteram permissões da FEAT-008.
+- A home administrativa apresenta somente os módulos já existentes da FEAT-009; as regras de autorização continuam sendo aplicadas pela API.
 - Propostas recebidas pelo cliente permanecem acessíveis no detalhe da solicitação.
 - A inspeção visual em 1440×900, 768×1024 e 390×844 não substitui testes com leitor de tela nem uma auditoria completa WCAG 2.2 AA.
 - A verificação automatizada encontrou contraste insuficiente na faixa de informações e foco insuficiente na marca em superfícies claras; ambos foram corrigidos e agora têm regressão E2E.
@@ -96,3 +96,10 @@ Na branch `feat/FEAT-008-final-validation`, iniciada a partir do estado atual da
 - O novo cenário E2E verifica contraste do texto e foco por teclado tanto na marca quanto no CTA.
 - A execução completa `pnpm test:e2e`, em Chromium e com banco isolado, passou com 15 testes em 1 worker.
 - A revisão completa WCAG 2.2 AA, incluindo zoom e leitor de tela, permanece pendente. A feature continua `IN_REVIEW` até a CI validar o SHA final da branch.
+
+## Atualização: shells e navegação persistente — 2026-12-01
+
+- As rotas públicas e autenticadas foram organizadas em grupos de rota com layouts distintos, preservando os caminhos existentes.
+- O shell autenticado mantém navegação contextual por papel, identificação da conta, gerenciamento de sessões e conteúdo das funcionalidades no corpo da aplicação.
+- CLIENT/PROVIDER têm uma caixa de notificações no dashboard; nas demais rotas autenticadas, o acesso ocorre por ícone com popover ancorado abaixo dele.
+- Foram adicionados cenários E2E para separação dos shells, navegação entre telas e notificações no dashboard/popover. Nesta branch, 15 cenários E2E passaram em Chromium; a jornada de ocorrências foi excluída porque as credenciais locais do superadministrador não estavam configuradas.

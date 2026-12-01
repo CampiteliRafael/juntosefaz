@@ -1,6 +1,6 @@
 # Design System
 
-> Status: princípios e estrutura definidos. Tokens visuais e componentes finais serão consolidados durante a implementação e validados nas telas reais.
+> Status: princípios, paleta base e padrões compartilhados definidos; refinamentos restantes devem ser validados nas telas e registrados aqui.
 
 ## 1. Objetivo
 
@@ -18,7 +18,7 @@ Estabelecer uma linguagem visual consistente, acessível e responsiva para toda 
 
 ## 3. Tokens
 
-Os valores definitivos serão escolhidos e registrados após a definição da identidade visual. Não criar valores diferentes diretamente em componentes quando houver token equivalente.
+A paleta base adotada está registrada na seção 11. Não introduzir valores diferentes diretamente em componentes quando houver token equivalente; tokens adicionais devem ser registrados antes de seu uso amplo.
 
 | Grupo | Tokens esperados |
 |---|---|
@@ -38,8 +38,9 @@ Cada token deverá ter nome semântico, valor, finalidade e exemplos de uso. Cor
 - Campos: texto, área de texto, seleção, data, checkbox e radio.
 - Feedback: alerta, toast, mensagem de campo e confirmação.
 - Navegação: cabeçalho, menu, navegação móvel e breadcrumbs quando necessários.
+- Layouts: shell público e shell autenticado, com navegação principal persistente e conteúdo da rota dentro da área de trabalho.
 - Dados: tabela, lista, paginação, filtros e estados vazios.
-- Sobreposições: modal, diálogo de confirmação e menu contextual.
+- Sobreposições: modal, diálogo de confirmação, menu contextual e popover de notificações ancorado ao cabeçalho.
 - Domínio: cartão de solicitação, proposta, contratação, pagamento e ocorrência.
 - Estados: loading, disabled, focus, hover, invalid, success e empty.
 
@@ -99,7 +100,7 @@ Antes de criar um componente:
 - Textos e estados financeiros são claros.
 - Não há divergências visuais injustificadas entre telas.
 
-Os valores concretos de cores, fontes, ícones e breakpoints serão registrados após a primeira proposta visual aprovada; não são considerados definidos neste documento.
+As cores da paleta base estão definidas na seção 11. Fontes, ícones e breakpoints específicos devem continuar consistentes com os padrões aplicados e ser registrados quando novas decisões forem necessárias.
 
 
 ## 10. Padrões aplicados na FEAT-006
@@ -112,9 +113,9 @@ Os valores concretos de cores, fontes, ícones e breakpoints serão registrados 
 - O perfil público não apresenta nome civil, e-mail, telefone ou dados de autenticação. A tela de gestão mantém telefone e demais campos privados disponíveis somente ao próprio prestador.
 
 
-## 11. Tokens e padrões concretos da experiência inicial
+## 11. Tokens globais e padrões concretos da interface
 
-A primeira consolidação visual da página pública e da área privada utiliza a seguinte paleta semântica, sem introduzir dependências de fonte ou ícones externos:
+A paleta semântica abaixo é compartilhada pela landing, páginas de autenticação e superfícies privadas. Ela não introduz dependências de fontes ou ícones externos:
 
 | Token CSS | Valor | Uso |
 |---|---|---|
@@ -130,9 +131,13 @@ A primeira consolidação visual da página pública e da área privada utiliza 
 
 Padrões adotados:
 - Página pública com cabeçalho, hero, explicação em etapas, categorias já existentes no domínio e CTA final.
-- Área privada com navegação por papel, boas-vindas e cartões de acesso às jornadas já implementadas.
+- Área privada com navegação por papel, identificação do usuário no cabeçalho, opções de sessão e cartões de acesso às jornadas implementadas.
+- Rotas públicas e autenticadas ficam separadas por layouts; ao navegar entre funcionalidades, o shell permanece visível e o conteúdo da tela ocupa o corpo da área de trabalho.
+- Login, cadastro, alteração inicial de senha e formulários das jornadas privadas compartilham os mesmos tokens de superfície, texto, borda, foco e ação primária; estados de erro permanecem semanticamente distintos.
+- Cartões de autenticação, painéis de formulário e filtros usam superfícies claras, bordas suaves e foco/ação primária na cor da marca, evitando a antiga paleta azul-acinzentada.
+- CLIENT e PROVIDER têm prévias de notificações diretamente no dashboard. Nas demais páginas autenticadas, um ícone no cabeçalho abre um popover abaixo dele, com estados de carregamento/erro/vazio, leitura e acesso à central completa.
 - Nenhum número de usuários, avaliações, garantias, depoimentos ou métrica comercial fictícia é apresentado.
 - Estados de sessão indisponível e contador de notificações indisponível não são confundidos com visitante deslogado ou zero notificações.
-- Cartões inteiros são links acessíveis; foco visível, hierarquia semântica e layout em colunas adaptáveis. Em superfícies claras, o indicador usa `--home-brand-700`; no CTA sobre superfície escura, usa `--home-accent`.
-- Em telas pequenas, navegação auxiliar é recolhida sem remover os atalhos essenciais do conteúdo; cartões passam a uma coluna.
+- Cartões inteiros são links acessíveis; navegação por teclado, foco visível, hierarquia semântica e layout em colunas adaptáveis. Em superfícies claras, o indicador usa `--home-brand-700`; no CTA sobre superfície escura, usa `--home-accent`.
+- Em telas pequenas, a navegação autenticada pode ser percorrida horizontalmente sem ampliar a página; cartões passam a uma coluna e popovers respeitam a largura da viewport.
 - Movimento respeita `prefers-reduced-motion`.

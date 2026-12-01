@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { useAuth } from '@/components/auth-provider';
-import { closeOtherSessions } from '@/lib/auth-client';
+import { NotificationInbox } from '@/components/notification-inbox';
 
 const clientLinks = [
   {
@@ -27,13 +26,6 @@ const clientLinks = [
     href: '/contracts',
     action: 'Acompanhar',
     marker: '03',
-  },
-  {
-    title: 'Notificações',
-    description: 'Veja atualizações e novidades das suas solicitações.',
-    href: '/notifications',
-    action: 'Ver notificações',
-    marker: '04',
   },
 ];
 
@@ -69,12 +61,33 @@ const providerLinks = [
     action: 'Editar perfil',
     marker: '04',
   },
+];
+
+const adminLinks = [
   {
-    title: 'Notificações',
-    description: 'Fique por dentro das atualizações da plataforma.',
-    href: '/notifications',
-    action: 'Ver notificações',
-    marker: '05',
+    title: 'Acompanhar ocorrências',
+    description: 'Consulte a fila, as atribuições e os prazos em andamento.',
+    href: '/admin/occurrences',
+    action: 'Abrir ocorrências',
+    marker: '01',
+  },
+  {
+    title: 'Consultar usuários',
+    description: 'Pesquise contas e conduza revisões de acesso.',
+    href: '/admin/users',
+    action: 'Abrir usuários',
+    marker: '02',
+  },
+];
+
+const superAdminLinks = [
+  ...adminLinks,
+  {
+    title: 'Contas administrativas',
+    description: 'Gerencie as contas e atribuições administrativas.',
+    href: '/admin/accounts',
+    action: 'Gerenciar contas',
+    marker: '03',
   },
 ];
 
@@ -88,71 +101,19 @@ const categories = [
 ];
 
 export function HomeContent() {
-  const { user, loading, signOut } = useAuth();
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-
-  async function handleCloseOtherSessions() {
-    setError('');
-    setNotice('');
-    try {
-      const closedCount = await closeOtherSessions();
-      setNotice(`${closedCount} outra(s) sessão(ões) encerrada(s).`);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'Não foi possível encerrar as outras sessões.',
-      );
-    }
-  }
-
-  async function handleSignOut() {
-    setError('');
-    try {
-      await signOut();
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'Não foi possível encerrar a sessão.',
-      );
-    }
-  }
+  const { user, loading, sessionError } = useAuth();
 
   if (!user) {
+    if (loading && !sessionError) {
+      return (
+        <main className="home-public home-session-loading" role="status">
+          Verificando sua sessão...
+        </main>
+      );
+    }
+
     return (
       <main className="home-public" id="inicio">
-        <header className="public-header">
-          <Link
-            className="public-brand"
-            href="/"
-            aria-label="Juntos e Faz, início"
-          >
-            <span className="brand-mark" aria-hidden="true">
-              J
-            </span>
-            <span>
-              juntos<span className="brand-accent">e</span>faz
-            </span>
-          </Link>
-          <nav className="public-nav" aria-label="Navegação principal">
-            <a href="#como-funciona">Como funciona</a>
-            <a href="#categorias">Categorias</a>
-          </nav>
-          <div className="public-header-actions">
-            <Link className="public-login-link" href="/login">
-              Entrar
-            </Link>
-            <Link
-              className="public-button public-button-small"
-              href="/register"
-            >
-              Criar conta
-            </Link>
-          </div>
-        </header>
-
         <section className="public-hero" aria-labelledby="public-hero-title">
           <div className="public-hero-copy">
             <span className="eyebrow">
@@ -211,12 +172,6 @@ export function HomeContent() {
             </div>
           </div>
         </section>
-
-        {loading ? (
-          <p className="public-session-status" role="status">
-            Verificando sua sessão...
-          </p>
-        ) : null}
 
         <section
           className="public-proof-strip"
@@ -319,7 +274,13 @@ export function HomeContent() {
 
   const isClient = user.role === 'CLIENT';
   const isProvider = user.role === 'PROVIDER';
-  const cards = isClient ? clientLinks : isProvider ? providerLinks : [];
+  const cards = isClient
+    ? clientLinks
+    : isProvider
+      ? providerLinks
+      : user.role === 'SUPER_ADMIN'
+        ? superAdminLinks
+        : adminLinks;
   const roleLabel = isClient
     ? 'Área do cliente'
     : isProvider
@@ -329,48 +290,10 @@ export function HomeContent() {
     ? 'Organize suas solicitações, encontre profissionais e acompanhe suas contratações.'
     : isProvider
       ? 'Encontre oportunidades, acompanhe suas propostas e mantenha seu perfil profissional em dia.'
-      : 'Consulte e conduza ocorrências, decisões e prazos administrativos.';
+      : 'Consulte ocorrências, usuários e as atividades administrativas disponíveis para sua conta.';
 
   return (
     <main className="home-private">
-      <header className="private-header">
-        <Link className="public-brand" href="/">
-          <span className="brand-mark" aria-hidden="true">
-            J
-          </span>
-          <span>
-            juntos<span className="brand-accent">e</span>faz
-          </span>
-        </Link>
-        <nav className="private-nav" aria-label="Navegação da área autenticada">
-          <Link href="/notifications">Notificações</Link>
-          {isClient ? <Link href="/requests">Solicitações</Link> : null}
-          {isProvider ? <Link href="/requests">Oportunidades</Link> : null}
-          {isProvider ? <Link href="/profile">Meu perfil</Link> : null}
-          {isClient || isProvider ? (
-            <Link href="/contracts">Contratações</Link>
-          ) : null}
-          {isClient || isProvider ? (
-            <Link href="/occurrences">Ocorrências</Link>
-          ) : null}
-          {user.role === 'ADMIN' || user.role === 'SUPER_ADMIN' ? (
-            <Link href="/admin/occurrences">Painel de ocorrências</Link>
-          ) : null}
-          {user.role === 'ADMIN' || user.role === 'SUPER_ADMIN' ? (
-            <Link href="/admin/users">Consultar usuários</Link>
-          ) : null}
-          {user.role === 'SUPER_ADMIN' ? (
-            <Link href="/admin/accounts">Contas administrativas</Link>
-          ) : null}
-        </nav>
-        <div className="private-user">
-          <span className="private-avatar" aria-hidden="true">
-            {user.fullName.trim().charAt(0).toUpperCase()}
-          </span>
-          <span className="private-user-name">{user.fullName}</span>
-        </div>
-      </header>
-
       <section className="private-welcome">
         <div>
           <span className="eyebrow">{roleLabel}</span>
@@ -382,90 +305,46 @@ export function HomeContent() {
         </div>
       </section>
 
-      {isClient || isProvider ? (
-        <section
-          className="private-shortcuts"
-          aria-labelledby="private-shortcuts-title"
-        >
-          <div className="private-section-heading">
-            <div>
-              <span className="eyebrow">Seu espaço de trabalho</span>
-              <h2 id="private-shortcuts-title">Por onde deseja começar?</h2>
-            </div>
-            <span className="private-role-chip">
-              {isClient ? 'Cliente' : 'Prestador'}
-            </span>
+      <section
+        className="private-shortcuts"
+        aria-labelledby="private-shortcuts-title"
+      >
+        <div className="private-section-heading">
+          <div>
+            <span className="eyebrow">Seu espaço de trabalho</span>
+            <h2 id="private-shortcuts-title">Por onde deseja começar?</h2>
           </div>
-          <div className="private-card-grid">
-            {cards.map((card) => (
-              <Link
-                className="private-action-card"
-                href={card.href}
-                key={card.href}
-              >
-                <span className="private-card-marker">{card.marker}</span>
-                <span className="private-card-arrow" aria-hidden="true">
-                  ↗
-                </span>
-                <h3>{card.title}</h3>
-                <p>{card.description}</p>
-                <span className="private-card-action">
-                  {card.action} <span aria-hidden="true">→</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-          {isClient ? (
-            <p className="private-context-note">
-              As propostas recebidas ficam disponíveis dentro do detalhe de cada
-              solicitação.
-            </p>
-          ) : null}
-        </section>
-      ) : (
-        <section className="private-admin-notice">
-          <span className="eyebrow">Disponibilidade</span>
-          <h2>Área administrativa em preparação.</h2>
-          <p>
-            Esta conta não possui, nesta versão, uma central administrativa
-            disponível na interface web. As permissões continuam sendo aplicadas
-            pela API.
-          </p>
-          <Link className="public-button" href="/notifications">
-            Consultar notificações
-          </Link>
-        </section>
-      )}
-
-      {notice ? (
-        <p className="requests-notice" role="status">
-          {notice}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="auth-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <footer className="private-footer">
-        <span>Juntos e Faz · Sua jornada em um só lugar.</span>
-        <div>
-          <button
-            className="private-footer-button"
-            onClick={() => void handleCloseOtherSessions()}
-            type="button"
-          >
-            Encerrar outras sessões
-          </button>
-          <button
-            className="private-footer-button"
-            onClick={() => void handleSignOut()}
-            type="button"
-          >
-            Sair
-          </button>
+          <span className="private-role-chip">
+            {isClient ? 'Cliente' : isProvider ? 'Prestador' : 'Administração'}
+          </span>
         </div>
-      </footer>
+        <div className="private-card-grid">
+          {cards.map((card) => (
+            <Link
+              className="private-action-card"
+              href={card.href}
+              key={card.href}
+            >
+              <span className="private-card-marker">{card.marker}</span>
+              <span className="private-card-arrow" aria-hidden="true">
+                ↗
+              </span>
+              <h3>{card.title}</h3>
+              <p>{card.description}</p>
+              <span className="private-card-action">
+                {card.action} <span aria-hidden="true">→</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+        {isClient ? (
+          <p className="private-context-note">
+            As propostas recebidas ficam disponíveis dentro do detalhe de cada
+            solicitação.
+          </p>
+        ) : null}
+      </section>
+      {isClient || isProvider ? <NotificationInbox /> : null}
     </main>
   );
 }
