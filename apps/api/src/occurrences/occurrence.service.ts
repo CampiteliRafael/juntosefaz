@@ -432,6 +432,74 @@ export class OccurrenceService {
     });
   }
 
+  async markDuplicate(
+    actorId: string,
+    occurrenceId: string,
+    duplicateOfIdValue: unknown,
+    reasonValue: unknown,
+    now = new Date(),
+  ) {
+    this.assertUuid(occurrenceId, 'occurrence');
+    if (typeof duplicateOfIdValue !== 'string') {
+      throw new BadRequestException('A related occurrence is required.');
+    }
+    this.assertUuid(duplicateOfIdValue, 'duplicate occurrence');
+    if (occurrenceId === duplicateOfIdValue) {
+      throw new BadRequestException('An occurrence cannot be a duplicate of itself.');
+    }
+    await this.requireAdmin(actorId);
+    const reason = requiredText(reasonValue, 'Duplicate assessment reason', 1_000);
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrences"
+        WHERE "id" IN (${occurrenceId}::uuid, ${duplicateOfIdValue}::uuid)
+        ORDER BY "id"
+        FOR UPDATE
+      `;
+      const [current, original] = await Promise.all([
+        transaction.occurrence.findUnique({
+          where: { id: occurrenceId },
+          select: { id: true, contractId: true, status: true },
+        }),
+        transaction.occurrence.findUnique({
+          where: { id: duplicateOfIdValue },
+          select: { id: true, contractId: true },
+        }),
+      ]);
+      if (!current || !original || current.contractId !== original.contractId) {
+        throw new NotFoundException('Related occurrence not found.');
+      }
+      if (current.status === 'CLOSED') {
+        throw new ConflictException('Closed occurrences cannot be marked as duplicates.');
+      }
+      const updated = await transaction.occurrence.update({
+        where: { id: occurrenceId },
+        data: {
+          status: 'CLOSED',
+          closedAt: now,
+          duplicateOfId: duplicateOfIdValue,
+          duplicateReason: reason,
+        },
+        select: {
+          id: true,
+          status: true,
+          closedAt: true,
+          duplicateOfId: true,
+          duplicateReason: true,
+        },
+      });
+      await transaction.occurrenceAudit.create({
+        data: {
+          occurrenceId,
+          actorId,
+          action: 'DUPLICATE_LINKED',
+          reason,
+        },
+      });
+      return updated;
+    });
+  }
+
   async listAvailableAdmins(actorId: string) {
     await this.requireSuperAdmin(actorId);
     return this.prisma.user.findMany({
