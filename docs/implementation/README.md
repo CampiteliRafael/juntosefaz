@@ -144,8 +144,6 @@ Para cada Task, manter neste registro ou no arquivo específico:
 A branch de trabalho deve ser criada a partir da referência atualizada da base. O merge só ocorre após a revisão do diff e a validação oficial aplicável. O estado remoto deve ser consultado novamente no início de cada nova etapa ou conversa.
 ## Features em andamento
 
-- [FEAT-006 — Perfil público e descoberta de prestadores](./FEAT-006-provider-profiles-and-discovery.md) — DONE.
-- [FEAT-005 — Contratação, execução e pagamentos Staging](./FEAT-005-payments-and-contract-lifecycle.md) — DONE.
 
 - [FEAT-003 — Autenticação, sessão e proteção contra abuso](./FEAT-003-authentication-and-progressive-throttling.md) — IN_PROGRESS.
   - [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE.
@@ -158,8 +156,6 @@ A branch de trabalho deve ser criada a partir da referência atualizada da base.
   - [TASK-016 — Modelagem e persistência de sessões e proteção contra abuso](./TASK-016-authentication-session-abuse-persistence.md) — IN_PROGRESS.
   - [TASK-017 — Jornadas HTTP e interface de autenticação](./TASK-017-authentication-http-and-web-flows.md) — IN_PROGRESS.
 
-- [FEAT-001 — Esqueleto inicial da aplicação](./FEAT-001-initial-application-skeleton.md) — DONE.
-- [FEAT-002 — Fundação da persistência](./FEAT-002-persistence-foundation.md) — DONE.
   - [TASK-007 — Integração da API e testes PostgreSQL](./TASK-007-api-database-integration.md) — DONE.
   - [TASK-008 — CI e operação de migrações](./TASK-008-ci-and-migrations.md) — DONE.
 
