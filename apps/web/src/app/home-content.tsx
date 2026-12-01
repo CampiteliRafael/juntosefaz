@@ -329,7 +329,7 @@ export function HomeContent() {
     ? 'Organize suas solicitações, encontre profissionais e acompanhe suas contratações.'
     : isProvider
       ? 'Encontre oportunidades, acompanhe suas propostas e mantenha seu perfil profissional em dia.'
-      : 'Acesse as atualizações disponíveis para sua conta. As ferramentas administrativas ainda não estão disponíveis nesta versão.';
+      : 'Consulte e conduza ocorrências, decisões e prazos administrativos.';
 
   return (
     <main className="home-private">
@@ -349,6 +349,18 @@ export function HomeContent() {
           {isProvider ? <Link href="/profile">Meu perfil</Link> : null}
           {isClient || isProvider ? (
             <Link href="/contracts">Contratações</Link>
+          ) : null}
+          {isClient || isProvider ? (
+            <Link href="/occurrences">Ocorrências</Link>
+          ) : null}
+          {user.role === 'ADMIN' || user.role === 'SUPER_ADMIN' ? (
+            <Link href="/admin/occurrences">Painel de ocorrências</Link>
+          ) : null}
+          {user.role === 'ADMIN' || user.role === 'SUPER_ADMIN' ? (
+            <Link href="/admin/users">Consultar usuários</Link>
+          ) : null}
+          {user.role === 'SUPER_ADMIN' ? (
+            <Link href="/admin/accounts">Contas administrativas</Link>
           ) : null}
         </nav>
         <div className="private-user">

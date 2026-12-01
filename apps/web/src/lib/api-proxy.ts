@@ -7,10 +7,21 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
   ['auth/me', 'GET'],
   ['auth/logout', 'POST'],
   ['auth/sessions/close-others', 'POST'],
+  ['auth/password/initial', 'POST'],
+  ['admin/accounts', 'GET,POST'],
+  ['admin/accounts/users', 'GET'],
+  ['admin/accounts/audit', 'GET'],
+  ['admin/accounts/block-reviews', 'GET'],
+  ['account/block-review', 'POST'],
+  ['account/block-review/status', 'POST'],
   ['admin/security/alerts', 'GET'],
   ['service-requests', 'GET,POST'],
   ['proposals/mine', 'GET'],
   ['contracts/mine', 'GET'],
+  ['occurrences/mine', 'GET'],
+  ['occurrences', 'POST'],
+  ['admin/occurrences', 'GET'],
+  ['admin/occurrence-administrators', 'GET'],
   ['notifications', 'GET'],
   ['notifications/unread-count', 'GET'],
   ['notifications/read-all', 'POST'],
@@ -34,11 +45,27 @@ const PROPOSAL_ROUTE = new RegExp(
   'i',
 );
 const ADMIN_ACCOUNT_ROUTE = new RegExp(
-  `^admin/accounts/${UUID_PATTERN}/(block|unblock)$`,
+  `^admin/accounts/${UUID_PATTERN}/(block|unblock|deactivate|reactivate)$`,
+  'i',
+);
+const ADMIN_ACCOUNT_PROFILE_ROUTE = new RegExp(
+  `^admin/accounts/${UUID_PATTERN}$`,
+  'i',
+);
+const ADMIN_BLOCK_REVIEW_ROUTE = new RegExp(
+  `^admin/accounts/block-reviews/${UUID_PATTERN}/decision$`,
   'i',
 );
 const CONTRACT_ACTION_ROUTE = new RegExp(
-  `^contracts/${UUID_PATTERN}/(?:service-completed|payments/(?:INITIAL|FINAL)/attempts)$`,
+  `^contracts/${UUID_PATTERN}/(?:service-completed|cancel|cancellations(?:/${UUID_PATTERN}/respond)?|payments/(?:INITIAL|FINAL)/attempts)$`,
+  'i',
+);
+const OCCURRENCE_ROUTE = new RegExp(
+  `^occurrences/${UUID_PATTERN}(?:/(?:messages|review|attachments/${UUID_PATTERN}))?$`,
+  'i',
+);
+const ADMIN_OCCURRENCE_ROUTE = new RegExp(
+  `^admin/occurrences/${UUID_PATTERN}(?:/(?:assignment|start|extend|decision|clarifications|moderation|duplicate|reopen|close|recusal(?:/${UUID_PATTERN}/resolve)?))?$`,
   'i',
 );
 const NOTIFICATION_READ_ROUTE = new RegExp(
@@ -192,12 +219,27 @@ export async function proxyToApi(
               : 'PATCH'
             : ADMIN_ACCOUNT_ROUTE.test(routePath)
               ? 'POST'
-              : NOTIFICATION_READ_ROUTE.test(routePath)
+              : ADMIN_ACCOUNT_PROFILE_ROUTE.test(routePath)
                 ? 'PATCH'
-                : CONTRACT_ACTION_ROUTE.test(routePath) ||
-                    PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath)
+                : ADMIN_BLOCK_REVIEW_ROUTE.test(routePath)
                   ? 'POST'
-                  : undefined);
+                  : OCCURRENCE_ROUTE.test(routePath)
+                    ? routePath.includes('/attachments/')
+                      ? 'GET'
+                      : routePath.endsWith('/review') ||
+                          routePath.endsWith('/messages')
+                        ? 'POST'
+                        : 'GET'
+                    : ADMIN_OCCURRENCE_ROUTE.test(routePath)
+                      ? routePath.endsWith('/assignment')
+                        ? 'PATCH'
+                        : 'POST'
+                      : NOTIFICATION_READ_ROUTE.test(routePath)
+                        ? 'PATCH'
+                        : CONTRACT_ACTION_ROUTE.test(routePath) ||
+                            PAYMENT_ATTEMPT_ACTION_ROUTE.test(routePath)
+                          ? 'POST'
+                          : undefined);
   const expectedMethods = allowedMethods?.split(',');
   if (expectedMethods === undefined) {
     return jsonError(404, 'API route not found.');
@@ -215,7 +257,10 @@ export async function proxyToApi(
   if (request.method !== 'GET') {
     try {
       const maxBodyBytes =
-        routePath === 'service-requests' && request.method === 'POST'
+        (routePath === 'service-requests' ||
+          routePath === 'occurrences' ||
+          /^(?:occurrences\/[0-9a-f-]+\/messages)$/i.test(routePath)) &&
+        request.method === 'POST'
           ? 16 * 1024 * 1024
           : MAX_REQUEST_BODY_BYTES;
       body = await readLimitedBody(request, maxBodyBytes);

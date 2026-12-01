@@ -67,6 +67,33 @@ describe('PaymentGatewayService', () => {
     );
   });
 
+  it('accepts a refund only as an explicitly simulated Staging result', async () => {
+    vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', token);
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      response('refunded', { amount: undefined }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await new PaymentGatewayService().refundPayment(
+      'payments_demo',
+    );
+    expect(result).toMatchObject({
+      status: 'refunded',
+      environment: 'staging',
+      simulated: true,
+    });
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      'https://www.juntosefaz.com.br/gateway/api/v1/payments/payments_demo/refund',
+    );
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(async () => response('approved')),
+    );
+    await expect(
+      new PaymentGatewayService().refundPayment('payments_demo'),
+    ).rejects.toThrow('did not confirm the requested refund simulation');
+  });
+
   it('fails closed when the token is missing', async () => {
     vi.stubEnv('JUNTOS_SE_FAZ_API_TOKEN', '');
     const fetchMock = vi.fn();

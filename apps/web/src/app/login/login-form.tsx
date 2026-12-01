@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAuth } from '@/components/auth-provider';
 import { login } from '@/lib/auth-client';
 
@@ -12,6 +13,14 @@ export function LoginForm() {
   const { user, loading, refresh } = useAuth();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [passwordChanged, setPasswordChanged] = useState(false);
+
+  useEffect(() => {
+    setPasswordChanged(
+      new URLSearchParams(window.location.search).get('passwordChanged') ===
+        '1',
+    );
+  }, []);
 
   useEffect(() => {
     if (loading || !user) return;
@@ -26,9 +35,13 @@ export function LoginForm() {
     setError('');
     setPending(true);
     try {
-      await login({ email, password });
-      await refresh();
+      const result = await login({ email, password });
       setPassword('');
+      if (result.user.passwordChangeRequired) {
+        router.replace('/auth/initial-password');
+      } else {
+        await refresh();
+      }
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -75,12 +88,18 @@ export function LoginForm() {
           {error}
         </p>
       ) : null}
+      {passwordChanged ? (
+        <p className="auth-muted" role="status">
+          Senha alterada. Entre usando sua nova senha.
+        </p>
+      ) : null}
       <button className="auth-button" disabled={pending} type="submit">
         {pending ? 'Entrando...' : 'Entrar'}
       </button>
       <p className="auth-muted">
         Recuperação de senha: simulação desativada nesta versão.
       </p>
+      <Link href="/account-review">Solicitar revisão de bloqueio</Link>
     </form>
   );
 }

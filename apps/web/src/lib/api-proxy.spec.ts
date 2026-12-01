@@ -164,6 +164,129 @@ describe('Next.js API BFF proxy', () => {
     expect(rejected.status).toBe(405);
     expect(fetchMock).toHaveBeenCalledOnce();
   });
+
+  it('exposes initial password and block-review workflows with only required methods', async () => {
+    const fetchMock = createFetchMock(
+      () => new Response(JSON.stringify({ submitted: true }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const initialPassword = await proxyToApi(
+      new Request('https://web.example.test/api/auth/password/initial', {
+        method: 'POST',
+        body: JSON.stringify({
+          currentPassword: 'temporary',
+          newPassword: 'personal',
+        }),
+      }),
+      ['auth', 'password', 'initial'],
+    );
+    expect(initialPassword.status).toBe(200);
+
+    const blockReview = await proxyToApi(
+      new Request('https://web.example.test/api/account/block-review', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: 'blocked@example.test',
+          password: 'synthetic-password',
+          reason: 'Appeal',
+        }),
+      }),
+      ['account', 'block-review'],
+    );
+    expect(blockReview.status).toBe(200);
+
+    const reviewStatus = await proxyToApi(
+      new Request('https://web.example.test/api/account/block-review/status', {
+        method: 'POST',
+        body: JSON.stringify({ token: 'opaque-review-token' }),
+      }),
+      ['account', 'block-review', 'status'],
+    );
+    expect(reviewStatus.status).toBe(200);
+
+    const disallowed = await proxyToApi(
+      new Request('https://web.example.test/api/account/block-review', {
+        method: 'GET',
+      }),
+      ['account', 'block-review'],
+    );
+    expect(disallowed.status).toBe(405);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('allows profile updates only through the ADMIN account patch route', async () => {
+    const fetchMock = createFetchMock(
+      () =>
+        new Response(JSON.stringify({ user: { id: 'target-id' } }), {
+          status: 200,
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const userId = '123e4567-e89b-42d3-a456-426614174000';
+
+    const allowed = await proxyToApi(
+      new Request(`https://web.example.test/api/admin/accounts/${userId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          fullName: 'Updated administrator',
+          email: 'admin@example.test',
+          reason: 'Corrected account details',
+        }),
+      }),
+      ['admin', 'accounts', userId],
+    );
+    expect(allowed.status).toBe(200);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
+      `/api/v1/admin/accounts/${userId}`,
+    );
+
+    const wrongMethod = await proxyToApi(
+      new Request(`https://web.example.test/api/admin/accounts/${userId}`, {
+        method: 'POST',
+      }),
+      ['admin', 'accounts', userId],
+    );
+    expect(wrongMethod.status).toBe(405);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it('exposes administrator search and block-review decisions through the BFF', async () => {
+    const fetchMock = createFetchMock(
+      () => new Response(JSON.stringify([]), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const reviewId = '123e4567-e89b-42d3-a456-426614174000';
+    const routes: Array<{ path: string[]; method: string }> = [
+      { path: ['admin', 'accounts', 'users'], method: 'GET' },
+      { path: ['admin', 'accounts', 'audit'], method: 'GET' },
+      { path: ['admin', 'accounts', 'block-reviews'], method: 'GET' },
+      {
+        path: ['admin', 'accounts', 'block-reviews', reviewId, 'decision'],
+        method: 'POST',
+      },
+    ];
+
+    for (const route of routes) {
+      const response = await proxyToApi(
+        new Request(`https://web.example.test/api/${route.path.join('/')}`, {
+          method: route.method,
+          ...(route.method === 'POST' ? { body: '{}' } : {}),
+        }),
+        route.path,
+      );
+      expect(response.status).toBe(200);
+    }
+
+    const rejected = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/admin/accounts/block-reviews/${reviewId}/decision`,
+      ),
+      ['admin', 'accounts', 'block-reviews', reviewId, 'decision'],
+    );
+    expect(rejected.status).toBe(405);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
   it('allows only the methods required by the request and proposal workflow', async () => {
     const fetchMock = createFetchMock(
       () => new Response(JSON.stringify({ success: true }), { status: 200 }),
@@ -238,6 +361,39 @@ describe('Next.js API BFF proxy', () => {
     const response = await proxyToApi(request, ['auth', 'register']);
     expect(response.status).toBe(413);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('allows occurrence uploads over 1 MB but enforces the 16 MB limit', async () => {
+    const fetchMock = createFetchMock(
+      () =>
+        new Response(JSON.stringify({ id: 'occurrence-id' }), {
+          status: 201,
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const occurrenceId = '123e4567-e89b-42d3-a456-426614174000';
+    const allowed = await proxyToApi(
+      new Request('https://web.example.test/api/occurrences', {
+        method: 'POST',
+        body: 'x'.repeat(1_048_577),
+      }),
+      ['occurrences'],
+    );
+    expect(allowed.status).toBe(201);
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    const oversized = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/occurrences/${occurrenceId}/messages`,
+        {
+          method: 'POST',
+          body: 'x'.repeat(16 * 1024 * 1024 + 1),
+        },
+      ),
+      ['occurrences', occurrenceId, 'messages'],
+    );
+    expect(oversized.status).toBe(413);
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 
   it('rejects invalid path segments and unsupported methods', async () => {

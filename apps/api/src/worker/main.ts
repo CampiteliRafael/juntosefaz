@@ -7,6 +7,7 @@ import { ServiceRequestService } from '../service-requests/service-request.servi
 import { PaymentGatewayService } from '../payments/payment-gateway.service.js';
 import { PaymentService } from '../payments/payment.service.js';
 import { NotificationService } from '../notifications/notification.service.js';
+import { OccurrenceService } from '../occurrences/occurrence.service.js';
 import {
   AUTH_RETENTION_INTERVAL_MS,
   AUTH_RETENTION_JOB_NAME,
@@ -56,6 +57,11 @@ async function startRetentionWorker() {
     const retention = new AuthRetentionService(prisma);
     const serviceRequests = new ServiceRequestService(prisma);
     const notifications = new NotificationService(prisma);
+    const occurrences = new OccurrenceService(
+      prisma,
+      notifications,
+      new PaymentGatewayService(),
+    );
     const payments = new PaymentService(
       prisma,
       new PaymentGatewayService(),
@@ -66,11 +72,13 @@ async function startRetentionWorker() {
       const authCleanup = await retention.cleanupExpiredRecords();
       const expiredRequests = await serviceRequests.expireDueRequests();
       const paymentLifecycle = await payments.processDueDeadlines();
+      const occurrenceLifecycle = await occurrences.processDeadlines();
       const expiredNotifications = await notifications.deleteExpired();
       return {
         ...authCleanup,
         serviceRequestsExpired: expiredRequests.count,
         ...paymentLifecycle,
+        ...occurrenceLifecycle,
         notificationsDeleted: expiredNotifications.deletedCount,
       };
     });

@@ -52,6 +52,28 @@ export interface Contract {
     estimatedCompletionAt: string;
   };
   payments: ContractPayment[];
+  cancellationRequests: Array<{
+    id: string;
+    initiatedById: string;
+    kind: string;
+    status: string;
+    reason: string;
+    refundCents: number;
+    terms: string;
+    requestedAt: string;
+    confirmedAt: string | null;
+    cancelledAt: string | null;
+    refunds: Array<{
+      id: string;
+      paymentId: string;
+      amountCents: number;
+      status: string;
+      environment: string;
+      simulated: boolean;
+      requestedAt: string;
+      completedAt: string | null;
+    }>;
+  }>;
 }
 
 export class ContractApiError extends Error {

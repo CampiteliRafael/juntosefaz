@@ -20,9 +20,16 @@ function createController() {
     block: vi.fn(async () => ({ status: 'ADMIN_BLOCKED', revokedSessions: 2 })),
     unblock: vi.fn(async () => ({ status: 'ACTIVE', revokedSessions: 0 })),
   };
+  const accountManagement = {
+    listAdministrators: vi.fn(async () => []),
+    createAdministrator: vi.fn(async () => ({})),
+    deactivateAdministrator: vi.fn(async () => ({})),
+    reactivateAdministrator: vi.fn(async () => ({})),
+  };
   const controller = new AccountAdminController(
     sessions as never,
     accountStatus as never,
+    accountManagement as never,
   );
   const request = {
     headers: {
@@ -30,7 +37,7 @@ function createController() {
       'x-csrf-token': 'csrf-cookie',
     },
   };
-  return { controller, sessions, accountStatus, request };
+  return { controller, sessions, accountStatus, accountManagement, request };
 }
 
 describe('AccountAdminController', () => {

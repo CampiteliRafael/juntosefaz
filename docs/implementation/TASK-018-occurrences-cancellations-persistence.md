@@ -33,3 +33,7 @@ Criar a fundação PostgreSQL/Prisma para ocorrências, mensagens, anexos, decis
 - Teste de integração persistente aprovado com 2 cenários.
 - Lint, typecheck e build aprovados nesta branch.
 - A Task permanece IN_REVIEW até validação da CI no SHA publicado.
+
+## Alterações incrementais posteriores
+
+A migration `20261202000000_occurrence_workflow_governance` amplia a persistência de análise, prazos, impedimentos e decisões. A migration `20261203000000_admin_account_governance` adiciona troca obrigatória da senha inicial, auditoria do ciclo de vida de administradores e solicitações/decisões de revisão de bloqueio. Prisma validate/generate e typecheck passaram para os schemas atuais; a aplicação dessas migrations incrementais e a repetição dos testes PostgreSQL permanecem pendentes porque `localhost:5433` estava inacessível.
