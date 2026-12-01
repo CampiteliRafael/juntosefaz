@@ -79,6 +79,9 @@ CREATE TABLE "occurrences" (
     CHECK (("review_result" IN ('PROCEDENT', 'PARTIALLY_PROCEDENT') AND "review_responsible_party" IS NOT NULL) OR ("review_result" IN ('UNFOUNDED', 'INCONCLUSIVE') AND "review_responsible_party" IS NULL) OR "review_result" IS NULL),
   CONSTRAINT "occurrences_closed_at_consistency_check"
     CHECK (("status" = 'CLOSED' AND "closed_at" IS NOT NULL) OR ("status" <> 'CLOSED' AND "closed_at" IS NULL)),
+  CONSTRAINT "occurrences_duplicate_of_id_fkey"
+    FOREIGN KEY ("duplicate_of_id") REFERENCES "occurrences"("id")
+    ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT "occurrences_contract_id_fkey"
     FOREIGN KEY ("contract_id") REFERENCES "contracts"("id")
     ON DELETE RESTRICT ON UPDATE CASCADE,
