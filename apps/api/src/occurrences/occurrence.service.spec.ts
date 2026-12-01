@@ -25,6 +25,13 @@ describe('OccurrenceService', () => {
       update: MockFunction;
     };
     occurrenceAudit: { create: MockFunction };
+    occurrenceConflict: {
+      findFirst: MockFunction;
+      create: MockFunction;
+      update: MockFunction;
+    };
+    occurrenceAssignment: { create: MockFunction };
+    contractRefund: { findMany: MockFunction; create: MockFunction };
   };
   let prisma: {
     user: { findUnique: MockFunction };
@@ -79,6 +86,16 @@ describe('OccurrenceService', () => {
         update: vi.fn(),
       },
       occurrenceAudit: { create: vi.fn().mockResolvedValue({}) },
+      occurrenceConflict: {
+        findFirst: vi.fn().mockResolvedValue(null),
+        create: vi.fn().mockResolvedValue({ id: '123e4567-e89b-42d3-a456-426614174006' }),
+        update: vi.fn().mockResolvedValue({}),
+      },
+      occurrenceAssignment: { create: vi.fn().mockResolvedValue({}) },
+      contractRefund: {
+        findMany: vi.fn().mockResolvedValue([]),
+        create: vi.fn().mockResolvedValue({ id: '123e4567-e89b-42d3-a456-426614174007' }),
+      },
     };
     prisma = {
       user: {
@@ -256,4 +273,100 @@ describe('OccurrenceService', () => {
     ).rejects.toThrow('original decision maker cannot review');
     expect(transaction.occurrence.update).not.toHaveBeenCalled();
   });
+
+  it('allows only a super administrator to assign an occurrence and records the history', async () => {
+    prisma.user.findUnique
+      .mockResolvedValueOnce({ role: 'SUPER_ADMIN', status: 'ACTIVE' })
+      .mockResolvedValueOnce({
+        id: adminId,
+        role: 'ADMIN',
+        status: 'ACTIVE',
+      });
+    transaction.occurrence.findUnique.mockResolvedValueOnce({
+      id: occurrenceId,
+      assignedAdminId: null,
+      status: 'OPEN',
+    });
+    const result = await service.assign(
+      clientId,
+      occurrenceId,
+      adminId,
+      'Distribuição inicial da fila.',
+    );
+    expect(result.newAdminId).toBe(adminId);
+    expect(transaction.occurrenceAssignment.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        occurrenceId,
+        previousAdminId: null,
+        newAdminId: adminId,
+        actorId: clientId,
+      }),
+    });
+    expect(transaction.occurrence.update).toHaveBeenCalledWith({
+      where: { id: occurrenceId },
+      data: { assignedAdminId: adminId },
+    });
+  });
+
+  it('requires the assigned administrator to declare a conflict of interest', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce({
+      role: 'ADMIN',
+      status: 'ACTIVE',
+    });
+    transaction.occurrence.findUnique.mockResolvedValueOnce({
+      id: occurrenceId,
+      assignedAdminId: adminId,
+      status: 'OPEN',
+    });
+    const conflict = await service.declareConflict(
+      adminId,
+      occurrenceId,
+      'Conheço uma das partes envolvidas.',
+    );
+    expect(conflict.id).toBeDefined();
+    expect(transaction.occurrenceConflict.create).toHaveBeenCalledWith({
+      data: {
+        occurrenceId,
+        administratorId: adminId,
+        reason: 'Conheço uma das partes envolvidas.',
+      },
+    });
+  });
+
+  it('requires a different super administrator to review and reassign an approved conflict', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce({
+      role: 'SUPER_ADMIN',
+      status: 'ACTIVE',
+    });
+    transaction.occurrenceConflict.findFirst.mockResolvedValueOnce({
+      id: '123e4567-e89b-42d3-a456-426614174006',
+      administratorId: adminId,
+      status: 'PENDING',
+    });
+    transaction.user.findUnique.mockResolvedValueOnce({
+      id: providerId,
+      role: 'ADMIN',
+      status: 'ACTIVE',
+    });
+    transaction.occurrenceConflict.update.mockResolvedValueOnce({
+      status: 'APPROVED',
+    });
+    const result = await service.reviewConflict(
+      clientId,
+      occurrenceId,
+      '123e4567-e89b-42d3-a456-426614174006',
+      {
+        decision: 'APPROVE',
+        reason: 'Impedimento confirmado.',
+        newAdminId: providerId,
+      },
+    );
+    expect(result.status).toBe('APPROVED');
+    expect(transaction.occurrence.update).toHaveBeenCalledWith({
+      where: { id: occurrenceId },
+      data: { assignedAdminId: providerId },
+    });
+    expect(transaction.occurrenceAssignment.create).toHaveBeenCalled();
+  });
+
 });
