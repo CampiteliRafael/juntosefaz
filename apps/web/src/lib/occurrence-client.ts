@@ -32,6 +32,13 @@ export interface OccurrenceMessage {
 export interface Occurrence {
   id: string;
   contractId: string;
+  contract?: {
+    id: string;
+    clientId: string;
+    providerId: string;
+    status: string;
+    completedAt: string | null;
+  };
   openedById: string;
   counterpartyId: string;
   reason: string;
