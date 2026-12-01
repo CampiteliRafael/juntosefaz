@@ -1,6 +1,6 @@
 # Mapa de Telas e Navegação
 
-> Status: auditoria estática inicial concluída em 2026-11-30 sobre a `main` (11 rotas). Cobertura funcional principal conferida por código e testes existentes; validação visual em navegador, responsividade real e acessibilidade assistiva permanecem pendentes.
+> Status: a auditoria estática inicial foi feita em 2026-11-30 sobre a `main` (11 rotas). A atualização local de 2026-12-01 inclui as telas de ocorrências e administração da FEAT-009, além da revisão visual e de contraste da home. CI no SHA final, zoom e tecnologia assistiva permanecem pendentes.
 > Escopo: aplicação web do MVP. Este documento organiza a experiência e não altera regras de negócio, permissões, estados ou prazos aprovados.
 
 ## 1. Objetivo
@@ -36,11 +36,11 @@ A autorização deve continuar sendo aplicada no backend. Ocultar links na inter
 
 ## 4. Inventário das rotas existentes
 
-Inventário obtido de `apps/web/src/app/**/page.tsx` na branch `main`.
+Inventário obtido de `apps/web/src/app/**/page.tsx` na branch local `feat/mvp-final-delivery`.
 
 | Rota | Tela | Perfil principal | Componente de tela | Situação observada |
 |---|---|---|---|---|
-| `/` | Início público e área privada | Visitante, CLIENT, PROVIDER, ADMIN e SUPER_ADMIN | `HomeContent` | **Implementação nesta branch** — landing pública e dashboards com atalhos por papel; validação CI pendente |
+| `/` | Início público e área privada | Visitante, CLIENT, PROVIDER, ADMIN e SUPER_ADMIN | `HomeContent` | **Implementado** — landing pública e dashboards por papel; E2E e revisão visual local aprovados, CI pendente |
 | `/login` | Entrar | Visitante | `LoginForm` | **Completo no login básico** — autenticação e destino padrão testados; recuperação permanece desativada por decisão aprovada |
 | `/register` | Criar conta | Visitante | `RegisterForm` | **Completo no cadastro básico** — cliente/prestador e perfil inicial cobertos por E2E; verificação simulada/desativada conforme ADR-0008 |
 | `/requests` | Solicitações | Cliente e prestador | `ServiceRequestWorkspace` | **Parcial** — criação/listagem/cancelamento e filtros existem; loading e erro da lista tratados nesta branch; demais estados continuam em revisão |
@@ -51,17 +51,24 @@ Inventário obtido de `apps/web/src/app/**/page.tsx` na branch `main`.
 | `/providers/[providerId]` | Perfil público do prestador | Cliente | `ProviderPublicProfile` | **Completo no acesso aprovado** — perfil público sem dados privados; acesso restrito a CLIENT conforme FEAT-006 |
 | `/profile` | Meu perfil profissional | Prestador | `ProviderProfileWorkspace` | **Completo no escopo atual** — edição, ativação/desativação e auditoria do perfil |
 | `/notifications` | Notificações | Usuários autenticados | `NotificationWorkspace` | **Completo** — listagem, paginação, leitura individual/em massa e contador global |
+| `/occurrences` | Minhas ocorrências | CLIENT e PROVIDER | Workspace de ocorrências | **Implementado** — listagem e abertura vinculada à contratação; jornada E2E integrada localmente |
+| `/occurrences/[occurrenceId]` | Detalhe da ocorrência | Partes autorizadas e ADMIN atribuído | Detalhe de ocorrência | **Implementado** — mensagens, evidências, decisões e revisão cobertas na jornada E2E local |
+| `/admin/occurrences` | Atribuição e fila administrativa | SUPER_ADMIN e ADMIN | Gestão administrativa de ocorrências | **Implementado** — atribuição exercitada no E2E; CI final pendente |
+| `/admin/users` | Consulta, bloqueio e revisão de usuários | ADMIN e SUPER_ADMIN | Gestão administrativa de usuários | **Implementado** — pesquisa, bloqueio, pedido de revisão e revogação cobertos na jornada E2E local |
+| `/admin/accounts` | Gestão de administradores | SUPER_ADMIN | Gestão de contas ADMIN | **Implementação presente** — provisionamento e primeiro acesso cobertos no E2E; validação de todas as operações pendente |
+| `/account-review` | Solicitação/consulta de revisão de bloqueio | Usuário bloqueado | Revisão de conta | **Implementado** — pedido, código de consulta e decisão cobertos na jornada E2E local |
+| `/auth/initial-password` | Troca de senha temporária | ADMIN e SUPER_ADMIN | Troca de senha inicial | **Implementado** — primeiro acesso exercitado no E2E local |
 
-**Observação:** esta tabela confirma a existência das páginas e dos componentes referenciados. Não declara aprovação visual, cobertura completa de estados, nem conclusão de todos os requisitos dessas áreas. A situação da FEAT-007 deve ser acompanhada pelo registro e pela PR próprios; a presença de arquivos na árvore não substitui a validação da CI.
+**Observação:** a existência da rota não comprova cobertura de todos os estados nem aprovação da CI. As jornadas E2E validam o fluxo principal de ocorrências, bloqueio de conta e revisão. A gestão de identidade/ativação/desativação de contas ADMIN ainda não tem cobertura E2E de todas as operações.
 
 
-### 4.1 Resultado da auditoria estática — 2026-11-30
+### 4.1 Resultado da auditoria estática — atualização 2026-12-01
 
 A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/app`, nas bibliotecas cliente, nos guards de autenticação e nos testes E2E. “Completo” se refere ao fluxo principal aprovado e testado, não a uma certificação visual ou de acessibilidade.
 
 | Rota | Status | Evidência principal |
 |---|---|---|
-| `/` | Implementação nesta branch | `home-content.tsx` contém landing pública, jornada em etapas, categorias do domínio e dashboards por papel; validação CI pendente. |
+| `/` | Implementado nesta branch | `home-content.tsx` contém landing pública e dashboards por papel; E2E, revisão visual e verificações automatizadas de contraste/foco aprovados localmente; CI pendente. |
 | `/login` | Completo no login básico | `login-form.tsx` e `e2e/auth.spec.ts` validam autenticação e destino padrão. Recuperação está desativada pelo ADR-0008. |
 | `/register` | Completo no cadastro básico | `register-form.tsx`, `e2e/auth.spec.ts` e `e2e/provider-registration.spec.ts` cobrem CLIENT/PROVIDER; verificação é simulada conforme decisão aprovada. |
 | `/requests` | Parcial | `service-request-workspace.tsx` implementa criação/listagem/cancelamento e filtros; loading, vazio e erro inicial agora são estados distintos nesta branch. |
@@ -72,31 +79,36 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 | `/providers/[providerId]` | Completo no acesso aprovado | `provider-public-profile.tsx` mostra somente campos públicos e exige papel CLIENT conforme FEAT-006. |
 | `/profile` | Completo no escopo atual | `provider-profile-workspace.tsx` permite editar, ativar/desativar e consultar auditoria; E2E de perfil. |
 | `/notifications` | Completo | `notification-workspace.tsx` e `notification-bell.tsx` implementam lista, leitura e contador; fluxos E2E em `e2e/service-requests.spec.ts`. |
+| `/occurrences` e `/occurrences/[occurrenceId]` | Implementado e validado na jornada principal | `e2e/occurrences.spec.ts` cobre abertura, resposta e evidência, múltiplos fatos, decisão inicial e revisão. |
+| `/admin/occurrences` | Implementado e validado no fluxo de ocorrência | Atribuição de ADMIN e revisão por administrador distinto cobertas em `e2e/occurrences.spec.ts`. |
+| `/admin/users` e `/account-review` | Implementado e validado na jornada principal | Busca/bloqueio de usuário, pedido de revisão, decisão por outro ADMIN e consulta do resultado cobertos em `e2e/occurrences.spec.ts`. |
+| `/admin/accounts` | Implementação presente; cobertura E2E parcial | Provisionamento e primeiro acesso de ADMIN cobertos; atualização e desativação ainda sem E2E dedicado. |
+| `/auth/initial-password` | Implementado e validado no fluxo administrativo | Troca obrigatória de senha temporária coberta em `e2e/occurrences.spec.ts`. |
 
 ### 4.2 Achados e lacunas identificados
 
-**Prioridade alta — estado de autenticação e carregamento**
+**Estado de autenticação e carregamento**
 
-- `apps/web/src/components/auth-provider.tsx`: `refresh()` converte qualquer falha ao consultar a sessão em `user = null`. Não há estado distinto de falha de sessão; uma indisponibilidade temporária pode ser apresentada como sessão ausente e provocar redirecionamentos indevidos.
-- `apps/web/src/app/requests/service-request-workspace.tsx`: `resultPage` inicia como `null` e não existe `loading` específico da listagem. Enquanto a primeira requisição está pendente, a interface pode mostrar “Nenhuma solicitação encontrada”, confundindo carregamento com vazio.
+- **Resolvido na FEAT-008:** `AuthProvider` diferencia sessão ausente de falha de infraestrutura e permite nova tentativa.
+- **Resolvido na FEAT-008:** a listagem de solicitações apresenta estados distintos de carregamento, erro e vazio.
 
 **Prioridade média — navegação e consistência entre papéis**
 
 - `/proposals` lista somente propostas enviadas pelo prestador. O cliente consulta as recebidas em `/requests/[requestId]`; essa distribuição deve ficar explícita na navegação e no mapa, sem criar uma nova regra de negócio.
 - O login envia CLIENT/PROVIDER para `/requests` e não preserva a rota protegida originalmente solicitada. Os E2E atuais validam o destino padrão, mas não o retorno a deep links.
-- A navegação global é limitada: o layout mantém o sino de notificações; as demais ligações são locais em cada página. A página inicial também não apresenta atalhos para todas as áreas disponíveis por papel.
-- `notification-bell.tsx` transforma falha ao buscar o contador em `0`, podendo apresentar ausência de não lidas quando a API está indisponível. Convém distinguir falha de contagem de contador realmente zerado.
+- A navegação global permanece distribuída entre o início e as páginas de cada jornada; a home oferece os atalhos principais de CLIENT/PROVIDER, mas não pretende substituir todos os menus locais.
+- **Resolvido na FEAT-008:** falha do contador de notificações aparece como indisponibilidade, não como zero.
 
-**Prioridade alta — jornadas do MVP sem telas**
+**Jornadas do MVP**
 
-- Não foram encontradas rotas/páginas web para ocorrências/manifestações, análise administrativa, revisão administrativa ou gestão de contas administrativas. Os requisitos das seções 6 e 7 permanecem sem interface web identificada.
+- **Resolvido na FEAT-009 nesta branch:** foram adicionadas telas para ocorrências, análise/atribuição administrativa, gestão de administradores e revisão de bloqueios. E2E integrado cobre a jornada de ocorrência e o ciclo básico de bloqueio/revisão; algumas operações de gestão de contas ADMIN ainda não têm E2E dedicado.
 - Recuperação de senha e verificação real de e-mail não possuem telas operacionais; isso está de acordo com a decisão vigente do ADR-0008 (simulações desativadas), portanto não é bug da implementação atual. A ativação futura exige decisão e especificação próprias.
 
-**Prioridade transversal — validação de interface**
+**Validação de interface**
 
 - Os testes E2E existentes cobrem autenticação, solicitações/propostas, pagamentos, perfis e notificações. O cenário de pagamentos depende de `JUNTOS_SE_FAZ_API_TOKEN` e pode ser ignorado quando o secret não está configurado.
-- Não foi localizada suíte específica de viewport mobile/tablet, auditoria automatizada WCAG, testes com leitor de tela ou validação visual por screenshots. A responsividade foi inspecionada apenas estaticamente no CSS; validação em navegador real permanece **BLOQUEADA** neste ciclo.
-- O `AuthProvider`, a listagem de solicitações, o detalhe de solicitação e o contador de notificações são os primeiros candidatos para correções de UX/estado, antes de ampliar o inventário de telas.
+- **Resolvido parcialmente na FEAT-008:** screenshots foram revisados em viewport desktop/tablet/mobile, e a landing ganhou verificações automatizadas de contraste e foco por teclado. Zoom, leitor de tela e auditoria WCAG completa permanecem pendentes.
+- O detalhe da solicitação ainda apresenta tratamento visual limitado para alguns estados de erro/404; não foi ampliado nesta entrega.
 
 
 ## 5. Especificação de experiência por tela
@@ -107,16 +119,16 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 **Comportamento atualmente observado:** apresenta nome e descrição curta; visitantes veem ações de login/cadastro; usuários autenticados veem saudação, atalhos condicionais por papel, encerramento de outras sessões e saída.
 
-**Planejamento recomendado (proposta, ainda sujeita à definição de produto):**
+**Conteúdo implementado:**
 - Visitante: explicar em linguagem simples como funciona a contratação; apresentar etapas da jornada; destacar categorias/serviços sem prometer funcionalidades indisponíveis; oferecer ações de entrar e criar conta.
 - Cliente autenticado: apresentar acesso rápido a criar/acompanhar solicitações, consultar propostas recebidas, encontrar prestadores e acompanhar contratações.
 - Prestador autenticado: apresentar acesso a solicitações disponíveis, propostas enviadas, contratações e gestão do perfil profissional.
-- Administrador/superadministrador: oferecer entrada clara na área administrativa quando essa área estiver implementada e autorizada.
+- Administrador/superadministrador: exibir aviso limitado e não oferecer atalhos para módulos administrativos na home.
 - Evitar transformar a página inicial num painel genérico com atalhos sem contexto. Se houver necessidade de indicadores, eles devem refletir dados reais e permissões do usuário.
 
 **Estados:** sessão sendo verificada; visitante; usuário autenticado; erro ao carregar sessão; erro em ação de sessão. Não exibir conteúdo autenticado antes de concluir a verificação da sessão.
 
-**Decisão de produto pendente:** confirmar se a rota `/` será uma landing page pública também para usuários autenticados (com conteúdo adaptado) ou se usuários autenticados serão encaminhados a um dashboard dedicado. Até aprovação, preservar o comportamento existente.
+**Decisão aplicada na FEAT-008:** a rota `/` atende visitantes com uma landing pública e apresenta início adaptado ao papel para usuários autenticados.
 
 ### 5.2 Login — `/login`
 
@@ -128,7 +140,7 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 **Navegação:** após autenticação, seguir o destino permitido pelo fluxo de navegação e pelo papel do usuário; preservar retorno a uma rota originalmente solicitada somente quando seguro e autorizado. Não confiar em URL de retorno arbitrária.
 
-**Pendente de tela/rota:** recuperação e redefinição de senha, caso ainda não estejam cobertas por fluxo existente. Não criar rota ou comportamento até confirmar o contrato já aprovado.
+**Limitação:** recuperação e redefinição de senha estão desativadas nesta versão conforme decisão aprovada; não apresentar o fluxo como disponível.
 
 ### 5.3 Cadastro — `/register`
 
@@ -138,7 +150,7 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 **Estados:** inicial; validação; enviando; sucesso; e-mail já cadastrado; dados inválidos; erro recuperável; fluxo de verificação de e-mail conforme configuração atual.
 
-**Pendente:** auditar se verificação de e-mail, confirmação e reenvio possuem telas/estados dedicados ou se são comunicados no próprio fluxo. Não presumir que a verificação esteja ativa em todos os ambientes.
+**Limitação:** verificação de e-mail está desativada/simulada nesta versão conforme ADR-0008.
 
 ### 5.4 Solicitações — `/requests`
 
@@ -176,7 +188,7 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 **Estados:** carregando; com resultados; vazio; filtros sem resultados; erro; proposta pendente; aceita; recusada; retirada; cancelada; expirada; ação em andamento e resultado da ação.
 
-**Planejamento necessário:** definir uma hierarquia clara para separar “recebidas” e “enviadas” (abas, filtros ou seções), sem misturar dados nem ações incompatíveis.
+**Comportamento atual:** `/proposals` lista as propostas enviadas pelo prestador; o cliente consulta propostas recebidas no detalhe da solicitação.
 
 ### 5.7 Contratações — `/contracts`
 
@@ -190,7 +202,7 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 **Requisitos de apresentação:** diferenciar claramente estado da contratação e estado de cada pagamento; indicar ambiente Sandbox/Staging quando aplicável; nunca apresentar pagamento como confirmado sem confirmação válida do gateway.
 
-**Planejamento necessário:** detalhar se lista e detalhe da contratação serão uma única tela com expansão ou telas separadas. Preservar a regra de negócio e evitar criar estados novos por decisão visual.
+**Comportamento atual:** as contratações são apresentadas em cartões na mesma rota; pagamentos, cancelamentos e histórico permanecem vinculados a cada cartão.
 
 ### 5.8 Diretório de prestadores — `/providers`
 
@@ -232,20 +244,52 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 **Observação:** canais externos (e-mail, SMS e push) não devem ser sugeridos como disponíveis enquanto não implementados.
 
-## 6. Telas/áreas necessárias ainda não encontradas como rotas dedicadas
+### 5.12 Lista de ocorrências — `/occurrences`
 
-A definição do produto e os requisitos do MVP incluem processos que precisam de uma experiência acessível. O inventário de páginas atual não mostra rotas dedicadas para todos eles.
+**Perfis:** CLIENT e PROVIDER participantes de uma contratação.
+
+**Objetivo e ações:** consultar ocorrências próprias e registrar novo fato vinculado a uma contratação elegível. A abertura deve coletar motivo, descrição e evidências opcionais.
+
+**Estados:** carregando; lista; vazia; erro; formulário inválido; envio em andamento; ocorrência criada.
+
+### 5.13 Detalhe da ocorrência — `/occurrences/[occurrenceId]`
+
+**Perfis:** partes autorizadas e administradores com permissão.
+
+**Conteúdo/ações:** motivo, descrição, prazos, mensagens, anexos, histórico de decisões e, quando aplicável, solicitação de revisão. As partes podem responder e anexar evidências durante o período permitido. A ausência de resposta não deve ser apresentada como reconhecimento de culpa.
+
+**Estados:** análise pendente; aguardando resposta; em análise; decisão registrada; revisão solicitada; encerrada; recurso indisponível ou sem autorização.
+
+### 5.14 Gestão administrativa de ocorrências — `/admin/occurrences`
+
+**Perfis:** ADMIN e SUPER_ADMIN, conforme a ação.
+
+**Objetivo e ações:** consultar ocorrências e seus estados; SUPER_ADMIN pode atribuir ou reatribuir responsável. As ações administrativas devem ter justificativa e permanecer auditáveis. Decisões são humanas; o sistema não determina culpa automaticamente.
+
+### 5.15 Governança administrativa — `/admin/users`, `/admin/accounts` e `/account-review`
+
+**Atores:** ADMIN/SUPER_ADMIN consultam e gerenciam contas conforme suas permissões; SUPER_ADMIN gerencia contas ADMIN; usuários bloqueados podem solicitar revisão em `/account-review`.
+
+**Estados e cuidados:** senha temporária exige troca no primeiro acesso; bloqueio não é removido automaticamente pelo pedido de revisão; o código de consulta deve ser apresentado uma única vez e guardado pelo usuário. A autorização deve ser validada no backend.
+
+### 5.16 Troca da senha inicial — `/auth/initial-password`
+
+**Perfis:** ADMIN e SUPER_ADMIN com senha temporária.
+
+**Objetivo:** exigir a definição de uma senha permanente antes de permitir outras operações autenticadas. A ação deve revogar sessões associadas à senha temporária.
+
+## 6. Limitações de experiência ainda presentes
+
+As rotas principais das ocorrências e da administração estão disponíveis nesta branch. Permanecem as seguintes limitações deliberadas ou validações pendentes:
 
 | Área necessária | Perfis | Experiência que precisa existir | Situação / observação |
 |---|---|---|---|
-| Recuperação e redefinição de acesso | Visitante | Solicitar recuperação, definir nova senha e receber feedback | Confirmar se existe fluxo embutido ou se faltam telas/rotas |
-| Verificação de e-mail | Usuário recém-cadastrado | Entender estado da verificação, confirmar/repetir quando aplicável | Requisitos citam fluxo local/simulado; auditar comportamento por ambiente |
-| Histórico financeiro | Cliente e prestador participante | Consultar pagamentos do sinal e saldo, status e referências | Pode estar integrado à contratação; confirmar cobertura real antes de criar rota |
-| Ocorrências e manifestações | Cliente e prestador participantes | Abrir ocorrência, enviar informações/evidências e acompanhar análise | Requisito de MVP; não há rota dedicada no inventário |
-| Análise administrativa | Administrador | Fila de casos, detalhes, evidências, solicitação de esclarecimentos e decisão justificada | Não há área/rota administrativa no inventário |
-| Revisão administrativa | Administrador/superadministrador e partes conforme regra | Acompanhar pedido de revisão e decisão | Não há rota dedicada no inventário |
-| Gestão de contas administrativas | Superadministrador | Consultar e gerir contas/atribuições com auditoria | Não há rota dedicada no inventário |
-| Cancelamento e reembolso | Partes e administração conforme permissões | Explicar solicitação, análise, estado e resultado real/simulado | Pode compor detalhes da contratação/ocorrência; precisa de mapeamento funcional |
+| Recuperação e redefinição de senha | Visitante | Recuperar acesso por fluxo seguro | Desativada nesta versão conforme decisão aprovada |
+| Verificação de e-mail | Usuário recém-cadastrado | Confirmar endereço e receber mensagens de verificação | Desativada/simulada nesta versão |
+| Histórico financeiro | Cliente e prestador participante | Consultar pagamentos do sinal e saldo, status e referências | Disponível dentro de **Contratações**; cada pagamento tem estado próprio |
+| Pagamentos e reembolsos reais | Cliente e prestador | Processar ou estornar dinheiro real | Fora do suporte do Gateway Staging; resultados são simulações |
+| Notificações externas | Usuários | Receber e-mail, SMS ou push | Não implementadas; notificações são internas |
+| Zoom e tecnologia assistiva | Todos os perfis | Usar fluxos essenciais com ampliação ou leitor de tela | Validação manual ainda pendente |
 
 Esta tabela não autoriza inventar políticas, transições, prazos ou permissões. Quando a experiência depender de regra ainda não especificada, registrar a lacuna e encaminhar para decisão do responsável.
 
@@ -318,15 +362,12 @@ A implementação de cada tela deverá ter:
 
 ## 11. Próximas etapas de trabalho
 
-Executar a evolução nesta ordem, sem reescrever telas que já atendem aos critérios:
+Próximos passos de validação, sem ampliar o escopo do MVP:
 
-1. Auditar cada rota existente contra esta especificação e os requisitos funcionais.
-2. Marcar cada item como **Completo**, **Parcial**, **Ausente**, **Bloqueado** ou **N/A**, anexando evidência.
-3. Resolver a decisão de produto da página inicial: landing pública adaptativa ou dashboard dedicado para autenticados.
-4. Mapear lacunas das jornadas de recuperação/verificação de conta, pagamentos, ocorrências e administração.
-5. Priorizar as lacunas do MVP por dependência e risco, sem implementar regras ainda não aprovadas.
-6. Criar ou atualizar testes E2E para validar a navegação entre as telas e os perfis.
-7. Atualizar este documento sempre que rotas, telas, navegação ou decisões de produto mudarem.
+1. Validar a CI no SHA final da branch quando ela for publicada para revisão.
+2. Concluir a revisão de zoom, leitor de tela e acessibilidade manual dos fluxos essenciais.
+3. Considerar E2E adicional para atualização/desativação de contas ADMIN somente se esses caminhos forem exigidos como jornadas de aceite do MVP.
+4. Atualizar este mapa quando rotas, telas ou decisões de produto mudarem.
 
 ## 12. Fontes consultadas
 
@@ -362,7 +403,7 @@ A rota `/` atende duas experiências distintas, selecionadas pela sessão autent
 
 ### Qualidade e validação
 
-- Layout responsivo para desktop, tablet e mobile; navegação auxiliar pode ser recolhida em telas menores, mantendo os caminhos de trabalho no conteúdo.
+- Layout inspecionado em navegador nos viewports 1440×900, 768×1024 e 390×844; sem overflow horizontal aparente.
 - Estados de erro da consulta de sessão e do contador de notificações são distintos de estados vazios.
 - E2E cobre a apresentação pública e os atalhos de CLIENT/PROVIDER.
-- A validação de navegador real, viewport mobile/tablet, contraste WCAG AA e leitores de tela deve ser confirmada na CI e em revisão visual dedicada.
+- Contraste de texto e foco por teclado da landing passaram verificações automatizadas WCAG AA; auditoria completa e validação por tecnologia assistiva permanecem pendentes.

@@ -117,4 +117,25 @@ describe('ContractService', () => {
       expect.objectContaining({ where: { clientId: providerId } }),
     );
   });
+
+  it('loads cancellation history on the contract for the marketplace view', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce({
+      role: 'CLIENT',
+      status: 'ACTIVE',
+    });
+
+    await service.listMine(providerId);
+
+    expect(prisma.contract.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: expect.objectContaining({
+          cancellationRequests: expect.objectContaining({
+            select: expect.objectContaining({
+              refunds: expect.any(Object),
+            }),
+          }),
+        }),
+      }),
+    );
+  });
 });

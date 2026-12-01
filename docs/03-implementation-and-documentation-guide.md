@@ -215,3 +215,5 @@ As atualizações documentais devem ocorrer no mesmo ciclo da implementação co
 ## 10. Guia do Usuário
 
 O Guia do Usuário será elaborado ao final, após implementação e validação dos fluxos do MVP. Deve explicar tarefas por perfil, interpretação de estados e mensagens, situações comuns e orientações de suporte em linguagem simples. Não deve descrever funcionalidades indisponíveis na versão entregue.
+
+A versão inicial do guia está em `docs/13-user-guide.md`; ela registra os fluxos efetivamente validados e as limitações conhecidas desta versão.

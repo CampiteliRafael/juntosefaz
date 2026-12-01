@@ -32,6 +32,31 @@ async function loginWith(
   await page.waitForURL('**/requests');
 }
 
+function contrastRatio(foreground: string, background: string) {
+  const luminance = (color: string) => {
+    const channels = color.match(/[\d.]+/g);
+    if (!channels || channels.length < 3) {
+      throw new Error(`Unsupported CSS color: ${color}`);
+    }
+
+    const [red, green, blue] = channels.slice(0, 3).map((value) => {
+      const channel = Number(value) / 255;
+      return channel <= 0.04045
+        ? channel / 12.92
+        : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+
+  const foregroundLuminance = luminance(foreground);
+  const backgroundLuminance = luminance(background);
+  return (
+    (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+    (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
+  );
+}
+
 test.describe('autenticação web', () => {
   test('lista de solicitações distingue carregamento, falha e vazio', async ({
     page,
@@ -166,6 +191,81 @@ test.describe('autenticação web', () => {
       .locator('body')
       .evaluate((body) => body.scrollWidth);
     expect(pageWidth).toBeLessThanOrEqual(390);
+  });
+
+  test('landing mantém contraste AA e foco perceptível por teclado', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const proofText = await page
+      .locator('.public-proof-strip span')
+      .first()
+      .evaluate((element) => {
+        const color = getComputedStyle(element).color;
+        let parent = element.parentElement;
+        let background = getComputedStyle(document.body).backgroundColor;
+        while (parent) {
+          const candidate = getComputedStyle(parent).backgroundColor;
+          if (candidate !== 'rgba(0, 0, 0, 0)' && candidate !== 'transparent') {
+            background = candidate;
+            break;
+          }
+          parent = parent.parentElement;
+        }
+        return { color, background };
+      });
+    expect(
+      contrastRatio(proofText.color, proofText.background),
+    ).toBeGreaterThanOrEqual(4.5);
+
+    const focusedIndicator = async () =>
+      page.evaluate(() => {
+        const element = document.activeElement;
+        const style = getComputedStyle(element);
+        let parent = element.parentElement;
+        let background = getComputedStyle(document.body).backgroundColor;
+        while (parent) {
+          const candidate = getComputedStyle(parent).backgroundColor;
+          if (candidate !== 'rgba(0, 0, 0, 0)' && candidate !== 'transparent') {
+            background = candidate;
+            break;
+          }
+          parent = parent.parentElement;
+        }
+        return {
+          background,
+          color: style.outlineColor,
+          style: style.outlineStyle,
+          width: Number.parseFloat(style.outlineWidth),
+        };
+      });
+
+    await page.keyboard.press('Tab');
+    const brandFocus = await focusedIndicator();
+    expect(brandFocus.style).toBe('solid');
+    expect(brandFocus.width).toBeGreaterThanOrEqual(2);
+    expect(
+      contrastRatio(brandFocus.color, brandFocus.background),
+    ).toBeGreaterThanOrEqual(3);
+
+    let ctaFocused = false;
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      ctaFocused = await page
+        .locator('.public-button-light')
+        .evaluate((element) => element === document.activeElement);
+      if (ctaFocused) {
+        break;
+      }
+      await page.keyboard.press('Tab');
+    }
+    expect(ctaFocused).toBe(true);
+
+    const ctaFocus = await focusedIndicator();
+    expect(ctaFocus.width).toBeGreaterThanOrEqual(2);
+    expect(
+      contrastRatio(ctaFocus.color, ctaFocus.background),
+    ).toBeGreaterThanOrEqual(3);
   });
 
   test('cliente é direcionado à área de solicitações e logout retorna ao login', async ({
