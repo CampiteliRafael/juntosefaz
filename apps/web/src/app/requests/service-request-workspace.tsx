@@ -471,7 +471,17 @@ export function ServiceRequestWorkspace() {
         {listLoading ? (
           <p className="auth-muted" role="status">Carregando solicitações...</p>
         ) : listError ? (
-          <p className="auth-muted" role="status">Não foi possível carregar a lista. Tente novamente.</p>
+          <div className="auth-feedback" role="status">
+            <p className="auth-muted">Não foi possível carregar a lista. Tente novamente.</p>
+            <button
+              className="auth-button auth-button-secondary"
+              disabled={listLoading}
+              onClick={() => void refresh()}
+              type="button"
+            >
+              Tentar novamente
+            </button>
+          </div>
         ) : !resultPage || resultPage.items.length === 0 ? (
           <p className="auth-muted">Nenhuma solicitação encontrada.</p>
         ) : (
