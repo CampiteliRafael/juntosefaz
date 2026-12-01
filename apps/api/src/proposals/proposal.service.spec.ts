@@ -255,7 +255,12 @@ describe('ProposalService', () => {
       id: proposalId,
       status: 'ACCEPTED',
     });
-    transaction.proposal.findMany.mockResolvedValue([]);
+    transaction.proposal.findMany.mockResolvedValue([
+      {
+        id: '123e4567-e89b-42d3-a456-426614174009',
+        providerId: '123e4567-e89b-42d3-a456-426614174010',
+      },
+    ]);
     transaction.contract.create.mockImplementation(({ data }) =>
       Promise.resolve({ id: 'contract-id', ...data }),
     );
@@ -290,6 +295,15 @@ describe('ProposalService', () => {
           type: 'PROPOSAL_ACCEPTED',
           userId: providerId,
           resourceType: 'CONTRACT',
+        }),
+      }),
+    );
+    expect(transaction.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          type: 'PROPOSAL_REJECTED',
+          userId: '123e4567-e89b-42d3-a456-426614174010',
+          resourceId: '123e4567-e89b-42d3-a456-426614174009',
         }),
       }),
     );
