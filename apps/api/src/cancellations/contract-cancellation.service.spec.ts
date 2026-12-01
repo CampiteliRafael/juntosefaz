@@ -249,4 +249,100 @@ describe('ContractCancellationService', () => {
     expect(result.status).toBe('REFUNDED');
     expect(result.simulated).toBe(true);
   });
+
+  it('requires explicit counterparty confirmation before a mutual cancellation', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce({
+      role: 'CLIENT',
+      status: 'ACTIVE',
+    });
+    transaction.contractCancellation.create.mockResolvedValueOnce({
+      id: cancellationId,
+      status: 'PENDING',
+      type: 'MUTUAL_AGREEMENT',
+      agreedRefundAmountCents: 2_000,
+    });
+    const proposal = await service.requestCancellation(
+      clientId,
+      contractId,
+      {
+        type: 'MUTUAL_AGREEMENT',
+        reason: 'As partes concordaram em encerrar.',
+        agreedRefundAmountCents: 2_000,
+      },
+      now,
+    );
+    expect(proposal.cancellation.status).toBe('PENDING');
+    expect(transaction.contract.update).not.toHaveBeenCalled();
+    expect(gateway.createRefund).not.toHaveBeenCalled();
+
+    prisma.user.findUnique.mockResolvedValueOnce({
+      role: 'PROVIDER',
+      status: 'ACTIVE',
+    });
+    transaction.contractCancellation.findUnique
+      .mockResolvedValueOnce({
+        id: cancellationId,
+        contractId,
+        requestedById: clientId,
+        counterpartyId: providerId,
+        type: 'MUTUAL_AGREEMENT',
+        status: 'PENDING',
+        agreedRefundAmountCents: 2_000,
+      })
+      .mockResolvedValueOnce({
+        id: cancellationId,
+        contractId,
+        requestedById: clientId,
+        counterpartyId: providerId,
+        status: 'PENDING',
+        agreedRefundAmountCents: 2_000,
+      });
+    transaction.contractCancellation.update.mockResolvedValueOnce({
+      id: cancellationId,
+      status: 'CONFIRMED',
+    });
+    transaction.contractRefund.create.mockResolvedValueOnce({
+      id: refundId,
+      amountCents: 2_000,
+      gatewayReference: 'jf-refund-mutual',
+    });
+    prisma.contractRefund.findUniqueOrThrow.mockResolvedValueOnce({
+      id: refundId,
+      amountCents: 2_000,
+      gatewayReference: 'jf-refund-mutual',
+    });
+    gateway.createRefund.mockResolvedValueOnce({
+      id: 'refunds_mutual',
+      status: 'pending',
+      environment: 'staging',
+      simulated: true,
+      createdAt: now.toISOString(),
+      amount: 20,
+      currency: 'BRL',
+      reference: 'jf-refund-mutual',
+    });
+
+    const confirmation = await service.respondToCancellation(
+      providerId,
+      cancellationId,
+      'CONFIRM',
+      now,
+    );
+    expect(transaction.contract.update).toHaveBeenCalledWith({
+      where: { id: contractId },
+      data: { status: 'CANCELLED' },
+    });
+    expect(transaction.contractRefund.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        cancellationId,
+        amountCents: 2_000,
+      }),
+    });
+    expect(confirmation.refund).toMatchObject({
+      status: 'PENDING',
+      amountCents: 2_000,
+      simulated: true,
+    });
+  });
+
 });
