@@ -51,7 +51,7 @@ test.describe('autenticação web', () => {
     });
 
     await page.goto('/');
-    await expect(page.getByRole('alert')).toContainText(
+    await expect(page.locator('.session-error-banner')).toContainText(
       'Não foi possível verificar sua sessão.',
     );
     await expect(
@@ -60,7 +60,7 @@ test.describe('autenticação web', () => {
       }),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Tentar novamente' }).click();
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.locator('.session-error-banner')).toHaveCount(0);
     await expect(
       page.getByRole('link', { name: 'Começar agora' }),
     ).toBeVisible();
