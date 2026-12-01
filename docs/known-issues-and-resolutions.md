@@ -136,4 +136,17 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Correção:** expor no `AuthProvider` uma operação explícita para publicar o usuário autenticado retornado pelo login; atualizar o contexto diretamente após o sucesso do POST, limpando erros de sessão e encerrando o estado de carregamento. A troca inicial de senha continua usando a consulta de sessão para confirmar a revogação.
 - **Regressão E2E:** no primeiro login administrativo, interceptar qualquer `GET /api/auth/me` iniciado após o POST de login e responder 503; verificar que o login ainda chega à rota de troca de senha sem realizar essa consulta adicional. Também validar o status HTTP do POST de login.
 - **Escopo:** nenhuma regra de negócio, permissão ou estado de domínio alterado.
-- **Validação:** correção publicada; CI #1199 demonstrou a falha anterior. Resultado da CI com a nova regressão pendente.
+- **Atualização da investigação:** a CI #1211 (run ID `46727553716`) passou por esse primeiro login e falhou posteriormente, no re-login do CLIENT após a revisão de bloqueio. A hipótese deste incidente não explica a falha posterior; ver ERR-009.
+- **Validação:** sincronização direta após o POST foi implementada; a suíte completa ainda não está validada.
+
+## ERR-009 — Tela de login reutilizava usuário em memória após revogação externa da sessão
+
+- **Data:** 2026-12-01
+- **Contexto:** PR #56, CI #1211 (run ID `46727553716`), teste `e2e/occurrences.spec.ts`, etapa final após decisão administrativa `REVOKE_BLOCK`.
+- **Sintoma:** o CLIENT já autenticado teve a conta bloqueada por um ADMIN, solicitou revisão e recebeu decisão `REVOKE_BLOCK`. Ao tentar entrar novamente, o E2E expirava aguardando `/requests`; o helper anterior apenas clicava em Entrar e não capturava a resposta HTTP do login.
+- **Causa raiz confirmada por inspeção do fluxo:** o bloqueio revoga a sessão no backend, mas não pode limpar o estado React mantido em outra aba/contexto do navegador. Ao navegar para `/login`, `LoginForm` verificava o `user` ainda presente no `AuthProvider` e redirecionava imediatamente, sem consultar se a sessão ainda existia. Assim, o formulário de login nem chegava a ser apresentado e o novo `POST /auth/login` não era enviado. O serviço de login e a decisão `REVOKE_BLOCK` estavam preparados para aceitar uma conta reativada; não foi identificada falha na regra de reativação.
+- **Correção:** ao montar `/login`, revalidar a sessão existente antes de decidir se deve exibir o formulário ou redirecionar. O redirecionamento aguarda a conclusão dessa validação; uma sessão revogada resulta em `user=null` e permite novo login. Falhas de infraestrutura continuam sem serem interpretadas como logout, preservando o estado de carregamento e a mensagem de erro de sessão.
+- **Regressão E2E:** após `REVOKE_BLOCK`, verificar que `GET /api/auth/me` rejeita a sessão anterior com HTTP 401; aguardar o formulário real; submeter credenciais; verificar o HTTP 2xx do novo `POST /api/auth/login`; e confirmar a rota `/requests` e o título “Minhas solicitações”.
+- **Arquivos afetados:** `apps/web/src/app/(public)/login/login-form.tsx`, `e2e/occurrences.spec.ts`, `docs/12-screen-map-and-navigation.md`, `docs/known-issues-and-resolutions.md`.
+- **Escopo:** nenhuma regra de negócio, permissão, transição de estado ou critério de elegibilidade foi alterado. A correção apenas revalida a sessão na entrada da tela pública de login.
+- **Validação:** correção e regressão publicadas na branch; execução local não disponível nesta sessão. Aguardando nova CI para confirmar a jornada completa.
