@@ -376,9 +376,9 @@ describe('PaymentService', () => {
 
   it('records a one-time reminder marker for overdue final payments without cancelling them', async () => {
     prisma.contract.updateMany.mockResolvedValue({ count: 1 });
-    prisma.contract.findMany.mockResolvedValueOnce([
-      { id: contractId, clientId },
-    ]);
+    prisma.contract.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ id: contractId, clientId }]);
     const result = await service.processDueDeadlines(now);
     expect(result.finalPaymentRemindersCreated).toBe(1);
     expect(transaction.notification.upsert).toHaveBeenCalledWith(
