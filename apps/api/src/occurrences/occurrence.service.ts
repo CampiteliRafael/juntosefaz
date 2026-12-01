@@ -217,6 +217,7 @@ export class OccurrenceService {
         OR: [{ openedById: actorId }, { counterpartyId: actorId }],
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 100,
       include: {
         messages: {
           where: { hiddenAt: null },
@@ -547,6 +548,19 @@ export class OccurrenceService {
         select: { id: true, assignedAdminId: true, status: true },
       });
       if (!occurrence) throw new NotFoundException('Occurrence not found.');
+      const pendingConflict = await transaction.occurrenceConflict.findFirst({
+        where: {
+          occurrenceId,
+          administratorId: actorId,
+          status: 'PENDING',
+        },
+        select: { id: true },
+      });
+      if (pendingConflict) {
+        throw new ForbiddenException(
+          'An administrator with a pending conflict declaration cannot reassign this occurrence.',
+        );
+      }
       if (occurrence.status === 'CLOSED') {
         throw new ConflictException('Closed occurrences cannot be reassigned.');
       }
@@ -587,6 +601,11 @@ export class OccurrenceService {
     await this.requireAdmin(actorId);
     const reason = requiredText(reasonValue, 'Conflict of interest reason', 2_000);
     return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrences"
+        WHERE "id" = ${occurrenceId}::uuid
+        FOR UPDATE
+      `;
       const occurrence = await transaction.occurrence.findUnique({
         where: { id: occurrenceId },
         select: { id: true, assignedAdminId: true, status: true },
@@ -667,6 +686,19 @@ export class OccurrenceService {
         WHERE "id" = ${conflictId}::uuid
         FOR UPDATE
       `;
+      const actorConflict = await transaction.occurrenceConflict.findFirst({
+        where: {
+          occurrenceId,
+          administratorId: actorId,
+          status: 'PENDING',
+        },
+        select: { id: true },
+      });
+      if (actorConflict) {
+        throw new ForbiddenException(
+          'An administrator with a pending conflict declaration cannot review another conflict on this occurrence.',
+        );
+      }
       const conflict = await transaction.occurrenceConflict.findFirst({
         where: { id: conflictId, occurrenceId },
         select: {
@@ -855,6 +887,26 @@ export class OccurrenceService {
         throw new NotFoundException('Occurrence not found.');
       }
       if (
+        occurrence.assignedAdminId &&
+        occurrence.assignedAdminId !== actorId &&
+        admin.role !== 'SUPER_ADMIN'
+      ) {
+        throw new ForbiddenException('Only the assigned administrator can close this occurrence.');
+      }
+      const pendingConflict = await transaction.occurrenceConflict.findFirst({
+        where: {
+          occurrenceId,
+          administratorId: actorId,
+          status: 'PENDING',
+        },
+        select: { id: true },
+      });
+      if (pendingConflict) {
+        throw new ForbiddenException(
+          'An administrator with a pending conflict declaration cannot close this occurrence.',
+        );
+      }
+      if (
         occurrence.status !== 'DECIDED' ||
         occurrence.reviewRequestedAt !== null ||
         !occurrence.decisionPublishedAt ||
@@ -1005,7 +1057,7 @@ export class OccurrenceService {
     now = new Date(),
   ) {
     this.assertUuid(occurrenceId, 'occurrence');
-    await this.requireAdmin(actorId);
+    const admin = await this.requireAdmin(actorId);
     const result = await this.prisma.$transaction(async (transaction) => {
       await transaction.$queryRaw<Array<{ id: string }>>`
         SELECT "id" FROM "occurrences"
@@ -1017,6 +1069,7 @@ export class OccurrenceService {
         select: {
           id: true,
           status: true,
+          assignedAdminId: true,
           decisionResult: true,
           decisionResponsibleParty: true,
           decisionPublishedAt: true,
