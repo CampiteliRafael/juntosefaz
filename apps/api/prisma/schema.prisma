@@ -627,7 +627,7 @@ model Occurrence {
   reviewer                  User?            @relation("OccurrenceReviewer", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
   messages                  OccurrenceMessage[]
   auditEvents               OccurrenceAudit[]
-  refunds                   ContractRefund[]
+  refund                    ContractRefund?
 
   @@index([contractId, createdAt])
   @@index([counterpartyId, status, responseDueAt])
