@@ -15,6 +15,7 @@ export function LoginForm() {
   const [pending, setPending] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
   const [sessionValidated, setSessionValidated] = useState(false);
+  const initialAuthCheckPending = useRef(loading);
 
   useEffect(() => {
     setPasswordChanged(
