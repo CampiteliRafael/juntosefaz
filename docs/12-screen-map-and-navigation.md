@@ -40,10 +40,10 @@ Inventário obtido de `apps/web/src/app/**/page.tsx` na branch `main`.
 
 | Rota | Tela | Perfil principal | Componente de tela | Situação observada |
 |---|---|---|---|---|
-| `/` | Início | Visitante e autenticados | `HomeContent` | **Parcial** — conteúdo de entrada e atalhos básicos; não há landing pública completa nem dashboard por papel |
+| `/` | Início público e área privada | Visitante, CLIENT, PROVIDER, ADMIN e SUPER_ADMIN | `HomeContent` | **Implementação nesta branch** — landing pública e dashboards com atalhos por papel; validação CI pendente |
 | `/login` | Entrar | Visitante | `LoginForm` | **Completo no login básico** — autenticação e destino padrão testados; recuperação permanece desativada por decisão aprovada |
 | `/register` | Criar conta | Visitante | `RegisterForm` | **Completo no cadastro básico** — cliente/prestador e perfil inicial cobertos por E2E; verificação simulada/desativada conforme ADR-0008 |
-| `/requests` | Solicitações | Cliente e prestador | `ServiceRequestWorkspace` | **Parcial** — criação/listagem/cancelamento e filtros existem; falta estado inicial de carregamento confiável na lista |
+| `/requests` | Solicitações | Cliente e prestador | `ServiceRequestWorkspace` | **Parcial** — criação/listagem/cancelamento e filtros existem; loading e erro da lista tratados nesta branch; demais estados continuam em revisão |
 | `/requests/[requestId]` | Detalhe da solicitação | Cliente e prestador autorizado | `RequestDetailWorkspace` | **Parcial** — detalhe, anexos e propostas implementados; estados de recurso inexistente/erro são pouco específicos |
 | `/proposals` | Minhas propostas | Prestador | `MyProposalsWorkspace` | **Parcial** — lista/edição/retirada do prestador; propostas recebidas pelo cliente ficam no detalhe de cada solicitação |
 | `/contracts` | Contratações | Cliente e prestador participante | `ContractWorkspace` | **Completo no escopo atual** — estados, pagamentos, tentativas, histórico e identificação de Staging |
@@ -61,10 +61,10 @@ A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/a
 
 | Rota | Status | Evidência principal |
 |---|---|---|
-| `/` | Parcial | `home-content.tsx` contém saudação e atalhos; não oferece landing pública completa nem navegação central por papel. |
+| `/` | Implementação nesta branch | `home-content.tsx` contém landing pública, jornada em etapas, categorias do domínio e dashboards por papel; validação CI pendente. |
 | `/login` | Completo no login básico | `login-form.tsx` e `e2e/auth.spec.ts` validam autenticação e destino padrão. Recuperação está desativada pelo ADR-0008. |
 | `/register` | Completo no cadastro básico | `register-form.tsx`, `e2e/auth.spec.ts` e `e2e/provider-registration.spec.ts` cobrem CLIENT/PROVIDER; verificação é simulada conforme decisão aprovada. |
-| `/requests` | Parcial | `service-request-workspace.tsx` implementa criação/listagem/cancelamento e filtros; o primeiro carregamento pode exibir vazio antes da resposta. |
+| `/requests` | Parcial | `service-request-workspace.tsx` implementa criação/listagem/cancelamento e filtros; loading, vazio e erro inicial agora são estados distintos nesta branch. |
 | `/requests/[requestId]` | Parcial | `request-detail-workspace.tsx` implementa detalhes, anexos e propostas; tratamento visual específico de 404/indisponibilidade é limitado. |
 | `/proposals` | Parcial | `my-proposals-workspace.tsx` é somente a visão do prestador; o cliente consulta propostas recebidas dentro do detalhe da solicitação. |
 | `/contracts` | Completo no escopo atual | `contract-workspace.tsx` apresenta contratação, pagamentos INITIAL/FINAL, tentativas e estados Staging. |
@@ -338,3 +338,31 @@ Executar a evolução nesta ordem, sem reescrever telas que já atendem aos crit
 - `docs/known-issues-and-resolutions.md`.
 
 Este documento é um mapa de planejamento. Não substitui os requisitos funcionais, ADRs, regras de autorização, contratos de API ou critérios de aceite das Features.
+
+
+## 12. Implementação da experiência inicial pública e privada
+
+A rota `/` atende duas experiências distintas, selecionadas pela sessão autenticada, sem criar novas permissões ou regras de negócio.
+
+### Visitante — página pública
+
+- Proposta de valor clara para clientes e prestadores.
+- CTA principal para cadastro e acesso secundário para login.
+- Explicação em três etapas alinhada ao fluxo existente: solicitação, propostas e contratação.
+- Categorias apresentadas exclusivamente a partir do catálogo já existente.
+- Não apresenta métricas, avaliações, depoimentos, garantias, preços ou promessas ainda não suportados pelo produto.
+- Se a consulta de sessão falhar, mantém a apresentação pública e oferece nova tentativa; não assume que uma falha de API equivale a logout.
+
+### Usuário autenticado — início privado
+
+- CLIENT: atalhos para publicar/acompanhamento de solicitações, encontrar prestadores, contratações e notificações. A consulta de propostas recebidas é explicitamente localizada no detalhe da solicitação.
+- PROVIDER: atalhos para oportunidades, propostas enviadas, contratações, perfil profissional e notificações.
+- ADMIN/SUPER_ADMIN: não exibe links para módulos administrativos ainda não implementados; informa a limitação atual e mantém disponível somente a área existente de notificações.
+- Ações de encerrar outras sessões e sair permanecem disponíveis no rodapé da área privada.
+
+### Qualidade e validação
+
+- Layout responsivo para desktop, tablet e mobile; navegação auxiliar pode ser recolhida em telas menores, mantendo os caminhos de trabalho no conteúdo.
+- Estados de erro da consulta de sessão e do contador de notificações são distintos de estados vazios.
+- E2E cobre a apresentação pública e os atalhos de CLIENT/PROVIDER.
+- A validação de navegador real, viewport mobile/tablet, contraste WCAG AA e leitores de tela deve ser confirmada na CI e em revisão visual dedicada.

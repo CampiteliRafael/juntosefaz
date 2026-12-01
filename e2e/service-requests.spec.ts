@@ -107,7 +107,9 @@ async function createClientRequest(
     .getByLabel('Prazo desejado para execução')
     .fill(futureLocalDateTime(daysAhead));
   await page.getByRole('button', { name: 'Publicar solicitação' }).click();
-  await expect(page.getByRole('status')).toContainText('Solicitação publicada');
+  await expect(page.locator('.requests-notice')).toContainText(
+    'Solicitação publicada',
+  );
 }
 
 async function sendProposal(page: Page, amount: string) {
@@ -170,7 +172,9 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
   await cancelledCard
     .getByRole('button', { name: 'Cancelar solicitação' })
     .click();
-  await expect(page.getByRole('status')).toContainText('Solicitação cancelada');
+  await expect(page.locator('.requests-notice')).toContainText(
+    'Solicitação cancelada',
+  );
 
   const providerOneContext = await browser.newContext({ baseURL });
   const providerOnePage = await providerOneContext.newPage();

@@ -33,6 +33,72 @@ async function loginWith(
 }
 
 test.describe('autenticação web', () => {
+  test('falha temporária ao consultar sessão não redireciona visitante e permite tentar novamente', async ({
+    page,
+  }) => {
+    let attempts = 0;
+    await page.route('**/api/auth/me', async (route) => {
+      attempts += 1;
+      if (attempts === 1) {
+        await route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ message: 'Service unavailable' }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.goto('/');
+    await expect(page.locator('.session-error-banner')).toContainText(
+      'Não foi possível verificar sua sessão.',
+    );
+    await expect(
+      page.getByRole('heading', {
+        name: 'O serviço que você precisa. A oportunidade que você procura.',
+      }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Tentar novamente' }).click();
+    await expect(page.locator('.session-error-banner')).toHaveCount(0);
+    await expect(
+      page.getByRole('link', { name: 'Começar agora' }),
+    ).toBeVisible();
+    expect(attempts).toBeGreaterThanOrEqual(2);
+  });
+
+  test('visitante encontra a página pública e os caminhos de acesso', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', {
+        name: 'O serviço que você precisa. A oportunidade que você procura.',
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Começar agora' }),
+    ).toHaveAttribute('href', '/register');
+    await expect(
+      page.getByRole('link', { name: 'Já tenho uma conta' }),
+    ).toHaveAttribute('href', '/login');
+    await expect(
+      page.getByRole('heading', {
+        name: 'Do primeiro contato ao serviço realizado.',
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', {
+        name: 'Diferentes necessidades. Talentos diversos.',
+      }),
+    ).toBeVisible();
+    const pageWidth = await page
+      .locator('body')
+      .evaluate((body) => body.scrollWidth);
+    expect(pageWidth).toBeLessThanOrEqual(390);
+  });
+
   test('cliente é direcionado à área de solicitações e logout retorna ao login', async ({
     page,
     context,
@@ -53,8 +119,26 @@ test.describe('autenticação web', () => {
     expect(sessionCookie).toBeDefined();
     expect(sessionCookie?.httpOnly).toBe(true);
 
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('link', { name: 'Início' }).click();
-    await expect(page.getByText(`Olá, ${account.fullName}.`)).toBeVisible();
+    await expect(
+      page.getByRole('heading', {
+        name: `Olá, ${account.fullName.split(' ')[0]}.`,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Por onde deseja começar?' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: /Publicar uma solicitação/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: /Encontrar prestadores/ }),
+    ).toBeVisible();
+    const dashboardWidth = await page
+      .locator('body')
+      .evaluate((body) => body.scrollWidth);
+    expect(dashboardWidth).toBeLessThanOrEqual(390);
     await page.goto('/login');
     await page.waitForURL('**/requests');
     await expect(
@@ -100,6 +184,16 @@ test.describe('autenticação web', () => {
     ).toBeVisible();
     await expect(
       page.getByRole('link', { name: 'Minhas propostas' }),
+    ).toBeVisible();
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { name: 'Por onde deseja começar?' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: /Encontrar oportunidades/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: /Perfil profissional/ }),
     ).toBeVisible();
   });
 

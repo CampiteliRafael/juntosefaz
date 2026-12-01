@@ -110,3 +110,29 @@ Os valores concretos de cores, fontes, ícones e breakpoints serão registrados 
 - A visibilidade do perfil é comunicada por texto ("Ativo"/"Inativo"), não apenas por cor.
 - Mensagens de carregamento, sucesso, erro e ausência de resultados utilizam regiões semânticas apropriadas (status e alert).
 - O perfil público não apresenta nome civil, e-mail, telefone ou dados de autenticação. A tela de gestão mantém telefone e demais campos privados disponíveis somente ao próprio prestador.
+
+
+## 11. Tokens e padrões concretos da experiência inicial
+
+A primeira consolidação visual da página pública e da área privada utiliza a seguinte paleta semântica, sem introduzir dependências de fonte ou ícones externos:
+
+| Token CSS | Valor | Uso |
+|---|---|---|
+| `--home-brand-950` | `#173b31` | Cabeçalhos, superfícies de destaque e ações primárias |
+| `--home-brand-800` | `#245b49` | Ações secundárias e links |
+| `--home-brand-700` | `#2f7058` | Ênfase, links e indicadores |
+| `--home-accent` | `#d8efaa` | Destaques e contraste em superfícies escuras |
+| `--home-text` | `#1c2b25` | Texto principal |
+| `--home-muted` | `#617068` | Texto secundário |
+| `--home-surface` | `#ffffff` | Cartões |
+| `--home-soft` | `#f2f6f1` | Superfícies suaves |
+| `--home-border` | `#dce6dc` | Bordas e divisórias |
+
+Padrões adotados:
+- Página pública com cabeçalho, hero, explicação em etapas, categorias já existentes no domínio e CTA final.
+- Área privada com navegação por papel, boas-vindas e cartões de acesso às jornadas já implementadas.
+- Nenhum número de usuários, avaliações, garantias, depoimentos ou métrica comercial fictícia é apresentado.
+- Estados de sessão indisponível e contador de notificações indisponível não são confundidos com visitante deslogado ou zero notificações.
+- Cartões inteiros são links acessíveis; foco visível, hierarquia semântica e layout em colunas adaptáveis.
+- Em telas pequenas, navegação auxiliar é recolhida sem remover os atalhos essenciais do conteúdo; cartões passam a uma coluna.
+- Movimento respeita `prefers-reduced-motion`.

@@ -144,6 +144,7 @@ Para cada Task, manter neste registro ou no arquivo específico:
 A branch de trabalho deve ser criada a partir da referência atualizada da base. O merge só ocorre após a revisão do diff e a validação oficial aplicável. O estado remoto deve ser consultado novamente no início de cada nova etapa ou conversa.
 ## Features em andamento
 
+- [FEAT-008 — Experiência inicial pública e área privada](./FEAT-008-public-and-private-home.md) — IN_REVIEW.
 
 - [FEAT-003 — Autenticação, sessão e proteção contra abuso](./FEAT-003-authentication-and-progressive-throttling.md) — IN_PROGRESS.
   - [TASK-009 — Serviço de hash de senhas Argon2id](./TASK-009-password-hashing-argon2id.md) — DONE.

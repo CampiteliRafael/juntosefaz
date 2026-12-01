@@ -43,3 +43,56 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Prevenção:** em listas que legitimamente podem conter registros com o mesmo título, validar quantidade/escopo do item e usar seletores dentro do card correspondente; não assumir unicidade do texto de apresentação. Manter seletores acessíveis e expectativas que expressem a cardinalidade esperada.
 - **Estado da validação:** correção validada na CI #1073 (run ID `46547165869`), conclusão `success`, no SHA `abf3c033d45c17f4a40f41d274845937aedaa218`.
 
+
+
+---
+
+## ERR-003 — Falha na consulta de sessão confundida com usuário não autenticado
+
+- **Data:** 2026-11-30
+- **Contexto:** auditoria de telas e experiência inicial pública/privada; branch `feat/home-public-private-experience`.
+- **Sintoma:** a consulta de `GET /api/v1/auth/me` falhava por indisponibilidade ou erro de rede e o frontend convertia a falha em `user = null`. As rotas protegidas interpretavam esse estado como logout e podiam redirecionar para login, embora a sessão não tivesse sido validada.
+- **Causa raiz confirmada por inspeção:** `AuthProvider.refresh()` agrupava todas as exceções em um `catch` que definia `user` como `null`, sem distinguir resposta HTTP 401 (não autenticado) de falha de infraestrutura/API. O cliente de autenticação já trata 401 como ausência legítima de sessão e lança erro para outros status.
+- **Correção implementada nesta branch:** manter o estado de sessão como pendente em falhas inesperadas, exibir mensagem global com ação de nova tentativa e só finalizar a resolução quando a consulta responder. A sessão não é invalidada nem substituída por um usuário deslogado.
+- **Regressão:** adicionar cenário E2E que simule indisponibilidade da consulta de sessão e confirme que a home pública permanece acessível sem redirecionamento indevido; validar a recuperação após nova tentativa.
+- **Prevenção:** nunca interpretar falha de transporte/servidor como resposta de autenticação negativa; somente o status 401 do endpoint de sessão representa ausência de sessão.
+- **Estado:** implementação e cenário E2E adicionados; execução E2E/CI ainda pendente.
+
+## ERR-004 — Estado vazio exibido antes da primeira consulta de solicitações
+
+- **Data:** 2026-11-30
+- **Contexto:** auditoria da rota `/requests`; branch `feat/home-public-private-experience`.
+- **Sintoma:** a lista podia renderizar “Nenhuma solicitação encontrada” enquanto a primeira chamada ainda estava em andamento.
+- **Causa raiz confirmada por inspeção:** `resultPage` começava como `null` e era usado como condição de vazio, sem um estado separado para o carregamento inicial e para falha de consulta.
+- **Correção implementada nesta branch:** estado explícito de carregamento da lista e estado de erro separado; o vazio só é mostrado após resposta bem-sucedida sem itens.
+- **Regressão:** estado de loading/error/empty separado no componente; E2E de jornada existente. Teste automatizado dedicado de atraso/erro da primeira consulta ainda precisa ser incluído.
+- **Prevenção:** estados de loading, error e empty são mutuamente exclusivos; nunca derivar “vazio” de ausência de dados antes da primeira resposta.
+- **Estado:** implementação adicionada; execução E2E/CI ainda pendente.
+
+## ERR-005 — Falha no contador de notificações apresentada como zero
+
+- **Data:** 2026-11-30
+- **Contexto:** auditoria do componente global de notificações; branch `feat/home-public-private-experience`.
+- **Sintoma:** erro na API do contador era convertido para `unreadCount = 0`, sugerindo ausência real de notificações não lidas.
+- **Causa raiz confirmada por inspeção:** o `catch` do componente `NotificationBell` substituía falha de consulta por valor numérico zero.
+- **Correção implementada nesta branch:** preservar o último valor conhecido e comunicar explicitamente que a contagem está indisponível; nova consulta ocorre em foco da janela ou evento de atualização.
+- **Regressão:** testar falha e recuperação do contador em E2E ou teste de componente; execução pendente.
+- **Prevenção:** não converter falha de serviço em valor de domínio válido; distinguir indisponibilidade de zero.
+- **Estado:** implementação em revisão; execução E2E/CI ainda pendente.
+
+---
+
+## ERR-006 — Seletores E2E ambíguos após inclusão de estados acessíveis
+
+- **Data:** 2026-12-01
+- **Contexto:** FEAT-008, PR #47, CI run #1122 (ID `46553264821`), SHA `68305f47c3a17a2cd465b56cc8dab9aaa1be90c1`.
+- **Sintoma:** a etapa E2E falhou inicialmente em dois cenários e, após a primeira correção, voltou a falhar em um terceiro ponto da mesma jornada. Formatação, lint, typecheck, testes unitários, build e validações Docker passaram nas execuções.
+- **Causa raiz confirmada:** os testes usavam seletores globais por role sem delimitar o componente esperado. Em `e2e/auth.spec.ts`, `getByRole('alert')` encontrava o banner `.session-error-banner` e o alerta de navegação vazio `#__next-route-announcer__` criado pelo Next.js. Em `e2e/service-requests.spec.ts`, tanto a confirmação de publicação quanto a confirmação de cancelamento usavam `getByRole('status')`, que encontrava simultaneamente a mensagem `.requests-notice` e o status de carregamento da lista. A segunda asserção de status, referente ao cancelamento, permaneceu sem escopo após a primeira correção e foi revelada na execução seguinte. A implementação dos estados e o comportamento observado estavam corretos; a ambiguidade era exclusiva dos seletores dos testes.
+- **Correção aplicada:** restringir as asserções ao elemento específico de cada componente: `.session-error-banner` para falha/recuperação de sessão e `.requests-notice` para confirmações de publicação e cancelamento. A segunda ocorrência foi corrigida no commit `c4adc75135fe6a2e9b96abdb34aff389ee432107`. Nenhum componente de produção, regra, fluxo, permissão ou expectativa funcional foi alterado.
+- **Arquivos afetados:** `e2e/auth.spec.ts`, `e2e/service-requests.spec.ts`.
+- **Commits de correção:** `091f203f9b265fb618c9af4243df848aaee767cb`, `06a05cf29531ba2eaf413b8d18474f953f55f597` e `c4adc75135fe6a2e9b96abdb34aff389ee432107`.
+- **Prevenção:** quando uma página contém múltiplos elementos com o mesmo role acessível (inclusive elementos internos de frameworks), usar locators escopados ao componente ou texto/atributo estável que identifica o alvo, mantendo o role semântico e as mesmas expectativas de comportamento.
+- **Atualização — 2026-12-01, CI #1132/#1133 (runs `46556533064` e `46556541150`):** após as correções anteriores, a suíte de pagamentos revelou a mesma classe de defeito em `e2e/payments.spec.ts`, na função `createRequest`, linha 92. O locator global `getByRole('status')` resolveu para dois elementos legítimos simultâneos: a confirmação `.requests-notice` ("Solicitação publicada...") e o status de carregamento da listagem ("Carregando solicitações..."). O Playwright encerrou a asserção com `strict mode violation`; a jornada de pagamento não chegou a iniciar. A inspeção do componente `ServiceRequestWorkspace` confirmou que ambos os elementos possuem `role="status"` e podem coexistir enquanto consultas da listagem estão em andamento. Não há evidência de falha na publicação da solicitação nem de regressão funcional nessa execução.
+- **Correção adicional:** em `e2e/payments.spec.ts`, restringir a asserção da publicação a `.requests-notice`, mantendo o mesmo texto esperado ("Solicitação publicada"). A expectativa funcional não foi removida, reduzida ou alterada; apenas o alvo foi delimitado ao elemento que apresenta a confirmação. Commit: `ebfbdb78128aaa773ee27c7d5e44306ddcda98e1`.
+- **Lição preventiva adicional:** a auditoria de seletores após mudanças em estados acessíveis deve abranger todas as suítes E2E, não apenas os arquivos inicialmente apontados pelo stack trace. Pesquisar globalmente por `getByRole('status')` e avaliar cada uso em páginas que renderizam status de loading em paralelo a feedbacks de sucesso/erro. O padrão recomendado é localizar o feedback específico mantendo a expectativa de conteúdo e resultado.
+- **Estado da validação atualizado:** correção publicada na branch; CI do commit de correção ainda pendente. Os runs #1132/#1133 falharam no SHA anterior `b804293fca33f895a9e81a69d6290aa3d8d732f3`; não comprovam o resultado do commit corrigido.
