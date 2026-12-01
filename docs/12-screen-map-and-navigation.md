@@ -1,6 +1,6 @@
 # Mapa de Telas e Navegação
 
-> Status: baseline de planejamento — inventário de rotas confirmado no código da branch `main`; cobertura funcional/visual ainda precisa de auditoria por tela.
+> Status: auditoria estática inicial concluída em 2026-11-30 sobre a `main` (11 rotas). Cobertura funcional principal conferida por código e testes existentes; validação visual em navegador, responsividade real e acessibilidade assistiva permanecem pendentes.
 > Escopo: aplicação web do MVP. Este documento organiza a experiência e não altera regras de negócio, permissões, estados ou prazos aprovados.
 
 ## 1. Objetivo
@@ -14,6 +14,10 @@ Uma rota existente não significa que a experiência esteja concluída. A implem
 - **Rota existente:** há um arquivo `page.tsx` correspondente na aplicação web.
 - **Implementação presente:** a rota delega a um componente de tela/workspace. Isso não atesta que todos os cenários ou estados estejam completos.
 - **Planejamento necessário:** a jornada exige uma tela/estado, mas não foi localizada uma rota dedicada no inventário atual.
+- **Completo:** fluxo principal implementado e com evidência de teste automatizado pertinente; não significa auditoria visual/acessibilidade integral.
+- **Parcial:** fluxo principal existe, mas foi identificada lacuna funcional, de navegação ou de estado.
+- **Ausente:** rota/tela não localizada na aplicação web.
+- **Bloqueado:** não foi possível avaliar por falta de acesso/ambiente/evidência necessária.
 - **Proposta:** caminho ou organização sugeridos para discussão; não é autorização para criar uma nova regra ou rota pública.
 
 A auditoria visual e funcional detalhada deverá atualizar os status com evidências de código e testes.
@@ -36,19 +40,64 @@ Inventário obtido de `apps/web/src/app/**/page.tsx` na branch `main`.
 
 | Rota | Tela | Perfil principal | Componente de tela | Situação observada |
 |---|---|---|---|---|
-| `/` | Início | Visitante e autenticados | `HomeContent` | Implementação básica; precisa de definição de experiência pública e de entrada na área autenticada |
-| `/login` | Entrar | Visitante | `LoginForm` | Rota e formulário existentes |
-| `/register` | Criar conta | Visitante | `RegisterForm` | Rota e formulário existentes |
-| `/requests` | Solicitações | Cliente e prestador | `ServiceRequestWorkspace` | Rota e workspace existentes; conteúdo varia por perfil |
-| `/requests/[requestId]` | Detalhe da solicitação | Cliente e prestador autorizado | `RequestDetailWorkspace` | Rota dinâmica e workspace existentes |
-| `/proposals` | Minhas propostas | Cliente e prestador | `MyProposalsWorkspace` | Rota e workspace existentes; definir claramente as visões por papel |
-| `/contracts` | Contratações | Cliente e prestador participante | `ContractWorkspace` | Rota e workspace existentes |
-| `/providers` | Encontrar prestadores | Principalmente cliente | `ProviderDirectory` | Rota e diretório existentes |
-| `/providers/[providerId]` | Perfil público do prestador | Visitante/cliente | `ProviderPublicProfile` | Rota dinâmica e perfil público existentes |
-| `/profile` | Meu perfil profissional | Prestador | `ProviderProfileWorkspace` | Rota e workspace existentes |
-| `/notifications` | Notificações | Usuários autenticados | `NotificationWorkspace` | Rota e workspace existentes na árvore consultada |
+| `/` | Início | Visitante e autenticados | `HomeContent` | **Parcial** — conteúdo de entrada e atalhos básicos; não há landing pública completa nem dashboard por papel |
+| `/login` | Entrar | Visitante | `LoginForm` | **Completo no login básico** — autenticação e destino padrão testados; recuperação permanece desativada por decisão aprovada |
+| `/register` | Criar conta | Visitante | `RegisterForm` | **Completo no cadastro básico** — cliente/prestador e perfil inicial cobertos por E2E; verificação simulada/desativada conforme ADR-0008 |
+| `/requests` | Solicitações | Cliente e prestador | `ServiceRequestWorkspace` | **Parcial** — criação/listagem/cancelamento e filtros existem; falta estado inicial de carregamento confiável na lista |
+| `/requests/[requestId]` | Detalhe da solicitação | Cliente e prestador autorizado | `RequestDetailWorkspace` | **Parcial** — detalhe, anexos e propostas implementados; estados de recurso inexistente/erro são pouco específicos |
+| `/proposals` | Minhas propostas | Prestador | `MyProposalsWorkspace` | **Parcial** — lista/edição/retirada do prestador; propostas recebidas pelo cliente ficam no detalhe de cada solicitação |
+| `/contracts` | Contratações | Cliente e prestador participante | `ContractWorkspace` | **Completo no escopo atual** — estados, pagamentos, tentativas, histórico e identificação de Staging |
+| `/providers` | Encontrar prestadores | Cliente | `ProviderDirectory` | **Completo** — busca, filtros, paginação, vazio/erro e proteção por papel cobertos |
+| `/providers/[providerId]` | Perfil público do prestador | Cliente | `ProviderPublicProfile` | **Completo no acesso aprovado** — perfil público sem dados privados; acesso restrito a CLIENT conforme FEAT-006 |
+| `/profile` | Meu perfil profissional | Prestador | `ProviderProfileWorkspace` | **Completo no escopo atual** — edição, ativação/desativação e auditoria do perfil |
+| `/notifications` | Notificações | Usuários autenticados | `NotificationWorkspace` | **Completo** — listagem, paginação, leitura individual/em massa e contador global |
 
 **Observação:** esta tabela confirma a existência das páginas e dos componentes referenciados. Não declara aprovação visual, cobertura completa de estados, nem conclusão de todos os requisitos dessas áreas. A situação da FEAT-007 deve ser acompanhada pelo registro e pela PR próprios; a presença de arquivos na árvore não substitui a validação da CI.
+
+
+### 4.1 Resultado da auditoria estática — 2026-11-30
+
+A inspeção foi feita diretamente nos componentes e páginas em `apps/web/src/app`, nas bibliotecas cliente, nos guards de autenticação e nos testes E2E. “Completo” se refere ao fluxo principal aprovado e testado, não a uma certificação visual ou de acessibilidade.
+
+| Rota | Status | Evidência principal |
+|---|---|---|
+| `/` | Parcial | `home-content.tsx` contém saudação e atalhos; não oferece landing pública completa nem navegação central por papel. |
+| `/login` | Completo no login básico | `login-form.tsx` e `e2e/auth.spec.ts` validam autenticação e destino padrão. Recuperação está desativada pelo ADR-0008. |
+| `/register` | Completo no cadastro básico | `register-form.tsx`, `e2e/auth.spec.ts` e `e2e/provider-registration.spec.ts` cobrem CLIENT/PROVIDER; verificação é simulada conforme decisão aprovada. |
+| `/requests` | Parcial | `service-request-workspace.tsx` implementa criação/listagem/cancelamento e filtros; o primeiro carregamento pode exibir vazio antes da resposta. |
+| `/requests/[requestId]` | Parcial | `request-detail-workspace.tsx` implementa detalhes, anexos e propostas; tratamento visual específico de 404/indisponibilidade é limitado. |
+| `/proposals` | Parcial | `my-proposals-workspace.tsx` é somente a visão do prestador; o cliente consulta propostas recebidas dentro do detalhe da solicitação. |
+| `/contracts` | Completo no escopo atual | `contract-workspace.tsx` apresenta contratação, pagamentos INITIAL/FINAL, tentativas e estados Staging. |
+| `/providers` | Completo | `provider-directory.tsx` inclui filtros, paginação, vazio/erro e guard CLIENT; E2E em `e2e/provider-profiles.spec.ts`. |
+| `/providers/[providerId]` | Completo no acesso aprovado | `provider-public-profile.tsx` mostra somente campos públicos e exige papel CLIENT conforme FEAT-006. |
+| `/profile` | Completo no escopo atual | `provider-profile-workspace.tsx` permite editar, ativar/desativar e consultar auditoria; E2E de perfil. |
+| `/notifications` | Completo | `notification-workspace.tsx` e `notification-bell.tsx` implementam lista, leitura e contador; fluxos E2E em `e2e/service-requests.spec.ts`. |
+
+### 4.2 Achados e lacunas identificados
+
+**Prioridade alta — estado de autenticação e carregamento**
+
+- `apps/web/src/components/auth-provider.tsx`: `refresh()` converte qualquer falha ao consultar a sessão em `user = null`. Não há estado distinto de falha de sessão; uma indisponibilidade temporária pode ser apresentada como sessão ausente e provocar redirecionamentos indevidos.
+- `apps/web/src/app/requests/service-request-workspace.tsx`: `resultPage` inicia como `null` e não existe `loading` específico da listagem. Enquanto a primeira requisição está pendente, a interface pode mostrar “Nenhuma solicitação encontrada”, confundindo carregamento com vazio.
+
+**Prioridade média — navegação e consistência entre papéis**
+
+- `/proposals` lista somente propostas enviadas pelo prestador. O cliente consulta as recebidas em `/requests/[requestId]`; essa distribuição deve ficar explícita na navegação e no mapa, sem criar uma nova regra de negócio.
+- O login envia CLIENT/PROVIDER para `/requests` e não preserva a rota protegida originalmente solicitada. Os E2E atuais validam o destino padrão, mas não o retorno a deep links.
+- A navegação global é limitada: o layout mantém o sino de notificações; as demais ligações são locais em cada página. A página inicial também não apresenta atalhos para todas as áreas disponíveis por papel.
+- `notification-bell.tsx` transforma falha ao buscar o contador em `0`, podendo apresentar ausência de não lidas quando a API está indisponível. Convém distinguir falha de contagem de contador realmente zerado.
+
+**Prioridade alta — jornadas do MVP sem telas**
+
+- Não foram encontradas rotas/páginas web para ocorrências/manifestações, análise administrativa, revisão administrativa ou gestão de contas administrativas. Os requisitos das seções 6 e 7 permanecem sem interface web identificada.
+- Recuperação de senha e verificação real de e-mail não possuem telas operacionais; isso está de acordo com a decisão vigente do ADR-0008 (simulações desativadas), portanto não é bug da implementação atual. A ativação futura exige decisão e especificação próprias.
+
+**Prioridade transversal — validação de interface**
+
+- Os testes E2E existentes cobrem autenticação, solicitações/propostas, pagamentos, perfis e notificações. O cenário de pagamentos depende de `JUNTOS_SE_FAZ_API_TOKEN` e pode ser ignorado quando o secret não está configurado.
+- Não foi localizada suíte específica de viewport mobile/tablet, auditoria automatizada WCAG, testes com leitor de tela ou validação visual por screenshots. A responsividade foi inspecionada apenas estaticamente no CSS; validação em navegador real permanece **BLOQUEADA** neste ciclo.
+- O `AuthProvider`, a listagem de solicitações, o detalhe de solicitação e o contador de notificações são os primeiros candidatos para correções de UX/estado, antes de ampliar o inventário de telas.
+
 
 ## 5. Especificação de experiência por tela
 

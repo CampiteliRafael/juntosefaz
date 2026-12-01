@@ -1,6 +1,6 @@
 # FEAT-007 — Notificações internas
 
-- **Estado:** IN_PROGRESS
+- **Estado:** DONE — integrada à `main` pela PR #44; CI #1073 aprovada.
 - **Data:** 2026-11-30
 - **Requisitos/regras:** seção 8 de [Requisitos Funcionais](../02-functional-requirements.md); seção 14 para detalhamento técnico.
 - **Dependências:** FEAT-003 (identidade, sessão e autorização); FEAT-004 (propostas); FEAT-005 (pagamentos e execução); PostgreSQL/Prisma; worker BullMQ/Redis.
@@ -49,29 +49,28 @@ Eventos de ocorrências, decisões administrativas e reembolsos serão conectado
 - [x] Central web acessível para usuários autenticados, com contador, leitura individual e em massa.
 - [x] Navegação contextual é resolvida no backend após validar propriedade/participação no recurso.
 - [x] Worker remove registros com 90 dias ou mais, sem afetar recursos relacionados.
-- [ ] Testes unitários, integração PostgreSQL, regressão e E2E cobrem os critérios.
+- [x] Testes unitários, integração PostgreSQL, regressão e E2E cobertos na CI #1073.
 - [x] Documentação de API, arquitetura, modelo, worker e implementação atualizada.
-- [ ] CI verde no SHA final e revisão do diff concluída.
+- [x] CI #1073 verde no SHA final da PR #44; PR revisada e integrada.
 
 ## Cenários de validação integrada
 
 | Cenário | Tipo | Resultado |
 |---|---|---|
-| Cliente recebe notificação ao receber proposta | Integração + E2E | Implementado; CI pendente |
-| Prestador recebe notificação de aceite/recusa | Integração + E2E | Implementado; CI pendente |
-| Participantes recebem notificações de eventos de pagamento relevantes | Integração + E2E | Implementado; CI pendente |
-| Cliente recebe notificação de serviço concluído | Integração + E2E | Implementado; CI pendente |
-| Notificação de prazo final vencido | Integração + worker | Implementado; CI pendente |
-| Usuário não consulta nem marca notificação alheia | Integração/API | Implementado; CI pendente |
-| Marcar individual e em massa atualiza contador | Integração + E2E | Implementado; CI pendente |
-| Navegação contextual não concede acesso indevido | API + E2E | Implementado; CI pendente |
-| Retenção remove notificações vencidas e preserva recursos de negócio | PostgreSQL + worker | Implementado; CI pendente |
-| Reexecução de job de retenção não causa efeitos duplicados | Unitário + integração | Implementado; CI pendente |
+| Cliente recebe notificação ao receber proposta | Integração + E2E | Aprovado na CI #1073 |
+| Prestador recebe notificação de aceite/recusa | Integração + E2E | Aprovado na CI #1073 |
+| Participantes recebem notificações de eventos de pagamento relevantes | Integração + E2E | Aprovado na CI #1073 |
+| Cliente recebe notificação de serviço concluído | Integração + E2E | Aprovado na CI #1073 |
+| Notificação de prazo final vencido | Integração + worker | Aprovado na CI #1073 |
+| Usuário não consulta nem marca notificação alheia | Integração/API | Aprovado na CI #1073 |
+| Marcar individual e em massa atualiza contador | Integração + E2E | Aprovado na CI #1073 |
+| Navegação contextual não concede acesso indevido | API + E2E | Aprovado na CI #1073 |
+| Retenção remove notificações vencidas e preserva recursos de negócio | PostgreSQL + worker | Aprovado na CI #1073 |
+| Reexecução de job de retenção não causa efeitos duplicados | Unitário + integração | Aprovado na CI #1073 |
 
 ## Verificações e evidências
 
-- Base: `main` SHA `946efe0f5514b52799f6cb4059c080c17823337d`.
-- PR: a criar após revisão final do diff e validação inicial da CI.
-- Execução local: não presumir; registrar somente resultados efetivamente obtidos.
-- CI: pendente.
-- Limitações: eventos de ocorrências/reembolsos dependem da implementação futura desses domínios; nenhum evento artificial será emitido para esses fluxos nesta entrega.
+- PR #44: https://github.com/CampiteliRafael/juntosefaz/pull/44 — merged em 2026-11-30; merge commit `20135b2a18a6456600661f870e3acb5eb004e3a4`.
+- CI #1073: run ID `46547165869`, conclusão `success`, SHA `abf3c033d45c17f4a40f41d274845937aedaa218`; incluiu migrations, Prisma, Prettier, ESLint, typecheck, testes, build, Docker smoke test e E2E.
+- Execução local pelo assistente nesta auditoria: não realizada.
+- Limitações: eventos de ocorrências/reembolsos dependem da implementação futura desses domínios; nenhum evento artificial será emitido para esses fluxos nesta entrega. Não há envio de e-mail, SMS ou push.
