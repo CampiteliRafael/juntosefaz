@@ -16,6 +16,7 @@ interface AuthContextValue {
   loading: boolean;
   sessionError: string | null;
   refresh: () => Promise<void>;
+  setAuthenticatedUser: (user: AuthUser) => void;
   signOut: () => Promise<void>;
 }
 
@@ -42,6 +43,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const setAuthenticatedUser = useCallback((authenticatedUser: AuthUser) => {
+    setUser(authenticatedUser);
+    setSessionError(null);
+    setLoading(false);
+  }, []);
+
   const signOut = useCallback(async () => {
     await logout();
     setUser(null);
@@ -56,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, sessionError, refresh, signOut }}
+      value={{ user, loading, sessionError, refresh, setAuthenticatedUser, signOut }}
     >
       {children}
       {sessionError ? (
