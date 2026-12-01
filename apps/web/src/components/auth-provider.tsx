@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -16,6 +17,7 @@ interface AuthContextValue {
   loading: boolean;
   sessionError: string | null;
   refresh: () => Promise<void>;
+  establishSession: (authenticatedUser: AuthUser) => void;
   signOut: () => Promise<void>;
 }
 
@@ -26,23 +28,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const refreshSequence = useRef(0);
 
   const refresh = useCallback(async () => {
+    const sequence = ++refreshSequence.current;
     setLoading(true);
     setSessionError(null);
     try {
-      setUser(await getCurrentUser());
+      const currentUser = await getCurrentUser();
+      // A newer login/logout/refresh owns the session state. An older request
+      // must never overwrite the result of that newer operation.
+      if (sequence !== refreshSequence.current) return;
+      setUser(currentUser);
       setLoading(false);
     } catch {
-      // A network/API failure is not proof that the visitor is unauthenticated.
-      // Keep the session unresolved so protected pages do not redirect to login.
+      if (sequence !== refreshSequence.current) return;
+      // An unavailable session endpoint is not proof that the user is logged
+      // out. Finish the loading state, preserve the unresolved session, and
+      // allow the user to retry instead of leaving the UI permanently loading.
       setSessionError(
         'Não foi possível verificar sua sessão. Verifique sua conexão e tente novamente.',
       );
+      setLoading(false);
     }
   }, []);
 
+  const establishSession = useCallback((authenticatedUser: AuthUser) => {
+    // The successful login response already contains the authenticated user.
+    // Use it directly instead of making a second /auth/me request that could
+    // fail or race with the initial session lookup.
+    refreshSequence.current += 1;
+    setUser(authenticatedUser);
+    setSessionError(null);
+    setLoading(false);
+  }, []);
+
   const signOut = useCallback(async () => {
+    refreshSequence.current += 1;
     await logout();
     setUser(null);
     setSessionError(null);
@@ -56,7 +78,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, sessionError, refresh, signOut }}
+      value={{
+        user,
+        loading,
+        sessionError,
+        refresh,
+        establishSession,
+        signOut,
+      }}
     >
       {children}
       {sessionError ? (
