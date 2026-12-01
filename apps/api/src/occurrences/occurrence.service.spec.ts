@@ -467,4 +467,45 @@ describe('OccurrenceService', () => {
     });
   });
 
+
+  it('links a duplicate occurrence only within the same contract and records the reason', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce({
+      role: 'ADMIN',
+      status: 'ACTIVE',
+    });
+    transaction.occurrence.findUnique
+      .mockResolvedValueOnce({
+        id: occurrenceId,
+        contractId,
+        status: 'OPEN',
+      })
+      .mockResolvedValueOnce({
+        id: '123e4567-e89b-42d3-a456-426614174008',
+        contractId,
+      });
+    transaction.occurrence.update.mockResolvedValueOnce({
+      id: occurrenceId,
+      status: 'CLOSED',
+      duplicateOfId: '123e4567-e89b-42d3-a456-426614174008',
+    });
+    const result = await service.markDuplicate(
+      adminId,
+      occurrenceId,
+      '123e4567-e89b-42d3-a456-426614174008',
+      'Registro repetido da mesma situação.',
+      now,
+    );
+    expect(result.status).toBe('CLOSED');
+    expect(result.duplicateOfId).toBe(
+      '123e4567-e89b-42d3-a456-426614174008',
+    );
+    expect(transaction.occurrenceAudit.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        occurrenceId,
+        actorId: adminId,
+        action: 'DUPLICATE_LINKED',
+      }),
+    });
+  });
+
 });
