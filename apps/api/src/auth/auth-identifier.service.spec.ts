@@ -46,7 +46,8 @@ describe('AuthIdentifierService', () => {
       ),
     ).toEqual({
       version: 'v2',
-      digest: 'b1a99b5e262a4844e0c59429502dd73fd3f1d6881b4bc5a1c1a857dbfdc30433',
+      digest:
+        'b1a99b5e262a4844e0c59429502dd73fd3f1d6881b4bc5a1c1a857dbfdc30433',
     });
   });
 
