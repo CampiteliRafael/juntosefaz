@@ -35,7 +35,7 @@ async function loginWith(
 test.describe('autenticação web', () => {
   test(
     'falha temporária ao consultar sessão não redireciona visitante e permite tentar novamente',
-    async ({ page }) => {
+  async ({ page }) => {
     let attempts = 0;
     await page.route('**/api/auth/me', async (route) => {
       attempts += 1;
@@ -65,12 +65,12 @@ test.describe('autenticação web', () => {
       page.getByRole('link', { name: 'Começar agora' }),
     ).toBeVisible();
     expect(attempts).toBeGreaterThanOrEqual(2);
-    },
+  },
   );
 
   test(
     'visitante encontra a página pública e os caminhos de acesso',
-    async ({ page }) => {
+  async ({ page }) => {
     await page.goto('/');
     await expect(
       page.getByRole('heading', {
@@ -99,7 +99,7 @@ test.describe('autenticação web', () => {
         name: 'Diferentes necessidades. Talentos diversos.',
       }),
     ).toBeVisible();
-    },
+  },
   );
 
   test('cliente é direcionado à área de solicitações e logout retorna ao login', async ({
@@ -184,7 +184,9 @@ test.describe('autenticação web', () => {
       page.getByRole('link', { name: 'Minhas propostas' }),
     ).toBeVisible();
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Por onde deseja começar?' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Por onde deseja começar?' }),
+    ).toBeVisible();
     await expect(
       page.getByRole('link', { name: /Encontrar oportunidades/ }),
     ).toBeVisible();
