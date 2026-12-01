@@ -15,7 +15,8 @@ const clientLinks = [
   },
   {
     title: 'Encontrar prestadores',
-    description: 'Explore perfis profissionais e encontre quem combina com seu projeto.',
+    description:
+      'Explore perfis profissionais e encontre quem combina com seu projeto.',
     href: '/providers',
     action: 'Explorar profissionais',
     marker: '02',
@@ -39,14 +40,16 @@ const clientLinks = [
 const providerLinks = [
   {
     title: 'Encontrar oportunidades',
-    description: 'Descubra solicitações abertas que combinam com seus serviços.',
+    description:
+      'Descubra solicitações abertas que combinam com seus serviços.',
     href: '/requests',
     action: 'Ver oportunidades',
     marker: '01',
   },
   {
     title: 'Minhas propostas',
-    description: 'Acompanhe propostas enviadas, prazos e respostas dos clientes.',
+    description:
+      'Acompanhe propostas enviadas, prazos e respostas dos clientes.',
     href: '/proposals',
     action: 'Acompanhar propostas',
     marker: '02',
@@ -60,7 +63,8 @@ const providerLinks = [
   },
   {
     title: 'Perfil profissional',
-    description: 'Mantenha sua apresentação e informações profissionais atualizadas.',
+    description:
+      'Mantenha sua apresentação e informações profissionais atualizadas.',
     href: '/profile',
     action: 'Editar perfil',
     marker: '04',
@@ -125,15 +129,21 @@ export function HomeContent() {
             href="/"
             aria-label="Juntos e Faz, início"
           >
-            <span className="brand-mark" aria-hidden="true">J</span>
-            <span>juntos<span className="brand-accent">e</span>faz</span>
+            <span className="brand-mark" aria-hidden="true">
+              J
+            </span>
+            <span>
+              juntos<span className="brand-accent">e</span>faz
+            </span>
           </Link>
           <nav className="public-nav" aria-label="Navegação principal">
             <a href="#como-funciona">Como funciona</a>
             <a href="#categorias">Categorias</a>
           </nav>
           <div className="public-header-actions">
-            <Link className="public-login-link" href="/login">Entrar</Link>
+            <Link className="public-login-link" href="/login">
+              Entrar
+            </Link>
             <Link
               className="public-button public-button-small"
               href="/register"
@@ -152,9 +162,9 @@ export function HomeContent() {
               O serviço que você precisa. A oportunidade que você procura.
             </h1>
             <p className="public-hero-description">
-              Um espaço para aproximar pessoas e profissionais que sabem fazer acontecer.
-              Publique uma necessidade ou encontre novas oportunidades para o seu
-              trabalho.
+              Um espaço para aproximar pessoas e profissionais que sabem fazer
+              acontecer. Publique uma necessidade ou encontre novas
+              oportunidades para o seu trabalho.
             </p>
             <div className="public-hero-actions">
               <Link className="public-button" href="/register">
@@ -176,8 +186,14 @@ export function HomeContent() {
             <div className="hero-orbit hero-orbit-one" />
             <div className="hero-orbit hero-orbit-two" />
             <div className="hero-center">
-              <span className="hero-center-symbol">J<span>+</span>F</span>
-              <span>Conexões reais,<br />trabalho em movimento.</span>
+              <span className="hero-center-symbol">
+                J<span>+</span>F
+              </span>
+              <span>
+                Conexões reais,
+                <br />
+                trabalho em movimento.
+              </span>
             </div>
             <div className="hero-float hero-float-top">
               <span className="float-icon">↗</span>
@@ -239,16 +255,16 @@ export function HomeContent() {
               <span className="step-number">02</span>
               <h3>Conecte-se com profissionais</h3>
               <p>
-                Prestadores encontram oportunidades e enviam propostas com preço e
-                prazo.
+                Prestadores encontram oportunidades e enviam propostas com preço
+                e prazo.
               </p>
             </article>
             <article className="public-step">
               <span className="step-number">03</span>
               <h3>Acompanhe a contratação</h3>
               <p>
-                Após o aceite, cliente e prestador acompanham a execução e as etapas
-                do serviço.
+                Após o aceite, cliente e prestador acompanham a execução e as
+                etapas do serviço.
               </p>
             </article>
           </div>
@@ -287,8 +303,12 @@ export function HomeContent() {
 
         <footer className="public-footer">
           <Link className="public-brand public-brand-footer" href="/">
-            <span className="brand-mark" aria-hidden="true">J</span>
-            <span>juntos<span className="brand-accent">e</span>faz</span>
+            <span className="brand-mark" aria-hidden="true">
+              J
+            </span>
+            <span>
+              juntos<span className="brand-accent">e</span>faz
+            </span>
           </Link>
           <span>Conectando quem precisa a quem faz.</span>
           <span>© {new Date().getFullYear()} Juntos e Faz</span>
@@ -315,8 +335,12 @@ export function HomeContent() {
     <main className="home-private">
       <header className="private-header">
         <Link className="public-brand" href="/">
-          <span className="brand-mark" aria-hidden="true">J</span>
-          <span>juntos<span className="brand-accent">e</span>faz</span>
+          <span className="brand-mark" aria-hidden="true">
+            J
+          </span>
+          <span>
+            juntos<span className="brand-accent">e</span>faz
+          </span>
         </Link>
         <nav className="private-nav" aria-label="Navegação da área autenticada">
           <Link href="/notifications">Notificações</Link>
@@ -368,7 +392,9 @@ export function HomeContent() {
                 key={card.href}
               >
                 <span className="private-card-marker">{card.marker}</span>
-                <span className="private-card-arrow" aria-hidden="true">↗</span>
+                <span className="private-card-arrow" aria-hidden="true">
+                  ↗
+                </span>
                 <h3>{card.title}</h3>
                 <p>{card.description}</p>
                 <span className="private-card-action">
@@ -404,7 +430,11 @@ export function HomeContent() {
           {notice}
         </p>
       ) : null}
-      {error ? <p className="auth-error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="auth-error" role="alert">
+          {error}
+        </p>
+      ) : null}
       <footer className="private-footer">
         <span>Juntos e Faz · Sua jornada em um só lugar.</span>
         <div>

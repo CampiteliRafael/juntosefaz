@@ -667,7 +667,6 @@ p {
   }
 }
 
-
 /* Public and private home experience */
 :root {
   --home-brand-950: #173b31;
@@ -989,7 +988,6 @@ p {
   color: #617068;
   font-size: 0.68rem;
 }
-
 
 .public-proof-strip {
   display: grid;
