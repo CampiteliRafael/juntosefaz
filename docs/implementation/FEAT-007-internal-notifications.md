@@ -42,36 +42,36 @@ Eventos de ocorrências, decisões administrativas e reembolsos serão conectado
 
 ## Critérios de aceite
 
-- [ ] Migration e modelo Notification com índices e integridade apropriados.
-- [ ] API autenticada para listagem paginada, contador, leitura individual e leitura em massa.
-- [ ] Isolamento: usuário não consulta nem altera notificações de terceiros.
-- [ ] Eventos dos módulos existentes criam notificações uma única vez e de forma consistente.
-- [ ] Central web acessível para CLIENT e PROVIDER, com contador e estados de leitura.
-- [ ] Navegação contextual respeita autorização e existência do recurso.
-- [ ] Worker remove registros com 90 dias ou mais, sem afetar recursos relacionados.
+- [x] Migration e modelo Notification com índices e integridade apropriados.
+- [x] API autenticada para listagem paginada, contador, leitura individual e leitura em massa.
+- [x] Isolamento: consultas e mutações filtram pelo destinatário autenticado; IDs alheios retornam 404.
+- [x] Eventos dos módulos existentes criam notificações transacionalmente com chave idempotente.
+- [x] Central web acessível para usuários autenticados, com contador, leitura individual e em massa.
+- [x] Navegação contextual é resolvida no backend após validar propriedade/participação no recurso.
+- [x] Worker remove registros com 90 dias ou mais, sem afetar recursos relacionados.
 - [ ] Testes unitários, integração PostgreSQL, regressão e E2E cobrem os critérios.
-- [ ] Documentação de API, arquitetura, modelo, worker e implementação atualizada.
+- [x] Documentação de API, arquitetura, modelo, worker e implementação atualizada.
 - [ ] CI verde no SHA final e revisão do diff concluída.
 
 ## Cenários de validação integrada
 
 | Cenário | Tipo | Resultado |
 |---|---|---|
-| Cliente recebe notificação ao receber proposta | Integração + E2E | Pendente |
-| Prestador recebe notificação de aceite/recusa | Integração + E2E | Pendente |
-| Participantes recebem notificações de eventos de pagamento relevantes | Integração + E2E | Pendente |
-| Cliente recebe notificação de serviço concluído | Integração + E2E | Pendente |
-| Notificação de prazo final vencido | Integração + worker | Pendente |
-| Usuário não consulta nem marca notificação alheia | Integração/API | Pendente |
-| Marcar individual e em massa atualiza contador | Integração + E2E | Pendente |
-| Navegação contextual não concede acesso indevido | API + E2E | Pendente |
-| Retenção remove notificações vencidas e preserva recursos de negócio | PostgreSQL + worker | Pendente |
-| Reexecução de job de retenção não causa efeitos duplicados | Unitário + integração | Pendente |
+| Cliente recebe notificação ao receber proposta | Integração + E2E | Implementado; CI pendente |
+| Prestador recebe notificação de aceite/recusa | Integração + E2E | Implementado; CI pendente |
+| Participantes recebem notificações de eventos de pagamento relevantes | Integração + E2E | Implementado; CI pendente |
+| Cliente recebe notificação de serviço concluído | Integração + E2E | Implementado; CI pendente |
+| Notificação de prazo final vencido | Integração + worker | Implementado; CI pendente |
+| Usuário não consulta nem marca notificação alheia | Integração/API | Implementado; CI pendente |
+| Marcar individual e em massa atualiza contador | Integração + E2E | Implementado; CI pendente |
+| Navegação contextual não concede acesso indevido | API + E2E | Implementado; CI pendente |
+| Retenção remove notificações vencidas e preserva recursos de negócio | PostgreSQL + worker | Implementado; CI pendente |
+| Reexecução de job de retenção não causa efeitos duplicados | Unitário + integração | Implementado; CI pendente |
 
 ## Verificações e evidências
 
 - Base: `main` SHA `946efe0f5514b52799f6cb4059c080c17823337d`.
-- PR: a criar após implementação e revisão do diff.
+- PR: a criar após revisão final do diff e validação inicial da CI.
 - Execução local: não presumir; registrar somente resultados efetivamente obtidos.
 - CI: pendente.
 - Limitações: eventos de ocorrências/reembolsos dependem da implementação futura desses domínios; nenhum evento artificial será emitido para esses fluxos nesta entrega.
