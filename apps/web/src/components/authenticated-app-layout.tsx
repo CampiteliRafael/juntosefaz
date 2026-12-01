@@ -79,7 +79,10 @@ export function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loading || sessionError) return;
     if (!user) {
-      router.replace('/login');
+      // The initial-password screen owns the unauthenticated transition after
+      // a successful password change. Its form redirects ordinary expired
+      // sessions and preserves the passwordChanged confirmation URL.
+      if (pathname !== '/auth/initial-password') router.replace('/login');
       return;
     }
     if (user.passwordChangeRequired && pathname !== '/auth/initial-password') {
