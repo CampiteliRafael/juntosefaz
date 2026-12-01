@@ -338,11 +338,13 @@ describe('OccurrenceService', () => {
       role: 'SUPER_ADMIN',
       status: 'ACTIVE',
     });
-    transaction.occurrenceConflict.findFirst.mockResolvedValueOnce({
-      id: '123e4567-e89b-42d3-a456-426614174006',
-      administratorId: adminId,
-      status: 'PENDING',
-    });
+    transaction.occurrenceConflict.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({
+        id: '123e4567-e89b-42d3-a456-426614174006',
+        administratorId: adminId,
+        status: 'PENDING',
+      });
     transaction.user.findUnique.mockResolvedValueOnce({
       id: providerId,
       role: 'ADMIN',
