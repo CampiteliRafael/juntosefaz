@@ -418,3 +418,5 @@ Os grupos de rota `(public)` e `(authenticated)` separam apresentação e navega
 - E2E cobre a apresentação pública e os atalhos de CLIENT/PROVIDER.
 - E2E verifica separação dos cabeçalhos, shell persistente entre rotas, popover posicionado abaixo do ícone e notificações no dashboard.
 - Contraste de texto e foco por teclado da landing passaram verificações automatizadas WCAG AA; auditoria completa e validação por tecnologia assistiva permanecem pendentes.
+
+- **Primeiro acesso administrativo:** o login sincroniza o AuthProvider antes de navegar para a troca obrigatória de senha; após a troca, a sessão revogada é consultada novamente para limpar o usuário antigo do contexto. A jornada E2E cobre o fluxo completo.
