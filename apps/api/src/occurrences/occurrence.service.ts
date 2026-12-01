@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PaymentGatewayService } from '../payments/payment-gateway.service.js';
 
 const UUID_PATTERN =
@@ -568,7 +569,7 @@ export class OccurrenceService {
     await this.requireAdmin(actorId);
     const decision = this.parseDecision(input.result, input.responsibleParty);
     const reason = requiredText(input.reason, 'Review decision reason', 5_000);
-    return this.prisma.$transaction(async (transaction) => {
+    const result = await this.prisma.$transaction(async (transaction) => {
       const occurrence = await transaction.occurrence.findUnique({
         where: { id: occurrenceId },
         select: {
@@ -639,7 +640,7 @@ export class OccurrenceService {
       return { updated, refund };
     });
     const refund = result.refund
-      ? await this.registerGatewayRefund(result.refund.id)
+      ? await this.registerGatewayRefund(result.refund.id, actorId)
       : null;
     return { occurrence: result.updated, refund };
   }
@@ -847,15 +848,7 @@ export class OccurrenceService {
   }
 
   private async createOccurrenceRefund(
-    transaction: {
-      contract: { findUnique: (args: unknown) => Promise<unknown> };
-      contractRefund: {
-        findMany: (args: unknown) => Promise<Array<{ amountCents: number }>>;
-        create: (args: unknown) => Promise<{ id: string }>;
-      };
-      occurrence: { findUnique: (args: unknown) => Promise<unknown> };
-      occurrenceAudit: { create: (args: unknown) => Promise<unknown> };
-    },
+    transaction: Prisma.TransactionClient,
     occurrenceId: string,
     actorId: string,
   ) {
@@ -919,7 +912,7 @@ export class OccurrenceService {
     return refund;
   }
 
-  private async registerGatewayRefund(refundId: string) {
+  private async registerGatewayRefund(refundId: string, actorId: string) {
     const refund = await this.prisma.contractRefund.findUniqueOrThrow({
       where: { id: refundId },
       select: { id: true, amountCents: true, gatewayReference: true, occurrenceId: true },
@@ -951,7 +944,7 @@ export class OccurrenceService {
         await this.prisma.occurrenceAudit.create({
           data: {
             occurrenceId: refund.occurrenceId,
-            actorId: '00000000-0000-4000-8000-000000000000',
+            actorId,
             action: 'REFUND_FAILED',
             reason: 'The gateway did not create the simulated refund resource.',
           },
