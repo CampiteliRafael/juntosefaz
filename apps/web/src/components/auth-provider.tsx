@@ -14,6 +14,7 @@ import { getCurrentUser, logout, type AuthUser } from '@/lib/auth-client';
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
+  sessionError: string | null;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -24,20 +25,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionError, setSessionError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
+    setLoading(true);
+    setSessionError(null);
     try {
       setUser(await getCurrentUser());
-    } catch {
-      setUser(null);
-    } finally {
       setLoading(false);
+    } catch {
+      // A network/API failure is not proof that the visitor is unauthenticated.
+      // Keep the session unresolved so protected pages do not redirect to login.
+      setSessionError(
+        'Não foi possível verificar sua sessão. Verifique sua conexão e tente novamente.',
+      );
     }
   }, []);
 
   const signOut = useCallback(async () => {
     await logout();
     setUser(null);
+    setSessionError(null);
+    setLoading(false);
     router.replace('/login');
   }, [router]);
 
@@ -46,8 +55,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, refresh, signOut }}>
+    <AuthContext.Provider
+      value={{ user, loading, sessionError, refresh, signOut }}
+    >
       {children}
+      {sessionError ? (
+        <div className="session-error-banner" role="alert">
+          <span>{sessionError}</span>
+          <button
+            disabled={loading}
+            onClick={() => void refresh()}
+            type="button"
+          >
+            Tentar novamente
+          </button>
+        </div>
+      ) : null}
     </AuthContext.Provider>
   );
 }
