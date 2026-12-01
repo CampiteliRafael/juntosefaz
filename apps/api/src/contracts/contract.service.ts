@@ -52,6 +52,34 @@ export class ContractService {
         proposal: {
           select: { description: true, estimatedCompletionAt: true },
         },
+        cancellationRequests: {
+          orderBy: [{ requestedAt: 'desc' }, { id: 'desc' }],
+          select: {
+            id: true,
+            initiatedById: true,
+            kind: true,
+            status: true,
+            reason: true,
+            refundCents: true,
+            terms: true,
+            requestedAt: true,
+            confirmedAt: true,
+            cancelledAt: true,
+            refunds: {
+              orderBy: { requestedAt: 'asc' },
+              select: {
+                id: true,
+                paymentId: true,
+                amountCents: true,
+                status: true,
+                environment: true,
+                simulated: true,
+                requestedAt: true,
+                completedAt: true,
+              },
+            },
+          },
+        },
         payments: {
           orderBy: { stage: 'asc' },
           select: {

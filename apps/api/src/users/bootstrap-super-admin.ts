@@ -45,8 +45,11 @@ async function bootstrapSuperAdmin(): Promise<void> {
 
     const passwordHash = await passwordHasher.hash(password);
     await prisma.$transaction(async (transaction) => {
-      await transaction.$queryRaw<Array<{ pg_advisory_xact_lock: null }>>`
-        SELECT pg_advisory_xact_lock(20261203, 1)
+      await transaction.$queryRaw<Array<{ locked: number }>>`
+        WITH advisory_lock AS MATERIALIZED (
+          SELECT pg_advisory_xact_lock(20261203, 1)
+        )
+        SELECT 1 AS locked FROM advisory_lock
       `;
       const current = await transaction.user.findFirst({
         where: { role: 'SUPER_ADMIN' },

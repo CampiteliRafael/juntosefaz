@@ -333,6 +333,15 @@ Os testes E2E devem acompanhar os destinos e conteúdos reais da aplicação ap�
 - Use waitForURL antes de validar conteúdo da página de destino e prefira locators acessíveis (getByRole, getByLabel) que representem o que a pessoa usuária realmente vê.
 - Uma execução E2E só é aprovada quando todos os cenários relevantes passam. A aprovação de format, lint, typecheck, testes unitários/integração e build não substitui E2E.
 
+## Evidência local do MVP — 2026-12-01
+
+- `pnpm test:e2e` passou com 15 testes Chromium em 1 worker. A execução usou um banco PostgreSQL de teste novo, aplicou as 16 migrations e removeu o banco temporário ao final.
+- A suíte inclui a jornada integrada de ocorrências/cancelamentos e o teste de regressão de contraste e foco da home pública. Depois, o cenário de ocorrências foi ampliado para bloquear uma conta e concluir uma revisão; o teste direcionado passou novamente (1/1).
+- `pnpm test` passou com 265 testes aprovados e 1 ignorado; lint, typecheck, build e Prettier nos arquivos alterados também passaram.
+- `pnpm check` não passou porque o Prettier global encontrou 49 arquivos fora de formatação. Os arquivos desta entrega passam na verificação direcionada; não houve reformatagem abrangente.
+- A execução E2E registrou um aviso não bloqueante de depreciação do pacote `pg` relacionado a chamadas concorrentes a `client.query()`.
+- A CI para o SHA final permanece pendente. Os resultados locais não substituem a validação do workflow no commit/PR que vier a ser publicado.
+
 ## 10. Diagnóstico de falhas E2E na CI
 
 1. Identifique o primeiro teste e a primeira asserção que falharam; retries repetem o mesmo defeito e não constituem evidência independente.

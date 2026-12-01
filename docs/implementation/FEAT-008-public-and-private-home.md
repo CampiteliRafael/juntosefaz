@@ -21,8 +21,10 @@ Não inclui criação de módulos administrativos, mudança de permissões, nova
 - [x] A listagem de solicitações diferencia loading, erro e vazio.
 - [x] Falha do contador de notificações não é representada como zero.
 - [x] Layout e navegação da home têm validação E2E em viewport mobile.
+- [x] Inspeção visual em navegador desktop, tablet e mobile.
+- [x] Contraste de texto e foco por teclado da landing verificados automaticamente.
+- [ ] Revisão WCAG 2.2 AA completa, incluindo zoom e tecnologia assistiva.
 - [ ] CI aprovada para o SHA final da branch.
-- [ ] Revisão visual em navegador desktop/tablet/mobile e revisão WCAG 2.2 AA.
 
 ## Alterações
 
@@ -43,6 +45,7 @@ Não inclui criação de módulos administrativos, mudança de permissões, nova
 | Overflow horizontal em viewport mobile | E2E | Aprovado localmente | `e2e/auth.spec.ts` |
 | Loading/error/empty da lista | Regressão E2E | Aprovado localmente | `e2e/auth.spec.ts`, `service-request-workspace.tsx` |
 | Contador indisponível | Regressão E2E | Aprovado localmente | `e2e/auth.spec.ts`, `notification-bell.tsx` |
+| Contraste AA e foco por teclado na landing | E2E | Aprovado localmente | `e2e/auth.spec.ts`, `globals.css` |
 
 ## Verificações de qualidade
 
@@ -52,21 +55,21 @@ Não inclui criação de módulos administrativos, mudança de permissões, nova
 - [x] Testes unitários
 - [x] Testes de integração
 - [x] E2E Chromium
+- [x] Verificação automatizada de contraste e foco da home pública
 - [x] Build web/API
 - [ ] CI executado no SHA final da branch
 
 ## Limitações e riscos
 
-- A interface administrativa ainda não existe; esta entrega não a simula nem altera permissões.
+- A home não apresenta atalhos administrativos; os módulos administrativos da FEAT-009 permanecem em suas rotas protegidas e não alteram permissões da FEAT-008.
 - Propostas recebidas pelo cliente permanecem acessíveis no detalhe da solicitação.
-- A validação mobile E2E não substitui inspeção visual, teste em tablet, leitor de tela ou auditoria WCAG.
-- A revisão visual desktop/tablet/mobile e a auditoria WCAG 2.2 AA ainda não substituem os testes automatizados.
+- A inspeção visual em 1440×900, 768×1024 e 390×844 não substitui testes com leitor de tela nem uma auditoria completa WCAG 2.2 AA.
+- A verificação automatizada encontrou contraste insuficiente na faixa de informações e foco insuficiente na marca em superfícies claras; ambos foram corrigidos e agora têm regressão E2E.
 
 ## Evidências
 
-- Branch: `feat/home-public-private-experience`.
-- PR #47: https://github.com/CampiteliRafael/juntosefaz/pull/47.
-- SHA final após formatação/CI: pendente.
+- Implementação original integrada à `main` pela PR #48.
+- Esta branch registra verificações locais complementares de contraste e foco; a CI do SHA final ainda está pendente.
 
 
 ## Atualização da validação local — 2026-12-01
@@ -85,4 +88,11 @@ Na branch `feat/FEAT-008-final-validation`, iniciada a partir do estado atual da
 - `pnpm test:e2e` passou com 13 jornadas Chromium em 1 worker.
 - O teste de perfil que falhou na primeira execução completa passou isoladamente e depois passou na execução completa seguinte; não foi necessário alterar o backend desse fluxo.
 
-Permanecem pendentes a revisão visual desktop/tablet/mobile e a auditoria WCAG 2.2 AA. A feature continua `IN_REVIEW` até a CI validar o SHA final da branch.
+## Revisão visual e acessibilidade — 2026-12-01
+
+- Screenshots revisados em 1440×900, 768×1024 e 390×844; sem overflow horizontal aparente.
+- A inspeção automatizada de contraste na landing identificou texto secundário em 4,43:1. O CSS passou a reutilizar `--home-muted`, elevando o contraste acima de 4,5:1.
+- O indicador de foco da marca não estava coberto pelo estilo de foco do produto; agora usa contorno de 3 px com contraste adequado em superfícies claras. O CTA claro sobre fundo escuro usa `--home-accent`.
+- O novo cenário E2E verifica contraste do texto e foco por teclado tanto na marca quanto no CTA.
+- A execução completa `pnpm test:e2e`, em Chromium e com banco isolado, passou com 15 testes em 1 worker.
+- A revisão completa WCAG 2.2 AA, incluindo zoom e leitor de tela, permanece pendente. A feature continua `IN_REVIEW` até a CI validar o SHA final da branch.

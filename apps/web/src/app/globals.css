@@ -1011,7 +1011,7 @@ p {
 }
 
 .public-proof-strip span {
-  color: #6b7971;
+  color: var(--home-muted);
   font-size: 0.82rem;
   line-height: 1.5;
 }
@@ -1432,6 +1432,7 @@ body:has(.home-private) .notification-bell {
   font-weight: 700;
 }
 
+.public-brand:focus-visible,
 .public-button:focus-visible,
 .public-nav a:focus-visible,
 .public-login-link:focus-visible,
@@ -1440,8 +1441,12 @@ body:has(.home-private) .notification-bell {
 .private-action-card:focus-visible,
 .private-footer-button:focus-visible,
 .session-error-banner button:focus-visible {
-  outline: 3px solid #91b76e;
+  outline: 3px solid var(--home-brand-700);
   outline-offset: 3px;
+}
+
+.public-button-light:focus-visible {
+  outline-color: var(--home-accent);
 }
 
 @media (max-width: 760px) {

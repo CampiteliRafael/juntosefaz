@@ -133,6 +133,6 @@ Padrões adotados:
 - Área privada com navegação por papel, boas-vindas e cartões de acesso às jornadas já implementadas.
 - Nenhum número de usuários, avaliações, garantias, depoimentos ou métrica comercial fictícia é apresentado.
 - Estados de sessão indisponível e contador de notificações indisponível não são confundidos com visitante deslogado ou zero notificações.
-- Cartões inteiros são links acessíveis; foco visível, hierarquia semântica e layout em colunas adaptáveis.
+- Cartões inteiros são links acessíveis; foco visível, hierarquia semântica e layout em colunas adaptáveis. Em superfícies claras, o indicador usa `--home-brand-700`; no CTA sobre superfície escura, usa `--home-accent`.
 - Em telas pequenas, navegação auxiliar é recolhida sem remover os atalhos essenciais do conteúdo; cartões passam a uma coluna.
 - Movimento respeita `prefers-reduced-motion`.

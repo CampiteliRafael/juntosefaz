@@ -144,7 +144,7 @@ Para cada Task, manter neste registro ou no arquivo específico:
 A branch de trabalho deve ser criada a partir da referência atualizada da base. O merge só ocorre após a revisão do diff e a validação oficial aplicável. O estado remoto deve ser consultado novamente no início de cada nova etapa ou conversa.
 ## Features em andamento
 
-- [FEAT-009 — Ocorrências, cancelamentos e decisões administrativas](./FEAT-009-occurrences-and-cancellations.md) — IN_PROGRESS.
+- [FEAT-009 — Ocorrências, cancelamentos e decisões administrativas](./FEAT-009-occurrences-and-cancellations.md) — IN_REVIEW.
 
 - [FEAT-008 — Experiência inicial pública e área privada](./FEAT-008-public-and-private-home.md) — IN_REVIEW.
 

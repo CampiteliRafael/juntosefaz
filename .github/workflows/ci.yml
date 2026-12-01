@@ -192,6 +192,22 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Provision isolated E2E super administrator
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz_test?schema=public
+        run: |
+          bootstrap_password="E2e!$(openssl rand -hex 24)aA9"
+          permanent_password="E2e!$(openssl rand -hex 24)aA9"
+          echo "::add-mask::$bootstrap_password"
+          echo "::add-mask::$permanent_password"
+          echo "E2E_SUPER_ADMIN_EMAIL=e2e-super-admin@juntosefaz.test" >> "$GITHUB_ENV"
+          echo "E2E_SUPER_ADMIN_BOOTSTRAP_PASSWORD=$bootstrap_password" >> "$GITHUB_ENV"
+          echo "E2E_SUPER_ADMIN_PASSWORD=$permanent_password" >> "$GITHUB_ENV"
+          SUPER_ADMIN_BOOTSTRAP_NAME="MVP E2E Super Admin" \
+          SUPER_ADMIN_BOOTSTRAP_EMAIL="e2e-super-admin@juntosefaz.test" \
+          SUPER_ADMIN_BOOTSTRAP_PASSWORD="$bootstrap_password" \
+            pnpm --filter @juntosefaz/api bootstrap:super-admin
+
       - name: End-to-end tests
         env:
           API_INTERNAL_SHARED_SECRET: e2e-only-internal-secret-change-me-32
@@ -200,5 +216,6 @@ jobs:
           AUTH_ALLOWED_ORIGINS: http://127.0.0.1:3000
           API_INTERNAL_URL: http://127.0.0.1:3001
           DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz_test?schema=public
+          E2E_SUPER_ADMIN_EMAIL: e2e-super-admin@juntosefaz.test
           JUNTOS_SE_FAZ_API_TOKEN: ${{ secrets.JUNTOS_SE_FAZ_API_TOKEN }}
         run: pnpm test:e2e
