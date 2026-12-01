@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/components/auth-provider';
@@ -11,6 +11,7 @@ export function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { user, loading, refresh, setAuthenticatedUser } = useAuth();
+  const initialAuthCheckPending = useRef(loading);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
@@ -24,6 +25,7 @@ export function LoginForm() {
   }, []);
 
   useEffect(() => {
+    if (initialAuthCheckPending.current) return;
     let active = true;
     void refresh().finally(() => {
       if (active) setSessionValidated(true);
@@ -32,6 +34,12 @@ export function LoginForm() {
       active = false;
     };
   }, [refresh]);
+
+  useEffect(() => {
+    if (initialAuthCheckPending.current && !loading) {
+      setSessionValidated(true);
+    }
+  }, [loading]);
 
   useEffect(() => {
     if (!sessionValidated || loading || !user) return;
