@@ -27,3 +27,19 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Prevenção:** não instanciar manualmente providers Nest dentro de construtores de outros providers. Usar injeção pelo container e `@Inject(token)` quando for útil tornar o token explícito. Em testes que inicializam o Nest, propagar erros de bootstrap em vez de abortar o processo.
 - **Estado da validação:** correção aplicada; CI completa para o SHA final ainda pendente. Não considerar o incidente/Feature validados até testes, build e E2E da PR #44 passarem.
 
+
+---
+
+## ERR-002 — E2E com seletor estrito para títulos repetidos de notificações
+
+- **Data:** 2026-12-01
+- **Contexto:** FEAT-007, PR #44, teste `e2e/service-requests.spec.ts`.
+- **Evidência:** CI #1069 (run ID `46546399995`), etapa End-to-end tests. Todos os testes unitários, build e smoke test Docker passaram; um cenário E2E falhou em duas tentativas.
+- **Sintoma:** Playwright lançou `strict mode violation`: `getByRole('heading', { name: 'Nova proposta recebida' })` encontrou dois elementos quando o cliente abriu a central após receber duas propostas distintas.
+- **Causa raiz:** o cenário cria duas propostas sucessivas para a mesma solicitação (a primeira é retirada e a segunda enviada). Cada proposta gera uma notificação independente, como esperado. O teste assumia incorretamente que o título da notificação seria único na lista.
+- **Correção aplicada:** trocar a expectativa de visibilidade de um único heading por `toHaveCount(2)`, validando explicitamente a existência dos dois registros antes de marcar todas como lidas.
+- **Arquivo afetado:** `e2e/service-requests.spec.ts`.
+- **Commit:** `320d42f8cf9359f87392072e21a3f310b0fcc202`.
+- **Prevenção:** em listas que legitimamente podem conter registros com o mesmo título, validar quantidade/escopo do item e usar seletores dentro do card correspondente; não assumir unicidade do texto de apresentação. Manter seletores acessíveis e expectativas que expressem a cardinalidade esperada.
+- **Estado da validação:** correção aplicada; nova CI para o SHA final pendente.
+
