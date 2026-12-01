@@ -243,3 +243,7 @@ CREATE INDEX "occurrence_conflicts_occurrence_status_created_idx"
   ON "occurrence_conflicts"("occurrence_id", "status", "created_at");
 CREATE INDEX "occurrence_conflicts_admin_status_created_idx"
   ON "occurrence_conflicts"("administrator_id", "status", "created_at");
+
+CREATE UNIQUE INDEX "occurrence_conflicts_one_pending_per_admin_idx"
+  ON "occurrence_conflicts"("occurrence_id", "administrator_id")
+  WHERE "status" = 'PENDING';
