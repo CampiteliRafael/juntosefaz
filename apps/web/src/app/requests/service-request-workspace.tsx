@@ -63,6 +63,8 @@ export function ServiceRequestWorkspace() {
   const isProvider = user?.role === 'PROVIDER';
 
   const [resultPage, setResultPage] = useState<ServiceRequestPage | null>(null);
+  const [listLoading, setListLoading] = useState(true);
+  const [listError, setListError] = useState(false);
   const [pageNumber, setPageNumber] = useState(1);
   const [category, setCategory] = useState<ProviderServiceCategory | ''>('');
   const [mode, setMode] = useState<ServiceRequestMode | ''>('');
@@ -100,15 +102,21 @@ export function ServiceRequestWorkspace() {
   const refresh = useCallback(async () => {
     if (!user || (!isClient && !isProvider)) return;
 
+    setListLoading(true);
+    setListError(false);
     setError('');
     try {
       setResultPage(await listServiceRequests(query));
     } catch (cause) {
+      setListError(true);
+      setResultPage(null);
       setError(
         cause instanceof Error
           ? cause.message
           : 'Não foi possível carregar as solicitações.',
       );
+    } finally {
+      setListLoading(false);
     }
   }, [user, isClient, isProvider, query]);
 
@@ -460,7 +468,11 @@ export function ServiceRequestWorkspace() {
           <span>{resultPage?.pagination.total ?? 0} registro(s)</span>
         </div>
 
-        {!resultPage || resultPage.items.length === 0 ? (
+        {listLoading ? (
+          <p className="auth-muted" role="status">Carregando solicitações...</p>
+        ) : listError ? (
+          <p className="auth-muted" role="status">Não foi possível carregar a lista. Tente novamente.</p>
+        ) : !resultPage || resultPage.items.length === 0 ? (
           <p className="auth-muted">Nenhuma solicitação encontrada.</p>
         ) : (
           <div className="requests-list">
