@@ -152,9 +152,9 @@ export function HomeContent() {
               O serviço que você precisa. A oportunidade que você procura.
             </h1>
             <p className="public-hero-description">
-              Um espaço para aproximar pessoas que precisam de serviços e profissionais
-              que sabem fazer acontecer. Publique uma necessidade ou encontre novas
-              oportunidades para o seu trabalho.
+              Um espaço para aproximar pessoas e profissionais que sabem fazer acontecer.
+              Publique uma necessidade ou encontre novas oportunidades para o seu
+              trabalho.
             </p>
             <div className="public-hero-actions">
               <Link className="public-button" href="/register">
@@ -164,7 +164,9 @@ export function HomeContent() {
                 Já tenho uma conta <span aria-hidden="true">→</span>
               </Link>
             </div>
-            <p className="public-hero-note">Cadastro para clientes e prestadores de serviços.</p>
+            <p className="public-hero-note">
+              Cadastro para clientes e prestadores de serviços.
+            </p>
           </div>
           <div
             className="public-hero-art"
@@ -195,13 +197,27 @@ export function HomeContent() {
         </section>
 
         {loading ? (
-          <p className="public-session-status" role="status">Verificando sua sessão...</p>
+          <p className="public-session-status" role="status">
+            Verificando sua sessão...
+          </p>
         ) : null}
 
-        <section className="public-proof-strip" aria-label="Como a plataforma conecta pessoas">
-          <div><strong>Para clientes</strong><span>Encontre profissionais para sua necessidade.</span></div>
-          <div><strong>Para prestadores</strong><span>Apresente seu trabalho e encontre oportunidades.</span></div>
-          <div><strong>Uma jornada organizada</strong><span>Solicitações, propostas e contratações reunidas.</span></div>
+        <section
+          className="public-proof-strip"
+          aria-label="Como a plataforma conecta pessoas"
+        >
+          <div>
+            <strong>Para clientes</strong>
+            <span>Encontre profissionais para sua necessidade.</span>
+          </div>
+          <div>
+            <strong>Para prestadores</strong>
+            <span>Apresente seu trabalho e encontre oportunidades.</span>
+          </div>
+          <div>
+            <strong>Uma jornada organizada</strong>
+            <span>Solicitações, propostas e contratações reunidas.</span>
+          </div>
         </section>
 
         <section className="public-section" id="como-funciona">
@@ -214,17 +230,26 @@ export function HomeContent() {
             <article className="public-step">
               <span className="step-number">01</span>
               <h3>Conte o que você precisa</h3>
-              <p>O cliente descreve o serviço, informa detalhes e publica uma solicitação.</p>
+              <p>
+                O cliente descreve o serviço, informa detalhes e publica uma
+                solicitação.
+              </p>
             </article>
             <article className="public-step">
               <span className="step-number">02</span>
               <h3>Conecte-se com profissionais</h3>
-              <p>Prestadores encontram oportunidades e enviam propostas com preço e prazo.</p>
+              <p>
+                Prestadores encontram oportunidades e enviam propostas com preço e
+                prazo.
+              </p>
             </article>
             <article className="public-step">
               <span className="step-number">03</span>
               <h3>Acompanhe a contratação</h3>
-              <p>Após o aceite, cliente e prestador acompanham a execução e as etapas do serviço.</p>
+              <p>
+                Após o aceite, cliente e prestador acompanham a execução e as etapas
+                do serviço.
+              </p>
             </article>
           </div>
         </section>
@@ -233,7 +258,10 @@ export function HomeContent() {
           <div className="public-section-heading">
             <span className="eyebrow">Possibilidades</span>
             <h2>Diferentes necessidades. Talentos diversos.</h2>
-            <p>Explore as categorias disponíveis para solicitações e perfis profissionais.</p>
+            <p>
+              Explore as categorias disponíveis para solicitações e perfis
+              profissionais.
+            </p>
           </div>
           <div className="public-category-grid">
             {categories.map((category, index) => (
@@ -272,7 +300,11 @@ export function HomeContent() {
   const isClient = user.role === 'CLIENT';
   const isProvider = user.role === 'PROVIDER';
   const cards = isClient ? clientLinks : isProvider ? providerLinks : [];
-  const roleLabel = isClient ? 'Área do cliente' : isProvider ? 'Área do prestador' : 'Área administrativa';
+  const roleLabel = isClient
+    ? 'Área do cliente'
+    : isProvider
+      ? 'Área do prestador'
+      : 'Área administrativa';
   const description = isClient
     ? 'Organize suas solicitações, encontre profissionais e acompanhe suas contratações.'
     : isProvider
@@ -291,10 +323,14 @@ export function HomeContent() {
           {isClient ? <Link href="/requests">Solicitações</Link> : null}
           {isProvider ? <Link href="/requests">Oportunidades</Link> : null}
           {isProvider ? <Link href="/profile">Meu perfil</Link> : null}
-          {isClient || isProvider ? <Link href="/contracts">Contratações</Link> : null}
+          {isClient || isProvider ? (
+            <Link href="/contracts">Contratações</Link>
+          ) : null}
         </nav>
         <div className="private-user">
-          <span className="private-avatar" aria-hidden="true">{user.fullName.trim().charAt(0).toUpperCase()}</span>
+          <span className="private-avatar" aria-hidden="true">
+            {user.fullName.trim().charAt(0).toUpperCase()}
+          </span>
           <span className="private-user-name">{user.fullName}</span>
         </div>
       </header>
@@ -305,32 +341,46 @@ export function HomeContent() {
           <h1>Olá, {user.fullName.split(' ')[0]}.</h1>
           <p>{description}</p>
         </div>
-        <div className="private-welcome-mark" aria-hidden="true">J<span>+</span>F</div>
+        <div className="private-welcome-mark" aria-hidden="true">
+          J<span>+</span>F
+        </div>
       </section>
 
       {isClient || isProvider ? (
-        <section className="private-shortcuts" aria-labelledby="private-shortcuts-title">
+        <section
+          className="private-shortcuts"
+          aria-labelledby="private-shortcuts-title"
+        >
           <div className="private-section-heading">
             <div>
               <span className="eyebrow">Seu espaço de trabalho</span>
               <h2 id="private-shortcuts-title">Por onde deseja começar?</h2>
             </div>
-            <span className="private-role-chip">{isClient ? 'Cliente' : 'Prestador'}</span>
+            <span className="private-role-chip">
+              {isClient ? 'Cliente' : 'Prestador'}
+            </span>
           </div>
           <div className="private-card-grid">
             {cards.map((card) => (
-              <Link className="private-action-card" href={card.href} key={card.href}>
+              <Link
+                className="private-action-card"
+                href={card.href}
+                key={card.href}
+              >
                 <span className="private-card-marker">{card.marker}</span>
                 <span className="private-card-arrow" aria-hidden="true">↗</span>
                 <h3>{card.title}</h3>
                 <p>{card.description}</p>
-                <span className="private-card-action">{card.action} <span aria-hidden="true">→</span></span>
+                <span className="private-card-action">
+                  {card.action} <span aria-hidden="true">→</span>
+                </span>
               </Link>
             ))}
           </div>
           {isClient ? (
             <p className="private-context-note">
-              As propostas recebidas ficam disponíveis dentro do detalhe de cada solicitação.
+              As propostas recebidas ficam disponíveis dentro do detalhe de cada
+              solicitação.
             </p>
           ) : null}
         </section>
@@ -338,12 +388,22 @@ export function HomeContent() {
         <section className="private-admin-notice">
           <span className="eyebrow">Disponibilidade</span>
           <h2>Área administrativa em preparação.</h2>
-          <p>Esta conta não possui, nesta versão, uma central administrativa disponível na interface web. As permissões continuam sendo aplicadas pela API.</p>
-          <Link className="public-button" href="/notifications">Consultar notificações</Link>
+          <p>
+            Esta conta não possui, nesta versão, uma central administrativa
+            disponível na interface web. As permissões continuam sendo aplicadas
+            pela API.
+          </p>
+          <Link className="public-button" href="/notifications">
+            Consultar notificações
+          </Link>
         </section>
       )}
 
-      {notice ? <p className="requests-notice" role="status">{notice}</p> : null}
+      {notice ? (
+        <p className="requests-notice" role="status">
+          {notice}
+        </p>
+      ) : null}
       {error ? <p className="auth-error" role="alert">{error}</p> : null}
       <footer className="private-footer">
         <span>Juntos e Faz · Sua jornada em um só lugar.</span>
