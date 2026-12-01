@@ -11,6 +11,7 @@ CREATE TYPE "OccurrenceResult" AS ENUM (
   'UNFOUNDED',
   'INCONCLUSIVE'
 );
+CREATE TYPE "OccurrenceResponsibleParty" AS ENUM ('CLIENT', 'PROVIDER');
 CREATE TYPE "OccurrenceAuditAction" AS ENUM (
   'OPENED',
   'RESPONSE_RECEIVED',
@@ -40,6 +41,7 @@ CREATE TABLE "occurrences" (
   "counterparty_responded_at" TIMESTAMPTZ(3),
   "assigned_admin_id" UUID,
   "decision_result" "OccurrenceResult",
+  "decision_responsible_party" "OccurrenceResponsibleParty",
   "decision_reason" VARCHAR(5000),
   "decided_by_id" UUID,
   "decision_published_at" TIMESTAMPTZ(3),
@@ -47,6 +49,7 @@ CREATE TABLE "occurrences" (
   "review_request_reason" VARCHAR(3000),
   "review_requested_at" TIMESTAMPTZ(3),
   "review_result" "OccurrenceResult",
+  "review_responsible_party" "OccurrenceResponsibleParty",
   "review_decision_reason" VARCHAR(5000),
   "reviewed_by_id" UUID,
   "reviewed_at" TIMESTAMPTZ(3),
@@ -59,11 +62,15 @@ CREATE TABLE "occurrences" (
   CONSTRAINT "occurrences_reason_check" CHECK (length(trim("reason")) BETWEEN 1 AND 160),
   CONSTRAINT "occurrences_description_check" CHECK (length(trim("description")) BETWEEN 1 AND 5000),
   CONSTRAINT "occurrences_decision_consistency_check"
-    CHECK (("decision_result" IS NULL AND "decided_by_id" IS NULL AND "decision_published_at" IS NULL) OR ("decision_result" IS NOT NULL AND "decided_by_id" IS NOT NULL AND "decision_published_at" IS NOT NULL)),
+    CHECK (("decision_result" IS NULL AND "decision_responsible_party" IS NULL AND "decided_by_id" IS NULL AND "decision_published_at" IS NULL) OR ("decision_result" IS NOT NULL AND "decided_by_id" IS NOT NULL AND "decision_published_at" IS NOT NULL)),
+  CONSTRAINT "occurrences_decision_responsible_party_check"
+    CHECK (("decision_result" IN ('PROCEDENT', 'PARTIALLY_PROCEDENT') AND "decision_responsible_party" IS NOT NULL) OR ("decision_result" IN ('UNFOUNDED', 'INCONCLUSIVE') AND "decision_responsible_party" IS NULL) OR "decision_result" IS NULL),
   CONSTRAINT "occurrences_review_consistency_check"
     CHECK (("review_requested_at" IS NULL AND "review_requested_by_id" IS NULL AND "review_request_reason" IS NULL) OR ("review_requested_at" IS NOT NULL AND "review_requested_by_id" IS NOT NULL AND length(trim("review_request_reason")) > 0)),
   CONSTRAINT "occurrences_review_decision_consistency_check"
-    CHECK (("review_result" IS NULL AND "reviewed_by_id" IS NULL AND "reviewed_at" IS NULL) OR ("review_result" IS NOT NULL AND "reviewed_by_id" IS NOT NULL AND "reviewed_at" IS NOT NULL)),
+    CHECK (("review_result" IS NULL AND "review_responsible_party" IS NULL AND "reviewed_by_id" IS NULL AND "reviewed_at" IS NULL) OR ("review_result" IS NOT NULL AND "reviewed_by_id" IS NOT NULL AND "reviewed_at" IS NOT NULL)),
+  CONSTRAINT "occurrences_review_responsible_party_check"
+    CHECK (("review_result" IN ('PROCEDENT', 'PARTIALLY_PROCEDENT') AND "review_responsible_party" IS NOT NULL) OR ("review_result" IN ('UNFOUNDED', 'INCONCLUSIVE') AND "review_responsible_party" IS NULL) OR "review_result" IS NULL),
   CONSTRAINT "occurrences_closed_at_consistency_check"
     CHECK (("status" = 'CLOSED' AND "closed_at" IS NOT NULL) OR ("status" <> 'CLOSED' AND "closed_at" IS NULL)),
   CONSTRAINT "occurrences_contract_id_fkey"
@@ -170,5 +177,5 @@ ALTER TABLE "contract_refunds"
     FOREIGN KEY ("occurrence_id") REFERENCES "occurrences"("id")
     ON DELETE RESTRICT ON UPDATE CASCADE;
 
-CREATE INDEX "contract_refunds_occurrence_id_idx"
+CREATE UNIQUE INDEX "contract_refunds_occurrence_id_key"
   ON "contract_refunds"("occurrence_id");
