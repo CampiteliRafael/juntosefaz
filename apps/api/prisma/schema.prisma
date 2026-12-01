@@ -646,6 +646,8 @@ model Occurrence {
   assignments               OccurrenceAssignment[]
   conflicts                 OccurrenceConflict[]
   refund                    ContractRefund?
+  duplicateOf               Occurrence?        @relation("OccurrenceDuplicates", fields: [duplicateOfId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  duplicates                Occurrence[]       @relation("OccurrenceDuplicates")
 
   @@index([contractId, createdAt])
   @@index([counterpartyId, status, responseDueAt])
