@@ -990,31 +990,6 @@ p {
   font-size: 0.68rem;
 }
 
-.public-session-warning {
-  display: flex;
-  width: min(100% - 3rem, 76rem);
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0 auto 1.5rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid #e8c98d;
-  border-radius: 0.7rem;
-  background: #fff9e9;
-  color: #77551c;
-  font-size: 0.875rem;
-}
-
-.public-session-warning button {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #c69d52;
-  border-radius: 0.5rem;
-  background: #fff;
-  color: #654717;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
-}
 
 .public-proof-strip {
   display: grid;
