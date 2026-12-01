@@ -284,3 +284,18 @@ A criação do Payment INITIAL ocorre na mesma transação do aceite da proposta
 A API Staging não persiste transações. Por isso, Payment e PaymentAttempt são a fonte de histórico da aplicação. O identificador retornado pelo gateway é armazenado para chamadas de ação simulada, sem guardar token, código PIX demonstrativo, dados de cartão ou payloads desnecessários.
 
 **Limitação de borda:** os requisitos não definem valor mínimo para a proposta. Um valor total de um centavo produz etapa INITIAL igual a zero centavos; a API recusa iniciar uma etapa sem valor pagável. Definir um mínimo comercial exige decisão de produto e não foi introduzido implicitamente.
+
+
+### 3.7. Notificações internas (FEAT-007)
+
+A tabela física `notifications` contém:
+
+- `id`: UUID.
+- `userId`: destinatário, com FK para User e exclusão restrita.
+- `type`: evento de domínio (proposta recebida/aceita/recusada, pagamento confirmado/falhou, serviço concluído e pagamento final vencido).
+- `title` e `message`: conteúdo apresentado na central, com limites de tamanho no banco.
+- `resourceType` e `resourceId`: referência contextual tipada; a relação polimórfica é validada pelo serviço antes de gerar o link de navegação.
+- `eventKey`: chave única determinística por evento e destinatário, para impedir notificações duplicadas em reexecuções.
+- `createdAt`, `readAt` e `expiresAt`: criação, leitura e retenção.
+
+Índices apoiam listagem ordenada por destinatário, filtro de leitura e limpeza por expiração. A retenção é de 90 dias a partir da criação, independentemente da leitura. A rotina de exclusão remove somente notificações vencidas.
