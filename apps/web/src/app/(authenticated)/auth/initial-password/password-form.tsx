@@ -7,7 +7,7 @@ import { changeInitialPassword, logout } from '@/lib/auth-client';
 
 export function InitialPasswordForm() {
   const router = useRouter();
-  const { loading } = useAuth();
+  const { loading, refresh } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -26,6 +26,9 @@ export function InitialPasswordForm() {
     setPending(true);
     try {
       await changeInitialPassword({ currentPassword, newPassword });
+      // The password change revokes the temporary session. Clear the stale
+      // AuthProvider user before returning to the public login route.
+      await refresh();
       setCurrentPassword('');
       setNewPassword('');
       setConfirmation('');
