@@ -285,6 +285,7 @@ export class OccurrenceService {
             completedAt: true,
           },
         },
+        assignedAdmin: { select: { id: true, fullName: true } },
         messages: {
           orderBy: { createdAt: 'asc' },
           include: {
@@ -583,6 +584,16 @@ export class OccurrenceService {
       );
     }
     return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrences"
+        WHERE "id" = ${occurrenceId}::uuid
+        FOR UPDATE
+      `;
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrence_conflicts"
+        WHERE "id" = ${conflictId}::uuid
+        FOR UPDATE
+      `;
       const conflict = await transaction.occurrenceConflict.findFirst({
         where: { id: conflictId, occurrenceId },
         select: {
@@ -825,6 +836,19 @@ export class OccurrenceService {
         occurrence.reviewedAt !== null
       ) {
         throw new ConflictException('This occurrence has no pending review.');
+      }
+      const pendingConflict = await transaction.occurrenceConflict.findFirst({
+        where: {
+          occurrenceId,
+          administratorId: actorId,
+          status: 'PENDING',
+        },
+        select: { id: true },
+      });
+      if (pendingConflict) {
+        throw new ForbiddenException(
+          'An administrator with a pending conflict declaration cannot review this occurrence.',
+        );
       }
       if (occurrence.decidedById === actorId) {
         const otherAdmins = await transaction.user.count({
