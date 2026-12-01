@@ -157,7 +157,11 @@ export class OccurrenceController {
     return this.occurrences.decide(
       session.userId,
       occurrenceId,
-      { result: body?.result, reason: body?.reason },
+      {
+        result: body?.result,
+        responsibleParty: body?.responsibleParty,
+        reason: body?.reason,
+      },
     );
   }
 
