@@ -169,10 +169,20 @@ enum OccurrenceResponsibleParty {
   PROVIDER
 }
 
+enum OccurrenceConflictStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum OccurrenceAuditAction {
   OPENED
   RESPONSE_RECEIVED
   MESSAGE_ADDED
+  ASSIGNED
+  REASSIGNED
+  CONFLICT_DECLARED
+  CONFLICT_REVIEWED
   DECISION_RECORDED
   REVIEW_REQUESTED
   REVIEW_DECIDED
@@ -218,6 +228,11 @@ model User {
   moderatedOccurrenceMessages OccurrenceMessage[] @relation("OccurrenceMessageModerator")
   uploadedOccurrenceAttachments OccurrenceAttachment[] @relation("OccurrenceAttachmentUploader")
   occurrenceAuditEvents   OccurrenceAudit[]      @relation("OccurrenceAuditActor")
+  newOccurrenceAssignments OccurrenceAssignment[] @relation("OccurrenceAssignmentNewAdmin")
+  previousOccurrenceAssignments OccurrenceAssignment[] @relation("OccurrenceAssignmentPreviousAdmin")
+  createdOccurrenceAssignments OccurrenceAssignment[] @relation("OccurrenceAssignmentActor")
+  declaredOccurrenceConflicts OccurrenceConflict[] @relation("OccurrenceConflictAdministrator")
+  reviewedOccurrenceConflicts OccurrenceConflict[] @relation("OccurrenceConflictReviewer")
 
   @@index([role, createdAt])
   @@index([status, role])
@@ -627,6 +642,8 @@ model Occurrence {
   reviewer                  User?            @relation("OccurrenceReviewer", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
   messages                  OccurrenceMessage[]
   auditEvents               OccurrenceAudit[]
+  assignments               OccurrenceAssignment[]
+  conflicts                 OccurrenceConflict[]
   refund                    ContractRefund?
 
   @@index([contractId, createdAt])
@@ -683,4 +700,42 @@ model OccurrenceAudit {
   @@index([occurrenceId, createdAt])
   @@index([actorId, createdAt])
   @@map("occurrence_audits")
+}
+
+
+model OccurrenceAssignment {
+  id               String     @id @default(uuid()) @db.Uuid
+  occurrenceId     String     @map("occurrence_id") @db.Uuid
+  previousAdminId  String?    @map("previous_admin_id") @db.Uuid
+  newAdminId       String     @map("new_admin_id") @db.Uuid
+  actorId          String     @map("actor_id") @db.Uuid
+  reason           String     @db.VarChar(1000)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  occurrence       Occurrence @relation(fields: [occurrenceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  previousAdmin    User?      @relation("OccurrenceAssignmentPreviousAdmin", fields: [previousAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  newAdmin         User       @relation("OccurrenceAssignmentNewAdmin", fields: [newAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  actor            User       @relation("OccurrenceAssignmentActor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([occurrenceId, createdAt])
+  @@index([newAdminId, createdAt])
+  @@map("occurrence_assignments")
+}
+
+model OccurrenceConflict {
+  id                String                  @id @default(uuid()) @db.Uuid
+  occurrenceId      String                  @map("occurrence_id") @db.Uuid
+  administratorId   String                  @map("administrator_id") @db.Uuid
+  reason            String                  @db.VarChar(2000)
+  status            OccurrenceConflictStatus @default(PENDING)
+  reviewedById      String?                 @map("reviewed_by_id") @db.Uuid
+  reviewReason      String?                 @map("review_reason") @db.VarChar(2000)
+  reviewedAt        DateTime?               @map("reviewed_at") @db.Timestamptz(3)
+  createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  occurrence        Occurrence              @relation(fields: [occurrenceId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  administrator     User                    @relation("OccurrenceConflictAdministrator", fields: [administratorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  reviewer          User?                   @relation("OccurrenceConflictReviewer", fields: [reviewedById], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([occurrenceId, status, createdAt])
+  @@index([administratorId, status, createdAt])
+  @@map("occurrence_conflicts")
 }
