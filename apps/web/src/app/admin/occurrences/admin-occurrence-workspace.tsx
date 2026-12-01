@@ -506,28 +506,37 @@ export function AdminOccurrenceWorkspace() {
                   </a>
                 </p>
               ))}
-              <label htmlFor={`moderation-${message.id}`}>
-                Justificativa para restringir visualização
-              </label>
-              <input
-                id={`moderation-${message.id}`}
-                maxLength={1000}
-                value={moderationReasons[message.id] ?? ''}
-                onChange={(event) =>
-                  setModerationReasons((current) => ({
-                    ...current,
-                    [message.id]: event.target.value,
-                  }))
-                }
-              />
-              <button
-                className="auth-button auth-button-secondary"
-                disabled={busy || !(moderationReasons[message.id] ?? '').trim()}
-                onClick={() => void moderate(message.id)}
-                type="button"
-              >
-                Restringir visualização
-              </button>
+              {message.hiddenAt ? (
+                <p className="auth-muted">
+                  Visualização restrita em {formatDate(message.hiddenAt)}:
+                  {' '}{message.moderationReason}
+                </p>
+              ) : (
+                <>
+                  <label htmlFor={`moderation-${message.id}`}>
+                    Justificativa para restringir visualização
+                  </label>
+                  <input
+                    id={`moderation-${message.id}`}
+                    maxLength={1000}
+                    value={moderationReasons[message.id] ?? ''}
+                    onChange={(event) =>
+                      setModerationReasons((current) => ({
+                        ...current,
+                        [message.id]: event.target.value,
+                      }))
+                    }
+                  />
+                  <button
+                    className="auth-button auth-button-secondary"
+                    disabled={busy || !(moderationReasons[message.id] ?? '').trim()}
+                    onClick={() => void moderate(message.id)}
+                    type="button"
+                  >
+                    Restringir visualização
+                  </button>
+                </>
+              )}
             </article>
           ))}
 
