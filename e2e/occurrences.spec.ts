@@ -28,14 +28,50 @@ async function signInAndChangeInitialPassword(
   temporaryPassword: string,
   permanentPassword: string,
 ) {
-  await signIn(page, email, temporaryPassword);
+  let loginSubmitted = false;
+  let postLoginSessionLookups = 0;
+  await page.route('**/api/auth/me', async (route) => {
+    if (loginSubmitted) {
+      postLoginSessionLookups += 1;
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'Session lookup unavailable' }),
+      });
+      return;
+    }
+    await route.continue();
+  });
+
+  await page.goto('/login');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha').fill(temporaryPassword);
+  const loginResponsePromise = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/auth/login') &&
+      response.request().method() === 'POST',
+  );
+  loginSubmitted = true;
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  const loginResponse = await loginResponsePromise;
+  expect(
+    loginResponse.ok(),
+    `Bootstrap login failed with HTTP ${loginResponse.status()}: ${await loginResponse.text()}`,
+  ).toBe(true);
+
   await page.waitForFunction(
     () =>
       window.location.pathname === '/auth/initial-password' ||
-      document.querySelector('.auth-error[role="alert"]') !== null,
+      document.querySelector('.auth-error[role="alert"]') !== null ||
+      document.querySelector('.session-error-banner[role="alert"]') !== null,
     undefined,
     { timeout: 15_000 },
   );
+  loginSubmitted = false;
+  expect(
+    postLoginSessionLookups,
+    'Successful login must use the authenticated user from POST /auth/login without a follow-up GET /auth/me.',
+  ).toBe(0);
   if (new URL(page.url()).pathname !== '/auth/initial-password') {
     await expect(page.locator('.auth-error[role="alert"]')).toContainText(
       'Invalid email or password.',
