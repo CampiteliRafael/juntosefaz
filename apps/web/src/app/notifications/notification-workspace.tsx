@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth-provider';
 import {
@@ -105,7 +106,7 @@ export function NotificationWorkspace() {
     <main className="requests-page">
       <header className="requests-header">
         <div>
-          <a className="auth-brand" href="/">
+          <Link className="auth-brand" href="/">
             Juntos e Faz
           </a>
           <h1>Notificações</h1>
