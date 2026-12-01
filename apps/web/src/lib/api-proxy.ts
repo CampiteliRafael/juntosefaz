@@ -9,6 +9,7 @@ const EXPOSED_API_ROUTES = new Map<string, string>([
   ['auth/sessions/close-others', 'POST'],
   ['admin/security/alerts', 'GET'],
   ['admin/refunds', 'GET'],
+  ['admin/occurrence-assignees', 'GET'],
   ['service-requests', 'GET,POST'],
   ['proposals/mine', 'GET'],
   ['contracts/mine', 'GET'],
