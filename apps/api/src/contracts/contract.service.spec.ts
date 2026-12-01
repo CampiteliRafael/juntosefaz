@@ -134,6 +134,11 @@ describe('ContractService', () => {
               refunds: expect.any(Object),
             }),
           }),
+          payments: expect.objectContaining({
+            select: expect.not.objectContaining({
+              cancellationRequests: expect.anything(),
+            }),
+          }),
         }),
       }),
     );
