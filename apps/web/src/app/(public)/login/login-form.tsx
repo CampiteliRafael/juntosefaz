@@ -10,12 +10,12 @@ export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { user, loading, refresh, setAuthenticatedUser } = useAuth();
-  const initialAuthCheckPending = useRef(loading);
+  const { user, loading, refresh, establishSession } = useAuth();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
   const [sessionValidated, setSessionValidated] = useState(false);
+  const initialAuthCheckPending = useRef(loading);
 
   useEffect(() => {
     setPasswordChanged(
@@ -61,9 +61,10 @@ export function LoginForm() {
     try {
       const result = await login({ email, password });
       setPassword('');
-      // The login response already contains the authenticated user. Publish it
-      // directly so protected layouts do not depend on a second /auth/me call.
-      setAuthenticatedUser(result.user);
+      // The login response is authoritative and already includes the user.
+      // Publish it to AuthProvider before its protected layout can redirect
+      // based on the pre-login anonymous session snapshot.
+      establishSession(result.user);
     } catch (cause) {
       setError(
         cause instanceof Error
