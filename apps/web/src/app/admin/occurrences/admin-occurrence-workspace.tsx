@@ -10,7 +10,12 @@ import {
   getOccurrence,
   listAdminOccurrences,
   moderateOccurrenceMessage,
+  assignOccurrence,
+  declareOccurrenceConflict,
+  listOccurrenceAssignees,
+  reviewOccurrenceConflict,
   type Occurrence,
+  type OccurrenceAssignee,
   type OccurrenceResult,
 } from '@/lib/occurrence-client';
 
@@ -41,6 +46,16 @@ export function AdminOccurrenceWorkspace() {
   const [responsibleParty, setResponsibleParty] = useState<
     'CLIENT' | 'PROVIDER' | ''
   >('');
+  const [assignees, setAssignees] = useState<OccurrenceAssignee[]>([]);
+  const [assignmentAdminId, setAssignmentAdminId] = useState('');
+  const [assignmentReason, setAssignmentReason] = useState('');
+  const [conflictReason, setConflictReason] = useState('');
+  const [conflictReviewReasons, setConflictReviewReasons] = useState<
+    Record<string, string>
+  >({});
+  const [replacementAdminIds, setReplacementAdminIds] = useState<
+    Record<string, string>
+  >({});
   const [reason, setReason] = useState('');
   const [moderationReasons, setModerationReasons] = useState<
     Record<string, string>
@@ -53,7 +68,11 @@ export function AdminOccurrenceWorkspace() {
   const refresh = useCallback(async () => {
     setError('');
     try {
-      setOccurrences(await listAdminOccurrences());
+      const items = await listAdminOccurrences();
+      setOccurrences(items);
+      if (user?.role === 'SUPER_ADMIN') {
+        setAssignees(await listOccurrenceAssignees());
+      }
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -89,6 +108,82 @@ export function AdminOccurrenceWorkspace() {
         cause instanceof Error
           ? cause.message
           : 'Não foi possível abrir a ocorrência.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function assignSelected() {
+    if (!selected || !assignmentAdminId) return;
+    setBusy(true);
+    setError('');
+    try {
+      await assignOccurrence(
+        selected.id,
+        assignmentAdminId,
+        assignmentReason,
+      );
+      setSelected(await getOccurrence(selected.id));
+      setAssignmentReason('');
+      setNotice('Responsável pela ocorrência atualizado e auditado.');
+      await refresh();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível atribuir a ocorrência.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function declareConflict() {
+    if (!selected) return;
+    setBusy(true);
+    setError('');
+    try {
+      await declareOccurrenceConflict(selected.id, conflictReason);
+      setSelected(await getOccurrence(selected.id));
+      setConflictReason('');
+      setNotice('Impedimento declarado e encaminhado ao SUPER_ADMIN.');
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível declarar o impedimento.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reviewConflict(
+    conflictId: string,
+    decision: 'APPROVE' | 'REJECT',
+  ) {
+    if (!selected) return;
+    setBusy(true);
+    setError('');
+    try {
+      await reviewOccurrenceConflict(
+        selected.id,
+        conflictId,
+        decision,
+        conflictReviewReasons[conflictId] ?? '',
+        decision === 'APPROVE'
+          ? replacementAdminIds[conflictId]
+          : undefined,
+      );
+      setSelected(await getOccurrence(selected.id));
+      setNotice('Declaração de impedimento analisada e registrada.');
+      await refresh();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível revisar o impedimento.',
       );
     } finally {
       setBusy(false);
@@ -246,6 +341,157 @@ export function AdminOccurrenceWorkspace() {
           <p className="auth-muted">
             Prazo de resposta: {formatDate(selected.responseDueAt)}
           </p>
+          <section className="contracts-payment-stage">
+            <h3>Responsabilidade administrativa</h3>
+            <p>
+              Responsável atual:{' '}
+              {assignees.find((admin) => admin.id === selected.assignedAdminId)?.fullName ??
+                selected.assignedAdminId ??
+                'Ainda não atribuído'}
+            </p>
+            {user.role === 'SUPER_ADMIN' ? (
+              <>
+                <label htmlFor="occurrence-assignee">Atribuir a administrador ativo</label>
+                <select
+                  id="occurrence-assignee"
+                  value={assignmentAdminId}
+                  onChange={(event) => setAssignmentAdminId(event.target.value)}
+                >
+                  <option value="">Selecione um administrador</option>
+                  {assignees.map((admin) => (
+                    <option key={admin.id} value={admin.id}>
+                      {admin.fullName} ({admin.role})
+                    </option>
+                  ))}
+                </select>
+                <label htmlFor="occurrence-assignment-reason">Justificativa da atribuição</label>
+                <input
+                  id="occurrence-assignment-reason"
+                  maxLength={1000}
+                  value={assignmentReason}
+                  onChange={(event) => setAssignmentReason(event.target.value)}
+                />
+                <button
+                  className="auth-button"
+                  disabled={busy || !assignmentAdminId || !assignmentReason.trim()}
+                  onClick={() => void assignSelected()}
+                  type="button"
+                >
+                  Atribuir responsável
+                </button>
+              </>
+            ) : null}
+            {selected.assignedAdminId === user.id &&
+            selected.status !== 'CLOSED' ? (
+              <>
+                <label htmlFor="occurrence-conflict-reason">
+                  Declarar impedimento ou conflito de interesse
+                </label>
+                <textarea
+                  id="occurrence-conflict-reason"
+                  rows={3}
+                  maxLength={2000}
+                  value={conflictReason}
+                  onChange={(event) => setConflictReason(event.target.value)}
+                />
+                <button
+                  className="auth-button auth-button-secondary"
+                  disabled={busy || !conflictReason.trim()}
+                  onClick={() => void declareConflict()}
+                  type="button"
+                >
+                  Declarar impedimento
+                </button>
+              </>
+            ) : null}
+            {selected.assignments.length > 0 ? (
+              <details>
+                <summary>Histórico de atribuições ({selected.assignments.length})</summary>
+                <ol className="contracts-attempt-list">
+                  {selected.assignments.map((assignment) => (
+                    <li key={assignment.id}>
+                      {assignment.previousAdminId ?? 'Sem responsável'} → {assignment.newAdminId}
+                      {' · '}{assignment.reason}
+                      {' · '}{formatDate(assignment.createdAt)}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : null}
+          </section>
+
+          {selected.conflicts.map((conflict) => (
+            <section className="contracts-payment-stage" key={conflict.id}>
+              <h3>Impedimento declarado · {conflict.status}</h3>
+              <p>{conflict.reason}</p>
+              {user.role === 'SUPER_ADMIN' && conflict.status === 'PENDING' ? (
+                <>
+                  <label htmlFor={`conflict-review-reason-${conflict.id}`}>
+                    Justificativa da análise
+                  </label>
+                  <textarea
+                    id={`conflict-review-reason-${conflict.id}`}
+                    rows={2}
+                    maxLength={2000}
+                    value={conflictReviewReasons[conflict.id] ?? ''}
+                    onChange={(event) =>
+                      setConflictReviewReasons((current) => ({
+                        ...current,
+                        [conflict.id]: event.target.value,
+                      }))
+                    }
+                  />
+                  <label htmlFor={`conflict-replacement-${conflict.id}`}>
+                    Novo responsável (obrigatório ao aprovar)
+                  </label>
+                  <select
+                    id={`conflict-replacement-${conflict.id}`}
+                    value={replacementAdminIds[conflict.id] ?? ''}
+                    onChange={(event) =>
+                      setReplacementAdminIds((current) => ({
+                        ...current,
+                        [conflict.id]: event.target.value,
+                      }))
+                    }
+                  >
+                    <option value="">Selecione administrador ativo</option>
+                    {assignees
+                      .filter((admin) => admin.id !== conflict.administratorId)
+                      .map((admin) => (
+                        <option key={admin.id} value={admin.id}>
+                          {admin.fullName} ({admin.role})
+                        </option>
+                      ))}
+                  </select>
+                  <div className="contracts-actions">
+                    <button
+                      className="auth-button"
+                      disabled={
+                        busy ||
+                        !(conflictReviewReasons[conflict.id] ?? '').trim() ||
+                        !(replacementAdminIds[conflict.id] ?? '')
+                      }
+                      onClick={() => void reviewConflict(conflict.id, 'APPROVE')}
+                      type="button"
+                    >
+                      Aprovar impedimento e redistribuir
+                    </button>
+                    <button
+                      className="auth-button auth-button-secondary"
+                      disabled={
+                        busy || !(conflictReviewReasons[conflict.id] ?? '').trim()
+                      }
+                      onClick={() => void reviewConflict(conflict.id, 'REJECT')}
+                      type="button"
+                    >
+                      Rejeitar impedimento
+                    </button>
+                  </div>
+                </>
+              ) : null}
+            </section>
+          ))}
+
           {selected.messages.map((message) => (
             <article className="request-card" key={message.id}>
               <p>{message.body}</p>
