@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { ServiceRequestService } from '../service-requests/service-request.service.js';
 import { PaymentGatewayService } from '../payments/payment-gateway.service.js';
 import { PaymentService } from '../payments/payment.service.js';
+import { NotificationService } from '../notifications/notification.service.js';
 import {
   AUTH_RETENTION_INTERVAL_MS,
   AUTH_RETENTION_JOB_NAME,
@@ -54,16 +55,23 @@ async function startRetentionWorker() {
     await prisma.$connect();
     const retention = new AuthRetentionService(prisma);
     const serviceRequests = new ServiceRequestService(prisma);
-    const payments = new PaymentService(prisma, new PaymentGatewayService());
+    const notifications = new NotificationService(prisma);
+    const payments = new PaymentService(
+      prisma,
+      new PaymentGatewayService(),
+      notifications,
+    );
     queue = createAuthRetentionQueue(redisUrl);
     worker = createAuthRetentionWorker(redisUrl, async () => {
       const authCleanup = await retention.cleanupExpiredRecords();
       const expiredRequests = await serviceRequests.expireDueRequests();
       const paymentLifecycle = await payments.processDueDeadlines();
+      const expiredNotifications = await notifications.deleteExpired();
       return {
         ...authCleanup,
         serviceRequestsExpired: expiredRequests.count,
         ...paymentLifecycle,
+        notificationsDeleted: expiredNotifications.deletedCount,
       };
     });
 
