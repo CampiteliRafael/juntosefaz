@@ -102,6 +102,7 @@ test.describe('autenticação web', () => {
     );
 
     listMode = 'empty';
+    retryRequested = true;
     await page.getByRole('button', { name: 'Tentar novamente' }).click();
     await expect(page.locator('.requests-empty')).toBeVisible();
   });
@@ -227,9 +228,10 @@ test.describe('autenticação web', () => {
     page,
   }) => {
     let attempts = 0;
+    let retryRequested = false;
     await page.route('**/api/auth/me', async (route) => {
       attempts += 1;
-      if (attempts === 1) {
+      if (!retryRequested) {
         await route.fulfill({
           status: 503,
           contentType: 'application/json',
