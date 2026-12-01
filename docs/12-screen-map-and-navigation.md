@@ -421,4 +421,4 @@ Os grupos de rota `(public)` e `(authenticated)` separam apresentação e navega
 
 - **Primeiro acesso administrativo:** o login sincroniza o AuthProvider antes de navegar para a troca obrigatória de senha; após a troca, a sessão revogada é consultada novamente para limpar o usuário antigo do contexto. A jornada E2E cobre o fluxo completo.
 
-- **Login e sessão:** após `POST /auth/login`, o usuário retornado é publicado diretamente no AuthProvider; a navegação protegida não depende de uma segunda consulta `GET /auth/me`. A consulta de sessão permanece para restauração/revalidação e após operações que revogam a sessão.
+- **Login e sessão:** ao abrir `/login`, o frontend revalida a sessão existente antes de decidir entre exibir o formulário ou redirecionar um usuário autenticado. Isso evita usar em memória uma sessão que tenha sido revogada em outra sessão/dispositivo. Após `POST /auth/login`, o usuário retornado é publicado diretamente no AuthProvider; a navegação não depende de uma segunda consulta de sessão após o login. A consulta de sessão também permanece para restauração e após operações que revogam a sessão.
