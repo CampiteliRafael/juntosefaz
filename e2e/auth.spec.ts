@@ -227,9 +227,10 @@ test.describe('autenticação web', () => {
     page,
   }) => {
     let attempts = 0;
+    let retryRequested = false;
     await page.route('**/api/auth/me', async (route) => {
       attempts += 1;
-      if (attempts === 1) {
+      if (!retryRequested) {
         await route.fulfill({
           status: 503,
           contentType: 'application/json',
@@ -249,6 +250,7 @@ test.describe('autenticação web', () => {
         name: 'O serviço que você precisa. A oportunidade que você procura.',
       }),
     ).toBeVisible();
+    retryRequested = true;
     await page.getByRole('button', { name: 'Tentar novamente' }).click();
     await expect(page.locator('.session-error-banner')).toHaveCount(0);
     await expect(
@@ -389,6 +391,27 @@ test.describe('autenticação web', () => {
     expect(
       contrastRatio(ctaFocus.color, ctaFocus.background),
     ).toBeGreaterThanOrEqual(3);
+  });
+
+  test('login bem-sucedido estabelece a sessão mesmo quando a consulta inicial de sessão falha', async ({
+    page,
+  }) => {
+    await page.route('**/api/auth/me', async (route) => {
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'Service unavailable' }),
+      });
+    });
+
+    const account = await registerClient(page);
+    await page.getByRole('link', { name: 'Ir para login' }).click();
+    await loginWith(page, account);
+
+    await expect(
+      page.getByRole('heading', { name: 'Minhas solicitações' }),
+    ).toBeVisible();
+    await expect(page.locator('.session-error-banner')).toHaveCount(0);
   });
 
   test('cliente é direcionado à área de solicitações e logout retorna ao login', async ({
