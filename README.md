@@ -31,6 +31,19 @@ Documentação do gateway: <https://www.juntosefaz.com.br/gateway/docs>.
 É necessário ter o **Docker Desktop** instalado e aberto. No PowerShell, na pasta
 do projeto:
 
+Se você já tinha um clone do repositório com o nome anterior, atualize o remote
+para o endereço canônico:
+
+```powershell
+git remote set-url origin https://github.com/CampiteliRafael/ponte-servicos.git
+git remote -v
+```
+
+Se já existe um arquivo `.env`, não o sobrescreva automaticamente: ele pode
+conter credenciais locais e apontar para um volume PostgreSQL já existente.
+Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) antes de
+alterar os nomes internos do banco.
+
 1. Crie o arquivo local de configuração:
 
    ```powershell
