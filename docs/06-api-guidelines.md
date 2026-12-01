@@ -221,3 +221,49 @@ As rotas abaixo são expostas ao navegador exclusivamente pelo BFF Next.js e exe
 - O vencimento do FINAL registra um marcador de lembrete e mantém contrato/pagamento pendentes, sem cancelamento automático; o cliente continua podendo iniciar o pagamento do saldo após o prazo.
 - Não há endpoint de webhook implementado: a documentação do gateway não comprova entrega automática, assinatura ou retry.
 - O histórico e as referências técnicas são persistidos no PostgreSQL local; listagem/consulta externa do Staging não é fonte de reconciliação porque o ambiente não persiste recursos.
+
+
+## Cancelamentos, reembolsos e ocorrências (FEAT-007)
+
+Todos os endpoints abaixo são publicados pelo BFF web e encaminhados à API interna. Operações mutáveis exigem sessão válida e validação CSRF. O backend revalida papel, estado da conta, participação na contratação e autorização; o BFF não substitui essas verificações.
+
+| Método e rota | Acesso | Comportamento |
+|---|---|---|
+| `POST /contracts/:contractId/cancellations` | CLIENT/PROVIDER participante | Desistência unilateral ou proposta de acordo consensual |
+| `POST /cancellations/:cancellationId/respond` | Contraparte da proposta | Confirma ou rejeita acordo consensual |
+| `POST /cancellations/:cancellationId/withdraw` | Autor da proposta pendente | Retira proposta consensual |
+| `GET /admin/refunds` | ADMIN/SUPER_ADMIN | Lista solicitações Staging pendentes, em processamento ou com falha |
+| `POST /admin/refunds/:refundId/simulate-confirmation` | ADMIN/SUPER_ADMIN | Executa ação explícita de simulação de reembolso no Staging |
+| `POST /admin/refunds/:refundId/simulate-decline` | ADMIN/SUPER_ADMIN | Executa ação explícita de recusa simulada |
+| `POST /contracts/:contractId/occurrences` | CLIENT/PROVIDER participante | Abre ocorrência durante obrigações ativas ou até sete dias após conclusão |
+| `GET /occurrences/mine` | CLIENT/PROVIDER participante | Lista ocorrências das próprias contratações |
+| `GET /occurrences/:occurrenceId` | Participantes e administradores ativos | Consulta detalhes, mensagens, auditoria e estado |
+| `POST /occurrences/:occurrenceId/messages` | Participantes e administradores ativos | Registra mensagem e até três anexos |
+| `GET /occurrences/:occurrenceId/attachments/:attachmentId` | Participantes e administradores ativos | Baixa evidência; conteúdo moderado só é acessível à administração |
+| `POST /occurrences/:occurrenceId/review` | CLIENT/PROVIDER participante | Solicita a única revisão em até 48 horas da publicação da decisão |
+| `GET /admin/occurrences` | ADMIN/SUPER_ADMIN | Consulta fila de análise, com filtro opcional por estado |
+| `GET /admin/occurrence-assignees` | SUPER_ADMIN | Lista administradores ativos elegíveis para atribuição |
+| `POST /admin/occurrences/:occurrenceId/assign` | SUPER_ADMIN | Atribui ou reatribui responsável com justificativa |
+| `POST /admin/occurrences/:occurrenceId/conflicts` | ADMIN/SUPER_ADMIN responsável | Declara impedimento/conflito de interesse |
+| `POST /admin/occurrences/:occurrenceId/conflicts/:conflictId/review` | SUPER_ADMIN diferente do declarante | Aprova/rejeita impedimento; aprovação exige novo responsável |
+| `POST /admin/occurrences/:occurrenceId/decision` | Administrador responsável ou SUPER_ADMIN | Publica decisão fundamentada após resposta ou prazo de 48 horas |
+| `POST /admin/occurrences/:occurrenceId/review-decision` | Administrador apto e diferente do decisor original quando possível | Registra resultado da revisão e encerra ocorrência |
+| `POST /admin/occurrences/:occurrenceId/close` | Administrador responsável ou SUPER_ADMIN | Encerra após o prazo de revisão sem solicitação |
+| `POST /admin/occurrences/:occurrenceId/duplicate` | ADMIN/SUPER_ADMIN | Vincula ocorrência duplicada à original com justificativa |
+| `POST /admin/occurrences/:occurrenceId/messages/:messageId/moderate` | ADMIN/SUPER_ADMIN | Restringe visualização sem apagar o conteúdo original |
+
+### Payloads e regras de validação
+
+- Cancelamento: `type` é `CLIENT_WITHDRAWAL`, `PROVIDER_WITHDRAWAL` ou `MUTUAL_AGREEMENT`; `reason` contém 1–1000 caracteres. Acordo consensual exige `agreedRefundAmountCents` inteiro entre zero e o total já pago.
+- Resposta consensual: `decision` é `CONFIRM` ou `REJECT`. Somente a contraparte registrada pode responder.
+- Ocorrência: `reason` contém 1–160 caracteres e `description` 1–5000 caracteres.
+- Mensagem: multipart `body` (1–5000 caracteres) e até três campos `attachments`, cada arquivo até 5 MiB. Tipos aceitos: JPEG, PNG, WEBP e PDF, validados por assinatura binária, não apenas pelo MIME informado.
+- Decisão: `result` é `PROCEDENT`, `PARTIALLY_PROCEDENT`, `UNFOUNDED` ou `INCONCLUSIVE`; resultados procedentes exigem `responsibleParty` (`CLIENT` ou `PROVIDER`) e fundamentação de 1–5000 caracteres.
+- Revisão: uma solicitação por ocorrência, com justificativa de 1–3000 caracteres, dentro da janela de 48 horas.
+- Atribuição e impedimento exigem justificativa; somente SUPER_ADMIN pode atribuir e revisar declaração de conflito.
+
+### Reembolsos Staging
+
+A API cria recurso no endpoint `POST /refunds` do Gateway Staging usando valor em reais derivado de centavos, moeda BRL e referência interna. O reembolso só passa a `REFUNDED` após a ação explícita no Staging retornar confirmação compatível. Toda resposta é armazenada com `environment=staging` e `simulated=true`. Esses estados não representam movimentação financeira real. O token do gateway permanece exclusivamente no backend.
+
+O BFF permite até 16 MiB para o envio multipart de evidências; as demais requisições permanecem limitadas a 1 MiB. A allowlist é fechada: rotas não listadas e métodos não previstos retornam 404/405.
