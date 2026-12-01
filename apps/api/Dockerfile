@@ -20,9 +20,9 @@ RUN pnpm install --frozen-lockfile --prod=false
 
 COPY . .
 
-RUN pnpm --filter @juntosefaz/api prisma:generate \
-    && pnpm --filter @juntosefaz/api build
+RUN pnpm --filter @ponte-servicos/api prisma:generate \
+    && pnpm --filter @ponte-servicos/api build
 
 EXPOSE 3001
 
-CMD ["pnpm", "--filter", "@juntosefaz/api", "start:prod"]
+CMD ["pnpm", "--filter", "@ponte-servicos/api", "start:prod"]

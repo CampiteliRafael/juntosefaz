@@ -80,7 +80,7 @@ Na branch `feat/FEAT-008-final-validation`, iniciada a partir do estado atual da
 - Foi adicionado o cenário E2E que valida loading, erro com nova tentativa e estado vazio da lista.
 - Foi adicionado o cenário E2E que valida a contagem indisponível da central de notificações.
 - O Playwright foi parametrizado para usar portas derivadas de `E2E_BASE_URL` e `E2E_API_URL`, evitando colisão com a porta 3000 já ocupada neste ambiente.
-- PostgreSQL foi iniciado na porta 5433 para o banco `juntosefaz_test`, as migrations já estavam aplicadas e não havia migrations pendentes.
+- PostgreSQL foi iniciado na porta 5433 para o banco `ponte_servicos_test`, as migrations já estavam aplicadas e não havia migrations pendentes.
 - `pnpm lint` passou.
 - `pnpm typecheck` passou.
 - `pnpm test` passou com 243 testes aprovados e 1 teste ignorado em 36 arquivos aprovados e 1 arquivo ignorado.

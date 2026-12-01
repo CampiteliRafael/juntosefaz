@@ -255,7 +255,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
       const csrfCookie = cookiePair(
         csrfResponse.headers.getSetCookie(),
-        'juntosefaz_csrf',
+        'ponte_csrf',
       );
       const loginResponse = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
@@ -270,7 +270,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       expect(loginResponse.status).toBe(200);
       const sessionCookie = cookiePair(
         loginResponse.headers.getSetCookie(),
-        'juntosefaz_session',
+        'ponte_session',
       );
 
       const firstPageResponse = await apiFetch(
@@ -316,7 +316,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
         `${baseUrl}/admin/security/alerts`,
         {
           headers: {
-            Cookie: `juntosefaz_session=${clientSession.cookieValue}`,
+            Cookie: `ponte_session=${clientSession.cookieValue}`,
           },
         },
       );
@@ -353,7 +353,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
     const preAuthCookie = cookiePair(
       csrfResponse.headers.getSetCookie(),
-      'juntosefaz_csrf',
+      'ponte_csrf',
     );
 
     const registrationResponse = await apiFetch(`${baseUrl}/auth/register`, {
@@ -395,13 +395,13 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     expect(loginPayload.user.emailVerifiedAt).toBeNull();
 
     const setCookies = loginResponse.headers.getSetCookie();
-    const sessionCookie = cookiePair(setCookies, 'juntosefaz_session');
-    const csrfCookie = cookiePair(setCookies, 'juntosefaz_csrf');
+    const sessionCookie = cookiePair(setCookies, 'ponte_session');
+    const csrfCookie = cookiePair(setCookies, 'ponte_csrf');
     const sessionSetCookie = setCookies.find((value) =>
-      value.startsWith('juntosefaz_session='),
+      value.startsWith('ponte_session='),
     );
     const csrfSetCookie = setCookies.find((value) =>
-      value.startsWith('juntosefaz_csrf='),
+      value.startsWith('ponte_csrf='),
     );
     expect(sessionSetCookie).toContain('HttpOnly');
     expect(sessionSetCookie).toContain('SameSite=Lax');
@@ -422,10 +422,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     };
     expect(refreshedCsrf.csrfToken).toBe(cookieValue(csrfCookie));
     expect(
-      cookiePair(
-        csrfRefreshResponse.headers.getSetCookie(),
-        'juntosefaz_session',
-      ),
+      cookiePair(csrfRefreshResponse.headers.getSetCookie(), 'ponte_session'),
     ).toBe(sessionCookie);
 
     const secondLoginResponse = await apiFetch(`${baseUrl}/auth/login`, {
@@ -441,7 +438,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     expect(secondLoginResponse.status).toBe(200);
     const secondSessionCookie = cookiePair(
       secondLoginResponse.headers.getSetCookie(),
-      'juntosefaz_session',
+      'ponte_session',
     );
 
     const meResponse = await apiFetch(`${baseUrl}/auth/me`, {
@@ -460,7 +457,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       method: 'POST',
       headers: {
         Origin: origin,
-        Cookie: `${sessionCookie}; juntosefaz_csrf=forged-token`,
+        Cookie: `${sessionCookie}; ponte_csrf=forged-token`,
         'X-CSRF-Token': 'forged-token',
       },
     });
@@ -561,7 +558,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
       const preAuthCookie = cookiePair(
         csrfResponse.headers.getSetCookie(),
-        'juntosefaz_csrf',
+        'ponte_csrf',
       );
       const loginResponse = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
@@ -578,8 +575,8 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       });
       expect(loginResponse.status).toBe(200);
       const adminCookies = loginResponse.headers.getSetCookie();
-      const sessionCookie = cookiePair(adminCookies, 'juntosefaz_session');
-      const csrfCookie = cookiePair(adminCookies, 'juntosefaz_csrf');
+      const sessionCookie = cookiePair(adminCookies, 'ponte_session');
+      const csrfCookie = cookiePair(adminCookies, 'ponte_csrf');
       const authenticatedCookie = `${sessionCookie}; ${csrfCookie}`;
       const csrfToken = cookieValue(csrfCookie);
 
@@ -682,7 +679,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       };
       const nonAdminPreAuthCookie = cookiePair(
         nonAdminCsrf.headers.getSetCookie(),
-        'juntosefaz_csrf',
+        'ponte_csrf',
       );
       const nonAdminLogin = await apiFetch(`${baseUrl}/auth/login`, {
         method: 'POST',
@@ -701,9 +698,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       const nonAdminCookies = nonAdminLogin.headers.getSetCookie();
       const nonAdminSessionCookie = cookiePair(
         nonAdminCookies,
-        'juntosefaz_session',
+        'ponte_session',
       );
-      const nonAdminCsrfCookie = cookiePair(nonAdminCookies, 'juntosefaz_csrf');
+      const nonAdminCsrfCookie = cookiePair(nonAdminCookies, 'ponte_csrf');
       const nonAdminBlock = await apiFetch(
         `${baseUrl}/admin/accounts/${target.id}/block`,
         {
@@ -736,12 +733,9 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       const superAdminCookies = superAdminLogin.headers.getSetCookie();
       const superAdminSessionCookie = cookiePair(
         superAdminCookies,
-        'juntosefaz_session',
+        'ponte_session',
       );
-      const superAdminCsrfCookie = cookiePair(
-        superAdminCookies,
-        'juntosefaz_csrf',
-      );
+      const superAdminCsrfCookie = cookiePair(superAdminCookies, 'ponte_csrf');
       const superAdminCookie = `${superAdminSessionCookie}; ${superAdminCsrfCookie}`;
       const superAdminCsrf = cookieValue(superAdminCsrfCookie);
 
@@ -862,7 +856,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
       method: 'POST',
       headers: {
         Origin: origin,
-        Cookie: 'juntosefaz_csrf=cookie-value',
+        Cookie: 'ponte_csrf=cookie-value',
         'X-CSRF-Token': 'different-header-value',
       },
     });
@@ -876,7 +870,7 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     const csrfPayload = (await csrfResponse.json()) as { csrfToken: string };
     const csrfCookie = cookiePair(
       csrfResponse.headers.getSetCookie(),
-      'juntosefaz_csrf',
+      'ponte_csrf',
     );
     const requestEmail = `disconnect-${testId}@example.test`;
     let cancelledPendingRequest = false;

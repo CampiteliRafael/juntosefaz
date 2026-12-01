@@ -84,7 +84,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        'pnpm --filter @juntosefaz/api prisma:migrate:deploy && pnpm --filter @juntosefaz/api start:dev',
+        'pnpm --filter @ponte-servicos/api prisma:migrate:deploy && pnpm --filter @ponte-servicos/api start:dev',
       url: apiURL,
       reuseExistingServer: false,
       timeout: 120_000,
@@ -105,7 +105,7 @@ export default defineConfig({
       },
     },
     {
-      command: 'pnpm --filter @juntosefaz/web dev:e2e',
+      command: 'pnpm --filter @ponte-servicos/web dev:e2e',
       url: baseURL,
       reuseExistingServer: false,
       timeout: 120_000,

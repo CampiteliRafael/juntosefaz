@@ -33,7 +33,7 @@ function createController() {
   );
   const request = {
     headers: {
-      cookie: 'juntosefaz_session=session-cookie; juntosefaz_csrf=csrf-cookie',
+      cookie: 'ponte_session=session-cookie; ponte_csrf=csrf-cookie',
       'x-csrf-token': 'csrf-cookie',
     },
   };

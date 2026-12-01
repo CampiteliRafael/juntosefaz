@@ -1,6 +1,6 @@
 # Histórico de erros e resoluções
 
-Este documento registra falhas relevantes encontradas durante o desenvolvimento e operação do Juntos e Faz. É uma referência técnica obrigatória para evitar repetição de incidentes e preservar conhecimento entre Features.
+Este documento registra falhas relevantes encontradas durante o desenvolvimento e operação do Ponte. É uma referência técnica obrigatória para evitar repetição de incidentes e preservar conhecimento entre Features.
 
 ## Como registrar
 

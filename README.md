@@ -1,4 +1,4 @@
-# JuntoSeFaz — Plataforma de contratação de serviços
+# Ponte — Plataforma de contratação de serviços
 
 Aplicação Full Stack para conectar clientes e prestadores. O cliente publica uma
 solicitação, recebe propostas, escolhe um prestador e acompanha a contratação e

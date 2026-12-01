@@ -3,8 +3,8 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-juntosefaz}
-      POSTGRES_USER: ${POSTGRES_USER:-juntosefaz}
+      POSTGRES_DB: ${POSTGRES_DB:-ponte_servicos}
+      POSTGRES_USER: ${POSTGRES_USER:-ponte_servicos}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
     ports:
       - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
@@ -51,17 +51,18 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    image: juntosefaz-api:local
-    command: ['pnpm', '--filter', '@juntosefaz/api', 'prisma:migrate:deploy']
+    image: ponte-servicos-api:local
+    command:
+      ['pnpm', '--filter', '@ponte-servicos/api', 'prisma:migrate:deploy']
     restart: 'no'
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-juntosefaz}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@postgres:5432/${POSTGRES_DB:-juntosefaz}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ponte_servicos}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@postgres:5432/${POSTGRES_DB:-ponte_servicos}?schema=public
     depends_on:
       postgres:
         condition: service_healthy
 
   api:
-    image: juntosefaz-api:local
+    image: ponte-servicos-api:local
     build:
       context: .
       dockerfile: apps/api/Dockerfile
@@ -70,7 +71,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3001
-      DATABASE_URL: postgresql://${POSTGRES_USER:-juntosefaz}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@postgres:5432/${POSTGRES_DB:-juntosefaz}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ponte_servicos}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@postgres:5432/${POSTGRES_DB:-ponte_servicos}?schema=public
       API_INTERNAL_SHARED_SECRET: ${API_INTERNAL_SHARED_SECRET:?Defina API_INTERNAL_SHARED_SECRET no arquivo .env}
       JUNTOS_SE_FAZ_API_TOKEN: ${JUNTOS_SE_FAZ_API_TOKEN:-}
       AUTH_ALLOWED_ORIGINS: ${AUTH_ALLOWED_ORIGINS:-http://localhost:3000}
@@ -112,16 +113,16 @@ services:
         condition: service_healthy
 
   worker:
-    image: juntosefaz-api:local
+    image: ponte-servicos-api:local
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    command: ['pnpm', '--filter', '@juntosefaz/api', 'worker:retention']
+    command: ['pnpm', '--filter', '@ponte-servicos/api', 'worker:retention']
     restart: unless-stopped
     init: true
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-juntosefaz}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@postgres:5432/${POSTGRES_DB:-juntosefaz}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ponte_servicos}:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}@postgres:5432/${POSTGRES_DB:-ponte_servicos}?schema=public
       REDIS_URL: redis://:${REDIS_PASSWORD:?Defina REDIS_PASSWORD no arquivo .env}@redis:6379/0
     depends_on:
       migrate:

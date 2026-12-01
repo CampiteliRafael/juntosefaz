@@ -25,13 +25,13 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_DB: juntosefaz
+          POSTGRES_DB: ponte_servicos
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U ci -d juntosefaz"
+          --health-cmd "pg_isready -U ci -d ponte_servicos"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -45,8 +45,8 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz?schema=public
-      DATABASE_URL_TEST: postgresql://ci:ci@localhost:5432/juntosefaz_test?schema=public
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ponte_servicos?schema=public
+      DATABASE_URL_TEST: postgresql://ci:ci@localhost:5432/ponte_servicos_test?schema=public
       REDIS_URL: redis://localhost:6379/0
     steps:
       - name: Checkout repository
@@ -88,13 +88,13 @@ jobs:
       - name: Create dedicated test database
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
-        run: docker exec "$POSTGRES_CONTAINER" createdb -U ci juntosefaz_test
+        run: docker exec "$POSTGRES_CONTAINER" createdb -U ci ponte_servicos_test
 
       - name: Apply Prisma migrations to test database
-        run: DATABASE_URL="$DATABASE_URL_TEST" pnpm --filter @juntosefaz/api prisma:migrate:deploy
+        run: DATABASE_URL="$DATABASE_URL_TEST" pnpm --filter @ponte-servicos/api prisma:migrate:deploy
 
       - name: Generate Prisma Client
-        run: pnpm --filter @juntosefaz/api prisma:generate
+        run: pnpm --filter @ponte-servicos/api prisma:generate
 
       - name: Check formatting
         run: pnpm format:check
@@ -113,7 +113,7 @@ jobs:
 
       - name: Validate Docker Compose configuration
         env:
-          POSTGRES_DB: juntosefaz
+          POSTGRES_DB: ponte_servicos
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci-local-only
           REDIS_PASSWORD: redis-ci-local-only
@@ -124,7 +124,7 @@ jobs:
 
       - name: Build Docker application images
         env:
-          POSTGRES_DB: juntosefaz
+          POSTGRES_DB: ponte_servicos
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci-local-only
           REDIS_PASSWORD: redis-ci-local-only
@@ -135,7 +135,7 @@ jobs:
 
       - name: Start full Docker Compose stack
         env:
-          POSTGRES_DB: juntosefaz
+          POSTGRES_DB: ponte_servicos
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci-local-only
           POSTGRES_PORT: 55432
@@ -150,7 +150,7 @@ jobs:
 
       - name: Smoke test Docker Compose stack
         env:
-          POSTGRES_DB: juntosefaz
+          POSTGRES_DB: ponte_servicos
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci-local-only
           POSTGRES_PORT: 55432
@@ -176,7 +176,7 @@ jobs:
       - name: Stop Docker Compose stack
         if: always()
         env:
-          POSTGRES_DB: juntosefaz
+          POSTGRES_DB: ponte_servicos
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci-local-only
           POSTGRES_PORT: 55432
@@ -194,19 +194,19 @@ jobs:
 
       - name: Provision isolated E2E super administrator
         env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz_test?schema=public
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ponte_servicos_test?schema=public
         run: |
           bootstrap_password="E2e!$(openssl rand -hex 24)aA9"
           permanent_password="E2e!$(openssl rand -hex 24)aA9"
           echo "::add-mask::$bootstrap_password"
           echo "::add-mask::$permanent_password"
-          echo "E2E_SUPER_ADMIN_EMAIL=e2e-super-admin@juntosefaz.test" >> "$GITHUB_ENV"
+          echo "E2E_SUPER_ADMIN_EMAIL=e2e-super-admin@ponte-servicos.test" >> "$GITHUB_ENV"
           echo "E2E_SUPER_ADMIN_BOOTSTRAP_PASSWORD=$bootstrap_password" >> "$GITHUB_ENV"
           echo "E2E_SUPER_ADMIN_PASSWORD=$permanent_password" >> "$GITHUB_ENV"
           SUPER_ADMIN_BOOTSTRAP_NAME="MVP E2E Super Admin" \
-          SUPER_ADMIN_BOOTSTRAP_EMAIL="e2e-super-admin@juntosefaz.test" \
+          SUPER_ADMIN_BOOTSTRAP_EMAIL="e2e-super-admin@ponte-servicos.test" \
           SUPER_ADMIN_BOOTSTRAP_PASSWORD="$bootstrap_password" \
-            pnpm --filter @juntosefaz/api bootstrap:super-admin
+            pnpm --filter @ponte-servicos/api bootstrap:super-admin
 
       - name: End-to-end tests
         env:
@@ -215,7 +215,7 @@ jobs:
           AUTH_IDENTIFIER_HMAC_ACTIVE_KEY_BASE64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
           AUTH_ALLOWED_ORIGINS: http://127.0.0.1:3000
           API_INTERNAL_URL: http://127.0.0.1:3001
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz_test?schema=public
-          E2E_SUPER_ADMIN_EMAIL: e2e-super-admin@juntosefaz.test
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ponte_servicos_test?schema=public
+          E2E_SUPER_ADMIN_EMAIL: e2e-super-admin@ponte-servicos.test
           JUNTOS_SE_FAZ_API_TOKEN: ${{ secrets.JUNTOS_SE_FAZ_API_TOKEN }}
         run: pnpm test:e2e

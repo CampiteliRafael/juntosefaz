@@ -129,7 +129,7 @@ Prettier e ESLint têm responsabilidades separadas. O comando format altera arqu
 
 Os testes de integração que dependem do PostgreSQL utilizam uma base dedicada configurada por `DATABASE_URL_TEST`, distinta da base indicada por `DATABASE_URL`. A suíte da TASK-007 inicia a API NestJS, conecta pelo Prisma e valida o endpoint técnico HTTP. Localmente, se `DATABASE_URL_TEST` não estiver configurada, o teste é explicitamente ignorado; uma execução ignorada não comprova conectividade real.
 
-Na CI, a TASK-008 configura PostgreSQL 17 como serviço do job, aguarda o healthcheck e cria `juntosefaz_test` separado do banco inicial `juntosefaz`. As duas URLs são definidas no ambiente do job, portanto o teste deixa de ser ignorado. A etapa de criação usa o ID do container de serviço fornecido pelo GitHub Actions e executa `createdb` dentro dele. As credenciais são efêmeras, exclusivas do runner e não são secrets reutilizados fora do job.
+Na CI, a TASK-008 configura PostgreSQL 17 como serviço do job, aguarda o healthcheck e cria `ponte_servicos_test` separado do banco inicial `ponte_servicos`. As duas URLs são definidas no ambiente do job, portanto o teste deixa de ser ignorado. A etapa de criação usa o ID do container de serviço fornecido pelo GitHub Actions e executa `createdb` dentro dele. As credenciais são efêmeras, exclusivas do runner e não são secrets reutilizados fora do job.
 
 O teste de integração executa somente `SELECT 1` por meio do endpoint HTTP; não depende de tabelas ou migrations. A validação do workflow deve confirmar que o teste aparece como aprovado, e não como skipped.
 
@@ -203,7 +203,7 @@ Essa evidência comprova a validação local completa no estado executado. Ela n
 
 ### 6.4. Geração do Prisma Client na CI
 
-**Falha observada:** a execução do GitHub Actions no job [Quality checks](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46211826767/job/141187063804) falhou no typecheck da API porque o runner limpo não continha o diretório gerado `apps/api/src/generated/prisma`. Os erros indicavam módulo gerado ausente e métodos do Prisma Client (`$queryRaw`, `$connect` e `$disconnect`) inexistentes no tipo de `PrismaService`.
+**Falha observada:** a execução do GitHub Actions no job [Quality checks](https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46211826767/job/141187063804) falhou no typecheck da API porque o runner limpo não continha o diretório gerado `apps/api/src/generated/prisma`. Os erros indicavam módulo gerado ausente e métodos do Prisma Client (`$queryRaw`, `$connect` e `$disconnect`) inexistentes no tipo de `PrismaService`.
 
 **Causa raiz:** o Prisma Client é artefato gerado e não deve ser presumido como presente no checkout. O ambiente local passava porque o cliente já havia sido gerado anteriormente. O workflow instalava as dependências e iniciava o typecheck sem executar `prisma generate`.
 
@@ -211,9 +211,9 @@ Essa evidência comprova a validação local completa no estado executado. Ela n
 
 ```yaml
 - name: Generate Prisma Client
-  run: pnpm --filter @juntosefaz/api prisma:generate
+  run: pnpm --filter @ponte-servicos/api prisma:generate
   env:
-    DATABASE_URL: postgresql://ci:ci@localhost:5432/juntosefaz?schema=public
+    DATABASE_URL: postgresql://ci:ci@localhost:5432/ponte_servicos?schema=public
 ```
 
 A URL é fictícia e existe somente no ambiente dessa etapa. O arquivo `apps/api/prisma7.config.ts` exige `DATABASE_URL` ao carregar a configuração do Prisma, mas `prisma generate` apenas gera o cliente e não abre conexão com o PostgreSQL. Nenhum segredo, serviço de banco, modelo ou migration é necessário para essa geração.
@@ -249,11 +249,11 @@ Cobertura pode ser acompanhada como indicador auxiliar, com metas definidas apó
 
 ### 6.5. PostgreSQL dedicado no GitHub Actions (TASK-008)
 
-O job `Quality checks` inicia `postgres:17-alpine` como serviço, com healthcheck via `pg_isready`. O banco inicial `juntosefaz` é criado pelo entrypoint oficial da imagem; antes dos testes, uma etapa cria `juntosefaz_test` com `createdb` dentro do container do serviço.
+O job `Quality checks` inicia `postgres:17-alpine` como serviço, com healthcheck via `pg_isready`. O banco inicial `ponte_servicos` é criado pelo entrypoint oficial da imagem; antes dos testes, uma etapa cria `ponte_servicos_test` com `createdb` dentro do container do serviço.
 
 O job define:
-- `DATABASE_URL`: banco `juntosefaz`.
-- `DATABASE_URL_TEST`: banco `juntosefaz_test`.
+- `DATABASE_URL`: banco `ponte_servicos`.
+- `DATABASE_URL_TEST`: banco `ponte_servicos_test`.
 
 O teste `apps/api/src/health/database-health.integration.spec.ts` deve executar contra a segunda URL e validar que ela é diferente da primeira. O Prisma Client continua sendo gerado antes das verificações. A consulta `SELECT 1` não exige migration. Não adicione tabelas artificiais nem execute `migrate dev` na CI para fabricar um schema de teste.
 
@@ -262,7 +262,7 @@ As credenciais `ci/ci` são valores locais e temporários do container efêmero 
 
 ## Evidência de validação — TASK-009 Argon2id
 
-- CI #121: [execução GitHub Actions](https://github.com/CampiteliRafael/juntosefaz/actions/runs/46277832280), commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`, conclusão `success`.
+- CI #121: [execução GitHub Actions](https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46277832280), commit `874ccb2d4c45e0317fb11a67524d4d998966d3b7`, conclusão `success`.
 - Instalação frozen com pnpm 12.18.0, instalação do módulo nativo Argon2, geração do Prisma Client, formatação, lint, typecheck, testes e build aprovados.
 - A suíte registrou 5 arquivos e 15 testes aprovados, incluindo 9 testes do `PasswordHasherService`.
 
@@ -271,19 +271,19 @@ A CI aplica as migrações Prisma no banco PostgreSQL dedicado de teste antes da
 
 ## Evidência de migração e persistência — TASK-010
 
-- CI #125: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279017145 — sucesso no commit `5009411861548103ef6d5a1cfb30773436eebe4e`.
-- A CI cria `juntosefaz_test`, aplica as migrations Prisma com `prisma migrate deploy` e só então gera o cliente e executa os testes.
+- CI #125: https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46279017145 — sucesso no commit `5009411861548103ef6d5a1cfb30773436eebe4e`.
+- A CI cria `ponte_servicos_test`, aplica as migrations Prisma com `prisma migrate deploy` e só então gera o cliente e executa os testes.
 - A suíte aprovou 7 arquivos e 22 testes, incluindo 4 testes de integração com PostgreSQL 17 para contas CLIENT/PROVIDER, hash Argon2id, unicidade de e-mail normalizado e validação antes da persistência.
 
 
 ## Evidência final de migração e persistência — TASK-010
 
-- CI #127: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279270128 — sucesso no commit `c36f9180b6b3967aeb5a227f74e3aa5291b34977`.
-- A CI cria `juntosefaz_test`, aplica as migrations Prisma com `prisma migrate deploy` e só então gera o cliente e executa os testes.
+- CI #127: https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46279270128 — sucesso no commit `c36f9180b6b3967aeb5a227f74e3aa5291b34977`.
+- A CI cria `ponte_servicos_test`, aplica as migrations Prisma com `prisma migrate deploy` e só então gera o cliente e executa os testes.
 - A suíte aprovou 7 arquivos e 23 testes, incluindo 5 testes de integração com PostgreSQL 17 para criação de contas CLIENT/PROVIDER, hash Argon2id, unicidade de e-mail normalizado, validação prévia e rollback transacional.
 
 
-A integração da TASK-010 também passou na CI #131 da `main`: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46279485757, commit `5c8b3ea3af4a315106c742da676058ef334eab70`. Migração, Prisma Client, formatação, lint, typecheck, 23 testes e build concluídos com sucesso.
+A integração da TASK-010 também passou na CI #131 da `main`: https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46279485757, commit `5c8b3ea3af4a315106c742da676058ef334eab70`. Migração, Prisma Client, formatação, lint, typecheck, 23 testes e build concluídos com sucesso.
 
 
 A TASK-011 adiciona migração para `EmailVerificationToken` e testes de integração para emissão, substituição, expiração, uso único e concorrência. A validação da migration e da suíte será registrada após a CI remota da PR.
@@ -307,12 +307,12 @@ A suíte foi aprovada na CI #185 da PR #18, SHA `ef34b11933e007557132e3d482ab8af
 
 O Playwright exige um banco isolado cujo nome contenha test ou e2e. A configuração lê DATABASE_URL_TEST, JUNTOS_SE_FAZ_API_TOKEN e as variáveis E2E_SUPER_ADMIN_EMAIL, E2E_SUPER_ADMIN_BOOTSTRAP_PASSWORD e E2E_SUPER_ADMIN_PASSWORD do .env da raiz quando não forem definidas no processo, aplica prisma migrate deploy no banco E2E e inicia API/Web em processos próprios. Ela não reutiliza servidores já em execução e recusa executar contra o banco principal.
 
-O superadministrador E2E deve existir somente no banco de teste. Para uma base nova, gere a conta com `pnpm --filter @juntosefaz/api bootstrap:super-admin`, definindo temporariamente `DATABASE_URL` como `DATABASE_URL_TEST` e os valores `SUPER_ADMIN_BOOTSTRAP_NAME`, `SUPER_ADMIN_BOOTSTRAP_EMAIL` e `SUPER_ADMIN_BOOTSTRAP_PASSWORD`. Guarde no `.env` local, ignorado pelo Git, as três variáveis `E2E_SUPER_ADMIN_*`; nunca use credenciais de produção.
+O superadministrador E2E deve existir somente no banco de teste. Para uma base nova, gere a conta com `pnpm --filter @ponte-servicos/api bootstrap:super-admin`, definindo temporariamente `DATABASE_URL` como `DATABASE_URL_TEST` e os valores `SUPER_ADMIN_BOOTSTRAP_NAME`, `SUPER_ADMIN_BOOTSTRAP_EMAIL` e `SUPER_ADMIN_BOOTSTRAP_PASSWORD`. Guarde no `.env` local, ignorado pelo Git, as três variáveis `E2E_SUPER_ADMIN_*`; nunca use credenciais de produção.
 
 Na primeira execução local, crie o banco de teste se ainda não existir:
 
 ```powershell
-docker compose exec postgres createdb -U juntosefaz juntosefaz_test
+docker compose exec postgres createdb -U ponte_servicos ponte_servicos_test
 ```
 
 Confirme que DATABASE_URL_TEST aponta para esse banco e que a porta PostgreSQL corresponde ao mapeamento local do Compose. Depois, libere as portas 3000/3001 e mantenha PostgreSQL/Redis ativos:

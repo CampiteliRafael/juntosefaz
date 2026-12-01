@@ -61,10 +61,10 @@ Prisma 8 foi avaliado, mas permanece em release candidate na data desta decisão
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Instalação e versão da CLI Prisma | Ferramenta/Configuração | Aprovado | `pnpm --filter @juntosefaz/api exec prisma --version` retornou Prisma e Client 7.10.1 e engines disponíveis em Windows x64 |
-| Dependências diretas da API | Ferramenta/Configuração | Aprovado | `pnpm --filter @juntosefaz/api list prisma @prisma/client @prisma/adapter-pg pg dotenv --depth 0` confirmou as cinco dependências e versões |
-| Validação do schema Prisma | Ferramenta/Configuração | Aprovado | `pnpm --filter @juntosefaz/api prisma:validate` confirmou schema válido em 2026-11-28 |
-| Geração do Prisma Client | Build/Configuração | Aprovado | `pnpm --filter @juntosefaz/api prisma:generate` gerou o Client 7.10.1 em 2026-11-28 |
+| Instalação e versão da CLI Prisma | Ferramenta/Configuração | Aprovado | `pnpm --filter @ponte-servicos/api exec prisma --version` retornou Prisma e Client 7.10.1 e engines disponíveis em Windows x64 |
+| Dependências diretas da API | Ferramenta/Configuração | Aprovado | `pnpm --filter @ponte-servicos/api list prisma @prisma/client @prisma/adapter-pg pg dotenv --depth 0` confirmou as cinco dependências e versões |
+| Validação do schema Prisma | Ferramenta/Configuração | Aprovado | `pnpm --filter @ponte-servicos/api prisma:validate` confirmou schema válido em 2026-11-28 |
+| Geração do Prisma Client | Build/Configuração | Aprovado | `pnpm --filter @ponte-servicos/api prisma:generate` gerou o Client 7.10.1 em 2026-11-28 |
 | Inicialização e encerramento do serviço Prisma | Unitário | Aprovado | `prisma.service.spec.ts`: 2 testes aprovados pelo Vitest |
 | Typecheck e build da API | Qualidade | Aprovado | Typecheck aprovado no `pnpm check`; build NestJS terminou com exit code 0 |
 

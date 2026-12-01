@@ -4,8 +4,8 @@ import './globals.css';
 import { AuthProvider } from '@/components/auth-provider';
 
 export const metadata: Metadata = {
-  title: 'Juntos e Faz',
-  description: 'Aplicação web do projeto Juntos e Faz.',
+  title: 'Ponte',
+  description: 'Aplicação web do projeto Ponte.',
 };
 
 type RootLayoutProps = Readonly<{

@@ -13,7 +13,7 @@ O repositório utiliza pnpm workspaces com a seguinte organização:
 - `apps/api`: API NestJS (estrutura inicial criada; instalação local, typecheck, build e smoke test HTTP validados).
 - `packages/shared`: opcional, somente para código compartilhado que tenha consumidores reais nos dois lados.
 
-O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. A API foi estruturada com NestJS 12.6.3, CLI 12.0.15 e TypeScript 6.0.3, utilizando ESM/NodeNext e Node.js 26.13.1. A aplicação web foi instalada e validada localmente com pnpm 12.18.0: typecheck e build de produção aprovados, além de servidor de desenvolvimento iniciado com resposta `GET / 200`. A API também foi instalada no workspace e validada localmente: typecheck e build aprovados, e `GET http://localhost:3001/api/v1` retornou `service=juntosefaz-api` e `status=ok`. O lockfile raiz `pnpm-lock.yaml` está versionado. Em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace.
+O workspace centraliza a instalação e a coordenação de scripts, mas cada aplicação mantém suas responsabilidades e configurações. O `pnpm-workspace.yaml` e o manifesto raiz `package.json` foram incorporados à branch `main` pela PR #4, com pnpm 12.18.0 e Node.js 26.13.1. A aplicação web foi criada com Next.js 16.4.6, React 19.x e TypeScript. A API foi estruturada com NestJS 12.6.3, CLI 12.0.15 e TypeScript 6.0.3, utilizando ESM/NodeNext e Node.js 26.13.1. A aplicação web foi instalada e validada localmente com pnpm 12.18.0: typecheck e build de produção aprovados, além de servidor de desenvolvimento iniciado com resposta `GET / 200`. A API também foi instalada no workspace e validada localmente: typecheck e build aprovados, e `GET http://localhost:3001/api/v1` retornou `service=ponte-servicos-api` e `status=ok`. O lockfile raiz `pnpm-lock.yaml` está versionado. Em 2026-11-28, `pnpm install --frozen-lockfile` passou com pnpm 12.18.0, reconhecendo os 3 projetos do workspace.
 
 ## 3. Ambientes
 
@@ -92,7 +92,7 @@ Requisitos para a evolução do Compose:
 - Serviços com versões controladas.
 - Separar criação de migrações em desenvolvimento da aplicação controlada de migrações versionadas.
 
-Redis está configurado como infraestrutura do BullMQ. O worker de retenção usa a fila `auth-retention`, scheduler estável com execução inicial imediata e recorrência horária, concorrência 1, cinco tentativas com backoff exponencial e retenção limitada dos jobs concluídos/falhos. Cada execução limpa até 500 registros por tabela em uma transação; execuções subsequentes drenam o backlog sem excluir estados/sessões ativos. Execute `pnpm --filter @juntosefaz/api build` antes de `pnpm --filter @juntosefaz/api worker:retention`; em produção, mantenha o worker como processo separado da API e configure `REDIS_URL` com autenticação e TLS. Caracteres especiais na senha devem ser percent-encoded na URL. Não adicionar outros serviços sem requisito concreto.
+Redis está configurado como infraestrutura do BullMQ. O worker de retenção usa a fila `auth-retention`, scheduler estável com execução inicial imediata e recorrência horária, concorrência 1, cinco tentativas com backoff exponencial e retenção limitada dos jobs concluídos/falhos. Cada execução limpa até 500 registros por tabela em uma transação; execuções subsequentes drenam o backlog sem excluir estados/sessões ativos. Execute `pnpm --filter @ponte-servicos/api build` antes de `pnpm --filter @ponte-servicos/api worker:retention`; em produção, mantenha o worker como processo separado da API e configure `REDIS_URL` com autenticação e TLS. Caracteres especiais na senha devem ser percent-encoded na URL. Não adicionar outros serviços sem requisito concreto.
 
 ## 6. Persistência e migrações
 
@@ -111,16 +111,16 @@ O Docker Compose e o exemplo de variáveis foram adicionados e validados na TASK
 
 ### Banco dedicado para testes de integração
 
-A TASK-007 utiliza `DATABASE_URL_TEST` para iniciar a API contra um banco PostgreSQL de testes separado do banco de desenvolvimento. A TASK-008 cria a base equivalente `juntosefaz_test` no serviço PostgreSQL efêmero da CI, mantendo `juntosefaz` como base principal do job. Crie a base uma única vez no container local (ajuste o usuário se tiver alterado `POSTGRES_USER`):
+A TASK-007 utiliza `DATABASE_URL_TEST` para iniciar a API contra um banco PostgreSQL de testes separado do banco de desenvolvimento. A TASK-008 cria a base equivalente `ponte_servicos_test` no serviço PostgreSQL efêmero da CI, mantendo `ponte_servicos` como base principal do job. Crie a base uma única vez no container local (ajuste o usuário se tiver alterado `POSTGRES_USER`):
 
 ```powershell
-docker compose exec postgres createdb -U juntosefaz juntosefaz_test
+docker compose exec postgres createdb -U ponte_servicos ponte_servicos_test
 ```
 
-Adicione ao `.env` local uma variável `DATABASE_URL_TEST` com o mesmo host, porta e credenciais locais de `DATABASE_URL`, mas apontando para o banco `juntosefaz_test`. Exemplo de formato:
+Adicione ao `.env` local uma variável `DATABASE_URL_TEST` com o mesmo host, porta e credenciais locais de `DATABASE_URL`, mas apontando para o banco `ponte_servicos_test`. Exemplo de formato:
 
 ```text
-DATABASE_URL_TEST=postgresql://<usuario>:<senha>@localhost:<porta>/juntosefaz_test?schema=public
+DATABASE_URL_TEST=postgresql://<usuario>:<senha>@localhost:<porta>/ponte_servicos_test?schema=public
 ```
 
 Execute o teste HTTP de integração:
@@ -138,17 +138,17 @@ Pré-requisitos aprovados:
 - pnpm 12.18.0.
 
 Na raiz do repositório, após a geração/atualização do lockfile e a instalação das dependências, as aplicações disponibilizam:
-- `pnpm --filter @juntosefaz/web dev`: inicia o servidor de desenvolvimento.
-- `pnpm --filter @juntosefaz/web typecheck`: verifica os tipos TypeScript.
-- `pnpm --filter @juntosefaz/web build`: gera o build de produção.
-- `pnpm --filter @juntosefaz/web start`: inicia o servidor de produção após o build.
+- `pnpm --filter @ponte-servicos/web dev`: inicia o servidor de desenvolvimento.
+- `pnpm --filter @ponte-servicos/web typecheck`: verifica os tipos TypeScript.
+- `pnpm --filter @ponte-servicos/web build`: gera o build de produção.
+- `pnpm --filter @ponte-servicos/web start`: inicia o servidor de produção após o build.
 
 A API também disponibiliza os comandos Prisma abaixo, executados a partir da raiz do monorepo:
 ```bash
-pnpm --filter @juntosefaz/api prisma:validate
-pnpm --filter @juntosefaz/api prisma:generate
-pnpm --filter @juntosefaz/api prisma:migrate:dev
-pnpm --filter @juntosefaz/api prisma:migrate:deploy
+pnpm --filter @ponte-servicos/api prisma:validate
+pnpm --filter @ponte-servicos/api prisma:generate
+pnpm --filter @ponte-servicos/api prisma:migrate:dev
+pnpm --filter @ponte-servicos/api prisma:migrate:deploy
 ```
 
 A validação do schema e a geração do cliente devem ser executadas após alterações no schema. A geração não exige conexão com o PostgreSQL.
@@ -160,9 +160,9 @@ Nesta etapa, o schema ainda não possui modelos persistentes. Portanto, não exe
 Os comandos `dev`, `typecheck` e `build` da aplicação web foram executados localmente. Evidências registradas na TASK-002: typecheck e build concluídos sem erros; servidor de desenvolvimento pronto e rota `/` respondendo HTTP 200. A API possui os scripts abaixo, já executados localmente sem erros:
 
 ```bash
-pnpm --filter @juntosefaz/api start:dev
-pnpm --filter @juntosefaz/api typecheck
-pnpm --filter @juntosefaz/api build
+pnpm --filter @ponte-servicos/api start:dev
+pnpm --filter @ponte-servicos/api typecheck
+pnpm --filter @ponte-servicos/api build
 ```
 
 O endpoint `GET http://localhost:3001/api/v1` foi validado localmente (TASK-003). A instalação determinística do workspace foi validada em 2026-11-28 com `pnpm install --frozen-lockfile` (TASK-001).
@@ -232,7 +232,7 @@ A configuração `TRUSTED_PROXY_CIDRS` é lida no startup da API e validada; CID
 
 ### PostgreSQL no GitHub Actions
 
-A TASK-008 adiciona um serviço `postgres:17-alpine` ao job de qualidade. O workflow aguarda o healthcheck, cria o banco `juntosefaz_test` além do banco `juntosefaz` e configura `DATABASE_URL` e `DATABASE_URL_TEST` no ambiente do job. As credenciais são temporárias e restritas ao container efêmero do runner. O teste HTTP de integração deve executar contra o banco dedicado e não pode aparecer como ignorado.
+A TASK-008 adiciona um serviço `postgres:17-alpine` ao job de qualidade. O workflow aguarda o healthcheck, cria o banco `ponte_servicos_test` além do banco `ponte_servicos` e configura `DATABASE_URL` e `DATABASE_URL_TEST` no ambiente do job. As credenciais são temporárias e restritas ao container efêmero do runner. O teste HTTP de integração deve executar contra o banco dedicado e não pode aparecer como ignorado.
 
 
 ## Dependência nativa Argon2id — TASK-009
@@ -259,7 +259,7 @@ Endpoints da API disponíveis sob o prefixo interno `/api/v1` (expostos ao naveg
 - `POST /admin/accounts/:userId/block`: bloqueia conta CLIENT/PROVIDER com justificativa, somente ADMIN/SUPER_ADMIN.
 - `POST /admin/accounts/:userId/unblock`: desbloqueia conta ADMIN_BLOCKED com justificativa, somente ADMIN/SUPER_ADMIN.
 
-Cookie de sessão: `juntosefaz_session`, HttpOnly, SameSite=Lax, Path=/, sem Domain; Secure em produção/HTTPS. Cookie CSRF: `juntosefaz_csrf`, SameSite=Lax, Path=/, sem HttpOnly, sem Domain; Secure em produção/HTTPS. O token CSRF não substitui a validação de sessão. Não registrar cookies, tokens ou cabeçalhos de autenticação em logs.
+Cookie de sessão: `ponte_session`, HttpOnly, SameSite=Lax, Path=/, sem Domain; Secure em produção/HTTPS. Cookie CSRF: `ponte_csrf`, SameSite=Lax, Path=/, sem HttpOnly, sem Domain; Secure em produção/HTTPS. O token CSRF não substitui a validação de sessão. Não registrar cookies, tokens ou cabeçalhos de autenticação em logs.
 
 
 **Topologia web/API:** o navegador mantém os cookies na origem da aplicação Next.js e os envia ao BFF same-origin. O BFF encaminha os cookies servidor-servidor à API privada. Assim, o navegador não depende de cookies cross-site nem de CORS entre web e API; manter `SameSite=Lax` conforme ADR-0014.

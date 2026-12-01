@@ -18,7 +18,7 @@ export class DatabaseHealthController {
     }
 
     return {
-      service: 'juntosefaz-api',
+      service: 'ponte-servicos-api',
       status: 'ok',
       database: 'ok',
     };

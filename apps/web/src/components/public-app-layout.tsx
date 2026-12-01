@@ -12,11 +12,7 @@ function PublicHeader({ pathname }: { pathname: string }) {
   return (
     <header className="public-site-header">
       <div className="public-site-header-inner">
-        <Link
-          className="public-brand"
-          href="/"
-          aria-label="Juntos e Faz, início"
-        >
+        <Link className="public-brand" href="/" aria-label="Ponte, início">
           <span className="brand-mark" aria-hidden="true">
             J
           </span>

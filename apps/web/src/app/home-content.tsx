@@ -249,7 +249,7 @@ export function HomeContent() {
           <div>
             <span className="eyebrow">Vamos começar?</span>
             <h2>O próximo passo pode começar aqui.</h2>
-            <p>Crie sua conta e participe da comunidade Juntos e Faz.</p>
+            <p>Crie sua conta e participe da comunidade Ponte.</p>
           </div>
           <Link className="public-button public-button-light" href="/register">
             Criar minha conta <span aria-hidden="true">↗</span>
@@ -266,7 +266,7 @@ export function HomeContent() {
             </span>
           </Link>
           <span>Conectando quem precisa a quem faz.</span>
-          <span>© {new Date().getFullYear()} Juntos e Faz</span>
+          <span>© {new Date().getFullYear()} Ponte</span>
         </footer>
       </main>
     );

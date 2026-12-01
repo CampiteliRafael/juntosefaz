@@ -20,7 +20,7 @@ Adotar **monorepo com pnpm workspaces**.
 Estrutura aprovada:
 
 ```text
-juntosefaz/
+ponte_servicos/
 ├── apps/
 │   ├── web/              # Next.js
 │   └── api/              # NestJS

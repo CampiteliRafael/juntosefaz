@@ -20,4 +20,4 @@ COPY . .
 
 EXPOSE 3000
 
-CMD ["pnpm", "--filter", "@juntosefaz/web", "dev", "--hostname", "0.0.0.0"]
+CMD ["pnpm", "--filter", "@ponte-servicos/web", "dev", "--hostname", "0.0.0.0"]

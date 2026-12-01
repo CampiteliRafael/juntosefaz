@@ -34,7 +34,7 @@ A tabela técnica de tokens existente não é utilizada por essas jornadas nesta
 
 ### Proteção CSRF e validação de Origin
 
-- Cookie CSRF: `juntosefaz_csrf`, acessível ao JavaScript.
+- Cookie CSRF: `ponte_csrf`, acessível ao JavaScript.
 - Cabeçalho: `X-CSRF-Token`.
 - O BFF obtém o token em `GET /api/auth/csrf` e o envia em operações mutáveis.
 - O middleware NestJS valida double-submit entre cookie e cabeçalho usando comparação de digest em tempo constante.

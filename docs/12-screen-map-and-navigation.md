@@ -5,7 +5,7 @@
 
 ## 1. Objetivo
 
-Manter uma referência única de todas as telas necessárias para que clientes, prestadores e administradores consigam percorrer as jornadas do Juntos e Faz. Para cada tela, registrar objetivo, perfil, conteúdo, ações, estados e navegação.
+Manter uma referência única de todas as telas necessárias para que clientes, prestadores e administradores consigam percorrer as jornadas do Ponte. Para cada tela, registrar objetivo, perfil, conteúdo, ações, estados e navegação.
 
 Uma rota existente não significa que a experiência esteja concluída. A implementação deve ser avaliada separadamente quanto a conteúdo, comportamento, responsividade, acessibilidade, estados e testes.
 

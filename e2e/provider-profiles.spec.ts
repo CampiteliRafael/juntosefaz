@@ -68,7 +68,7 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   await registerAndLogin(
     providerPage,
     'PROVIDER',
-    `provider-profile-${suffix}@juntosefaz.test`,
+    `provider-profile-${suffix}@ponte-servicos.test`,
     providerName,
   );
 
@@ -146,7 +146,7 @@ test('cliente encontra perfil público e prestador controla sua visibilidade', a
   await registerAndLogin(
     clientPage,
     'CLIENT',
-    `client-provider-search-${suffix}@juntosefaz.test`,
+    `client-provider-search-${suffix}@ponte-servicos.test`,
   );
   const clientOwnProfileApiStatus = await clientPage.evaluate(
     async () => (await fetch('/api/providers/me')).status,

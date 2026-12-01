@@ -63,7 +63,7 @@ Essas evidências são resultados reportados pelo responsável e não uma execu�
 
 ### Validação remota
 
-A CI #151 foi executada no SHA `c1e4d3fd928f8102a3257404fa991afe4f2734bb`, que contém o código integrado da TASK-011. O job `Quality checks` concluiu com sucesso: aplicou migrations PostgreSQL, gerou Prisma Client, aprovou formatação, lint, typecheck, 33 testes em 9 arquivos (incluindo 7 testes de integração de email verification) e builds Web/API. Evidência: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46302254611.
+A CI #151 foi executada no SHA `c1e4d3fd928f8102a3257404fa991afe4f2734bb`, que contém o código integrado da TASK-011. O job `Quality checks` concluiu com sucesso: aplicou migrations PostgreSQL, gerou Prisma Client, aprovou formatação, lint, typecheck, 33 testes em 9 arquivos (incluindo 7 testes de integração de email verification) e builds Web/API. Evidência: https://github.com/CampiteliRafael/ponte-servicos/actions/runs/46302254611.
 
 O procedimento atual é GitHub-first, conforme a seção 4.5 de `docs/11-development-guidelines.md`; ZIP não é mais requisito de implementação ou continuidade.
 

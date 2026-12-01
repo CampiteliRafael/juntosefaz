@@ -25,7 +25,7 @@ import {
   type UploadedServiceRequestAttachment,
 } from './service-request.service.js';
 
-const SESSION_COOKIE_NAME = 'juntosefaz_session';
+const SESSION_COOKIE_NAME = 'ponte_session';
 
 interface BinaryResponse {
   setHeader(name: string, value: string | number): void;

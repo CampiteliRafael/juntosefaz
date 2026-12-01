@@ -27,8 +27,8 @@ Fora do escopo:
 ## Decisões técnicas
 
 - O serviço do GitHub Actions utiliza `postgres:17-alpine`, alinhado à versão local.
-- O container inicializa o banco `juntosefaz`; a CI cria adicionalmente `juntosefaz_test`.
-- `DATABASE_URL` aponta para `juntosefaz` e `DATABASE_URL_TEST` para `juntosefaz_test`. O teste existente valida a separação antes de inicializar a aplicação e usa a URL de teste no Prisma.
+- O container inicializa o banco `ponte_servicos`; a CI cria adicionalmente `ponte_servicos_test`.
+- `DATABASE_URL` aponta para `ponte_servicos` e `DATABASE_URL_TEST` para `ponte_servicos_test`. O teste existente valida a separação antes de inicializar a aplicação e usa a URL de teste no Prisma.
 - O teste executa somente a consulta técnica `SELECT 1`; não exige tabelas nem migrations.
 - `prisma:migrate:dev` destina-se ao desenvolvimento e criação/revisão de migrations. `prisma:migrate:deploy` aplica somente migrations versionadas em ambientes controlados.
 - Nenhum comando de migração será executado nesta Task enquanto o schema estiver sem modelos; a primeira migration será criada com a primeira entidade persistente aprovada.
@@ -57,7 +57,7 @@ Fora do escopo:
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
 | Serviço PostgreSQL saudável no runner | CI/Integração | Aprovado | CI #151 — job Quality checks concluído com sucesso; PostgreSQL 17 iniciou e aceitou conexões |
-| Banco de teste distinto do banco principal | Integração | Aprovado | CI #151 — `juntosefaz_test` criado separadamente; teste de integração utilizou `DATABASE_URL_TEST` |
+| Banco de teste distinto do banco principal | Integração | Aprovado | CI #151 — `ponte_servicos_test` criado separadamente; teste de integração utilizou `DATABASE_URL_TEST` |
 | Endpoint HTTP consulta PostgreSQL via Prisma | Integração | Aprovado | CI #151 — `database-health.integration.spec.ts` executou 1 teste e passou |
 | Comandos Prisma de migração disponíveis | Operação | Aprovado | Scripts `prisma:migrate:dev` e `prisma:migrate:deploy` presentes em `apps/api/package.json`; migration deploy executado com sucesso na CI #151 |
 | Verificações gerais | CI | Aprovado | CI #151 — frozen install, migrations, Prisma generate, Prettier, ESLint, typecheck, 33 testes (9 arquivos) e builds Web/API passaram |

@@ -90,8 +90,8 @@ Conforme alternativa B aprovada, uma penalidade automática não impede a verifi
 
 ## Complemento aprovado — CSRF e Origins — 2026-11-29
 
-- Cookie de sessão: `juntosefaz_session`.
-- Cookie CSRF: `juntosefaz_csrf`, acessível ao JavaScript, SameSite=Lax, Path=/, sem Domain e Secure em produção/HTTPS.
+- Cookie de sessão: `ponte_session`.
+- Cookie CSRF: `ponte_csrf`, acessível ao JavaScript, SameSite=Lax, Path=/, sem Domain e Secure em produção/HTTPS.
 - Cabeçalho CSRF: `X-CSRF-Token`.
 - Endpoint de obtenção/renovação: `GET /api/v1/auth/csrf`. Antes do login, o endpoint emite token para o fluxo pré-autenticação; com sessão ativa, rotaciona o token e atualiza seu hash persistido.
 - Toda requisição POST/PUT/PATCH/DELETE exige Origin exato na allowlist e correspondência entre cookie CSRF e cabeçalho. Nas rotas autenticadas, o token também deve corresponder ao hash CSRF associado à sessão.
@@ -103,4 +103,4 @@ Conforme alternativa B aprovada, uma penalidade automática não impede a verifi
 
 ## Estado da implementação — 2026-11-29
 
-O complemento aprovado de Origins/CSRF foi implementado parcialmente na branch FEAT-003: middleware global, CORS com credenciais, allowlist por `AUTH_ALLOWED_ORIGINS`, cookies `juntosefaz_session`/`juntosefaz_csrf`, cabeçalho `X-CSRF-Token` e endpoint `GET /api/v1/auth/csrf`. O backend também expõe cadastro, login, sessão atual, logout e encerramento de outras sessões. Testes unitários e integração foram adicionados, mas ainda não executados. A validação E2E e a integração da interface Next.js permanecem pendentes.
+O complemento aprovado de Origins/CSRF foi implementado parcialmente na branch FEAT-003: middleware global, CORS com credenciais, allowlist por `AUTH_ALLOWED_ORIGINS`, cookies `ponte_session`/`ponte_csrf`, cabeçalho `X-CSRF-Token` e endpoint `GET /api/v1/auth/csrf`. O backend também expõe cadastro, login, sessão atual, logout e encerramento de outras sessões. Testes unitários e integração foram adicionados, mas ainda não executados. A validação E2E e a integração da interface Next.js permanecem pendentes.

@@ -15,7 +15,7 @@ describe('DatabaseHealthController', () => {
     } as unknown as PrismaService);
 
     await expect(controller.checkDatabase()).resolves.toEqual({
-      service: 'juntosefaz-api',
+      service: 'ponte-servicos-api',
       status: 'ok',
       database: 'ok',
     });

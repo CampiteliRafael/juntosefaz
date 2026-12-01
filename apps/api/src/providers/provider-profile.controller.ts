@@ -22,7 +22,7 @@ import { SessionService } from '../auth/session.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProviderProfileService } from './provider-profile.service.js';
 
-const SESSION_COOKIE_NAME = 'juntosefaz_session';
+const SESSION_COOKIE_NAME = 'ponte_session';
 
 function readCookie(request: IncomingMessage, name: string): string | null {
   const raw = request.headers.cookie;

@@ -1,4 +1,4 @@
-# Diretrizes de Desenvolvimento — Juntos e Faz
+# Diretrizes de Desenvolvimento — Ponte
 
 > Documento normativo para orientar alterações de código, implementação de funcionalidades, correções, refatorações e conclusão de fluxos neste repositório.
 

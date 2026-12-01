@@ -52,9 +52,9 @@ A página inicial é apenas um placeholder técnico e não representa uma funcio
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
 | Revisão dos arquivos e dependências declaradas | Revisão | Aprovado | Arquivos registrados no commit desta Task |
-| Typecheck | Estático | Aprovado | `pnpm --filter @juntosefaz/web typecheck` executado localmente; `tsc --noEmit` concluído sem erros |
-| Build Next.js | Build | Aprovado | `pnpm --filter @juntosefaz/web build` concluiu a compilação, geração estática e otimização |
-| Inicialização local | Smoke test HTTP | Aprovado | `pnpm --filter @juntosefaz/web dev`; log local registrou `GET / 200` |
+| Typecheck | Estático | Aprovado | `pnpm --filter @ponte-servicos/web typecheck` executado localmente; `tsc --noEmit` concluído sem erros |
+| Build Next.js | Build | Aprovado | `pnpm --filter @ponte-servicos/web build` concluiu a compilação, geração estática e otimização |
+| Inicialização local | Smoke test HTTP | Aprovado | `pnpm --filter @ponte-servicos/web dev`; log local registrou `GET / 200` |
 
 Testes unitários e de integração: N/A nesta Task, pois ainda não existem comportamentos de domínio nem infraestrutura de testes; a configuração de testes será tratada na TASK-004.
 
@@ -77,9 +77,9 @@ Testes unitários e de integração: N/A nesta Task, pois ainda não existem com
 
 - Commit de implementação: `83cf55551cf4e26d2d811eb4a1b00bcd7667dcb7`.
 - Ambiente local: Node.js 26.13.1 e pnpm 12.18.0; instalação executada e confirmada pelo responsável.
-- Typecheck: `pnpm --filter @juntosefaz/web typecheck` — aprovado (`tsc --noEmit`).
-- Build: `pnpm --filter @juntosefaz/web build` — aprovado; Next.js 16.4.6 compilou e gerou as páginas estáticas.
-- Smoke test: `pnpm --filter @juntosefaz/web dev`; servidor pronto e `GET / 200`.
+- Typecheck: `pnpm --filter @ponte-servicos/web typecheck` — aprovado (`tsc --noEmit`).
+- Build: `pnpm --filter @ponte-servicos/web build` — aprovado; Next.js 16.4.6 compilou e gerou as páginas estáticas.
+- Smoke test: `pnpm --filter @ponte-servicos/web dev`; servidor pronto e `GET / 200`.
 - Durante o build, Next.js ajustou `jsx` para `react-jsx` em `apps/web/tsconfig.json`, mudança esperada e mantida no ambiente local. O Next.js também atualizou `next-env.d.ts` com referências a tipos gerados; manter a alteração local gerada, sem editar manualmente o arquivo.
 - `*.tsbuildinfo` é metadado incremental e foi incluído no `.gitignore`.
 - Pendência externa à Task: lockfile versionado e instalação frozen continuam sob TASK-001. Lint e Prettier serão configurados/validados em TASK-004.

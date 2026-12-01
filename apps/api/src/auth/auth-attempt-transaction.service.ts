@@ -9,7 +9,7 @@ export interface AuthAttemptLockIdentifier {
   digest: string;
 }
 
-const LOCK_NAMESPACE = 'juntosefaz/auth-attempt-state-lock/v1';
+const LOCK_NAMESPACE = 'ponte-servicos/auth-attempt-state-lock/v1';
 
 function toAdvisoryLockKey(identifier: AuthAttemptLockIdentifier): bigint {
   if (

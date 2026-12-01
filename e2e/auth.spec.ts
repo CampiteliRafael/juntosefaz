@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 function uniqueCredentials() {
   return {
     fullName: 'Pessoa Teste E2E',
-    email: `e2e-${randomUUID()}@juntosefaz.test`,
+    email: `e2e-${randomUUID()}@ponte-servicos.test`,
     password: 'E2e!SecurePassword2026',
   };
 }
@@ -406,7 +406,7 @@ test.describe('autenticação web', () => {
       page.getByRole('heading', { name: 'Minhas solicitações' }),
     ).toBeVisible();
     const sessionCookie = (await context.cookies()).find(
-      (cookie) => cookie.name === 'juntosefaz_session',
+      (cookie) => cookie.name === 'ponte_session',
     );
     expect(sessionCookie).toBeDefined();
     expect(sessionCookie?.httpOnly).toBe(true);
@@ -460,7 +460,7 @@ test.describe('autenticação web', () => {
     await expect(page.getByLabel('Senha')).toBeVisible();
     expect(
       (await context.cookies()).some(
-        (cookie) => cookie.name === 'juntosefaz_session',
+        (cookie) => cookie.name === 'ponte_session',
       ),
     ).toBe(false);
   });
@@ -521,7 +521,7 @@ test.describe('autenticação web', () => {
     await page.goto('/login');
     await page
       .getByLabel('E-mail')
-      .fill(`missing-${randomUUID()}@juntosefaz.test`);
+      .fill(`missing-${randomUUID()}@ponte-servicos.test`);
     await page.getByLabel('Senha').fill('Incorrect!Password2026');
     await page.getByRole('button', { name: 'Entrar' }).click();
 
@@ -530,7 +530,7 @@ test.describe('autenticação web', () => {
     ).toBeVisible();
     expect(
       (await context.cookies()).some(
-        (cookie) => cookie.name === 'juntosefaz_session',
+        (cookie) => cookie.name === 'ponte_session',
       ),
     ).toBe(false);
   });
