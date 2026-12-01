@@ -1,19 +1,24 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth-provider';
 import { changeInitialPassword, logout } from '@/lib/auth-client';
 
 export function InitialPasswordForm() {
   const router = useRouter();
-  const { loading, refresh } = useAuth();
+  const { user, loading, sessionError, clearSession } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [changed, setChanged] = useState(false);
+
+  useEffect(() => {
+    if (loading || sessionError || user || changed) return;
+    router.replace('/login');
+  }, [changed, loading, router, sessionError, user]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,13 +31,13 @@ export function InitialPasswordForm() {
     setPending(true);
     try {
       await changeInitialPassword({ currentPassword, newPassword });
-      // The password change revokes the temporary session. Clear the stale
-      // AuthProvider user before returning to the public login route.
-      await refresh();
+      // The password change revokes the temporary session. Clear local auth
+      // state without querying /auth/me, which now correctly returns 401.
+      setChanged(true);
+      clearSession();
       setCurrentPassword('');
       setNewPassword('');
       setConfirmation('');
-      setChanged(true);
       router.replace('/login?passwordChanged=1');
     } catch (cause) {
       setError(
