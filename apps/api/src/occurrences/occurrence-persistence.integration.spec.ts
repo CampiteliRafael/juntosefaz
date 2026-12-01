@@ -78,17 +78,19 @@ describe.skipIf(!testDatabaseUrl)(
           )
       `;
 
-      expect(rows.map((row) => row.table_name).sort()).toEqual([
-        'contract_cancellations',
-        'contract_refunds',
-        'occurrence_audit_events',
-        'occurrence_attachments',
-        'occurrence_deadline_reminders',
-        'occurrence_decisions',
-        'occurrence_messages',
-        'occurrence_recusals',
-        'occurrences',
-      ]);
+      expect(rows.map((row) => row.table_name).sort()).toEqual(
+        [
+          'contract_cancellations',
+          'contract_refunds',
+          'occurrence_audit_events',
+          'occurrence_attachments',
+          'occurrence_deadline_reminders',
+          'occurrence_decisions',
+          'occurrence_messages',
+          'occurrence_recusals',
+          'occurrences',
+        ].sort(),
+      );
     });
 
     it('creates the approved occurrence and cancellation enum states', async () => {
