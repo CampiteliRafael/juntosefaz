@@ -113,3 +113,40 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Commits de correção:** `f902f56990788bd8a31b87660e8bd5cef961d1bc`, `f764de354d8893a8278299ba2c9dda6be97ded3d`, `8f819c2f48e6fa50ccde91c9b12bd24bd098d4be`, `10935c025a73586f2949b3c7d7bfa6e4120ab8a8`.
 - **Prevenção:** renomeações de produto/repositório não devem alterar identificadores criptográficos, namespaces de locks, formatos persistidos ou outros valores que participem de protocolos. Qualquer mudança nesses valores exige versionamento, compatibilidade de leitura, migração de dados e testes entre versões.
 - **Estado da validação:** código e testes adicionados; execução local não disponível nesta sessão. CI da branch ainda pendente.
+
+
+## ERR-007 — Corrida de estado de sessão no primeiro acesso administrativo
+
+- **Data:** 2026-12-01
+- **Contexto:** CI run #1174 (ID `46694239784`), etapa `End-to-end tests`, teste `e2e/occurrences.spec.ts`.
+- **Sintoma:** a jornada expirava após 300 segundos no primeiro login do SUPER_ADMIN, aguardando o campo `Senha temporária`. O erro ocorria antes da criação de administradores e antes de qualquer etapa de ocorrência.
+- **Causa raiz confirmada por inspeção:** `LoginForm` navegava para `/auth/initial-password` usando o usuário da resposta de login, sem atualizar o estado compartilhado de `AuthProvider`. Como a rota é protegida, o layout ainda podia observar `user=null` da consulta anterior ao login e redirecionar para `/login`, desmontando o formulário. A espera E2E aceitava a mudança transitória de pathname e aguardava indefinidamente um campo que já não podia ser montado. O ciclo também precisava limpar o usuário antigo do contexto após a troca, pois essa operação revoga a sessão temporária.
+- **Correção:** após login bem-sucedido, atualizar o contexto por `refresh()` antes da navegação protegida; determinar o destino pelo usuário já sincronizado (incluindo `passwordChangeRequired`); após a troca inicial, consultar novamente a sessão revogada para limpar o usuário obsoleto; no E2E, aguardar a visibilidade real do campo com timeout local de 15 segundos.
+- **Arquivos:** `apps/web/src/app/(public)/login/login-form.tsx`, `apps/web/src/app/(authenticated)/auth/initial-password/password-form.tsx`, `e2e/occurrences.spec.ts`.
+- **Prevenção:** sincronizar o estado global de autenticação antes de navegar para rotas protegidas e atualizá-lo após operações que revogam a sessão. Em E2E, aguardar elementos de interface realmente montados, não apenas mudanças transitórias de URL.
+- **Validação:** causa identificada nos logs da CI #1174; correção automatizada pendente de execução na CI desta branch.
+
+
+## ERR-008 — Login administrativo dependia de uma segunda consulta de sessão
+
+- **Data:** 2026-12-01
+- **Contexto:** PR #56, CI #1199 (run ID `46697542713`), teste `e2e/occurrences.spec.ts`.
+- **Evidência:** 16 E2E passaram; a jornada administrativa falhou em 15 segundos antes de alcançar a tela de troca de senha. O login HTTP não foi apontado como falha pelo teste; o frontend aguardava a navegação e não a concluía.
+- **Causa técnica identificada por inspeção:** após `POST /auth/login` retornar o usuário autenticado, o frontend descartava esse dado e iniciava uma segunda consulta `GET /auth/me` por `AuthProvider.refresh()`. O estado da rota protegida ficava dependente de uma chamada adicional, embora a resposta de login já fosse a confirmação autoritativa da autenticação.
+- **Correção:** expor no `AuthProvider` uma operação explícita para publicar o usuário autenticado retornado pelo login; atualizar o contexto diretamente após o sucesso do POST, limpando erros de sessão e encerrando o estado de carregamento. A troca inicial de senha continua usando a consulta de sessão para confirmar a revogação.
+- **Regressão E2E:** no primeiro login administrativo, interceptar qualquer `GET /api/auth/me` iniciado após o POST de login e responder 503; verificar que o login ainda chega à rota de troca de senha sem realizar essa consulta adicional. Também validar o status HTTP do POST de login.
+- **Escopo:** nenhuma regra de negócio, permissão ou estado de domínio alterado.
+- **Atualização da investigação:** a CI #1211 (run ID `46727553716`) passou por esse primeiro login e falhou posteriormente, no re-login do CLIENT após a revisão de bloqueio. A hipótese deste incidente não explica a falha posterior; ver ERR-009.
+- **Validação:** sincronização direta após o POST foi implementada; a suíte completa ainda não está validada.
+
+## ERR-009 — Tela de login reutilizava usuário em memória após revogação externa da sessão
+
+- **Data:** 2026-12-01
+- **Contexto:** PR #56, CI #1211 (run ID `46727553716`), teste `e2e/occurrences.spec.ts`, etapa final após decisão administrativa `REVOKE_BLOCK`.
+- **Sintoma:** o CLIENT já autenticado teve a conta bloqueada por um ADMIN, solicitou revisão e recebeu decisão `REVOKE_BLOCK`. Ao tentar entrar novamente, o E2E expirava aguardando `/requests`; o helper anterior apenas clicava em Entrar e não capturava a resposta HTTP do login.
+- **Hipótese técnica sob validação:** o frontend pode manter no `AuthProvider` um usuário cujo cookie de sessão já foi revogado no backend. Se a tela `/login` for alcançada por navegação client-side sem revalidar a sessão, a lógica de redirecionamento pode usar esse usuário obsoleto e impedir a apresentação do formulário. A inspeção do backend não encontrou falha na decisão `REVOKE_BLOCK`: a conta é reativada para `ACTIVE` e o serviço de login aceita esse estado. A CI anterior não capturou o status do GET de sessão nem do POST de login nessa etapa, portanto ainda não é possível afirmar que essa hipótese explica a falha observada.
+- **Correção:** ao montar `/login`, revalidar a sessão existente antes de decidir se deve exibir o formulário ou redirecionar. O redirecionamento aguarda a conclusão dessa validação; uma sessão revogada resulta em `user=null` e permite novo login. Falhas de infraestrutura continuam sem serem interpretadas como logout, preservando o estado de carregamento e a mensagem de erro de sessão.
+- **Regressão E2E:** após `REVOKE_BLOCK`, verificar que `GET /api/auth/me` rejeita a sessão anterior com HTTP 401; aguardar o formulário real; submeter credenciais; verificar o HTTP 2xx do novo `POST /api/auth/login`; e confirmar a rota `/requests` e o título “Minhas solicitações”.
+- **Arquivos afetados:** `apps/web/src/app/(public)/login/login-form.tsx`, `e2e/occurrences.spec.ts`, `docs/12-screen-map-and-navigation.md`, `docs/known-issues-and-resolutions.md`.
+- **Escopo:** nenhuma regra de negócio, permissão, transição de estado ou critério de elegibilidade foi alterado. A correção apenas revalida a sessão na entrada da tela pública de login.
+- **Validação:** revalidação defensiva e instrumentação E2E publicadas na branch; execução local não disponível nesta sessão. A nova CI deverá confirmar o status da sessão anterior, o resultado HTTP do novo login e a navegação final antes de classificar a causa como confirmada.
