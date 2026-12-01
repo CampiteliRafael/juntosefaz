@@ -869,7 +869,7 @@ p {
 
 .public-hero-note,
 .public-session-status {
-  color: #718078;
+  color: #617068;
   font-size: 0.82rem;
 }
 
@@ -927,9 +927,12 @@ p {
   letter-spacing: -0.1em;
 }
 
-.hero-center-symbol span,
+.hero-center-symbol span {
+  color: #52763f;
+}
+
 .private-welcome-mark span {
-  color: #7ea85c;
+  color: var(--home-accent);
 }
 
 .hero-float {
@@ -983,7 +986,7 @@ p {
 
 .hero-float small {
   margin-top: 0.2rem;
-  color: #77847d;
+  color: #617068;
   font-size: 0.68rem;
 }
 
@@ -1083,7 +1086,7 @@ p {
 }
 
 .step-number {
-  color: #7da75e;
+  color: #52763f;
   font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -1125,7 +1128,7 @@ p {
 }
 
 .public-category span:first-child {
-  color: #86a36e;
+  color: #52763f;
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -1137,7 +1140,7 @@ p {
 }
 
 .public-category span:last-child {
-  color: #6f9070;
+  color: #52763f;
 }
 
 .public-final-cta {
@@ -1169,7 +1172,7 @@ p {
 .private-footer {
   min-height: 5rem;
   border-top: 1px solid var(--home-border);
-  color: #77847d;
+  color: #617068;
   font-size: 0.8rem;
 }
 
@@ -1332,7 +1335,7 @@ body:has(.home-private) .notification-bell {
 }
 
 .private-card-marker {
-  color: #82a36c;
+  color: #52763f;
   font-size: 0.78rem;
   font-weight: 800;
 }
@@ -1370,7 +1373,7 @@ body:has(.home-private) .notification-bell {
 
 .private-context-note {
   margin-top: 1.25rem;
-  color: #718078;
+  color: #617068;
   font-size: 0.84rem;
 }
 
