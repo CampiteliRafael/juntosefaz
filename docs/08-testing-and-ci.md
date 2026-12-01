@@ -348,3 +348,8 @@ Os testes E2E devem acompanhar os destinos e conteúdos reais da aplicação ap�
 - Integração/E2E: eventos de proposta recebida, aceite/recusa, confirmação de pagamento e conclusão do serviço; leitura individual e em massa na interface.
 - BFF: allowlist de rotas e métodos para listagem, contador e operações de leitura.
 - A execução de CI deverá aplicar a migration PostgreSQL, gerar o Prisma Client e executar os testes E2E sobre a stack real. Não considerar a feature validada apenas pela cobertura unitária.
+
+
+## Diagnóstico de falhas de inicialização em testes NestJS
+
+Testes de integração que inicializam uma aplicação NestJS devem configurar `abortOnError: false` no `NestFactory.create` quando a intenção é validar falhas dentro do runner. O padrão de aborto do Nest pode encerrar o processo de teste com `SIGABRT` e esconder a exceção original; propagar a exceção permite que Vitest registre a causa real. Não desabilite logs de erro durante diagnóstico. Após a correção, mantenha a propagação da exceção para evitar encerramentos opacos.
