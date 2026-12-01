@@ -120,3 +120,15 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Regressão adicionada:** cenário E2E que mantém `GET /api/auth/me` indisponível (503) e verifica que um login bem-sucedido ainda estabelece a sessão e permite acessar solicitações. A jornada de bootstrap também passa a falhar com mensagem explícita se o banner de erro de sessão aparecer, em vez de aguardar até o timeout genérico.
 - **Diagnóstico futuro:** a CI agora publica `test-results/e2e/` e `playwright-report/` como artefato mesmo quando o E2E falha, permitindo inspecionar trace, snapshots DOM, console e rede conforme a orientação oficial do Playwright.
 - **Estado:** correção e regressão publicadas na branch; CI ainda pendente. Não declarar resolvido até o novo cenário de regressão e a jornada completa de ocorrências passarem.
+
+
+## ERR-008 — Sincronização de sessão após troca de senha temporária e teste de falha transitória
+
+- **Data:** 2026-12-01
+- **Evidência:** CI run #1230 (ID `46750044028`), commit `04e483091e350477680f8fc96549cd244cac5d49`. O cenário de regressão de login com `/api/auth/me` indisponível passou; a jornada administrativa voltou a falhar depois de a API aceitar a troca de senha (HTTP 200).
+- **Causa funcional:** após a troca da senha inicial, o backend revoga a sessão temporária. O formulário chamava `refresh()`; a consulta seguinte a `/api/auth/me` retornava 401 e limpava o usuário do contexto. O layout autenticado reagia ao usuário nulo redirecionando para `/login` antes de o formulário concluir a navegação para `/login?passwordChanged=1`. A confirmação da troca era perdida e o E2E ficava aguardando a URL com query string.
+- **Correção:** introduzir `clearSession()` no AuthProvider para invalidar consultas antigas e limpar o estado local sem consultar uma sessão que acabou de ser revogada. O formulário marca a troca como concluída antes de limpar o contexto. O layout deixa a rota de senha inicial concluir a transição; para acesso sem sessão e sem troca concluída, o próprio formulário redireciona para login.
+- **Falha no teste de recuperação:** o teste fazia a primeira chamada `/api/auth/me` retornar 503 e as seguintes continuarem para o backend. Em React Strict Mode, a inicialização pode disparar mais de uma consulta; uma resposta 401 posterior podia legitimamente prevalecer sobre o 503 inicial. O teste foi ajustado para manter o endpoint em 503 até a interação explícita de “Tentar novamente”, e só então permitir a consulta real. Isso valida o comportamento pretendido sem depender da quantidade de chamadas de inicialização.
+- **Flaky observado:** o teste de menu de conta falhou na primeira tentativa ao não abrir o popover, mas passou no retry. Não foi agrupado com a causa funcional acima; deve continuar monitorado e só receber alteração se houver evidência reproduzível.
+- **Escopo:** não altera autenticação no backend, revogação de sessões, permissões, papéis ou destinos por perfil. Não reduz asserções da jornada.
+- **Validação:** pendente de nova CI. A correção só será considerada concluída após a jornada de primeiro acesso e a suíte E2E completa passarem.
