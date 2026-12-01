@@ -111,8 +111,6 @@ test.describe('autenticação web', () => {
   }) => {
     const account = await registerClient(page);
     await page.getByRole('link', { name: 'Ir para login' }).click();
-    await loginWith(page, account);
-
     await page.route('**/api/notifications/unread-count', async (route) => {
       await route.fulfill({
         status: 503,
@@ -121,10 +119,108 @@ test.describe('autenticação web', () => {
       });
     });
 
-    await page.goto('/');
-    await expect(page.locator('.notification-count-error')).toHaveText(
-      'Contagem indisponível',
+    await loginWith(page, account);
+    const trigger = page.getByRole('button', {
+      name: 'Notificações, contagem indisponível',
+    });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    await expect(
+      page.getByRole('dialog', { name: 'Notificações recentes' }),
+    ).toContainText('Contagem indisponível');
+  });
+
+  test('home e telas autenticadas mantêm navegação e acesso contextual a notificações', async ({
+    page,
+  }) => {
+    const account = await registerClient(page);
+    await page.getByRole('link', { name: 'Ir para login' }).click();
+
+    const createdAt = new Date().toISOString();
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const notification = {
+      id: 'notification-layout-test',
+      type: 'PROPOSAL_RECEIVED',
+      title: 'Nova proposta de teste',
+      message: 'Uma proposta foi recebida para sua solicitação.',
+      resourceType: 'SERVICE_REQUEST',
+      resourceId: 'request-layout-test',
+      createdAt,
+      readAt: null,
+      expiresAt,
+      href: '/requests',
+    };
+
+    await page.route('**/api/notifications/unread-count', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ unreadCount: 1 }),
+      });
+    });
+    await page.route('**/api/notifications?**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          items: [notification],
+          page: 1,
+          pageSize: 5,
+          total: 1,
+          totalPages: 1,
+          unreadCount: 1,
+        }),
+      });
+    });
+
+    await loginWith(page, account);
+    await expect(page.locator('.public-site-header')).toHaveCount(0);
+    const trigger = page.getByRole('button', {
+      name: 'Notificações, 1 não lida',
+    });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+
+    const popover = page.getByRole('dialog', {
+      name: 'Notificações recentes',
+    });
+    await expect(popover.getByText('Nova proposta de teste')).toBeVisible();
+    const triggerBox = await trigger.boundingBox();
+    const popoverBox = await popover.boundingBox();
+    expect(triggerBox).not.toBeNull();
+    expect(popoverBox).not.toBeNull();
+    if (!triggerBox || !popoverBox) {
+      throw new Error('The notification trigger or popover is not positioned.');
+    }
+    expect(popoverBox.y).toBeGreaterThanOrEqual(
+      triggerBox.y + triggerBox.height,
     );
+    await page.keyboard.press('Escape');
+    await expect(popover).toHaveCount(0);
+
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('link', { name: 'Início' })
+      .click();
+    await expect(
+      page.getByRole('heading', { name: 'Notificações' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('Nova proposta de teste', { exact: true }),
+    ).toBeVisible();
+    await expect(page.locator('.notification-menu')).toHaveCount(0);
+
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('link', { name: 'Contratações' })
+      .click();
+    await expect(page).toHaveURL(/\/contracts$/);
+    await expect(page.locator('.authenticated-app-shell')).toBeVisible();
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Navegação principal' })
+        .getByRole('link', { name: 'Início' }),
+    ).toBeVisible();
   });
 
   test('falha temporária ao consultar sessão não redireciona visitante e permite tentar novamente', async ({
@@ -166,6 +262,8 @@ test.describe('autenticação web', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await expect(page.locator('.public-site-header')).toBeVisible();
+    await expect(page.locator('.app-header')).toHaveCount(0);
     await expect(
       page.getByRole('heading', {
         name: 'O serviço que você precisa. A oportunidade que você procura.',
@@ -191,6 +289,29 @@ test.describe('autenticação web', () => {
       .locator('body')
       .evaluate((body) => body.scrollWidth);
     expect(pageWidth).toBeLessThanOrEqual(390);
+  });
+
+  test('login e cadastro permanecem utilizáveis em viewport móvel', async ({
+    page,
+  }) => {
+    const viewportWidth = 390;
+    await page.setViewportSize({ width: viewportWidth, height: 844 });
+    await page.goto('/login');
+    await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
+    await expect(page.locator('.auth-card')).toBeVisible();
+    let pageWidth = await page
+      .locator('body')
+      .evaluate((body) => body.scrollWidth);
+    expect(pageWidth).toBeLessThanOrEqual(viewportWidth);
+
+    await page.goto('/register');
+    await page.getByLabel('Tipo de conta').selectOption('PROVIDER');
+    await expect(page.getByLabel('Descrição dos serviços')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Criar conta' }),
+    ).toBeVisible();
+    pageWidth = await page.locator('body').evaluate((body) => body.scrollWidth);
+    expect(pageWidth).toBeLessThanOrEqual(viewportWidth);
   });
 
   test('landing mantém contraste AA e foco perceptível por teclado', async ({
@@ -242,6 +363,8 @@ test.describe('autenticação web', () => {
       });
 
     await page.keyboard.press('Tab');
+    await expect(page.locator('.skip-link')).toBeFocused();
+    await page.keyboard.press('Tab');
     const brandFocus = await focusedIndicator();
     expect(brandFocus.style).toBe('solid');
     expect(brandFocus.width).toBeGreaterThanOrEqual(2);
@@ -289,7 +412,10 @@ test.describe('autenticação web', () => {
     expect(sessionCookie?.httpOnly).toBe(true);
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole('link', { name: 'Início' }).click();
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('link', { name: 'Início' })
+      .click();
     await expect(
       page.getByRole('heading', {
         name: `Olá, ${account.fullName.split(' ')[0]}.`,
@@ -314,8 +440,20 @@ test.describe('autenticação web', () => {
       page.getByRole('heading', { name: 'Minhas solicitações' }),
     ).toBeVisible();
 
-    await page.getByRole('link', { name: 'Início' }).click();
-    await page.getByRole('button', { name: 'Sair' }).click();
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('link', { name: 'Início' })
+      .click();
+    const accountMenu = page.getByRole('button', {
+      name: `Conta de ${account.fullName}`,
+    });
+    await accountMenu.click();
+    await expect(accountMenu).toHaveAttribute('aria-expanded', 'true');
+    const accountOptions = page.getByRole('region', {
+      name: 'Opções da conta',
+    });
+    await expect(accountOptions).toBeVisible();
+    await accountOptions.getByRole('button', { name: 'Sair' }).click();
     await page.waitForURL('**/login');
     await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
     await expect(page.getByLabel('E-mail')).toBeVisible();
@@ -352,7 +490,9 @@ test.describe('autenticação web', () => {
       page.getByRole('heading', { name: 'Solicitações disponíveis' }),
     ).toBeVisible();
     await expect(
-      page.getByRole('link', { name: 'Minhas propostas' }),
+      page
+        .getByRole('navigation', { name: 'Navegação principal' })
+        .getByRole('link', { name: 'Minhas propostas' }),
     ).toBeVisible();
     await page.goto('/');
     await expect(
@@ -418,6 +558,9 @@ test.describe('autenticação web', () => {
     ).toBeVisible();
 
     await page.goto('/');
+    await page
+      .getByRole('button', { name: `Conta de ${account.fullName}` })
+      .click();
     await page.getByRole('button', { name: 'Encerrar outras sessões' }).click();
     await expect(page.getByRole('status')).toContainText(
       '1 outra(s) sessão(ões) encerrada(s).',

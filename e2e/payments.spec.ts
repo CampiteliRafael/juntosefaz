@@ -156,9 +156,13 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
   const contract = page.locator('.contract-card').filter({
     has: page.getByRole('heading', { name: title }),
   });
-  await contract
-    .getByRole('button', { name: 'Iniciar pagamento via PIX' })
-    .click();
+  await expect(contract).toBeVisible();
+  await expect(contract).toContainText('Aguardando pagamento do sinal');
+  const initialPaymentButton = contract.getByRole('button', {
+    name: 'Iniciar pagamento via PIX',
+  });
+  await expect(initialPaymentButton).toBeVisible();
+  await initialPaymentButton.click();
   await expect(page.getByRole('status')).toContainText(
     'Tentativa do sinal registrada',
   );

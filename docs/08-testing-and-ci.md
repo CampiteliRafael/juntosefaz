@@ -327,6 +327,9 @@ O token real de Staging é lido do .env e permanece no backend. Sem token, a jor
 Os testes E2E devem acompanhar os destinos e conteúdos reais da aplicação após autenticação:
 
 - Login CLIENT e PROVIDER deve aguardar a navegação para /requests e validar, respectivamente, o conteúdo de solicitações do cliente e oportunidades do prestador.
+- As rotas públicas e autenticadas devem renderizar somente seu shell correspondente, sem alterar as URLs existentes.
+- Em telas autenticadas, validar navegação por papel, indicador da rota atual, permanência do cabeçalho durante navegação entre funcionalidades e redirecionamento de visitante antes de exibir conteúdo protegido.
+- No dashboard de CLIENT/PROVIDER, validar prévias recentes de notificações no conteúdo principal. Em outras rotas autenticadas, validar o ícone, contagem indisponível distinta de zero, popover abaixo do ícone, fechamento por Escape e acesso à central.
 - Acessar /login com sessão ativa deve validar o redirecionamento por papel; não deve esperar uma tela intermediária de sucesso.
 - Logout deve validar o retorno a /login, a presença do formulário de autenticação e a remoção do cookie de sessão quando aplicável.
 - Helpers de autenticação usados por outras jornadas (solicitações, perfis, pagamentos etc.) também precisam refletir esses destinos. Ao alterar o fluxo compartilhado, pesquise todas as suítes que fazem login e atualize suas expectativas.

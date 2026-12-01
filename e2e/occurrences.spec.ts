@@ -190,17 +190,15 @@ async function createAdmin(
   email: string,
 ) {
   await superAdminPage.goto('/admin/accounts');
-  await superAdminPage.getByLabel('Nome completo').fill(fullName);
-  await superAdminPage.getByLabel('E-mail', { exact: true }).fill(email);
-  await superAdminPage
-    .getByLabel('Motivo do provisionamento')
-    .fill('Conta temporária para validação E2E do MVP.');
-  await superAdminPage
-    .getByRole('button', { name: 'Criar conta ADMIN' })
-    .click();
   const accountPanel = superAdminPage.locator(
     'section[aria-labelledby="create-admin-heading"]',
   );
+  await accountPanel.getByLabel('Nome completo').fill(fullName);
+  await accountPanel.getByLabel('E-mail').fill(email);
+  await accountPanel
+    .getByLabel('Motivo do provisionamento')
+    .fill('Conta temporária para validação E2E do MVP.');
+  await accountPanel.getByRole('button', { name: 'Criar conta ADMIN' }).click();
   await expect(accountPanel.getByRole('status')).toContainText(
     'Senha temporária',
   );
