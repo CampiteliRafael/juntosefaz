@@ -97,7 +97,7 @@ describe('OccurrenceService', () => {
       },
       occurrenceMessage: { findFirst: vi.fn() },
     };
-    service = new OccurrenceService(prisma as never);
+    service = new OccurrenceService(prisma as never, {} as never);
   });
 
   it('opens an occurrence for a participant while the contract is active', async () => {
