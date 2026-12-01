@@ -131,11 +131,16 @@ test('partes abrem ocorrência, trocam manifestação e registram desistência c
     'Aprovação simulada do sinal registrada',
   );
 
-  const contractId = await page.evaluate(async () => {
+  const contractId = await page.evaluate(async (expectedTitle) => {
     const response = await fetch('/api/contracts/mine');
-    const contracts = (await response.json()) as Array<{ id: string }>;
-    return contracts[0]?.id;
-  });
+    const contracts = (await response.json()) as Array<{
+      id: string;
+      serviceRequest: { title: string };
+    }>;
+    return contracts.find(
+      (contract) => contract.serviceRequest.title === expectedTitle,
+    )?.id;
+  }, title);
   expect(contractId).toBeTruthy();
 
   await page.goto('/contracts');
@@ -154,11 +159,16 @@ test('partes abrem ocorrência, trocam manifestação e registram desistência c
     .click();
   await expect(page.getByRole('status')).toContainText('Ocorrência aberta');
 
-  const occurrenceId = await page.evaluate(async () => {
+  const occurrenceId = await page.evaluate(async (expectedContractId) => {
     const response = await fetch('/api/occurrences/mine');
-    const occurrences = (await response.json()) as Array<{ id: string }>;
-    return occurrences[0]?.id;
-  });
+    const occurrences = (await response.json()) as Array<{
+      id: string;
+      contractId: string;
+    }>;
+    return occurrences.find(
+      (occurrence) => occurrence.contractId === expectedContractId,
+    )?.id;
+  }, contractId);
   expect(occurrenceId).toBeTruthy();
 
   await providerPage.goto('/occurrences');
@@ -198,7 +208,7 @@ test('partes abrem ocorrência, trocam manifestação e registram desistência c
   const cancelledContract = page.locator('.contract-card').filter({
     has: page.getByRole('heading', { name: title }),
   });
-  await expect(cancelledContract).toContainText('PROVIDER_WITHDRAWAL');
+  await expect(cancelledContract).toContainText('Desistência do prestador');
   await expect(cancelledContract).toContainText('PENDING');
   await expect(cancelledContract).toContainText(
     'Staging simulado; não representa devolução financeira real.',
