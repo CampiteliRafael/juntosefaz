@@ -10,7 +10,7 @@ export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { user, loading, refresh, establishSession } = useAuth();
+  const { user, loading, establishSession } = useAuth();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
@@ -43,6 +43,11 @@ export function LoginForm() {
 
   useEffect(() => {
     if (!sessionValidated || loading || !user) return;
+
+    if (user.passwordChangeRequired) {
+      router.replace('/auth/initial-password');
+      return;
+    }
 
     if (user.passwordChangeRequired) {
       router.replace('/auth/initial-password');

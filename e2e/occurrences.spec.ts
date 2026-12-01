@@ -658,7 +658,11 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         page.getByText('Decisão: REVOKE_BLOCK', { exact: true }),
       ).toBeVisible();
       logOccurrenceStep('decision visible; testing client login');
-      await signInAfterSessionRevocation(page, client.email, client.password);
+      await signIn(page, client.email, client.password);
+      logOccurrenceStep(
+        'login submitted; waiting for authenticated destination',
+      );
+      await page.waitForURL('**/requests', { timeout: 30_000 });
       logOccurrenceStep('client login and redirect completed');
     } finally {
       await Promise.allSettled([
