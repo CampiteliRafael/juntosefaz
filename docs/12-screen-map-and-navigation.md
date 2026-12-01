@@ -40,7 +40,7 @@ Inventário obtido de `apps/web/src/app/**/page.tsx` na branch `main`.
 
 | Rota | Tela | Perfil principal | Componente de tela | Situação observada |
 |---|---|---|---|---|
-| `/` | Início | Visitante e autenticados | `HomeContent` | **Parcial** — conteúdo de entrada e atalhos básicos; não há landing pública completa nem dashboard por papel |
+| `/` | Início público e área privada | Visitante, CLIENT, PROVIDER, ADMIN e SUPER_ADMIN | `HomeContent` | **Implementação nesta branch** — landing pública e dashboards com atalhos por papel; validação CI pendente |
 | `/login` | Entrar | Visitante | `LoginForm` | **Completo no login básico** — autenticação e destino padrão testados; recuperação permanece desativada por decisão aprovada |
 | `/register` | Criar conta | Visitante | `RegisterForm` | **Completo no cadastro básico** — cliente/prestador e perfil inicial cobertos por E2E; verificação simulada/desativada conforme ADR-0008 |
 | `/requests` | Solicitações | Cliente e prestador | `ServiceRequestWorkspace` | **Parcial** — criação/listagem/cancelamento e filtros existem; falta estado inicial de carregamento confiável na lista |
@@ -338,3 +338,31 @@ Executar a evolução nesta ordem, sem reescrever telas que já atendem aos crit
 - `docs/known-issues-and-resolutions.md`.
 
 Este documento é um mapa de planejamento. Não substitui os requisitos funcionais, ADRs, regras de autorização, contratos de API ou critérios de aceite das Features.
+
+
+## 12. Implementação da experiência inicial pública e privada
+
+A rota `/` atende duas experiências distintas, selecionadas pela sessão autenticada, sem criar novas permissões ou regras de negócio.
+
+### Visitante — página pública
+
+- Proposta de valor clara para clientes e prestadores.
+- CTA principal para cadastro e acesso secundário para login.
+- Explicação em três etapas alinhada ao fluxo existente: solicitação, propostas e contratação.
+- Categorias apresentadas exclusivamente a partir do catálogo já existente.
+- Não apresenta métricas, avaliações, depoimentos, garantias, preços ou promessas ainda não suportados pelo produto.
+- Se a consulta de sessão falhar, mantém a apresentação pública e oferece nova tentativa; não assume que uma falha de API equivale a logout.
+
+### Usuário autenticado — início privado
+
+- CLIENT: atalhos para publicar/acompanhamento de solicitações, encontrar prestadores, contratações e notificações. A consulta de propostas recebidas é explicitamente localizada no detalhe da solicitação.
+- PROVIDER: atalhos para oportunidades, propostas enviadas, contratações, perfil profissional e notificações.
+- ADMIN/SUPER_ADMIN: não exibe links para módulos administrativos ainda não implementados; informa a limitação atual e mantém disponível somente a área existente de notificações.
+- Ações de encerrar outras sessões e sair permanecem disponíveis no rodapé da área privada.
+
+### Qualidade e validação
+
+- Layout responsivo para desktop, tablet e mobile; navegação auxiliar pode ser recolhida em telas menores, mantendo os caminhos de trabalho no conteúdo.
+- Estados de erro da consulta de sessão e do contador de notificações são distintos de estados vazios.
+- E2E cobre a apresentação pública e os atalhos de CLIENT/PROVIDER.
+- A validação de navegador real, viewport mobile/tablet, contraste WCAG AA e leitores de tela deve ser confirmada na CI e em revisão visual dedicada.
