@@ -25,7 +25,11 @@ export function NotificationBell() {
     if (loading) return;
     void refresh();
     window.addEventListener('focus', refresh);
-    return () => window.removeEventListener('focus', refresh);
+    window.addEventListener('notifications:updated', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('notifications:updated', refresh);
+    };
   }, [loading, refresh]);
 
   if (loading || !user) return null;
