@@ -172,7 +172,9 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
   await cancelledCard
     .getByRole('button', { name: 'Cancelar solicitação' })
     .click();
-  await expect(page.getByRole('status')).toContainText('Solicitação cancelada');
+  await expect(page.locator('.requests-notice')).toContainText(
+    'Solicitação cancelada',
+  );
 
   const providerOneContext = await browser.newContext({ baseURL });
   const providerOnePage = await providerOneContext.newPage();
