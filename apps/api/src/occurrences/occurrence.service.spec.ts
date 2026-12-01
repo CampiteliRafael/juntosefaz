@@ -38,7 +38,12 @@ describe('OccurrenceService', () => {
     $transaction: MockFunction;
     occurrence: { findMany: MockFunction; findUnique: MockFunction };
     occurrenceMessage: { findFirst: MockFunction };
+    contractRefund: {
+      findUniqueOrThrow: MockFunction;
+      update: MockFunction;
+    };
   };
+  let gateway: { createRefund: MockFunction };
   let service: OccurrenceService;
 
   beforeEach(() => {
@@ -113,8 +118,34 @@ describe('OccurrenceService', () => {
         findUnique: vi.fn(),
       },
       occurrenceMessage: { findFirst: vi.fn() },
+      contractRefund: {
+        findUniqueOrThrow: vi.fn().mockResolvedValue({
+          id: '123e4567-e89b-42d3-a456-426614174007',
+          amountCents: 7_500,
+          gatewayReference: 'jf-occurrence-refund-test',
+          occurrenceId,
+        }),
+        update: vi.fn().mockResolvedValue({
+          id: '123e4567-e89b-42d3-a456-426614174007',
+          status: 'PENDING',
+          environment: 'staging',
+          simulated: true,
+        }),
+      },
     };
-    service = new OccurrenceService(prisma as never, {} as never);
+    gateway = {
+      createRefund: vi.fn().mockResolvedValue({
+        id: 'refunds_occurrence',
+        status: 'pending',
+        environment: 'staging',
+        simulated: true,
+        createdAt: now.toISOString(),
+        amount: 75,
+        currency: 'BRL',
+        reference: 'jf-occurrence-refund-test',
+      }),
+    };
+    service = new OccurrenceService(prisma as never, gateway as never);
   });
 
   it('opens an occurrence for a participant while the contract is active', async () => {
@@ -369,6 +400,71 @@ describe('OccurrenceService', () => {
       data: { assignedAdminId: providerId },
     });
     expect(transaction.occurrenceAssignment.create).toHaveBeenCalled();
+  });
+
+
+  it('creates a full simulated refund only after a final procedent decision against the provider', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce({
+      role: 'ADMIN',
+      status: 'ACTIVE',
+    });
+    transaction.occurrence.findUnique
+      .mockResolvedValueOnce({
+        id: occurrenceId,
+        status: 'UNDER_REVISION',
+        decidedById: adminId,
+        reviewRequestedAt: now,
+        reviewedAt: null,
+      })
+      .mockResolvedValueOnce({
+        contractId,
+        contract: {
+          payments: [{ amountCents: 5_000 }, { amountCents: 2_500 }],
+        },
+      });
+    transaction.occurrence.update.mockResolvedValueOnce({
+      id: occurrenceId,
+      status: 'CLOSED',
+      reviewResult: 'PROCEDENT',
+      reviewResponsibleParty: 'PROVIDER',
+      reviewedById: providerId,
+      reviewedAt: now,
+      closedAt: now,
+    });
+    transaction.contractRefund.create.mockResolvedValueOnce({
+      id: '123e4567-e89b-42d3-a456-426614174007',
+    });
+
+    const result = await service.decideReview(
+      providerId,
+      occurrenceId,
+      {
+        result: 'PROCEDENT',
+        responsibleParty: 'PROVIDER',
+        reason: 'A revisão confirmou o descumprimento pelo prestador.',
+      },
+      now,
+    );
+
+    expect(result.occurrence.status).toBe('CLOSED');
+    expect(transaction.contractRefund.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        contractId,
+        occurrenceId,
+        amountCents: 7_500,
+        requestedById: providerId,
+      }),
+      select: { id: true },
+    });
+    expect(gateway.createRefund).toHaveBeenCalledWith({
+      amountCents: 7_500,
+      reference: 'jf-occurrence-refund-test',
+    });
+    expect(result.refund).toMatchObject({
+      status: 'PENDING',
+      environment: 'staging',
+      simulated: true,
+    });
   });
 
 });
