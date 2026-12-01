@@ -380,4 +380,133 @@ describe('Next.js API BFF proxy', () => {
     expect(unsupported.status).toBe(405);
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
+
+  it('allows only the cancellation and occurrence workflow routes', async () => {
+    const fetchMock = createFetchMock(
+      () => new Response(JSON.stringify({ success: true }), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const contractId = '123e4567-e89b-42d3-a456-426614174000';
+    const cancellationId = '123e4567-e89b-42d3-a456-426614174001';
+    const occurrenceId = '123e4567-e89b-42d3-a456-426614174002';
+    const messageId = '123e4567-e89b-42d3-a456-426614174003';
+    const attachmentId = '123e4567-e89b-42d3-a456-426614174004';
+    const refundId = '123e4567-e89b-42d3-a456-426614174005';
+
+    const routes: Array<{ path: string[]; method: string }> = [
+      { path: ['contracts', contractId, 'cancellations'], method: 'POST' },
+      { path: ['cancellations', cancellationId, 'respond'], method: 'POST' },
+      { path: ['cancellations', cancellationId, 'withdraw'], method: 'POST' },
+      { path: ['contracts', contractId, 'occurrences'], method: 'POST' },
+      { path: ['occurrences', 'mine'], method: 'GET' },
+      { path: ['occurrences', occurrenceId], method: 'GET' },
+      { path: ['occurrences', occurrenceId, 'messages'], method: 'POST' },
+      { path: ['occurrences', occurrenceId, 'review'], method: 'POST' },
+      {
+        path: ['occurrences', occurrenceId, 'attachments', attachmentId],
+        method: 'GET',
+      },
+      { path: ['admin', 'occurrences'], method: 'GET' },
+      { path: ['admin', 'occurrence-assignees'], method: 'GET' },
+      { path: ['admin', 'refunds'], method: 'GET' },
+      {
+        path: ['admin', 'refunds', refundId, 'simulate-confirmation'],
+        method: 'POST',
+      },
+      {
+        path: ['admin', 'occurrences', occurrenceId, 'decision'],
+        method: 'POST',
+      },
+      {
+        path: ['admin', 'occurrences', occurrenceId, 'review-decision'],
+        method: 'POST',
+      },
+      {
+        path: ['admin', 'occurrences', occurrenceId, 'close'],
+        method: 'POST',
+      },
+      {
+        path: ['admin', 'occurrences', occurrenceId, 'duplicate'],
+        method: 'POST',
+      },
+      {
+        path: ['admin', 'occurrences', occurrenceId, 'assign'],
+        method: 'POST',
+      },
+      {
+        path: ['admin', 'occurrences', occurrenceId, 'conflicts'],
+        method: 'POST',
+      },
+      {
+        path: [
+          'admin',
+          'occurrences',
+          occurrenceId,
+          'conflicts',
+          messageId,
+          'review',
+        ],
+        method: 'POST',
+      },
+      {
+        path: [
+          'admin',
+          'occurrences',
+          occurrenceId,
+          'messages',
+          messageId,
+          'moderate',
+        ],
+        method: 'POST',
+      },
+    ];
+
+    for (const route of routes) {
+      const response = await proxyToApi(
+        new Request(
+          `https://web.example.test/api/${route.path.join('/')}`,
+          {
+            method: route.method,
+            ...(route.method === 'GET' ? {} : { body: '{}' }),
+          },
+        ),
+        route.path,
+      );
+      expect(response.status, route.path.join('/')).toBe(200);
+    }
+
+    const wrongMethod = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/contracts/${contractId}/cancellations`,
+      ),
+      ['contracts', contractId, 'cancellations'],
+    );
+    expect(wrongMethod.status).toBe(405);
+    expect(fetchMock).toHaveBeenCalledTimes(routes.length);
+  });
+
+  it('allows occurrence evidence uploads larger than the default 1 MB BFF limit', async () => {
+    const fetchMock = createFetchMock(
+      () => new Response(JSON.stringify({ success: true }), { status: 201 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const occurrenceId = '123e4567-e89b-42d3-a456-426614174002';
+    const form = new FormData();
+    form.set('body', 'Evidence attached to the occurrence.');
+    form.append(
+      'attachments',
+      new Blob([new Uint8Array(2 * 1024 * 1024)], { type: 'application/pdf' }),
+      'evidence.pdf',
+    );
+    const response = await proxyToApi(
+      new Request(
+        `https://web.example.test/api/occurrences/${occurrenceId}/messages`,
+        { method: 'POST', body: form },
+      ),
+      ['occurrences', occurrenceId, 'messages'],
+    );
+    expect(response.status).toBe(201);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
 });
