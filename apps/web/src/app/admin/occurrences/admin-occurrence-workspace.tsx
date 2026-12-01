@@ -14,6 +14,7 @@ import {
   declareOccurrenceConflict,
   listOccurrenceAssignees,
   reviewOccurrenceConflict,
+  markOccurrenceDuplicate,
   type Occurrence,
   type OccurrenceAssignee,
   type OccurrenceResult,
@@ -56,6 +57,8 @@ export function AdminOccurrenceWorkspace() {
   const [replacementAdminIds, setReplacementAdminIds] = useState<
     Record<string, string>
   >({});
+  const [duplicateOfId, setDuplicateOfId] = useState('');
+  const [duplicateReason, setDuplicateReason] = useState('');
   const [reason, setReason] = useState('');
   const [moderationReasons, setModerationReasons] = useState<
     Record<string, string>
@@ -108,6 +111,32 @@ export function AdminOccurrenceWorkspace() {
         cause instanceof Error
           ? cause.message
           : 'Não foi possível abrir a ocorrência.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function markDuplicate() {
+    if (!selected || !duplicateOfId) return;
+    setBusy(true);
+    setError('');
+    try {
+      await markOccurrenceDuplicate(
+        selected.id,
+        duplicateOfId,
+        duplicateReason,
+      );
+      setSelected(await getOccurrence(selected.id));
+      setDuplicateOfId('');
+      setDuplicateReason('');
+      setNotice('Ocorrência vinculada à original e encerrada como duplicada.');
+      await refresh();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Não foi possível vincular a ocorrência duplicada.',
       );
     } finally {
       setBusy(false);
@@ -341,6 +370,51 @@ export function AdminOccurrenceWorkspace() {
           <p className="auth-muted">
             Prazo de resposta: {formatDate(selected.responseDueAt)}
           </p>
+          {selected.status !== 'CLOSED' ? (
+            <section className="contracts-payment-stage">
+              <h3>Duplicidade</h3>
+              <label htmlFor="duplicate-occurrence">Ocorrência original da mesma contratação</label>
+              <select
+                id="duplicate-occurrence"
+                value={duplicateOfId}
+                onChange={(event) => setDuplicateOfId(event.target.value)}
+              >
+                <option value="">Selecione a ocorrência original</option>
+                {occurrences
+                  .filter(
+                    (item) =>
+                      item.contract.id === selected.contractId &&
+                      item.id !== selected.id,
+                  )
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.reason} · {item.id}
+                    </option>
+                  ))}
+              </select>
+              <label htmlFor="duplicate-reason">Justificativa</label>
+              <textarea
+                id="duplicate-reason"
+                rows={2}
+                maxLength={1000}
+                value={duplicateReason}
+                onChange={(event) => setDuplicateReason(event.target.value)}
+              />
+              <button
+                className="auth-button auth-button-secondary"
+                disabled={busy || !duplicateOfId || !duplicateReason.trim()}
+                onClick={() => void markDuplicate()}
+                type="button"
+              >
+                Vincular como duplicada e encerrar
+              </button>
+            </section>
+          ) : selected.duplicateOfId ? (
+            <p className="auth-muted">
+              Encerrada como duplicada de {selected.duplicateOfId}: {selected.duplicateReason}
+            </p>
+          ) : null}
+
           <section className="contracts-payment-stage">
             <h3>Responsabilidade administrativa</h3>
             <p>
