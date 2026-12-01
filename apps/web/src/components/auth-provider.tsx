@@ -18,6 +18,7 @@ interface AuthContextValue {
   sessionError: string | null;
   refresh: () => Promise<void>;
   establishSession: (authenticatedUser: AuthUser) => void;
+  clearSession: () => void;
   signOut: () => Promise<void>;
 }
 
@@ -63,6 +64,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(false);
   }, []);
 
+  const clearSession = useCallback(() => {
+    // Clear local authentication after an operation that revokes the current
+    // session (for example, changing the mandatory temporary password).
+    refreshSequence.current += 1;
+    setUser(null);
+    setSessionError(null);
+    setLoading(false);
+  }, []);
+
   const signOut = useCallback(async () => {
     refreshSequence.current += 1;
     await logout();
@@ -84,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         sessionError,
         refresh,
         establishSession,
+        clearSession,
         signOut,
       }}
     >
