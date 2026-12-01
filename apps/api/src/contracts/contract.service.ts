@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -16,7 +17,8 @@ const FINAL_PAYMENT_WINDOW_MS = 24 * 60 * 60_000;
 export class ContractService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly notifications = new NotificationService(prisma),
+    @Inject(NotificationService)
+    private readonly notifications: NotificationService,
   ) {}
 
   async listMine(userId: string) {
