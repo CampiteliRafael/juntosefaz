@@ -291,9 +291,13 @@ export function AdminOccurrenceWorkspace() {
               <select
                 id="occurrence-result"
                 value={result}
-                onChange={(event) =>
-                  setResult(event.target.value as OccurrenceResult)
-                }
+                onChange={(event) => {
+                  const next = event.target.value as OccurrenceResult;
+                  setResult(next);
+                  if (next !== 'PROCEDENT' && next !== 'PARTIALLY_PROCEDENT') {
+                    setResponsibleParty('');
+                  }
+                }}
               >
                 {RESULTS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -355,9 +359,13 @@ export function AdminOccurrenceWorkspace() {
               <select
                 id="occurrence-review-result"
                 value={result}
-                onChange={(event) =>
-                  setResult(event.target.value as OccurrenceResult)
-                }
+                onChange={(event) => {
+                  const next = event.target.value as OccurrenceResult;
+                  setResult(next);
+                  if (next !== 'PROCEDENT' && next !== 'PARTIALLY_PROCEDENT') {
+                    setResponsibleParty('');
+                  }
+                }}
               >
                 {RESULTS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -396,7 +404,13 @@ export function AdminOccurrenceWorkspace() {
               />
               <button
                 className="auth-button"
-                disabled={busy || !reason.trim()}
+                disabled={
+                  busy ||
+                  !reason.trim() ||
+                  ((result === 'PROCEDENT' ||
+                    result === 'PARTIALLY_PROCEDENT') &&
+                    !responsibleParty)
+                }
                 onClick={() => void submitDecision(true)}
                 type="button"
               >
