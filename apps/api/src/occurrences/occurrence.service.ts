@@ -339,6 +339,11 @@ export class OccurrenceService {
     const messageBody = requiredText(body, 'Message', 5_000);
     const attachments = parseAttachments(files);
     return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrences"
+        WHERE "id" = ${occurrenceId}::uuid
+        FOR UPDATE
+      `;
       const occurrence = await transaction.occurrence.findUnique({
         where: { id: occurrenceId },
         select: {
@@ -670,10 +675,15 @@ export class OccurrenceService {
     now = new Date(),
   ) {
     this.assertUuid(occurrenceId, 'occurrence');
-    await this.requireAdmin(actorId);
+    const admin = await this.requireAdmin(actorId);
     const decision = this.parseDecision(input.result, input.responsibleParty);
     const reason = requiredText(input.reason, 'Decision reason', 5_000);
     return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrences"
+        WHERE "id" = ${occurrenceId}::uuid
+        FOR UPDATE
+      `;
       const occurrence = await transaction.occurrence.findUnique({
         where: { id: occurrenceId },
         select: {
@@ -697,7 +707,11 @@ export class OccurrenceService {
       ) {
         throw new ConflictException('The counterparty response window is still open.');
       }
-      if (occurrence.assignedAdminId && occurrence.assignedAdminId !== actorId) {
+      if (
+        occurrence.assignedAdminId &&
+        occurrence.assignedAdminId !== actorId &&
+        admin.role !== 'SUPER_ADMIN'
+      ) {
         throw new ForbiddenException('Only the assigned administrator can decide this occurrence.');
       }
       const pendingConflict = await transaction.occurrenceConflict.findFirst({
@@ -754,6 +768,11 @@ export class OccurrenceService {
     this.assertUuid(occurrenceId, 'occurrence');
     const reason = requiredText(reasonValue, 'Review reason', 3_000);
     return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrences"
+        WHERE "id" = ${occurrenceId}::uuid
+        FOR UPDATE
+      `;
       const occurrence = await transaction.occurrence.findUnique({
         where: { id: occurrenceId },
         include: {
@@ -819,6 +838,11 @@ export class OccurrenceService {
     const decision = this.parseDecision(input.result, input.responsibleParty);
     const reason = requiredText(input.reason, 'Review decision reason', 5_000);
     const result = await this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrences"
+        WHERE "id" = ${occurrenceId}::uuid
+        FOR UPDATE
+      `;
       const occurrence = await transaction.occurrence.findUnique({
         where: { id: occurrenceId },
         select: {
@@ -915,6 +939,11 @@ export class OccurrenceService {
     this.assertUuid(occurrenceId, 'occurrence');
     await this.requireAdmin(actorId);
     const result = await this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrences"
+        WHERE "id" = ${occurrenceId}::uuid
+        FOR UPDATE
+      `;
       const occurrence = await transaction.occurrence.findUnique({
         where: { id: occurrenceId },
         select: {
@@ -974,6 +1003,12 @@ export class OccurrenceService {
     await this.requireAdmin(actorId);
     const reason = requiredText(reasonValue, 'Moderation reason', 1_000);
     return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrence_messages"
+        WHERE "id" = ${messageId}::uuid
+          AND "occurrence_id" = ${occurrenceId}::uuid
+        FOR UPDATE
+      `;
       const message = await transaction.occurrenceMessage.findFirst({
         where: { id: messageId, occurrenceId },
         select: { id: true, hiddenAt: true },
