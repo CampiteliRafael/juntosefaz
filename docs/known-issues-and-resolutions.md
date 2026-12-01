@@ -79,3 +79,17 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Regressão:** testar falha e recuperação do contador em E2E ou teste de componente; execução pendente.
 - **Prevenção:** não converter falha de serviço em valor de domínio válido; distinguir indisponibilidade de zero.
 - **Estado:** implementação em revisão; execução E2E/CI ainda pendente.
+
+---
+
+## ERR-006 — Seletores E2E ambíguos após inclusão de estados acessíveis
+
+- **Data:** 2026-12-01
+- **Contexto:** FEAT-008, PR #47, CI run #1122 (ID `46553264821`), SHA `68305f47c3a17a2cd465b56cc8dab9aaa1be90c1`.
+- **Sintoma:** a etapa E2E falhou em dois cenários, embora formatação, lint, typecheck, testes unitários, build e validações Docker tenham passado.
+- **Causa raiz confirmada:** os testes usavam seletores globais por role sem delimitar o componente esperado. Em `e2e/auth.spec.ts`, `getByRole('alert')` encontrava o banner `.session-error-banner` e o alerta de navegação vazio `#__next-route-announcer__` criado pelo Next.js. Em `e2e/service-requests.spec.ts`, `getByRole('status')` encontrava simultaneamente a mensagem de sucesso `.requests-notice` e o status de carregamento da lista. A implementação dos estados e o comportamento observado estavam corretos; a ambiguidade era exclusiva dos seletores dos testes.
+- **Correção aplicada:** restringir as asserções ao elemento semântico específico de cada componente: `.session-error-banner` para a falha/recuperação de sessão e `.requests-notice` para a confirmação de publicação. Nenhum componente de produção, regra, fluxo, permissão ou expectativa funcional foi alterado.
+- **Arquivos afetados:** `e2e/auth.spec.ts`, `e2e/service-requests.spec.ts`.
+- **Commits de correção:** `091f203f9b265fb618c9af4243df848aaee767cb` e `06a05cf29531ba2eaf413b8d18474f953f55f597`.
+- **Prevenção:** quando uma página contém múltiplos elementos com o mesmo role acessível (inclusive elementos internos de frameworks), usar locators escopados ao componente ou texto/atributo estável que identifica o alvo, mantendo o role semântico e as mesmas expectativas de comportamento.
+- **Estado da validação:** correções publicadas na branch; execução E2E após a correção ainda pendente. O CI do SHA anterior não deve ser considerado aprovação do SHA corrigido.
