@@ -266,6 +266,7 @@ export class OccurrenceService {
             provider: { select: { id: true, fullName: true } },
           },
         },
+        assignedAdmin: { select: { id: true, fullName: true } },
       },
     });
   }
@@ -299,6 +300,8 @@ export class OccurrenceService {
           },
         },
         auditEvents: { orderBy: { createdAt: 'asc' } },
+        assignments: { orderBy: { createdAt: 'asc' } },
+        conflicts: { orderBy: { createdAt: 'asc' } },
         refund: true,
       },
     });
@@ -423,6 +426,228 @@ export class OccurrenceService {
     });
   }
 
+  async listAvailableAdmins(actorId: string) {
+    await this.requireSuperAdmin(actorId);
+    return this.prisma.user.findMany({
+      where: {
+        role: { in: ['ADMIN', 'SUPER_ADMIN'] },
+        status: 'ACTIVE',
+      },
+      orderBy: [{ fullName: 'asc' }, { id: 'asc' }],
+      select: { id: true, fullName: true, role: true },
+    });
+  }
+
+  async assign(
+    actorId: string,
+    occurrenceId: string,
+    newAdminIdValue: unknown,
+    reasonValue: unknown,
+  ) {
+    this.assertUuid(occurrenceId, 'occurrence');
+    if (typeof newAdminIdValue !== 'string') {
+      throw new BadRequestException('A valid administrator is required.');
+    }
+    this.assertUuid(newAdminIdValue, 'administrator');
+    await this.requireSuperAdmin(actorId);
+    const reason = requiredText(reasonValue, 'Assignment reason', 1_000);
+    const newAdmin = await this.prisma.user.findUnique({
+      where: { id: newAdminIdValue },
+      select: { id: true, role: true, status: true },
+    });
+    if (
+      !newAdmin ||
+      newAdmin.status !== 'ACTIVE' ||
+      (newAdmin.role !== 'ADMIN' && newAdmin.role !== 'SUPER_ADMIN')
+    ) {
+      throw new BadRequestException('The selected administrator is not active.');
+    }
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "occurrences"
+        WHERE "id" = ${occurrenceId}::uuid
+        FOR UPDATE
+      `;
+      const occurrence = await transaction.occurrence.findUnique({
+        where: { id: occurrenceId },
+        select: { id: true, assignedAdminId: true, status: true },
+      });
+      if (!occurrence) throw new NotFoundException('Occurrence not found.');
+      if (occurrence.status === 'CLOSED') {
+        throw new ConflictException('Closed occurrences cannot be reassigned.');
+      }
+      if (occurrence.assignedAdminId === newAdminIdValue) {
+        throw new ConflictException('The selected administrator is already assigned.');
+      }
+      const action = occurrence.assignedAdminId ? 'REASSIGNED' : 'ASSIGNED';
+      await transaction.occurrence.update({
+        where: { id: occurrenceId },
+        data: { assignedAdminId: newAdminIdValue },
+      });
+      await transaction.occurrenceAssignment.create({
+        data: {
+          occurrenceId,
+          previousAdminId: occurrence.assignedAdminId,
+          newAdminId: newAdminIdValue,
+          actorId,
+          reason,
+        },
+      });
+      await transaction.occurrenceAudit.create({
+        data: { occurrenceId, actorId, action, reason },
+      });
+      return {
+        occurrenceId,
+        previousAdminId: occurrence.assignedAdminId,
+        newAdminId: newAdminIdValue,
+      };
+    });
+  }
+
+  async declareConflict(
+    actorId: string,
+    occurrenceId: string,
+    reasonValue: unknown,
+  ) {
+    this.assertUuid(occurrenceId, 'occurrence');
+    await this.requireAdmin(actorId);
+    const reason = requiredText(reasonValue, 'Conflict of interest reason', 2_000);
+    return this.prisma.$transaction(async (transaction) => {
+      const occurrence = await transaction.occurrence.findUnique({
+        where: { id: occurrenceId },
+        select: { id: true, assignedAdminId: true, status: true },
+      });
+      if (!occurrence) throw new NotFoundException('Occurrence not found.');
+      if (occurrence.status === 'CLOSED') {
+        throw new ConflictException('Closed occurrences do not accept conflict declarations.');
+      }
+      if (occurrence.assignedAdminId !== actorId) {
+        throw new ForbiddenException(
+          'Only the administrator assigned to this occurrence can declare an impediment.',
+        );
+      }
+      const pending = await transaction.occurrenceConflict.findFirst({
+        where: {
+          occurrenceId,
+          administratorId: actorId,
+          status: 'PENDING',
+        },
+        select: { id: true },
+      });
+      if (pending) {
+        throw new ConflictException('A conflict declaration is already awaiting review.');
+      }
+      const conflict = await transaction.occurrenceConflict.create({
+        data: { occurrenceId, administratorId: actorId, reason },
+      });
+      await transaction.occurrenceAudit.create({
+        data: {
+          occurrenceId,
+          actorId,
+          action: 'CONFLICT_DECLARED',
+          reason,
+        },
+      });
+      return conflict;
+    });
+  }
+
+  async reviewConflict(
+    actorId: string,
+    occurrenceId: string,
+    conflictId: string,
+    input: {
+      decision: unknown;
+      reason: unknown;
+      newAdminId?: unknown;
+    },
+  ) {
+    this.assertUuid(occurrenceId, 'occurrence');
+    this.assertUuid(conflictId, 'conflict');
+    await this.requireSuperAdmin(actorId);
+    const decision = input.decision;
+    if (decision !== 'APPROVE' && decision !== 'REJECT') {
+      throw new BadRequestException('Invalid conflict review decision.');
+    }
+    const reason = requiredText(input.reason, 'Conflict review reason', 2_000);
+    let newAdminId: string | null = null;
+    if (decision === 'APPROVE') {
+      if (typeof input.newAdminId !== 'string') {
+        throw new BadRequestException('A replacement administrator is required.');
+      }
+      this.assertUuid(input.newAdminId, 'administrator');
+      newAdminId = input.newAdminId;
+    } else if (input.newAdminId !== undefined) {
+      throw new BadRequestException(
+        'A replacement administrator is only valid when approving the conflict.',
+      );
+    }
+    return this.prisma.$transaction(async (transaction) => {
+      const conflict = await transaction.occurrenceConflict.findFirst({
+        where: { id: conflictId, occurrenceId },
+        select: {
+          id: true,
+          administratorId: true,
+          status: true,
+        },
+      });
+      if (!conflict) throw new NotFoundException('Conflict declaration not found.');
+      if (conflict.status !== 'PENDING') {
+        throw new ConflictException('The conflict declaration was already reviewed.');
+      }
+      if (conflict.administratorId === actorId) {
+        throw new ForbiddenException('An administrator cannot review their own conflict declaration.');
+      }
+      if (newAdminId) {
+        const replacement = await transaction.user.findUnique({
+          where: { id: newAdminId },
+          select: { id: true, role: true, status: true },
+        });
+        if (
+          !replacement ||
+          replacement.status !== 'ACTIVE' ||
+          (replacement.role !== 'ADMIN' && replacement.role !== 'SUPER_ADMIN') ||
+          replacement.id === conflict.administratorId
+        ) {
+          throw new BadRequestException('The replacement administrator is not eligible.');
+        }
+      }
+      const updated = await transaction.occurrenceConflict.update({
+        where: { id: conflictId },
+        data: {
+          status: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+          reviewedById: actorId,
+          reviewReason: reason,
+          reviewedAt: new Date(),
+        },
+      });
+      if (decision === 'APPROVE' && newAdminId) {
+        await transaction.occurrence.update({
+          where: { id: occurrenceId },
+          data: { assignedAdminId: newAdminId },
+        });
+        await transaction.occurrenceAssignment.create({
+          data: {
+            occurrenceId,
+            previousAdminId: conflict.administratorId,
+            newAdminId,
+            actorId,
+            reason,
+          },
+        });
+      }
+      await transaction.occurrenceAudit.create({
+        data: {
+          occurrenceId,
+          actorId,
+          action: 'CONFLICT_REVIEWED',
+          reason,
+        },
+      });
+      return updated;
+    });
+  }
+
   async decide(
     actorId: string,
     occurrenceId: string,
@@ -463,6 +688,19 @@ export class OccurrenceService {
       }
       if (occurrence.assignedAdminId && occurrence.assignedAdminId !== actorId) {
         throw new ForbiddenException('Only the assigned administrator can decide this occurrence.');
+      }
+      const pendingConflict = await transaction.occurrenceConflict.findFirst({
+        where: {
+          occurrenceId,
+          administratorId: actorId,
+          status: 'PENDING',
+        },
+        select: { id: true },
+      });
+      if (pendingConflict) {
+        throw new ForbiddenException(
+          'An administrator with a pending conflict declaration cannot decide this occurrence.',
+        );
       }
       const updated = await transaction.occurrence.update({
         where: { id: occurrenceId },
@@ -790,6 +1028,17 @@ export class OccurrenceService {
       throw new NotFoundException('Occurrence attachment not found.');
     }
     return message.attachments[0];
+  }
+
+  private async requireSuperAdmin(actorId: string) {
+    const actor = await this.prisma.user.findUnique({
+      where: { id: actorId },
+      select: { role: true, status: true },
+    });
+    if (!actor || actor.status !== 'ACTIVE' || actor.role !== 'SUPER_ADMIN') {
+      throw new ForbiddenException('Only active super administrators can perform this action.');
+    }
+    return actor;
   }
 
   private async requireAdmin(actorId: string) {
