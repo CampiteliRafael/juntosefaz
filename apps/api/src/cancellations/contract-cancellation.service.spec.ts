@@ -311,6 +311,16 @@ describe('ContractCancellationService', () => {
       amountCents: 2_000,
       gatewayReference: 'jf-refund-mutual',
     });
+    prisma.contractRefund.update.mockResolvedValueOnce({
+      id: refundId,
+      amountCents: 2_000,
+      status: 'PENDING',
+      environment: 'staging',
+      simulated: true,
+      gatewayStatus: 'pending',
+      createdAt: now,
+      completedAt: null,
+    });
     gateway.createRefund.mockResolvedValueOnce({
       id: 'refunds_mutual',
       status: 'pending',
