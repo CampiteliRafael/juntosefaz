@@ -36,11 +36,19 @@ async function signInAndChangeInitialPassword(
   await page.waitForFunction(
     () =>
       window.location.pathname === '/auth/initial-password' ||
-      document.querySelector('.auth-error[role="alert"]') !== null,
+      document.querySelector(
+        '.auth-error[role="alert"], .session-error-banner',
+      ) !== null,
     undefined,
     { timeout: 15_000 },
   );
   if (new URL(page.url()).pathname !== '/auth/initial-password') {
+    const sessionError = page.locator('.session-error-banner');
+    if (await sessionError.isVisible().catch(() => false)) {
+      throw new Error(
+        `Login succeeded or was attempted, but session resolution failed: ${await sessionError.innerText()}`,
+      );
+    }
     await expect(page.locator('.auth-error[role="alert"]')).toContainText(
       'Invalid email or password.',
     );
