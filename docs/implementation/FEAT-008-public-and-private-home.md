@@ -36,34 +36,53 @@ Não inclui criação de módulos administrativos, mudança de permissões, nova
 
 | Cenário | Tipo | Resultado | Evidência |
 |---|---|---|---|
-| Visitante acessa landing e CTAs | E2E | Implementado; execução pendente | `e2e/auth.spec.ts` |
-| Falha temporária na consulta de sessão e recuperação | E2E | Implementado; execução pendente | `e2e/auth.spec.ts` |
-| Dashboard CLIENT | E2E | Implementado; execução pendente | `e2e/auth.spec.ts` |
-| Dashboard PROVIDER | E2E | Implementado; execução pendente | `e2e/auth.spec.ts` |
-| Overflow horizontal em viewport mobile | E2E | Implementado; execução pendente | `e2e/auth.spec.ts` |
-| Loading/error/empty da lista | Regressão | Implementação; teste de atraso dedicado pendente | `service-request-workspace.tsx` |
-| Contador indisponível | Regressão | Implementação; teste dedicado pendente | `notification-bell.tsx` |
+| Visitante acessa landing e CTAs | E2E | Aprovado localmente | `e2e/auth.spec.ts` |
+| Falha temporária na consulta de sessão e recuperação | E2E | Aprovado localmente | `e2e/auth.spec.ts` |
+| Dashboard CLIENT | E2E | Aprovado localmente | `e2e/auth.spec.ts` |
+| Dashboard PROVIDER | E2E | Aprovado localmente | `e2e/auth.spec.ts` |
+| Overflow horizontal em viewport mobile | E2E | Aprovado localmente | `e2e/auth.spec.ts` |
+| Loading/error/empty da lista | Regressão E2E | Aprovado localmente | `e2e/auth.spec.ts`, `service-request-workspace.tsx` |
+| Contador indisponível | Regressão E2E | Aprovado localmente | `e2e/auth.spec.ts`, `notification-bell.tsx` |
 
 ## Verificações de qualidade
 
-- [ ] Prettier format:check
-- [ ] Lint
-- [ ] Typecheck
-- [ ] Testes unitários
-- [ ] Testes de integração
-- [ ] E2E Chromium
-- [ ] Build web/API
-- [ ] CI executado
+- [x] Prettier format:check
+- [x] Lint
+- [x] Typecheck
+- [x] Testes unitários
+- [x] Testes de integração
+- [x] E2E Chromium
+- [x] Build web/API
+- [ ] CI executado no SHA final da branch
 
 ## Limitações e riscos
 
 - A interface administrativa ainda não existe; esta entrega não a simula nem altera permissões.
 - Propostas recebidas pelo cliente permanecem acessíveis no detalhe da solicitação.
 - A validação mobile E2E não substitui inspeção visual, teste em tablet, leitor de tela ou auditoria WCAG.
-- Não foram executados comandos locais nesta etapa devido à ausência de checkout/runtime do projeto neste ambiente.
+- A revisão visual desktop/tablet/mobile e a auditoria WCAG 2.2 AA ainda não substituem os testes automatizados.
 
 ## Evidências
 
 - Branch: `feat/home-public-private-experience`.
 - PR #47: https://github.com/CampiteliRafael/juntosefaz/pull/47.
 - SHA final após formatação/CI: pendente.
+
+
+## Atualização da validação local — 2026-12-01
+
+Na branch `feat/FEAT-008-final-validation`, iniciada a partir do estado atual da implementação:
+
+- Foram adicionados seletores estáveis `.requests-loading`, `.requests-error` e `.requests-empty`.
+- Foi adicionado o cenário E2E que valida loading, erro com nova tentativa e estado vazio da lista.
+- Foi adicionado o cenário E2E que valida a contagem indisponível da central de notificações.
+- O Playwright foi parametrizado para usar portas derivadas de `E2E_BASE_URL` e `E2E_API_URL`, evitando colisão com a porta 3000 já ocupada neste ambiente.
+- PostgreSQL foi iniciado na porta 5433 para o banco `juntosefaz_test`, as migrations já estavam aplicadas e não havia migrations pendentes.
+- `pnpm lint` passou.
+- `pnpm typecheck` passou.
+- `pnpm test` passou com 243 testes aprovados e 1 teste ignorado em 36 arquivos aprovados e 1 arquivo ignorado.
+- `pnpm build` passou para web e API.
+- `pnpm test:e2e` passou com 13 jornadas Chromium em 1 worker.
+- O teste de perfil que falhou na primeira execução completa passou isoladamente e depois passou na execução completa seguinte; não foi necessário alterar o backend desse fluxo.
+
+Permanecem pendentes a revisão visual desktop/tablet/mobile e a auditoria WCAG 2.2 AA. A feature continua `IN_REVIEW` até a CI validar o SHA final da branch.

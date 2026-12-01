@@ -33,6 +33,75 @@ async function loginWith(
 }
 
 test.describe('autenticação web', () => {
+  test('lista de solicitações distingue carregamento, falha e vazio', async ({
+    page,
+  }) => {
+    const account = await registerClient(page);
+    await page.getByRole('link', { name: 'Ir para login' }).click();
+    await loginWith(page, account);
+
+    let listMode: 'loading' | 'error' | 'empty' = 'loading';
+    await page.route('**/api/service-requests**', async (route) => {
+      if (route.request().method() !== 'GET') {
+        await route.continue();
+        return;
+      }
+      if (listMode === 'loading') {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      if (listMode === 'error') {
+        await route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ message: 'Service unavailable' }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          items: [],
+          pagination: { page: 1, pageSize: 10, total: 0, totalPages: 0 },
+        }),
+      });
+    });
+
+    await page.goto('/requests');
+    await expect(page.locator('.requests-loading')).toBeVisible();
+
+    listMode = 'error';
+    await page.goto('/requests');
+    await expect(page.locator('.requests-error')).toContainText(
+      'Não foi possível carregar a lista.',
+    );
+
+    listMode = 'empty';
+    await page.getByRole('button', { name: 'Tentar novamente' }).click();
+    await expect(page.locator('.requests-empty')).toBeVisible();
+  });
+
+  test('contador indisponível não é apresentado como zero', async ({
+    page,
+  }) => {
+    const account = await registerClient(page);
+    await page.getByRole('link', { name: 'Ir para login' }).click();
+    await loginWith(page, account);
+
+    await page.route('**/api/notifications/unread-count', async (route) => {
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'Service unavailable' }),
+      });
+    });
+
+    await page.goto('/');
+    await expect(page.locator('.notification-count-error')).toHaveText(
+      'Contagem indisponível',
+    );
+  });
+
   test('falha temporária ao consultar sessão não redireciona visitante e permite tentar novamente', async ({
     page,
   }) => {
