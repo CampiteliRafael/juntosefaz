@@ -192,6 +192,13 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
   expect(download.suggestedFilename()).toBe('referencia.pdf');
   await sendProposal(providerOnePage, '1255.00');
 
+  await page.goto('/notifications');
+  await expect(
+    page.getByRole('heading', { name: 'Nova proposta recebida' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Marcar todas como lidas' }).click();
+  await expect(page.getByRole('heading', { name: /0 não lidas/ })).toBeVisible();
+
   await providerOnePage.goto('/proposals');
   await expect(
     providerOnePage.getByRole('heading', { name: visibleTitle }),
@@ -239,6 +246,10 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
     .getByRole('button', { name: 'Recusar proposta' })
     .click();
   await expect(page.getByRole('status')).toContainText('Proposta recusada');
+  await providerTwoPage.goto('/notifications');
+  await expect(
+    providerTwoPage.getByRole('heading', { name: 'Sua proposta foi recusada' }),
+  ).toBeVisible();
 
   await page.goto('/requests');
   await openRequestDetails(page, visibleTitle);
@@ -254,6 +265,14 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
   );
   await expect(page.getByText('Aceita', { exact: true })).toBeVisible();
   await expect(page.getByText('Recusada', { exact: true })).toBeVisible();
+  await providerOnePage.goto('/notifications');
+  await expect(
+    providerOnePage.getByRole('heading', { name: 'Sua proposta foi aceita' }),
+  ).toBeVisible();
+  await providerTwoPage.goto('/notifications');
+  await expect(
+    providerTwoPage.getByRole('heading', { name: 'Proposta não selecionada' }),
+  ).toBeVisible();
   await winningProposal.getByText('Histórico de versões').click();
   await expect(winningProposal.getByText('Versão 1')).toBeVisible();
 
