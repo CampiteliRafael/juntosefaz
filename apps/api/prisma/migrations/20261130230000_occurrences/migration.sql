@@ -12,10 +12,15 @@ CREATE TYPE "OccurrenceResult" AS ENUM (
   'INCONCLUSIVE'
 );
 CREATE TYPE "OccurrenceResponsibleParty" AS ENUM ('CLIENT', 'PROVIDER');
+CREATE TYPE "OccurrenceConflictStatus" AS ENUM ('PENDING', 'APPROVED', 'REJECTED');
 CREATE TYPE "OccurrenceAuditAction" AS ENUM (
   'OPENED',
   'RESPONSE_RECEIVED',
   'MESSAGE_ADDED',
+  'ASSIGNED',
+  'REASSIGNED',
+  'CONFLICT_DECLARED',
+  'CONFLICT_REVIEWED',
   'DECISION_RECORDED',
   'REVIEW_REQUESTED',
   'REVIEW_DECIDED',
@@ -179,3 +184,62 @@ ALTER TABLE "contract_refunds"
 
 CREATE UNIQUE INDEX "contract_refunds_occurrence_id_key"
   ON "contract_refunds"("occurrence_id");
+
+
+CREATE TABLE "occurrence_assignments" (
+  "id" UUID NOT NULL,
+  "occurrence_id" UUID NOT NULL,
+  "previous_admin_id" UUID,
+  "new_admin_id" UUID NOT NULL,
+  "actor_id" UUID NOT NULL,
+  "reason" VARCHAR(1000) NOT NULL,
+  "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "occurrence_assignments_pkey" PRIMARY KEY ("id"),
+  CONSTRAINT "occurrence_assignments_reason_check" CHECK (length(trim("reason")) BETWEEN 1 AND 1000),
+  CONSTRAINT "occurrence_assignments_occurrence_id_fkey"
+    FOREIGN KEY ("occurrence_id") REFERENCES "occurrences"("id")
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT "occurrence_assignments_previous_admin_id_fkey"
+    FOREIGN KEY ("previous_admin_id") REFERENCES "users"("id")
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT "occurrence_assignments_new_admin_id_fkey"
+    FOREIGN KEY ("new_admin_id") REFERENCES "users"("id")
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT "occurrence_assignments_actor_id_fkey"
+    FOREIGN KEY ("actor_id") REFERENCES "users"("id")
+    ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE "occurrence_conflicts" (
+  "id" UUID NOT NULL,
+  "occurrence_id" UUID NOT NULL,
+  "administrator_id" UUID NOT NULL,
+  "reason" VARCHAR(2000) NOT NULL,
+  "status" "OccurrenceConflictStatus" NOT NULL DEFAULT 'PENDING',
+  "reviewed_by_id" UUID,
+  "review_reason" VARCHAR(2000),
+  "reviewed_at" TIMESTAMPTZ(3),
+  "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "occurrence_conflicts_pkey" PRIMARY KEY ("id"),
+  CONSTRAINT "occurrence_conflicts_reason_check" CHECK (length(trim("reason")) BETWEEN 1 AND 2000),
+  CONSTRAINT "occurrence_conflicts_review_consistency_check"
+    CHECK (("status" = 'PENDING' AND "reviewed_by_id" IS NULL AND "review_reason" IS NULL AND "reviewed_at" IS NULL) OR ("status" <> 'PENDING' AND "reviewed_by_id" IS NOT NULL AND length(trim("review_reason")) > 0 AND "reviewed_at" IS NOT NULL)),
+  CONSTRAINT "occurrence_conflicts_occurrence_id_fkey"
+    FOREIGN KEY ("occurrence_id") REFERENCES "occurrences"("id")
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT "occurrence_conflicts_administrator_id_fkey"
+    FOREIGN KEY ("administrator_id") REFERENCES "users"("id")
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT "occurrence_conflicts_reviewed_by_id_fkey"
+    FOREIGN KEY ("reviewed_by_id") REFERENCES "users"("id")
+    ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE INDEX "occurrence_assignments_occurrence_created_idx"
+  ON "occurrence_assignments"("occurrence_id", "created_at");
+CREATE INDEX "occurrence_assignments_new_admin_created_idx"
+  ON "occurrence_assignments"("new_admin_id", "created_at");
+CREATE INDEX "occurrence_conflicts_occurrence_status_created_idx"
+  ON "occurrence_conflicts"("occurrence_id", "status", "created_at");
+CREATE INDEX "occurrence_conflicts_admin_status_created_idx"
+  ON "occurrence_conflicts"("administrator_id", "status", "created_at");
