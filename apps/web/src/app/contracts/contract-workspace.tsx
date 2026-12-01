@@ -14,6 +14,11 @@ import {
   type ContractStatus,
   type PaymentStage,
 } from '@/lib/contract-client';
+import {
+  cancelContract,
+  respondToCancellation,
+  requestConsensualCancellation,
+} from '@/lib/occurrence-client';
 
 function formatMoney(amountCents: number): string {
   return new Intl.NumberFormat('pt-BR', {
@@ -66,6 +71,9 @@ export function ContractWorkspace() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [cancellationReason, setCancellationReason] = useState('');
+  const [cancellationTerms, setCancellationTerms] = useState('');
+  const [refundCents, setRefundCents] = useState('0');
 
   const refresh = useCallback(async () => {
     if (!user || (user.role !== 'CLIENT' && user.role !== 'PROVIDER')) {
@@ -109,11 +117,12 @@ export function ContractWorkspace() {
       setNotice(success);
       await refresh();
     } catch (cause) {
-      setError(
+      const message =
         cause instanceof Error
           ? cause.message
-          : 'Não foi possível concluir a operação.',
-      );
+          : 'Não foi possível concluir a operação.';
+      await refresh();
+      setError(message);
     } finally {
       setBusy(false);
     }
@@ -158,6 +167,12 @@ export function ContractWorkspace() {
           href={user.role === 'CLIENT' ? '/requests' : '/proposals'}
         >
           {user.role === 'CLIENT' ? 'Minhas solicitações' : 'Minhas propostas'}
+        </Link>
+        <Link
+          className="auth-button auth-button-secondary auth-button-link"
+          href="/occurrences"
+        >
+          Ocorrências
         </Link>
       </header>
 
@@ -300,6 +315,158 @@ export function ContractWorkspace() {
                       pagamento continua pendente e a contratação não é
                       cancelada automaticamente.
                     </p>
+                  ) : null}
+                  {contract.cancellationRequests.length > 0 ? (
+                    <section className="contracts-payment-stage">
+                      <h4>Histórico de cancelamentos</h4>
+                      {contract.cancellationRequests.map((cancellation) => (
+                        <article className="request-card" key={cancellation.id}>
+                          <p>
+                            {cancellation.kind} · {cancellation.status} ·{' '}
+                            {formatMoney(cancellation.refundCents)} solicitado
+                          </p>
+                          <p>{cancellation.terms || cancellation.reason}</p>
+                          {cancellation.refunds.map((refund) => (
+                            <p key={refund.id}>
+                              Estorno {formatMoney(refund.amountCents)}:{' '}
+                              {refund.status}
+                              {refund.simulated
+                                ? ' (Staging simulado; não representa movimentação real)'
+                                : ''}
+                            </p>
+                          ))}
+                          {cancellation.status === 'PENDING_OTHER_PARTY' &&
+                          cancellation.initiatedById !== user.id ? (
+                            <div className="contracts-actions">
+                              <button
+                                className="auth-button"
+                                disabled={busy}
+                                onClick={() =>
+                                  void runAction(
+                                    () =>
+                                      respondToCancellation(
+                                        contract.id,
+                                        cancellation.id,
+                                        true,
+                                      ),
+                                    'Acordo confirmado; a contratação foi cancelada.',
+                                  )
+                                }
+                                type="button"
+                              >
+                                Aceitar acordo
+                              </button>
+                              <button
+                                className="auth-button auth-button-secondary"
+                                disabled={busy}
+                                onClick={() =>
+                                  void runAction(
+                                    () =>
+                                      respondToCancellation(
+                                        contract.id,
+                                        cancellation.id,
+                                        false,
+                                      ),
+                                    'Acordo recusado.',
+                                  )
+                                }
+                                type="button"
+                              >
+                                Recusar acordo
+                              </button>
+                            </div>
+                          ) : null}
+                        </article>
+                      ))}
+                    </section>
+                  ) : null}
+                  {contract.status !== 'CANCELLED' ? (
+                    <section className="contracts-payment-stage">
+                      <h4>Ocorrências e cancelamento</h4>
+                      <p>
+                        Desistência unilateral do cliente retém o sinal. Se o
+                        prestador desistir, os valores pagos serão enviados ao
+                        gateway para estorno simulado. Controvérsias devem ser
+                        registradas como ocorrência.
+                      </p>
+                      <Link href="/occurrences">
+                        Registrar ou acompanhar ocorrência
+                      </Link>
+                      <label>
+                        Motivo do cancelamento
+                        <input
+                          onChange={(event) =>
+                            setCancellationReason(event.target.value)
+                          }
+                          value={cancellationReason}
+                        />
+                      </label>
+                      <button
+                        className="auth-button auth-button-secondary"
+                        disabled={busy || !cancellationReason.trim()}
+                        onClick={() =>
+                          void runAction(
+                            () =>
+                              cancelContract(contract.id, cancellationReason),
+                            'Cancelamento unilateral registrado. Consulte o histórico do contrato para acompanhar o estado do estorno simulado.',
+                          )
+                        }
+                        type="button"
+                      >
+                        Solicitar desistência unilateral
+                      </button>
+                      <form
+                        className="auth-form"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void runAction(
+                            () =>
+                              requestConsensualCancellation(contract.id, {
+                                reason: cancellationReason,
+                                terms: cancellationTerms,
+                                refundCents: Number(refundCents),
+                              }),
+                            'Proposta de cancelamento consensual enviada para confirmação da outra parte.',
+                          );
+                        }}
+                      >
+                        <label>
+                          Termos do acordo entre as partes
+                          <textarea
+                            maxLength={2000}
+                            onChange={(event) =>
+                              setCancellationTerms(event.target.value)
+                            }
+                            required
+                            value={cancellationTerms}
+                          />
+                        </label>
+                        <label>
+                          Reembolso acordado (centavos)
+                          <input
+                            min="0"
+                            onChange={(event) =>
+                              setRefundCents(event.target.value)
+                            }
+                            required
+                            type="number"
+                            value={refundCents}
+                          />
+                        </label>
+                        <button
+                          className="auth-button auth-button-secondary"
+                          disabled={
+                            busy ||
+                            !cancellationReason.trim() ||
+                            !cancellationTerms.trim() ||
+                            !Number.isSafeInteger(Number(refundCents))
+                          }
+                          type="submit"
+                        >
+                          Propor cancelamento consensual
+                        </button>
+                      </form>
+                    </section>
                   ) : null}
                 </article>
               );

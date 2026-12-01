@@ -27,6 +27,9 @@ const ACTIVE_STATUSES = ['PENDING', 'PROCESSING'] as const;
 function mapGatewayStatus(
   status: GatewayPaymentResponse['status'],
 ): PaymentStatus {
+  if (status === 'refunded') {
+    throw new TypeError('A refund response cannot update payment status.');
+  }
   if (status === 'approved') return 'PAID';
   if (status === 'declined' || status === 'failed') return 'FAILED';
   if (status === 'cancelled') return 'CANCELLED';

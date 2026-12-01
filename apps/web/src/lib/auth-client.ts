@@ -6,6 +6,7 @@ export interface AuthUser {
   email: string;
   emailVerifiedAt: string | null;
   role: AuthUserRole;
+  passwordChangeRequired?: boolean;
 }
 
 export interface ClientRegistration {
@@ -106,6 +107,13 @@ export async function registerAccount(input: RegistrationInput) {
 
 export async function login(input: { email: string; password: string }) {
   return mutate<{ user: AuthUser }>('/auth/login', input);
+}
+
+export async function changeInitialPassword(input: {
+  currentPassword: string;
+  newPassword: string;
+}) {
+  return mutate<{ success: true }>('/auth/password/initial', input);
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {

@@ -70,15 +70,23 @@ describe.skipIf(!testDatabaseUrl)(
             'occurrence_messages',
             'occurrence_attachments',
             'occurrence_decisions',
-            'contract_cancellations'
+            'occurrence_audit_events',
+            'occurrence_recusals',
+            'occurrence_deadline_reminders',
+            'contract_cancellations',
+            'contract_refunds'
           )
       `;
 
       expect(rows.map((row) => row.table_name).sort()).toEqual([
         'contract_cancellations',
+        'contract_refunds',
+        'occurrence_audit_events',
         'occurrence_attachments',
         'occurrence_decisions',
+        'occurrence_deadline_reminders',
         'occurrence_messages',
+        'occurrence_recusals',
         'occurrences',
       ]);
     });
@@ -94,6 +102,9 @@ describe.skipIf(!testDatabaseUrl)(
           'OccurrenceStatus',
           'OccurrenceDecisionResult',
           'OccurrenceDecisionKind',
+          'OccurrenceAuditAction',
+          'OccurrenceReminderKind',
+          'ContractRefundStatus',
           'ContractCancellationKind',
           'ContractCancellationStatus'
         )
@@ -103,6 +114,7 @@ describe.skipIf(!testDatabaseUrl)(
         expect.arrayContaining([
           { enum_name: 'OccurrenceStatus', enum_value: 'OPEN' },
           { enum_name: 'OccurrenceStatus', enum_value: 'CLOSED' },
+          { enum_name: 'OccurrenceStatus', enum_value: 'REVIEW_PENDING' },
           {
             enum_name: 'OccurrenceDecisionResult',
             enum_value: 'PROCEDENT',
@@ -110,6 +122,14 @@ describe.skipIf(!testDatabaseUrl)(
           {
             enum_name: 'ContractCancellationStatus',
             enum_value: 'PENDING_OTHER_PARTY',
+          },
+          {
+            enum_name: 'ContractCancellationStatus',
+            enum_value: 'EFFECTIVE',
+          },
+          {
+            enum_name: 'ContractRefundStatus',
+            enum_value: 'STAGING_SIMULATED',
           },
         ]),
       );

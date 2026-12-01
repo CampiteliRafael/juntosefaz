@@ -5,6 +5,7 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Post,
@@ -307,13 +308,53 @@ export class AuthController {
     @Req() request: AuthRequest,
     @Res({ passthrough: true }) response: AuthResponse,
   ) {
-    const session = await this.requireSession(request);
+    const session = await this.requireSession(request, true);
     const csrfToken = request.headers['x-csrf-token'];
     const token = Array.isArray(csrfToken) ? csrfToken[0] : csrfToken;
     if (!token || !(await this.sessions.verifyCsrfToken(session.id, token))) {
       throw new ForbiddenException('CSRF validation failed.');
     }
     await this.sessions.logout(session.id);
+    this.clearCookies(request, response);
+    return { success: true };
+  }
+
+  @Post('password/initial')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'no-store')
+  async changeInitialPassword(
+    @Body() body: { currentPassword?: unknown; newPassword?: unknown },
+    @Req() request: AuthRequest,
+    @Res({ passthrough: true }) response: AuthResponse,
+  ) {
+    const sessionCookie = readCookie(request, SESSION_COOKIE_NAME);
+    if (!sessionCookie) {
+      throw new UnauthorizedException('Authentication required.');
+    }
+    const session = await this.sessions.validateAndTouch(
+      sessionCookie,
+      new Date(),
+      true,
+    );
+    if (!session) throw new UnauthorizedException('Authentication required.');
+
+    const csrfCookie = readCookie(request, CSRF_COOKIE_NAME);
+    const header = request.headers['x-csrf-token'];
+    const csrfHeader = typeof header === 'string' ? header : undefined;
+    if (
+      !csrfCookie ||
+      !csrfHeader ||
+      csrfCookie !== csrfHeader ||
+      !(await this.sessions.verifyCsrfToken(session.id, csrfHeader))
+    ) {
+      throw new ForbiddenException('CSRF validation failed.');
+    }
+
+    await this.auth.changeInitialPassword(
+      session.userId,
+      body?.currentPassword,
+      body?.newPassword,
+    );
     this.clearCookies(request, response);
     return { success: true };
   }
@@ -346,12 +387,19 @@ export class AuthController {
     return { closedCount };
   }
 
-  private async requireSession(request: AuthRequest) {
+  private async requireSession(
+    request: AuthRequest,
+    allowPasswordChange = false,
+  ) {
     const sessionCookie = readCookie(request, SESSION_COOKIE_NAME);
     if (!sessionCookie) {
       throw new UnauthorizedException('Authentication required.');
     }
-    const session = await this.sessions.validateAndTouch(sessionCookie);
+    const session = await this.sessions.validateAndTouch(
+      sessionCookie,
+      new Date(),
+      allowPasswordChange,
+    );
     if (!session) throw new UnauthorizedException('Authentication required.');
     return session;
   }

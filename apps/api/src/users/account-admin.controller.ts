@@ -3,10 +3,14 @@ import {
   Body,
   Controller,
   ForbiddenException,
+  Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
+  Query,
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -14,6 +18,7 @@ import type { IncomingMessage } from 'node:http';
 import { CSRF_COOKIE_NAME } from '../auth/auth-security.middleware.js';
 import { SessionService } from '../auth/session.service.js';
 import { AccountStatusService } from './account-status.service.js';
+import { AccountManagementService } from './account-management.service.js';
 
 const SESSION_COOKIE_NAME = 'juntosefaz_session';
 const UUID_PATTERN =
@@ -43,7 +48,104 @@ export class AccountAdminController {
   constructor(
     private readonly sessions: SessionService,
     private readonly accountStatus: AccountStatusService,
+    private readonly accountManagement: AccountManagementService,
   ) {}
+
+  @Get()
+  @Header('Cache-Control', 'no-store')
+  async listAdministrators(
+    @Query('search') search: string | undefined,
+    @Req() request: AccountActionRequest,
+  ) {
+    const session = await this.requireSession(request);
+    return this.accountManagement.listAdministrators(session.userId, search);
+  }
+
+  @Get('users')
+  @Header('Cache-Control', 'no-store')
+  async searchUsers(
+    @Query('search') search: string | undefined,
+    @Query('role') role: string | undefined,
+    @Req() request: AccountActionRequest,
+  ) {
+    const session = await this.requireSession(request);
+    return this.accountManagement.searchUsers(session.userId, {
+      search,
+      role,
+    });
+  }
+
+  @Get('audit')
+  @Header('Cache-Control', 'no-store')
+  async listAudits(
+    @Query('targetUserId') targetUserId: string | undefined,
+    @Req() request: AccountActionRequest,
+  ) {
+    const session = await this.requireSession(request);
+    return this.accountManagement.listAdministrativeAudits(
+      session.userId,
+      targetUserId,
+    );
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @Header('Cache-Control', 'no-store')
+  async createAdministrator(
+    @Body() body: { fullName?: unknown; email?: unknown; reason?: unknown },
+    @Req() request: AccountActionRequest,
+  ) {
+    const session = await this.requireCsrfSession(request);
+    return this.accountManagement.createAdministrator(session.userId, body);
+  }
+
+  @Patch(':userId')
+  @HttpCode(HttpStatus.OK)
+  async updateAdministrator(
+    @Param('userId') userId: string,
+    @Body() body: { fullName?: unknown; email?: unknown; reason?: unknown },
+    @Req() request: AccountActionRequest,
+  ) {
+    this.validateUserId(userId);
+    const session = await this.requireCsrfSession(request);
+    return this.accountManagement.updateAdministrator(
+      session.userId,
+      userId,
+      body,
+    );
+  }
+
+  @Post(':userId/deactivate')
+  @HttpCode(HttpStatus.OK)
+  async deactivateAdministrator(
+    @Param('userId') userId: string,
+    @Body() body: { reason?: unknown },
+    @Req() request: AccountActionRequest,
+  ) {
+    const session = await this.requireCsrfSession(request);
+    this.validateUserId(userId);
+    return this.accountManagement.deactivateAdministrator(
+      session.userId,
+      userId,
+      typeof body?.reason === 'string' ? body.reason : '',
+    );
+  }
+
+  @Post(':userId/reactivate')
+  @HttpCode(HttpStatus.OK)
+  async reactivateAdministrator(
+    @Param('userId') userId: string,
+    @Body() body: { reason?: unknown },
+    @Req() request: AccountActionRequest,
+  ) {
+    const session = await this.requireCsrfSession(request);
+    this.validateUserId(userId);
+    return this.accountManagement.reactivateAdministrator(
+      session.userId,
+      userId,
+      typeof body?.reason === 'string' ? body.reason : '',
+    );
+  }
 
   @Post(':userId/block')
   @HttpCode(HttpStatus.OK)
@@ -71,9 +173,7 @@ export class AccountAdminController {
     body: { reason?: unknown },
     request: AccountActionRequest,
   ) {
-    if (!UUID_PATTERN.test(userId)) {
-      throw new BadRequestException('Invalid account identifier.');
-    }
+    this.validateUserId(userId);
     if (
       typeof body?.reason !== 'string' ||
       body.reason.trim().length === 0 ||
@@ -84,13 +184,31 @@ export class AccountAdminController {
       );
     }
 
+    const session = await this.requireCsrfSession(request);
+
+    return action === 'ADMIN_BLOCK'
+      ? this.accountStatus.block(session.userId, userId, body.reason)
+      : this.accountStatus.unblock(session.userId, userId, body.reason);
+  }
+
+  private validateUserId(userId: string): void {
+    if (!UUID_PATTERN.test(userId)) {
+      throw new BadRequestException('Invalid account identifier.');
+    }
+  }
+
+  private async requireSession(request: AccountActionRequest) {
     const sessionCookie = readCookie(request, SESSION_COOKIE_NAME);
     if (!sessionCookie) {
       throw new UnauthorizedException('Authentication required.');
     }
     const session = await this.sessions.validateAndTouch(sessionCookie);
     if (!session) throw new UnauthorizedException('Authentication required.');
+    return session;
+  }
 
+  private async requireCsrfSession(request: AccountActionRequest) {
+    const session = await this.requireSession(request);
     const csrfCookie = readCookie(request, CSRF_COOKIE_NAME);
     const header = request.headers['x-csrf-token'];
     const csrfHeader = typeof header === 'string' ? header : undefined;
@@ -102,9 +220,6 @@ export class AccountAdminController {
     ) {
       throw new ForbiddenException('CSRF validation failed.');
     }
-
-    return action === 'ADMIN_BLOCK'
-      ? this.accountStatus.block(session.userId, userId, body.reason)
-      : this.accountStatus.unblock(session.userId, userId, body.reason);
+    return session;
   }
 }

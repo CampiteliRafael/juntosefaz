@@ -15,11 +15,27 @@ function createDependencies() {
     role: 'CLIENT',
     status: 'ACTIVE' as 'ACTIVE' | 'ADMIN_BLOCKED' | 'DEACTIVATED',
     passwordHash: 'argon-hash',
+    passwordChangeRequired: false,
+  };
+  const updateUserMany = vi.fn(async () => ({ count: 1 }));
+  const transaction = {
+    user: { updateMany: updateUserMany },
+    session: {
+      updateMany: vi.fn(async () => ({ count: 2 })),
+    },
+    sessionAuditEvent: {
+      create: vi.fn(async () => ({})),
+    },
   };
   const prisma = {
     user: {
       findUnique: vi.fn(async (): Promise<typeof user | null> => user),
+      updateMany: updateUserMany,
     },
+    $transaction: vi.fn(
+      async <T>(callback: (tx: typeof transaction) => Promise<T>) =>
+        callback(transaction),
+    ),
   };
   const passwordHasher = {
     verify: vi.fn(async () => true),
@@ -69,6 +85,7 @@ function createDependencies() {
     ),
     user,
     prisma,
+    transaction,
     passwordHasher,
     identifiers,
     attempts,
@@ -88,6 +105,7 @@ describe('AuthService', () => {
     expect(result.user.emailVerifiedAt).toBeNull();
     expect(result.user.role).toBe('CLIENT');
     expect(result.user.status).toBe('ACTIVE');
+    expect(result.user.passwordChangeRequired).toBe(false);
     expect(deps.passwordHasher.verify).toHaveBeenCalledWith(
       'correct-password',
       'argon-hash',
@@ -248,5 +266,87 @@ describe('AuthService', () => {
       deps.service.login({ email: '', password: '' }, '203.0.113.10'),
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(deps.prisma.user.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('changes the temporary password and clears the forced-change flag', async () => {
+    const deps = createDependencies();
+    deps.user.passwordChangeRequired = true;
+    deps.passwordHasher.verify
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false);
+
+    await expect(
+      deps.service.changeInitialPassword(
+        'user-id',
+        'temporary-password',
+        'personal-password',
+      ),
+    ).resolves.toBeUndefined();
+
+    expect(deps.passwordHasher.hash).toHaveBeenCalledWith('personal-password');
+    expect(deps.prisma.user.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'user-id',
+        passwordHash: 'argon-hash',
+        passwordChangeRequired: true,
+        status: 'ACTIVE',
+      },
+      data: {
+        passwordHash: 'dummy-hash',
+        passwordChangeRequired: false,
+      },
+    });
+    expect(deps.transaction.session.updateMany).toHaveBeenCalledWith({
+      where: { userId: 'user-id', revokedAt: null },
+      data: {
+        revokedAt: expect.any(Date),
+        revocationReason: 'PASSWORD_CHANGED',
+      },
+    });
+    expect(deps.transaction.sessionAuditEvent.create).toHaveBeenCalledOnce();
+  });
+
+  it('rejects an incorrect temporary password without changing the account', async () => {
+    const deps = createDependencies();
+    deps.user.passwordChangeRequired = true;
+    deps.passwordHasher.verify.mockResolvedValueOnce(false);
+
+    await expect(
+      deps.service.changeInitialPassword(
+        'user-id',
+        'incorrect-password',
+        'personal-password',
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(deps.prisma.user.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('authenticates blocked users for a review request without creating a session', async () => {
+    const deps = createDependencies();
+    deps.user.status = 'ADMIN_BLOCKED';
+    const userId = await deps.service.verifyBlockedAccountCredentials(
+      { email: 'test@example.test', password: 'correct-password' },
+      '203.0.113.10',
+    );
+
+    expect(userId).toBe('user-id');
+    expect(deps.attempts.recordSuccessfulAttempt).toHaveBeenCalledOnce();
+    expect(deps.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it('throttles invalid credentials submitted to the block-review flow', async () => {
+    const deps = createDependencies();
+    deps.user.status = 'ADMIN_BLOCKED';
+    deps.passwordHasher.verify.mockResolvedValueOnce(false);
+
+    await expect(
+      deps.service.verifyBlockedAccountCredentials(
+        { email: 'test@example.test', password: 'wrong-password' },
+        '203.0.113.10',
+      ),
+    ).resolves.toBeNull();
+
+    expect(deps.attempts.recordInvalidAttempt).toHaveBeenCalledOnce();
+    expect(deps.sessions.create).not.toHaveBeenCalled();
   });
 });

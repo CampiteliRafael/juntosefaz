@@ -15,7 +15,7 @@ export interface CreateNotificationInput {
   type: NotificationType;
   title: string;
   message: string;
-  resourceType: 'SERVICE_REQUEST' | 'PROPOSAL' | 'CONTRACT';
+  resourceType: 'SERVICE_REQUEST' | 'PROPOSAL' | 'CONTRACT' | 'OCCURRENCE';
   resourceId: string;
   eventKey: string;
   createdAt?: Date;
@@ -198,6 +198,30 @@ export class NotificationService {
         select: { id: true },
       });
       return contract ? '/contracts' : null;
+    }
+
+    if (notification.resourceType === 'OCCURRENCE') {
+      const occurrence = await this.prisma.occurrence.findFirst({
+        where: {
+          id: notification.resourceId,
+          OR: [
+            { contract: { clientId: userId } },
+            { contract: { providerId: userId } },
+          ],
+        },
+        select: { id: true },
+      });
+      if (occurrence) return `/occurrences/${occurrence.id}`;
+
+      const admin = await this.prisma.user.findFirst({
+        where: {
+          id: userId,
+          status: 'ACTIVE',
+          role: { in: ['ADMIN', 'SUPER_ADMIN'] },
+        },
+        select: { id: true },
+      });
+      return admin ? `/occurrences/${notification.resourceId}` : null;
     }
 
     return null;
