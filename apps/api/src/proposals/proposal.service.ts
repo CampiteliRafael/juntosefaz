@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -94,7 +95,8 @@ export class ProposalService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly serviceRequests: ServiceRequestService,
-    private readonly notifications = new NotificationService(prisma),
+    @Inject(NotificationService)
+    private readonly notifications: NotificationService,
   ) {}
 
   async create(
