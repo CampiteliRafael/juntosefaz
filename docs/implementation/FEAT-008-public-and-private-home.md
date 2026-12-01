@@ -1,6 +1,6 @@
 # FEAT-008 — Experiência inicial pública e área privada
 
-- **Estado:** IN_PROGRESS
+- **Estado:** IN_REVIEW
 - **Data:** 2026-11-30
 - **Requisitos/regras:** experiência de entrada e navegação descrita em `docs/12-screen-map-and-navigation.md`; princípios visuais e acessibilidade de `docs/05-design-system.md`.
 - **Dependências:** AuthProvider, cadastro/autenticação existentes, rotas atuais de solicitações, propostas, contratações, prestadores, perfil e notificações.
@@ -65,4 +65,5 @@ Não inclui criação de módulos administrativos, mudança de permissões, nova
 ## Evidências
 
 - Branch: `feat/home-public-private-experience`.
-- PR e SHA final: pendentes.
+- PR #47: https://github.com/CampiteliRafael/juntosefaz/pull/47.
+- SHA final após formatação/CI: pendente.
