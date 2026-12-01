@@ -22,6 +22,42 @@ async function signIn(page: Page, email: string, password: string) {
   await page.getByRole('button', { name: 'Entrar' }).click();
 }
 
+async function signInAfterSessionRevocation(
+  page: Page,
+  email: string,
+  password: string,
+) {
+  const sessionResponsePromise = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/auth/me') &&
+      response.request().method() === 'GET',
+  );
+  await page.goto('/login');
+  const sessionResponse = await sessionResponsePromise;
+  expect(
+    sessionResponse.status(),
+    'The previously authenticated client session must be rejected after the account block.',
+  ).toBe(401);
+
+  await expect(page.getByLabel('E-mail')).toBeVisible({ timeout: 15_000 });
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha').fill(password);
+  const loginResponsePromise = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/auth/login') &&
+      response.request().method() === 'POST',
+  );
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  const loginResponse = await loginResponsePromise;
+  expect(
+    loginResponse.ok(),
+    `Client re-login failed with HTTP ${loginResponse.status()}: ${await loginResponse.text()}`,
+  ).toBe(true);
+  await page.waitForURL('**/requests');
+  await expect(
+    page.getByRole('heading', { name: 'Minhas solicitações' }),
+  ).toBeVisible();
+}
 async function signInAndChangeInitialPassword(
   page: Page,
   email: string,
@@ -593,8 +629,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
       await expect(
         page.getByText('Decisão: REVOKE_BLOCK', { exact: true }),
       ).toBeVisible();
-      await signIn(page, client.email, client.password);
-      await page.waitForURL('**/requests');
+      await signInAfterSessionRevocation(page, client.email, client.password);
     } finally {
       await superAdminContext.close();
       await providerContext.close();
