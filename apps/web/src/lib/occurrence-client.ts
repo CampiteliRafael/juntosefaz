@@ -38,12 +38,14 @@ export interface Occurrence {
   responseDueAt: string;
   counterpartyRespondedAt: string | null;
   decisionResult: OccurrenceResult | null;
+  decisionResponsibleParty: 'CLIENT' | 'PROVIDER' | null;
   decisionReason: string | null;
   decisionPublishedAt: string | null;
   reviewRequestedById: string | null;
   reviewRequestReason: string | null;
   reviewRequestedAt: string | null;
   reviewResult: OccurrenceResult | null;
+  reviewResponsibleParty: 'CLIENT' | 'PROVIDER' | null;
   reviewDecisionReason: string | null;
   reviewedAt: string | null;
   closedAt: string | null;
@@ -172,10 +174,11 @@ export function decideOccurrence(
   occurrenceId: string,
   result: OccurrenceResult,
   reason: string,
+  responsibleParty?: 'CLIENT' | 'PROVIDER',
 ) {
   return postJson(
     `admin/occurrences/${encodeURIComponent(occurrenceId)}/decision`,
-    { result, reason },
+    { result, reason, ...(responsibleParty ? { responsibleParty } : {}) },
   );
 }
 
@@ -183,10 +186,11 @@ export function decideOccurrenceReview(
   occurrenceId: string,
   result: OccurrenceResult,
   reason: string,
+  responsibleParty?: 'CLIENT' | 'PROVIDER',
 ) {
   return postJson(
     `admin/occurrences/${encodeURIComponent(occurrenceId)}/review-decision`,
-    { result, reason },
+    { result, reason, ...(responsibleParty ? { responsibleParty } : {}) },
   );
 }
 
