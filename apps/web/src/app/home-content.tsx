@@ -84,7 +84,7 @@ const categories = [
 ];
 
 export function HomeContent() {
-  const { user, loading, sessionError, refresh, signOut } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -161,13 +161,7 @@ export function HomeContent() {
           </div>
         </section>
 
-        {sessionError ? (
-          <div className="public-session-warning" role="status">
-            Não foi possível verificar sua sessão. A página pública continua disponível;
-            tente novamente antes de acessar sua área.
-            <button type="button" onClick={() => void refresh()}>Tentar novamente</button>
-          </div>
-        ) : loading ? (
+        {loading ? (
           <p className="public-session-status" role="status">Verificando sua sessão...</p>
         ) : null}
 
