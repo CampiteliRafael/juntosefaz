@@ -40,7 +40,7 @@ export function LoginForm() {
     setError('');
     setPending(true);
     try {
-      const result = await login({ email, password });
+      await login({ email, password });
       setPassword('');
       // The login response confirms the credentials, but the protected layout
       // reads the session from AuthProvider. Refresh it before navigating so
