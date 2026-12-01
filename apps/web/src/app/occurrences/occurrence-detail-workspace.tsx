@@ -223,12 +223,27 @@ export function OccurrenceDetailWorkspace({
             <h3>Cancelamentos e estornos da contratação</h3>
             {occurrence.contract.cancellationRequests.map((cancellation) => (
               <article className="request-card" key={cancellation.id}>
-                <p>{cancellation.kind} · {cancellation.status}</p>
-                <p>Reembolso solicitado: {(cancellation.refundCents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+                <p>
+                  {cancellation.kind} · {cancellation.status}
+                </p>
+                <p>
+                  Reembolso solicitado:{' '}
+                  {(cancellation.refundCents / 100).toLocaleString('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL',
+                  })}
+                </p>
                 {cancellation.refunds.map((refund) => (
                   <p key={refund.id}>
-                    Estorno: {(refund.amountCents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} · {refund.status}
-                    {refund.simulated ? ' · Staging simulado; sem movimentação financeira real' : ''}
+                    Estorno:{' '}
+                    {(refund.amountCents / 100).toLocaleString('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL',
+                    })}{' '}
+                    · {refund.status}
+                    {refund.simulated
+                      ? ' · Staging simulado; sem movimentação financeira real'
+                      : ''}
                   </p>
                 ))}
               </article>

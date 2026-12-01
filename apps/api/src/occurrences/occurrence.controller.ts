@@ -327,11 +327,7 @@ export class OccurrenceController {
     @Req() request: IncomingMessage,
   ) {
     const session = await this.requireSession(request, true);
-    return this.occurrences.reopen(
-      session.userId,
-      occurrenceId,
-      body.reason,
-    );
+    return this.occurrences.reopen(session.userId, occurrenceId, body.reason);
   }
 
   @Post('admin/occurrences/:occurrenceId/close')
