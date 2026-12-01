@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PaymentService } from './payment.service.js';
+import { NotificationService } from '../notifications/notification.service.js';
 
 const clientId = '123e4567-e89b-42d3-a456-426614174000';
 const providerId = '123e4567-e89b-42d3-a456-426614174001';
@@ -156,7 +157,11 @@ describe('PaymentService', () => {
         status: 'approved',
       }),
     };
-    service = new PaymentService(prisma as never, gateway as never);
+    service = new PaymentService(
+      prisma as never,
+      gateway as never,
+      new NotificationService(prisma as never),
+    );
   });
 
   it('creates one local attempt and sends its amount and method to Staging', async () => {
