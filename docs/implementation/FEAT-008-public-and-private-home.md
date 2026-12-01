@@ -26,7 +26,7 @@ Não inclui criação de módulos administrativos, mudança de permissões, nova
 
 ## Alterações
 
-- **Frontend:** nova landing pública; dashboard inicial para CLIENT/PROVIDER e aviso limitado para ADMIN/SUPER_ADMIN; hierarquia, navegação, cartões, responsividade e estados.
+- **Frontend:** nova landing pública com metadados SEO; dashboard inicial para CLIENT/PROVIDER e aviso limitado para ADMIN/SUPER_ADMIN; hierarquia, navegação, cartões, responsividade e estados.
 - **Autenticação:** falha ao consultar sessão não é convertida em usuário deslogado; alerta global permite nova tentativa.
 - **Solicitações:** estados separados de carregamento, falha e vazio na lista.
 - **Notificações:** falha de contagem identificada separadamente do valor zero.
