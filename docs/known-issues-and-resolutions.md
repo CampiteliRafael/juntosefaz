@@ -96,3 +96,19 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Correção adicional:** em `e2e/payments.spec.ts`, restringir a asserção da publicação a `.requests-notice`, mantendo o mesmo texto esperado ("Solicitação publicada"). A expectativa funcional não foi removida, reduzida ou alterada; apenas o alvo foi delimitado ao elemento que apresenta a confirmação. Commit: `ebfbdb78128aaa773ee27c7d5e44306ddcda98e1`.
 - **Lição preventiva adicional:** a auditoria de seletores após mudanças em estados acessíveis deve abranger todas as suítes E2E, não apenas os arquivos inicialmente apontados pelo stack trace. Pesquisar globalmente por `getByRole('status')` e avaliar cada uso em páginas que renderizam status de loading em paralelo a feedbacks de sucesso/erro. O padrão recomendado é localizar o feedback específico mantendo a expectativa de conteúdo e resultado.
 - **Estado da validação atualizado:** correção publicada na branch; CI do commit de correção ainda pendente. Os runs #1132/#1133 falharam no SHA anterior `b804293fca33f895a9e81a69d6290aa3d8d732f3`; não comprovam o resultado do commit corrigido.
+
+
+## ERR-007 — Corrida de estado de sessão no primeiro acesso administrativo
+
+- **Data:** 2026-12-01
+- **Contexto:** PR #54, CI run #1174 (ID `46694239784`), branch `fix/e2e-occurrences-timeout`, SHA `699143f8d6ee8755e95602c08de131dea2ee4060`.
+- **Sintoma:** a jornada E2E expirava após 300 segundos no primeiro login do SUPER_ADMIN, aguardando o campo `Senha temporária`. O checkpoint confirmou que a falha ocorria antes da criação de administradores e antes de qualquer etapa de ocorrência. A stack secundária de encerramento de BrowserContext não era a causa.
+- **Causa raiz confirmada por inspeção do fluxo frontend:** `LoginForm` navegava imediatamente para `/auth/initial-password` usando somente o usuário retornado pela resposta de login, sem atualizar o estado compartilhado de `AuthProvider`. A rota pertence ao layout autenticado, que ainda podia ter `user=null` da consulta inicial anterior ao login; seu efeito redirecionava de volta para `/login`. A navegação e a montagem da página protegida competiam, desmontando o formulário antes do campo temporário ficar disponível. O teste esperava apenas a mudança transitória de pathname, e por isso ficava aguardando um campo que já não podia montar.
+- **Correção implementada na branch `fix/auth-initial-password-login-race`:**
+  - após qualquer login bem-sucedido, aguardar `AuthProvider.refresh()` antes de depender da navegação protegida;
+  - centralizar o destino no efeito do `LoginForm`, enviando usuários com `passwordChangeRequired` para `/auth/initial-password` e preservando os destinos existentes de CLIENT/PROVIDER e ADMIN/SUPER_ADMIN;
+  - no E2E, aguardar a visibilidade efetiva do campo de senha temporária com timeout local de 15 segundos, em vez de considerar a alteração transitória de pathname como prova de que o formulário está pronto.
+- **Arquivos afetados:** `apps/web/src/app/(public)/login/login-form.tsx`, `e2e/occurrences.spec.ts`.
+- **Regressão:** a jornada E2E existente continua validando troca de senha obrigatória e primeiro acesso dos administradores; a espera explícita do campo faz a falha de montagem ser localizada rapidamente.
+- **Prevenção:** qualquer login que conduza a uma rota protegida deve sincronizar o estado global de autenticação antes da navegação. A resposta de login não deve ser tratada como se já tivesse atualizado o contexto compartilhado.
+- **Validação:** pendente da CI da branch corretiva; não declarar resolvido até a jornada E2E completa passar.
