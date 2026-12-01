@@ -61,6 +61,26 @@ Variáveis:
 
 Não exponha URLs de conexão nem tokens em variáveis públicas do frontend, logs, commits ou evidências.
 
+### Atualização de ambientes locais após a renomeação para Ponte
+
+O arquivo `.env` é local e ignorado pelo Git; atualizar o clone ou fazer `git pull`
+não altera esse arquivo. Se ele foi criado antes da renomeação, revise os valores
+antes de iniciar a nova versão:
+
+- Para um ambiente novo, use os valores `ponte_servicos` e
+  `ponte_servicos_test` do novo `.env.example`.
+- Para continuar usando um volume PostgreSQL já existente, mantenha
+  `POSTGRES_DB`, `POSTGRES_USER`, `DATABASE_URL` e `DATABASE_URL_TEST`
+  apontando para o banco/usuário que já existem. O nome interno do banco não
+  precisa acompanhar a marca do produto.
+- As variáveis `POSTGRES_DB` e `POSTGRES_USER` da imagem oficial PostgreSQL
+  são aplicadas somente quando o diretório de dados é inicializado pela primeira
+  vez. Alterá-las em um volume existente não renomeia o usuário nem cria outro
+  banco. Uma migração de banco/usuário exige procedimento explícito, backup e
+  validação da restauração.
+- Não use `docker compose down -v` para resolver divergências de nomes: isso
+  remove os volumes e os dados locais.
+
 ## 5. Docker e Docker Compose
 
 A composição inicia PostgreSQL e Redis. PostgreSQL atende à persistência da aplicação; Redis atende ao worker BullMQ de retenção da FEAT-003.

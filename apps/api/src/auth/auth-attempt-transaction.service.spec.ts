@@ -26,6 +26,12 @@ describe('getAuthAttemptAdvisoryLockKeys', () => {
     expect(forward[0] < forward[1]).toBe(true);
   });
 
+  it('preserves the established advisory lock identity', () => {
+    expect(getAuthAttemptAdvisoryLockKeys([account])).toEqual([
+      3772010399128986590n,
+    ]);
+  });
+
   it('distinguishes identifier type and key version', () => {
     const keys = getAuthAttemptAdvisoryLockKeys([
       account,

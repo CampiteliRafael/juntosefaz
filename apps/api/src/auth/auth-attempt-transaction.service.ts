@@ -9,7 +9,8 @@ export interface AuthAttemptLockIdentifier {
   digest: string;
 }
 
-const LOCK_NAMESPACE = 'ponte-servicos/auth-attempt-state-lock/v1';
+// Stable cross-version lock namespace; do not rename with product branding.
+const LOCK_NAMESPACE = 'juntosefaz/auth-attempt-state-lock/v1';
 
 function toAdvisoryLockKey(identifier: AuthAttemptLockIdentifier): bigint {
   if (

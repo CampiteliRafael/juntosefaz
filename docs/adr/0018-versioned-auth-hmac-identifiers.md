@@ -71,3 +71,13 @@ Este complemento atualiza as observações históricas acima que descreviam a mi
 - Ambos os cenários passaram na CI #392 (`46338549342`), junto com 182 testes em 29 arquivos, migrations PostgreSQL, Prisma generate, format, lint, typecheck, build e 3 jornadas E2E Chromium.
 
 **Pendências operacionais:** a rotação ainda exige procedimento coordenado entre todas as instâncias, comprovação de que não há estados/alertas dependentes da chave anterior e validação em ambiente representativo. A chave anterior permanece obrigatória por pelo menos 24 horas e até que não existam registros dependentes; o sucesso dos testes de migração/rollback não autoriza removê-la automaticamente. Não iniciar outra rotação enquanto a anterior ainda estiver em uso.
+
+
+## Compatibilidade de namespace durante renomeações — 2026-12-01
+
+Os identificadores usados para derivar os digests HMAC e as chaves de advisory lock são **constantes de protocolo**, não nomes de apresentação do produto. A implementação mantém deliberadamente os domínios históricos `juntosefaz/auth-identifiers/...` e `juntosefaz/auth-attempt-state-lock/v1`, mesmo após a marca, os pacotes e o repositório adotarem o nome Ponte.
+
+- Alterar o salt/contexto HKDF sem uma migração versionada faz os mesmos identificadores e a mesma chave produzirem digests diferentes, embora o campo de versão persistido permaneça igual. Estados de autenticação e snapshots de alertas existentes deixariam de ser localizados pelos candidatos atuais.
+- Alterar o namespace dos advisory locks faz versões antigas e novas da aplicação calcularem locks diferentes para o mesmo identificador lógico, quebrando a serialização entre instâncias durante uma atualização gradual.
+- Renomeações de produto, domínio, pacote ou repositório não autorizam alterar esses valores. Uma mudança futura exige protocolo/versionamento explícito, estratégia de leitura compatível, migração dos registros persistidos e testes de concorrência entre versões.
+- Testes unitários fixam um digest conhecido e uma chave de lock conhecida para impedir alterações acidentais nesses identificadores.

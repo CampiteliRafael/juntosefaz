@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/components/auth-provider';
@@ -14,6 +14,7 @@ export function LoginForm() {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
+  const [sessionValidated, setSessionValidated] = useState(false);
 
   useEffect(() => {
     setPasswordChanged(
@@ -23,7 +24,29 @@ export function LoginForm() {
   }, []);
 
   useEffect(() => {
-    if (loading || !user) return;
+    if (initialAuthCheckPending.current) return;
+    let active = true;
+    void refresh().finally(() => {
+      if (active) setSessionValidated(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [refresh]);
+
+  useEffect(() => {
+    if (initialAuthCheckPending.current && !loading) {
+      setSessionValidated(true);
+    }
+  }, [loading]);
+
+  useEffect(() => {
+    if (!sessionValidated || loading || !user) return;
+
+    if (user.passwordChangeRequired) {
+      router.replace('/auth/initial-password');
+      return;
+    }
 
     if (user.passwordChangeRequired) {
       router.replace('/auth/initial-password');
@@ -33,7 +56,7 @@ export function LoginForm() {
     router.replace(
       user.role === 'CLIENT' || user.role === 'PROVIDER' ? '/requests' : '/',
     );
-  }, [loading, user, router]);
+  }, [loading, user, router, sessionValidated]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,7 +80,7 @@ export function LoginForm() {
     }
   }
 
-  if (loading || user) {
+  if (!sessionValidated || loading || user) {
     return (
       <div className="auth-feedback" role="status">
         Redirecionando para sua área...
