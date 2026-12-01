@@ -31,7 +31,8 @@ const PREVIOUS_VERSION_ENV = 'AUTH_IDENTIFIER_HMAC_PREVIOUS_VERSION';
 const PREVIOUS_KEY_ENV = 'AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64';
 const MINIMUM_SECRET_BYTES = 32;
 const DERIVED_KEY_BYTES = 32;
-const HKDF_SALT = Buffer.from('ponte-servicos/auth-identifiers/hkdf-salt/v1');
+// Stable cryptographic protocol namespace; do not rename with product branding.
+const HKDF_SALT = Buffer.from('juntosefaz/auth-identifiers/hkdf-salt/v1');
 
 export class AuthIdentifierConfigurationError extends Error {
   constructor() {
@@ -120,7 +121,7 @@ function deriveDigest(
   key: HmacKey,
 ): VersionedAuthIdentifier {
   const info = Buffer.from(
-    `ponte-servicos/auth-identifiers/${key.version}/${purpose.toLowerCase()}`,
+    `juntosefaz/auth-identifiers/${key.version}/${purpose.toLowerCase()}`,
   );
   const derivedKey = Buffer.from(
     hkdfSync('sha256', key.secret, HKDF_SALT, info, DERIVED_KEY_BYTES),
