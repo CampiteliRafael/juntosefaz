@@ -227,7 +227,7 @@ test('cliente e prestadores concluem o ciclo de solicitações e propostas', asy
   await page.goto('/notifications');
   await expect(
     page.getByRole('heading', { name: 'Nova proposta recebida' }),
-  ).toBeVisible();
+  ).toHaveCount(2);
   await page.getByRole('button', { name: 'Marcar todas como lidas' }).click();
   await expect(
     page.getByRole('heading', { name: /0 não lidas/ }),
