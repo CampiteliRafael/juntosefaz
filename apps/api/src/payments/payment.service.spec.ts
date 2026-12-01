@@ -47,6 +47,7 @@ describe('PaymentService', () => {
     };
     proposal: { update: MockFunction };
     serviceRequest: { update: MockFunction };
+    notification: { upsert: MockFunction };
   };
   let gateway: {
     createPayment: MockFunction;
@@ -65,7 +66,7 @@ describe('PaymentService', () => {
           amountCents: 62_750,
           status: 'PENDING',
           dueAt,
-          contract: { clientId, status: 'AWAITING_INITIAL_PAYMENT' },
+          contract: { clientId, providerId, status: 'AWAITING_INITIAL_PAYMENT' },
           attempts: [],
         }),
         update: vi.fn().mockResolvedValue({}),
@@ -88,7 +89,7 @@ describe('PaymentService', () => {
             stage: 'INITIAL',
             contractId,
             status: 'PENDING',
-            contract: { id: contractId, status: 'AWAITING_INITIAL_PAYMENT' },
+            contract: { id: contractId, clientId, providerId, status: 'AWAITING_INITIAL_PAYMENT' },
           },
         }),
         findUniqueOrThrow: vi.fn().mockResolvedValue({
@@ -112,6 +113,7 @@ describe('PaymentService', () => {
       },
       proposal: { update: vi.fn().mockResolvedValue({}) },
       serviceRequest: { update: vi.fn().mockResolvedValue({}) },
+      notification: { upsert: vi.fn().mockResolvedValue({ id: 'notification-id' }) },
     };
     prisma = {
       user: {
@@ -276,6 +278,7 @@ describe('PaymentService', () => {
       },
       data: { status: 'IN_PROGRESS' },
     });
+    expect(transaction.notification.upsert).toHaveBeenCalledTimes(2);
   });
 
   it('cancels an unpaid initial contract after the deadline and reopens a still-valid request', async () => {
@@ -373,8 +376,20 @@ describe('PaymentService', () => {
 
   it('records a one-time reminder marker for overdue final payments without cancelling them', async () => {
     prisma.contract.updateMany.mockResolvedValue({ count: 1 });
+    prisma.contract.findMany.mockResolvedValueOnce([
+      { id: contractId, clientId },
+    ]);
     const result = await service.processDueDeadlines(now);
     expect(result.finalPaymentRemindersCreated).toBe(1);
+    expect(transaction.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          type: 'FINAL_PAYMENT_OVERDUE',
+          userId: clientId,
+          resourceId: contractId,
+        }),
+      }),
+    );
     expect(prisma.contract.updateMany).toHaveBeenCalledWith({
       where: {
         status: 'AWAITING_FINAL_PAYMENT',
