@@ -14,6 +14,8 @@ import { DatabaseHealthController } from './health/database-health.controller.js
 import { PrismaService } from './prisma/prisma.service.js';
 import { UserProfileService } from './users/user-profile.service.js';
 import { AccountStatusService } from './users/account-status.service.js';
+import { AccountManagementService } from './users/account-management.service.js';
+import { AccountBlockReviewController } from './users/account-block-review.controller.js';
 import { AccountAdminController } from './users/account-admin.controller.js';
 import { SecurityAlertController } from './users/security-alert.controller.js';
 import { EmailVerificationService } from './users/email-verification.service.js';
@@ -30,6 +32,8 @@ import { ProviderProfileController } from './providers/provider-profile.controll
 import { ProviderProfileService } from './providers/provider-profile.service.js';
 import { NotificationController } from './notifications/notification.controller.js';
 import { NotificationService } from './notifications/notification.service.js';
+import { OccurrenceController } from './occurrences/occurrence.controller.js';
+import { OccurrenceService } from './occurrences/occurrence.service.js';
 
 @Module({
   controllers: [
@@ -37,6 +41,7 @@ import { NotificationService } from './notifications/notification.service.js';
     DatabaseHealthController,
     AuthController,
     AccountAdminController,
+    AccountBlockReviewController,
     SecurityAlertController,
     ServiceRequestController,
     ProposalController,
@@ -44,6 +49,7 @@ import { NotificationService } from './notifications/notification.service.js';
     ContractController,
     ProviderProfileController,
     NotificationController,
+    OccurrenceController,
   ],
   providers: [
     PrismaService,
@@ -61,6 +67,7 @@ import { NotificationService } from './notifications/notification.service.js';
     ProgressiveLoginDelayService,
     UserProfileService,
     AccountStatusService,
+    AccountManagementService,
     EmailVerificationService,
     ServiceRequestService,
     ProposalService,
@@ -69,6 +76,7 @@ import { NotificationService } from './notifications/notification.service.js';
     ContractService,
     ProviderProfileService,
     NotificationService,
+    OccurrenceService,
   ],
   exports: [
     PrismaService,

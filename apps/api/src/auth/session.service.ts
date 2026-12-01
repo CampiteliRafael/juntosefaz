@@ -76,7 +76,11 @@ export class SessionService {
     };
   }
 
-  async validateAndTouch(cookieValue: string, now = new Date()) {
+  async validateAndTouch(
+    cookieValue: string,
+    now = new Date(),
+    allowPasswordChange = false,
+  ) {
     if (typeof cookieValue !== 'string' || cookieValue.length === 0) {
       return null;
     }
@@ -100,7 +104,7 @@ export class SessionService {
       `;
       const user = await transaction.user.findUnique({
         where: { id: current.userId },
-        select: { status: true },
+        select: { status: true, passwordChangeRequired: true },
       });
       if (!user || user.status !== 'ACTIVE') {
         const reason =
@@ -144,6 +148,7 @@ export class SessionService {
         }
         return null;
       }
+      if (user.passwordChangeRequired && !allowPasswordChange) return null;
 
       const idleExpiresAt = new Date(
         Math.min(

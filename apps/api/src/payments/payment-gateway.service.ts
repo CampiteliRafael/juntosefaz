@@ -4,11 +4,12 @@ const GATEWAY_BASE_URL = 'https://www.juntosefaz.com.br/gateway/api/v1';
 const GATEWAY_TIMEOUT_MS = 15_000;
 
 export type GatewayPaymentMethod = 'pix' | 'card';
-export type GatewayPaymentAction = 'approve' | 'decline' | 'cancel';
+export type GatewayPaymentAction = 'approve' | 'decline' | 'cancel' | 'refund';
 
 export interface GatewayPaymentResponse {
   id: string;
-  status: 'pending' | 'approved' | 'declined' | 'failed' | 'cancelled';
+  status:
+    'pending' | 'approved' | 'declined' | 'failed' | 'cancelled' | 'refunded';
   environment: 'staging';
   simulated: true;
   createdAt: string;
@@ -25,7 +26,14 @@ function parseGatewayResponse(value: unknown): GatewayPaymentResponse {
     );
   }
   const payload = value as Record<string, unknown>;
-  const statuses = ['pending', 'approved', 'declined', 'failed', 'cancelled'];
+  const statuses = [
+    'pending',
+    'approved',
+    'declined',
+    'failed',
+    'cancelled',
+    'refunded',
+  ];
   if (
     typeof payload.id !== 'string' ||
     payload.id.length === 0 ||
@@ -107,6 +115,20 @@ export class PaymentGatewayService {
         body: JSON.stringify({ reason: 'Juntos e Faz Staging demonstration' }),
       },
     );
+  }
+
+  async refundPayment(paymentId: string): Promise<GatewayPaymentResponse> {
+    const response = await this.performAction(paymentId, 'refund');
+    if (
+      response.status !== 'refunded' ||
+      response.environment !== 'staging' ||
+      response.simulated !== true
+    ) {
+      throw new ServiceUnavailableException(
+        'Payment gateway Staging did not confirm the requested refund simulation.',
+      );
+    }
+    return response;
   }
 
   private async request(
