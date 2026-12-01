@@ -469,11 +469,11 @@ export function ServiceRequestWorkspace() {
         </div>
 
         {listLoading ? (
-          <p className="auth-muted" role="status">
+          <p className="auth-muted requests-loading" role="status">
             Carregando solicitações...
           </p>
         ) : listError ? (
-          <div className="auth-feedback" role="status">
+          <div className="auth-feedback requests-error" role="status">
             <p className="auth-muted">
               Não foi possível carregar a lista. Tente novamente.
             </p>
@@ -487,7 +487,9 @@ export function ServiceRequestWorkspace() {
             </button>
           </div>
         ) : !resultPage || resultPage.items.length === 0 ? (
-          <p className="auth-muted">Nenhuma solicitação encontrada.</p>
+          <p className="auth-muted requests-empty">
+            Nenhuma solicitação encontrada.
+          </p>
         ) : (
           <div className="requests-list">
             {resultPage.items.map((item) => (

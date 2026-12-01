@@ -47,6 +47,8 @@ process.env.DATABASE_URL = e2eDatabaseUrl;
 
 const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3000';
 const apiURL = process.env.E2E_API_URL ?? 'http://127.0.0.1:3001';
+const webPort = new URL(baseURL).port || '3000';
+const apiPort = new URL(apiURL).port || '3001';
 
 process.env.API_INTERNAL_URL ??= apiURL;
 process.env.API_INTERNAL_SHARED_SECRET ??=
@@ -81,6 +83,7 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         DATABASE_URL: e2eDatabaseUrl,
+        PORT: apiPort,
         API_INTERNAL_SHARED_SECRET: process.env.API_INTERNAL_SHARED_SECRET,
         AUTH_ALLOWED_ORIGINS: baseURL,
         AUTH_IDENTIFIER_HMAC_ACTIVE_VERSION:
@@ -100,6 +103,7 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 120_000,
       env: {
+        PORT: webPort,
         API_INTERNAL_URL: apiURL,
         API_INTERNAL_SHARED_SECRET: process.env.API_INTERNAL_SHARED_SECRET,
       },
