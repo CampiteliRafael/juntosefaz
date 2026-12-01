@@ -38,6 +38,7 @@ export interface Occurrence {
   responseDueAt: string;
   counterpartyRespondedAt: string | null;
   assignedAdminId: string | null;
+  assignedAdmin?: { id: string; fullName: string } | null;
   assignments: Array<{
     id: string;
     previousAdminId: string | null;
