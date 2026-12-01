@@ -125,3 +125,15 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Arquivos:** `apps/web/src/app/(public)/login/login-form.tsx`, `apps/web/src/app/(authenticated)/auth/initial-password/password-form.tsx`, `e2e/occurrences.spec.ts`.
 - **Prevenção:** sincronizar o estado global de autenticação antes de navegar para rotas protegidas e atualizá-lo após operações que revogam a sessão. Em E2E, aguardar elementos de interface realmente montados, não apenas mudanças transitórias de URL.
 - **Validação:** causa identificada nos logs da CI #1174; correção automatizada pendente de execução na CI desta branch.
+
+
+## ERR-008 — Login administrativo dependia de uma segunda consulta de sessão
+
+- **Data:** 2026-12-01
+- **Contexto:** PR #56, CI #1199 (run ID `46697542713`), teste `e2e/occurrences.spec.ts`.
+- **Evidência:** 16 E2E passaram; a jornada administrativa falhou em 15 segundos antes de alcançar a tela de troca de senha. O login HTTP não foi apontado como falha pelo teste; o frontend aguardava a navegação e não a concluía.
+- **Causa técnica identificada por inspeção:** após `POST /auth/login` retornar o usuário autenticado, o frontend descartava esse dado e iniciava uma segunda consulta `GET /auth/me` por `AuthProvider.refresh()`. O estado da rota protegida ficava dependente de uma chamada adicional, embora a resposta de login já fosse a confirmação autoritativa da autenticação.
+- **Correção:** expor no `AuthProvider` uma operação explícita para publicar o usuário autenticado retornado pelo login; atualizar o contexto diretamente após o sucesso do POST, limpando erros de sessão e encerrando o estado de carregamento. A troca inicial de senha continua usando a consulta de sessão para confirmar a revogação.
+- **Regressão E2E:** no primeiro login administrativo, interceptar qualquer `GET /api/auth/me` iniciado após o POST de login e responder 503; verificar que o login ainda chega à rota de troca de senha sem realizar essa consulta adicional. Também validar o status HTTP do POST de login.
+- **Escopo:** nenhuma regra de negócio, permissão ou estado de domínio alterado.
+- **Validação:** correção publicada; CI #1199 demonstrou a falha anterior. Resultado da CI com a nova regressão pendente.
