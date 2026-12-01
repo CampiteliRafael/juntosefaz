@@ -37,6 +37,7 @@ async function signInAndChangeInitialPassword(
     () =>
       window.location.pathname === '/auth/initial-password' ||
       document.querySelector('.auth-error[role="alert"]') !== null,
+    undefined,
     { timeout: 15_000 },
   );
   if (new URL(page.url()).pathname !== '/auth/initial-password') {
