@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContractService } from './contract.service.js';
+import { NotificationService } from '../notifications/notification.service.js';
 
 const providerId = '123e4567-e89b-42d3-a456-426614174000';
 const contractId = '123e4567-e89b-42d3-a456-426614174001';
@@ -53,7 +54,10 @@ describe('ContractService', () => {
           callback(transaction),
       ),
     };
-    service = new ContractService(prisma as never);
+    service = new ContractService(
+      prisma as never,
+      new NotificationService(prisma as never),
+    );
   });
 
   it('marks service completion and creates the exact remaining half for final payment', async () => {
