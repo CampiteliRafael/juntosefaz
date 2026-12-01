@@ -132,6 +132,11 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
     'Proposta enviada',
   );
 
+  await page.goto('/notifications');
+  await expect(
+    page.getByRole('heading', { name: 'Nova proposta recebida' }),
+  ).toBeVisible();
+
   await page.goto('/requests');
   const clientRequest = page.locator('.request-card').filter({
     has: page.getByRole('heading', { name: title }),
@@ -161,6 +166,14 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
   await expect(page.getByRole('status')).toContainText(
     'Aprovação simulada do sinal registrada',
   );
+  await page.goto('/notifications');
+  await expect(
+    page.getByRole('heading', { name: 'Pagamento confirmado' }),
+  ).toBeVisible();
+  await providerPage.goto('/notifications');
+  await expect(
+    providerPage.getByRole('heading', { name: 'Pagamento confirmado' }),
+  ).toBeVisible();
 
   await providerPage.goto('/contracts');
   const providerContract = providerPage.locator('.contract-card').filter({
@@ -172,6 +185,10 @@ test('cliente e prestador concluem contratação e as duas etapas simuladas do S
   await expect(providerPage.getByRole('status')).toContainText(
     'Conclusão registrada',
   );
+  await page.goto('/notifications');
+  await expect(
+    page.getByRole('heading', { name: 'Serviço marcado como concluído' }),
+  ).toBeVisible();
 
   await page.goto('/contracts');
   const finalContract = page.locator('.contract-card').filter({
