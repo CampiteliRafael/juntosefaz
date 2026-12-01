@@ -36,7 +36,8 @@ async function signInAndChangeInitialPassword(
   await page.waitForFunction(
     () =>
       window.location.pathname === '/auth/initial-password' ||
-      document.querySelector('[role="alert"]') !== null,
+      document.querySelector('.auth-error[role="alert"]') !== null,
+    { timeout: 15_000 },
   );
   if (new URL(page.url()).pathname !== '/auth/initial-password') {
     await expect(page.locator('.auth-error[role="alert"]')).toContainText(
@@ -46,7 +47,9 @@ async function signInAndChangeInitialPassword(
     await page.waitForURL((url) => url.pathname === '/');
     return;
   }
-  await page.getByLabel('Senha temporária').fill(temporaryPassword);
+  const temporaryPasswordInput = page.getByLabel('Senha temporária');
+  await expect(temporaryPasswordInput).toBeVisible({ timeout: 15_000 });
+  await temporaryPasswordInput.fill(temporaryPassword);
   await page.getByLabel('Nova senha', { exact: true }).fill(permanentPassword);
   await page
     .getByLabel('Confirme a nova senha', { exact: true })
