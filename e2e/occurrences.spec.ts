@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 
+function logOccurrenceStep(step: string): void {
+  console.info(`[E2E][occurrences] ${step}`);
+}
+
 function credentials(prefix: string) {
   return {
     fullName: `Pessoa ${prefix} ${randomUUID().slice(0, 8)} E2E`,
@@ -260,7 +264,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
     const reviewAdminPage = await reviewAdminContext.newPage();
 
     try {
-      console.info('[E2E][occurrences] starting super-admin bootstrap login');
+      logOccurrenceStep('starting super-admin bootstrap login');
       await signInAndChangeInitialPassword(
         superAdminPage,
         superAdminEmail,
@@ -268,7 +272,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         superAdminPassword,
       );
 
-      console.info('[E2E][occurrences] super-admin login completed');
+      logOccurrenceStep('super-admin login completed');
       const initialAdmin = credentials('AdministradorInicial');
       const reviewAdmin = credentials('AdministradorRevisao');
       const initialAdminPassword = 'E2e!InitialAdminPassword2026';
@@ -299,7 +303,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         reviewAdminPassword,
       );
 
-      console.info('[E2E][occurrences] admin accounts authenticated');
+      logOccurrenceStep('admin accounts authenticated');
       const client = credentials('ClienteOcorrencia');
       const provider = credentials('PrestadorOcorrencia');
       const professionalName = 'Prestador E2E Ocorrências';
@@ -308,7 +312,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
       const firstReason = `Falha de execução ${randomUUID().slice(0, 8)}`;
       const secondReason = `Fato adicional ${randomUUID().slice(0, 8)}`;
 
-      console.info('[E2E][occurrences] registering client and provider');
+      logOccurrenceStep('registering client and provider');
       await registerAndLoginClient(page, client);
       await registerAndLoginProvider(providerPage, provider, professionalName);
       console.info(
@@ -327,7 +331,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         professionalName,
       );
 
-      console.info('[E2E][occurrences] contracts created; opening occurrence');
+      logOccurrenceStep('contracts created; opening occurrence');
       const occurrenceId = await openOccurrence(
         page,
         firstContractTitle,
@@ -358,7 +362,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         }),
       ).toBeVisible();
       console.info(
-        '[E2E][occurrences] initial decision recorded; requesting review',
+        '[E2E][occurrences] occurrence notification received; provider responding',
       );
       await providerPage.goto(`/occurrences/${occurrenceId}`);
       await providerPage
@@ -559,7 +563,7 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
       ).toBeVisible();
       const reviewToken = await page.locator('code').innerText();
       console.info(
-        '[E2E][occurrences] admin decision recorded; checking public decision status',
+        '[E2E][occurrences] review token captured; verifying pending status',
       );
       await page.getByLabel('Código de consulta').fill(reviewToken);
       await page.getByRole('button', { name: 'Consultar' }).click();
@@ -598,7 +602,9 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         '[E2E][occurrences] decision visible to client; attempting restored account login',
       );
       await signIn(page, client.email, client.password);
-      await page.waitForURL('**/requests');
+      logOccurrenceStep('login submitted; waiting for authenticated destination');
+      await page.waitForURL('**/requests', { timeout: 30_000 });
+      logOccurrenceStep('client login and redirect completed');
     } finally {
       await Promise.allSettled([
         superAdminContext.close(),
