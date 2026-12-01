@@ -47,6 +47,37 @@ export function HomeContent() {
                 Meu perfil profissional
               </Link>
             ) : null}
+            {user.role === 'CLIENT' || user.role === 'PROVIDER' ? (
+              <>
+                <Link
+                  className="auth-button auth-button-secondary auth-button-link"
+                  href="/contracts"
+                >
+                  Minhas contratações
+                </Link>
+                <Link
+                  className="auth-button auth-button-secondary auth-button-link"
+                  href="/occurrences"
+                >
+                  Ocorrências
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  className="auth-button auth-button-secondary auth-button-link"
+                  href="/admin/occurrences"
+                >
+                  Gestão de ocorrências
+                </Link>
+                <Link
+                  className="auth-button auth-button-secondary auth-button-link"
+                  href="/admin/refunds"
+                >
+                  Reembolsos Staging
+                </Link>
+              </>
+            )}
           </nav>
           {notice ? <p role="status">{notice}</p> : null}
           {error ? (
