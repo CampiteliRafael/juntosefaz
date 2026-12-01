@@ -420,3 +420,5 @@ Os grupos de rota `(public)` e `(authenticated)` separam apresentação e navega
 - Contraste de texto e foco por teclado da landing passaram verificações automatizadas WCAG AA; auditoria completa e validação por tecnologia assistiva permanecem pendentes.
 
 - **Primeiro acesso administrativo:** o login sincroniza o AuthProvider antes de navegar para a troca obrigatória de senha; após a troca, a sessão revogada é consultada novamente para limpar o usuário antigo do contexto. A jornada E2E cobre o fluxo completo.
+
+- **Login e sessão:** após `POST /auth/login`, o usuário retornado é publicado diretamente no AuthProvider; a navegação protegida não depende de uma segunda consulta `GET /auth/me`. A consulta de sessão permanece para restauração/revalidação e após operações que revogam a sessão.
