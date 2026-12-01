@@ -42,10 +42,10 @@ export function LoginForm() {
     try {
       await login({ email, password });
       setPassword('');
-      // The login response confirms the credentials, but the protected layout
-      // reads the session from AuthProvider. Refresh it before navigating so
-      // the layout never sees a stale unauthenticated user and redirects back
-      // to /login while the initial-password route is mounting.
+      // The authenticated route group reads its session from AuthProvider.
+      // Refresh that context before navigating, otherwise its initial
+      // unauthenticated snapshot can redirect the newly logged-in user back
+      // to /login before the initial-password form mounts.
       await refresh();
     } catch (cause) {
       setError(
