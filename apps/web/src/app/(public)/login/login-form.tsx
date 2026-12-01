@@ -10,7 +10,7 @@ export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { user, loading, refresh } = useAuth();
+  const { user, loading, establishSession } = useAuth();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
@@ -40,13 +40,12 @@ export function LoginForm() {
     setError('');
     setPending(true);
     try {
-      await login({ email, password });
+      const result = await login({ email, password });
       setPassword('');
-      // The authenticated route group reads its session from AuthProvider.
-      // Refresh that context before navigating, otherwise its initial
-      // unauthenticated snapshot can redirect the newly logged-in user back
-      // to /login before the initial-password form mounts.
-      await refresh();
+      // The login response is authoritative and already includes the user.
+      // Publish it to AuthProvider before its protected layout can redirect
+      // based on the pre-login anonymous session snapshot.
+      establishSession(result.user);
     } catch (cause) {
       setError(
         cause instanceof Error
