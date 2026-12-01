@@ -70,7 +70,9 @@ async function mutate<T>(path: string, method: 'PATCH' | 'POST'): Promise<T> {
     cache: 'no-store',
     headers: { 'X-CSRF-Token': token },
   });
-  return readResponse<T>(response);
+  const payload = await readResponse<T>(response);
+  window.dispatchEvent(new Event('notifications:updated'));
+  return payload;
 }
 
 export async function listNotifications(
