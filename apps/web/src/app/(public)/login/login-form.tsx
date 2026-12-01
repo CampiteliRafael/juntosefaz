@@ -25,6 +25,11 @@ export function LoginForm() {
   useEffect(() => {
     if (loading || !user) return;
 
+    if (user.passwordChangeRequired) {
+      router.replace('/auth/initial-password');
+      return;
+    }
+
     router.replace(
       user.role === 'CLIENT' || user.role === 'PROVIDER' ? '/requests' : '/',
     );
@@ -35,13 +40,11 @@ export function LoginForm() {
     setError('');
     setPending(true);
     try {
-      const result = await login({ email, password });
+      await login({ email, password });
       setPassword('');
-      if (result.user.passwordChangeRequired) {
-        router.replace('/auth/initial-password');
-      } else {
-        await refresh();
-      }
+      // Keep the protected layout in sync with the authenticated session
+      // before it evaluates whether the initial-password route is accessible.
+      await refresh();
     } catch (cause) {
       setError(
         cause instanceof Error
