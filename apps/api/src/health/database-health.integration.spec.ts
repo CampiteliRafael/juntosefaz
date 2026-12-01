@@ -54,7 +54,10 @@ describe.skipIf(!testDatabaseUrl)('Database health integration', () => {
 
     process.env.DATABASE_URL = testDatabaseUrl;
 
-    app = await NestFactory.create(AppModule, { logger: false });
+    app = await NestFactory.create(AppModule, {
+      logger: ['error'],
+      abortOnError: false,
+    });
     app.setGlobalPrefix('api/v1');
     await app.listen(0, '127.0.0.1');
 

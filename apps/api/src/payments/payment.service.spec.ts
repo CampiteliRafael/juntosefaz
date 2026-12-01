@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PaymentService } from './payment.service.js';
+import { NotificationService } from '../notifications/notification.service.js';
 
 const clientId = '123e4567-e89b-42d3-a456-426614174000';
 const providerId = '123e4567-e89b-42d3-a456-426614174001';
@@ -47,6 +48,7 @@ describe('PaymentService', () => {
     };
     proposal: { update: MockFunction };
     serviceRequest: { update: MockFunction };
+    notification: { upsert: MockFunction };
   };
   let gateway: {
     createPayment: MockFunction;
@@ -65,7 +67,11 @@ describe('PaymentService', () => {
           amountCents: 62_750,
           status: 'PENDING',
           dueAt,
-          contract: { clientId, status: 'AWAITING_INITIAL_PAYMENT' },
+          contract: {
+            clientId,
+            providerId,
+            status: 'AWAITING_INITIAL_PAYMENT',
+          },
           attempts: [],
         }),
         update: vi.fn().mockResolvedValue({}),
@@ -88,7 +94,12 @@ describe('PaymentService', () => {
             stage: 'INITIAL',
             contractId,
             status: 'PENDING',
-            contract: { id: contractId, status: 'AWAITING_INITIAL_PAYMENT' },
+            contract: {
+              id: contractId,
+              clientId,
+              providerId,
+              status: 'AWAITING_INITIAL_PAYMENT',
+            },
           },
         }),
         findUniqueOrThrow: vi.fn().mockResolvedValue({
@@ -112,6 +123,9 @@ describe('PaymentService', () => {
       },
       proposal: { update: vi.fn().mockResolvedValue({}) },
       serviceRequest: { update: vi.fn().mockResolvedValue({}) },
+      notification: {
+        upsert: vi.fn().mockResolvedValue({ id: 'notification-id' }),
+      },
     };
     prisma = {
       user: {
@@ -143,7 +157,11 @@ describe('PaymentService', () => {
         status: 'approved',
       }),
     };
-    service = new PaymentService(prisma as never, gateway as never);
+    service = new PaymentService(
+      prisma as never,
+      gateway as never,
+      new NotificationService(prisma as never),
+    );
   });
 
   it('creates one local attempt and sends its amount and method to Staging', async () => {
@@ -276,6 +294,39 @@ describe('PaymentService', () => {
       },
       data: { status: 'IN_PROGRESS' },
     });
+    expect(transaction.notification.upsert).toHaveBeenCalledTimes(2);
+  });
+
+  it('notifies the client when a Staging payment attempt is declined', async () => {
+    prisma.paymentAttempt.findFirst.mockResolvedValue({
+      id: attemptId,
+      paymentId,
+      status: 'PENDING',
+      gatewayPaymentId: 'payments_demo',
+      payment: { contract: { clientId } },
+    });
+    gateway.performAction.mockResolvedValue({
+      ...pendingGatewayResponse,
+      status: 'declined',
+    });
+
+    await service.simulateAction(
+      clientId,
+      paymentId,
+      attemptId,
+      'decline',
+      now,
+    );
+
+    expect(transaction.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          type: 'PAYMENT_FAILED',
+          userId: clientId,
+          resourceId: contractId,
+        }),
+      }),
+    );
   });
 
   it('cancels an unpaid initial contract after the deadline and reopens a still-valid request', async () => {
@@ -373,8 +424,20 @@ describe('PaymentService', () => {
 
   it('records a one-time reminder marker for overdue final payments without cancelling them', async () => {
     prisma.contract.updateMany.mockResolvedValue({ count: 1 });
+    prisma.contract.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ id: contractId, clientId }]);
     const result = await service.processDueDeadlines(now);
     expect(result.finalPaymentRemindersCreated).toBe(1);
+    expect(transaction.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          type: 'FINAL_PAYMENT_OVERDUE',
+          userId: clientId,
+          resourceId: contractId,
+        }),
+      }),
+    );
     expect(prisma.contract.updateMany).toHaveBeenCalledWith({
       where: {
         status: 'AWAITING_FINAL_PAYMENT',

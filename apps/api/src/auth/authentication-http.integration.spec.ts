@@ -102,7 +102,8 @@ describe.skipIf(!testDatabaseUrl)('authentication HTTP integration', () => {
     delete process.env.AUTH_IDENTIFIER_HMAC_PREVIOUS_KEY_BASE64;
 
     app = await NestFactory.create<NestExpressApplication>(AppModule, {
-      logger: false,
+      logger: ['error'],
+      abortOnError: false,
       bodyParser: false,
     });
     app.use(createInternalApiAuthMiddleware(internalApiSecret));

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContractService } from './contract.service.js';
+import { NotificationService } from '../notifications/notification.service.js';
 
 const providerId = '123e4567-e89b-42d3-a456-426614174000';
 const contractId = '123e4567-e89b-42d3-a456-426614174001';
@@ -16,6 +17,7 @@ describe('ContractService', () => {
     $queryRaw: MockFunction;
     contract: { findUnique: MockFunction; update: MockFunction };
     payment: { create: MockFunction };
+    notification: { upsert: MockFunction };
   };
   let service: ContractService;
 
@@ -26,6 +28,7 @@ describe('ContractService', () => {
         findUnique: vi.fn().mockResolvedValue({
           id: contractId,
           providerId,
+          clientId: '123e4567-e89b-42d3-a456-426614174009',
           totalAmountCents: 125_501,
           status: 'IN_PROGRESS',
         }),
@@ -33,6 +36,9 @@ describe('ContractService', () => {
       },
       payment: {
         create: vi.fn().mockResolvedValue({ id: 'final-payment-id' }),
+      },
+      notification: {
+        upsert: vi.fn().mockResolvedValue({ id: 'notification-id' }),
       },
     };
     prisma = {
@@ -48,7 +54,10 @@ describe('ContractService', () => {
           callback(transaction),
       ),
     };
-    service = new ContractService(prisma as never);
+    service = new ContractService(
+      prisma as never,
+      new NotificationService(prisma as never),
+    );
   });
 
   it('marks service completion and creates the exact remaining half for final payment', async () => {
@@ -73,6 +82,15 @@ describe('ContractService', () => {
         dueAt,
       },
     });
+    expect(transaction.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          type: 'SERVICE_COMPLETED',
+          resourceId: contractId,
+          userId: '123e4567-e89b-42d3-a456-426614174009',
+        }),
+      }),
+    );
     expect(result.status).toBe('AWAITING_FINAL_PAYMENT');
   });
 

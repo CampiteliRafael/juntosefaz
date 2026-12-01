@@ -221,3 +221,17 @@ As rotas abaixo são expostas ao navegador exclusivamente pelo BFF Next.js e exe
 - O vencimento do FINAL registra um marcador de lembrete e mantém contrato/pagamento pendentes, sem cancelamento automático; o cliente continua podendo iniciar o pagamento do saldo após o prazo.
 - Não há endpoint de webhook implementado: a documentação do gateway não comprova entrega automática, assinatura ou retry.
 - O histórico e as referências técnicas são persistidos no PostgreSQL local; listagem/consulta externa do Staging não é fonte de reconciliação porque o ambiente não persiste recursos.
+
+
+## Notificações internas (FEAT-007)
+
+Todas as rotas abaixo são same-origin via BFF e exigem sessão válida. Operações mutáveis exigem CSRF e Origin autorizado.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/notifications?page=1&pageSize=20` | Lista as notificações próprias, mais recentes primeiro, com metadados de paginação e contador de não lidas |
+| GET | `/api/notifications/unread-count` | Retorna o contador de não lidas |
+| PATCH | `/api/notifications/:notificationId/read` | Marca uma notificação própria como lida |
+| POST | `/api/notifications/read-all` | Marca todas as notificações próprias ativas como lidas |
+
+O tamanho de página padrão é 20 e o máximo é 100. A API filtra por destinatário e expiração antes de retornar resultados. Identificadores alheios ou inexistentes retornam 404 sem revelar a existência de notificações de terceiros. O destino contextual só é incluído quando a API confirma que o usuário ainda tem acesso ao recurso relacionado.

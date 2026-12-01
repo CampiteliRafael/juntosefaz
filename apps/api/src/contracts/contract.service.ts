@@ -2,10 +2,12 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { NotificationService } from '../notifications/notification.service.js';
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -13,7 +15,11 @@ const FINAL_PAYMENT_WINDOW_MS = 24 * 60 * 60_000;
 
 @Injectable()
 export class ContractService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(NotificationService)
+    private readonly notifications: NotificationService,
+  ) {}
 
   async listMine(userId: string) {
     const user = await this.prisma.user.findUnique({
@@ -107,6 +113,7 @@ export class ContractService {
         select: {
           id: true,
           providerId: true,
+          clientId: true,
           totalAmountCents: true,
           status: true,
         },
@@ -142,6 +149,17 @@ export class ContractService {
           status: 'PENDING',
           dueAt: finalPaymentDueAt,
         },
+      });
+      await this.notifications.createInTransaction(transaction, {
+        userId: contract.clientId,
+        type: 'SERVICE_COMPLETED',
+        title: 'Serviço marcado como concluído',
+        message:
+          'O prestador informou a conclusão do serviço. Consulte a contratação para acompanhar o pagamento final.',
+        resourceType: 'CONTRACT',
+        resourceId: contractId,
+        eventKey: `service-completed:${contractId}`,
+        createdAt: now,
       });
       return {
         contractId,

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -12,6 +13,7 @@ import type {
   PaymentStage,
 } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { NotificationService } from '../notifications/notification.service.js';
 import {
   PaymentGatewayService,
   type GatewayPaymentMethod,
@@ -36,6 +38,8 @@ export class PaymentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gateway: PaymentGatewayService,
+    @Inject(NotificationService)
+    private readonly notifications: NotificationService,
   ) {}
 
   async createAttempt(
@@ -131,7 +135,7 @@ export class PaymentService {
       });
     } catch (error) {
       await this.prisma.$transaction(async (transaction) => {
-        await transaction.paymentAttempt.updateMany({
+        const failed = await transaction.paymentAttempt.updateMany({
           where: { id: attempt.id, status: 'PROCESSING' },
           data: {
             status: 'FAILED',
@@ -143,6 +147,25 @@ export class PaymentService {
           where: { id: attempt.paymentId, status: { not: 'PAID' } },
           data: { status: 'FAILED' },
         });
+        if (failed.count === 1) {
+          const payment = await transaction.payment.findUnique({
+            where: { id: attempt.paymentId },
+            include: { contract: true },
+          });
+          if (payment) {
+            await this.notifications.createInTransaction(transaction, {
+              userId: payment.contract.clientId,
+              type: 'PAYMENT_FAILED',
+              title: 'Falha no pagamento',
+              message:
+                'Não foi possível concluir a tentativa de pagamento. Você pode consultar o histórico e tentar novamente.',
+              resourceType: 'CONTRACT',
+              resourceId: payment.contractId,
+              eventKey: `payment-failed:${attempt.id}:${payment.contract.clientId}`,
+              createdAt: now,
+            });
+          }
+        }
       });
       throw error;
     }
@@ -227,6 +250,30 @@ export class PaymentService {
       },
       data: { finalPaymentReminderAt: now },
     });
+    if (reminders.count > 0) {
+      const dueContracts = await this.prisma.contract.findMany({
+        where: {
+          status: 'AWAITING_FINAL_PAYMENT',
+          finalPaymentReminderAt: now,
+        },
+        select: { id: true, clientId: true },
+      });
+      for (const contract of dueContracts) {
+        await this.prisma.$transaction((transaction) =>
+          this.notifications.createInTransaction(transaction, {
+            userId: contract.clientId,
+            type: 'FINAL_PAYMENT_OVERDUE',
+            title: 'Pagamento final pendente',
+            message:
+              'O prazo de 24 horas para o pagamento do saldo terminou. A contratação continua ativa.',
+            resourceType: 'CONTRACT',
+            resourceId: contract.id,
+            eventKey: `final-payment-overdue:${contract.id}`,
+            createdAt: now,
+          }),
+        );
+      }
+    }
     return {
       initialPaymentsExpired,
       finalPaymentRemindersCreated: reminders.count,
@@ -376,6 +423,33 @@ export class PaymentService {
               ? { finalPaymentReminderAt: null }
               : {}),
           },
+        });
+        for (const userId of [
+          attempt.payment.contract.clientId,
+          attempt.payment.contract.providerId,
+        ]) {
+          await this.notifications.createInTransaction(transaction, {
+            userId,
+            type: 'PAYMENT_CONFIRMED',
+            title: 'Pagamento confirmado',
+            message: `O pagamento ${attempt.payment.stage === 'INITIAL' ? 'inicial' : 'final'} foi aprovado no ambiente Staging (simulação).`,
+            resourceType: 'CONTRACT',
+            resourceId: attempt.payment.contractId,
+            eventKey: `payment-confirmed:${attempt.id}:${userId}`,
+            createdAt: now,
+          });
+        }
+      } else if (status === 'FAILED') {
+        await this.notifications.createInTransaction(transaction, {
+          userId: attempt.payment.contract.clientId,
+          type: 'PAYMENT_FAILED',
+          title: 'Pagamento não aprovado',
+          message:
+            'A tentativa de pagamento não foi aprovada. Consulte a contratação para verificar o histórico.',
+          resourceType: 'CONTRACT',
+          resourceId: attempt.payment.contractId,
+          eventKey: `payment-failed:${attempt.id}:${attempt.payment.contract.clientId}`,
+          createdAt: now,
         });
       }
       return transaction.paymentAttempt.findUniqueOrThrow({

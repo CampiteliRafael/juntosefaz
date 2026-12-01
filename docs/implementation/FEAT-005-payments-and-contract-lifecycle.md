@@ -1,6 +1,6 @@
 # FEAT-005 — Contratação, execução e pagamentos Staging
 
-- **Estado:** IMPLEMENTED — implementação, validação automatizada e E2E autenticado com Gateway Staging aprovados; PR aguardando revisão.
+- **Estado:** DONE — implementação, validação automatizada e E2E autenticado com Gateway Staging aprovados; PR #41 integrada à main.
 - **Data:** 2026-11-30
 - **Requisitos/regras:** seções 3 e 4 de [Requisitos Funcionais](../02-functional-requirements.md)
 - **Dependências:** FEAT-004 (solicitações, propostas e contratação inicial), já integrada à `main` pela PR #40; FEAT-003 (sessão, autorização e CSRF); PostgreSQL/Prisma; worker BullMQ/Redis.
@@ -99,4 +99,4 @@ Completar o ciclo principal após o aceite da proposta: iniciar o pagamento do s
 - CI #735: https://github.com/CampiteliRafael/juntosefaz/actions/runs/46493922182
 - Documentação oficial Staging: https://www.juntosefaz.com.br/gateway/docs
 - PR dependência FEAT-004: https://github.com/CampiteliRafael/juntosefaz/pull/40
-- PR desta Feature: ainda não aberta; será criada após validação autenticada do gateway e revisão final.
+- PR desta Feature: [#41](https://github.com/CampiteliRafael/juntosefaz/pull/41), merged em 2026-11-30 (merge commit `65fec9693f418aadd3100371eb3ef46e2c160eab`).

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProposalService } from './proposal.service.js';
+import { NotificationService } from '../notifications/notification.service.js';
 
 const clientId = '123e4567-e89b-42d3-a456-426614174000';
 const providerId = '123e4567-e89b-42d3-a456-426614174001';
@@ -30,12 +31,14 @@ describe('ProposalService', () => {
     proposal: {
       create: ReturnType<typeof vi.fn>;
       findUnique: ReturnType<typeof vi.fn>;
+      findMany: ReturnType<typeof vi.fn>;
       update: ReturnType<typeof vi.fn>;
       updateMany: ReturnType<typeof vi.fn>;
     };
     proposalVersion: { create: ReturnType<typeof vi.fn> };
     contract: { create: ReturnType<typeof vi.fn> };
     payment: { create: ReturnType<typeof vi.fn> };
+    notification: { upsert: ReturnType<typeof vi.fn> };
   };
   let serviceRequests: { expireDueRequests: ReturnType<typeof vi.fn> };
   let service: ProposalService;
@@ -54,6 +57,7 @@ describe('ProposalService', () => {
       proposal: {
         create: vi.fn(),
         findUnique: vi.fn(),
+        findMany: vi.fn().mockResolvedValue([]),
         update: vi.fn(),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
@@ -61,6 +65,9 @@ describe('ProposalService', () => {
       contract: { create: vi.fn().mockResolvedValue({ id: 'contract-id' }) },
       payment: {
         create: vi.fn().mockResolvedValue({ id: 'initial-payment-id' }),
+      },
+      notification: {
+        upsert: vi.fn().mockResolvedValue({ id: 'notification-id' }),
       },
     };
     prisma = {
@@ -73,7 +80,11 @@ describe('ProposalService', () => {
     serviceRequests = {
       expireDueRequests: vi.fn().mockResolvedValue({ count: 0 }),
     };
-    service = new ProposalService(prisma as never, serviceRequests as never);
+    service = new ProposalService(
+      prisma as never,
+      serviceRequests as never,
+      new NotificationService(prisma as never),
+    );
   });
 
   it('creates a pending proposal for an open request as an active provider', async () => {
@@ -84,16 +95,27 @@ describe('ProposalService', () => {
     });
     transaction.serviceRequest.findUnique.mockResolvedValue({
       id: requestId,
+      clientId,
+      title: 'Instalação de rede',
       status: 'OPEN',
       expiresAt: future,
     });
     transaction.proposal.create.mockImplementation(({ data }) =>
-      Promise.resolve(data),
+      Promise.resolve({ id: proposalId, ...data }),
     );
 
     const result = await service.create(providerId, requestId, input, now);
 
     expect(result.status).toBe('PENDING');
+    expect(transaction.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          type: 'PROPOSAL_RECEIVED',
+          userId: clientId,
+          resourceId: requestId,
+        }),
+      }),
+    );
     expect(transaction.proposal.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
@@ -240,6 +262,12 @@ describe('ProposalService', () => {
       id: proposalId,
       status: 'ACCEPTED',
     });
+    transaction.proposal.findMany.mockResolvedValue([
+      {
+        id: '123e4567-e89b-42d3-a456-426614174009',
+        providerId: '123e4567-e89b-42d3-a456-426614174010',
+      },
+    ]);
     transaction.contract.create.mockImplementation(({ data }) =>
       Promise.resolve({ id: 'contract-id', ...data }),
     );
@@ -268,6 +296,24 @@ describe('ProposalService', () => {
       new Date(now.getTime() + 24 * 60 * 60_000),
     );
     expect(result.contract.totalAmountCents).toBe(125_500);
+    expect(transaction.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          type: 'PROPOSAL_ACCEPTED',
+          userId: providerId,
+          resourceType: 'CONTRACT',
+        }),
+      }),
+    );
+    expect(transaction.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          type: 'PROPOSAL_REJECTED',
+          userId: '123e4567-e89b-42d3-a456-426614174010',
+          resourceId: '123e4567-e89b-42d3-a456-426614174009',
+        }),
+      }),
+    );
     expect(transaction.payment.create).toHaveBeenCalledWith({
       data: {
         contractId: 'contract-id',
@@ -306,6 +352,15 @@ describe('ProposalService', () => {
     const result = await service.reject(clientId, proposalId, now);
 
     expect(result.status).toBe('REJECTED');
+    expect(transaction.notification.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          type: 'PROPOSAL_REJECTED',
+          userId: providerId,
+          resourceId: proposalId,
+        }),
+      }),
+    );
     expect(transaction.proposal.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: { status: 'REJECTED' } }),
     );

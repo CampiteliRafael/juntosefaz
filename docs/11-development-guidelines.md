@@ -27,6 +27,19 @@ Não confie apenas no histórico da conversa ou em versões anteriormente consul
 
 Se houver conflito entre código e documentação, identifique a divergência e proponha a correção adequada. Não escolha silenciosamente uma interpretação quando isso alterar requisitos ou decisões importantes.
 
+## 2.1. Consulta obrigatória ao histórico de erros e correções
+
+Antes de iniciar qualquer implementação, correção, refatoração ou investigação de CI:
+
+1. Consulte `docs/known-issues-and-resolutions.md` na versão atual da branch/base.
+2. Procure incidentes relacionados ao módulo, ferramenta, ambiente, teste ou sintoma atual.
+3. Reaplique soluções já validadas quando o cenário for equivalente; não repita abordagens que já falharam.
+4. Se a causa ainda estiver em investigação, preserve essa classificação e não registre hipótese como causa confirmada.
+5. Ao corrigir um erro novo, atualize o registro com sintoma, contexto, causa raiz comprovada, evidências, solução, arquivos/commits afetados e prevenção/regressão adicionada.
+6. Atualize este guia quando o incidente revelar um padrão de trabalho que deva ser seguido em todo o projeto.
+
+O histórico é uma referência técnica viva e obrigatória, não substitui a inspeção do código e da CI atuais. Nunca apague incidentes resolvidos; acrescente o resultado e mantenha a rastreabilidade.
+
 ## 3. Mapa da documentação
 
 Consulte os documentos de acordo com o impacto da tarefa:
@@ -46,6 +59,7 @@ Consulte os documentos de acordo com o impacto da tarefa:
 | docs/10-security.md | Autenticação, autorização, dados e práticas de segurança. |
 | docs/adr/ | Histórico e estado das decisões arquiteturais. |
 | docs/implementation/ | Planejamento, acompanhamento e registro dos fluxos. |
+| docs/known-issues-and-resolutions.md | Sempre antes de trabalhar: histórico de falhas, causas raiz, soluções e prevenção. |
 
 Não é necessário ler todos os documentos em toda tarefa. Leia os relevantes e amplie a consulta quando os impactos atravessarem outras áreas.
 

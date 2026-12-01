@@ -98,6 +98,16 @@ enum PaymentStatus {
   EXPIRED
 }
 
+enum NotificationType {
+  PROPOSAL_RECEIVED
+  PROPOSAL_ACCEPTED
+  PROPOSAL_REJECTED
+  PAYMENT_CONFIRMED
+  PAYMENT_FAILED
+  SERVICE_COMPLETED
+  FINAL_PAYMENT_OVERDUE
+}
+
 enum SessionRevocationReason {
   LOGOUT
   PASSWORD_CHANGED
@@ -151,6 +161,7 @@ model User {
   accountAdminActions     AccountAdminAudit[]     @relation("AccountAdminActor")
   accountAdminHistory     AccountAdminAudit[]     @relation("AccountAdminTarget")
   sessionAuditEvents      SessionAuditEvent[]
+  notifications           Notification[]
 
   @@index([role, createdAt])
   @@index([status, role])
@@ -465,4 +476,25 @@ model PaymentAttempt {
   @@unique([paymentId, attemptNumber], map: "payment_attempts_payment_number_key")
   @@index([paymentId, status], map: "payment_attempts_payment_status_idx")
   @@map("payment_attempts")
+}
+
+
+model Notification {
+  id           String           @id @default(uuid()) @db.Uuid
+  userId       String           @map("user_id") @db.Uuid
+  type         NotificationType
+  title        String           @db.VarChar(160)
+  message      String           @db.VarChar(1000)
+  resourceType String           @map("resource_type") @db.VarChar(40)
+  resourceId   String           @map("resource_id") @db.Uuid
+  eventKey     String           @unique @map("event_key") @db.VarChar(200)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt       DateTime?        @map("read_at") @db.Timestamptz(3)
+  expiresAt    DateTime         @map("expires_at") @db.Timestamptz(3)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, createdAt, id], map: "notifications_user_created_idx")
+  @@index([userId, readAt, createdAt], map: "notifications_user_read_created_idx")
+  @@index([expiresAt], map: "notifications_expires_idx")
+  @@map("notifications")
 }

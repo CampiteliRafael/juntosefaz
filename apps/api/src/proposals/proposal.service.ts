@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -11,6 +12,7 @@ import type {
 } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ServiceRequestService } from '../service-requests/service-request.service.js';
+import { NotificationService } from '../notifications/notification.service.js';
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -93,6 +95,8 @@ export class ProposalService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly serviceRequests: ServiceRequestService,
+    @Inject(NotificationService)
+    private readonly notifications: NotificationService,
   ) {}
 
   async create(
@@ -133,7 +137,13 @@ export class ProposalService {
 
         const request = await transaction.serviceRequest.findUnique({
           where: { id: requestId },
-          select: { id: true, status: true, expiresAt: true },
+          select: {
+            id: true,
+            clientId: true,
+            title: true,
+            status: true,
+            expiresAt: true,
+          },
         });
         if (!request) {
           throw new NotFoundException('Service request not found.');
@@ -144,7 +154,7 @@ export class ProposalService {
           );
         }
 
-        return transaction.proposal.create({
+        const proposal = await transaction.proposal.create({
           data: {
             serviceRequestId: requestId,
             providerId: provider.id,
@@ -153,6 +163,17 @@ export class ProposalService {
           },
           select: this.proposalSelection,
         });
+        await this.notifications.createInTransaction(transaction, {
+          userId: request.clientId,
+          type: 'PROPOSAL_RECEIVED',
+          title: 'Nova proposta recebida',
+          message: `Sua solicitação "${request.title}" recebeu uma nova proposta.`,
+          resourceType: 'SERVICE_REQUEST',
+          resourceId: request.id,
+          eventKey: `proposal-received:${proposal.id}:${request.clientId}`,
+          createdAt: now,
+        });
+        return proposal;
       });
     } catch (error) {
       if (isUniqueConstraintError(error)) {
@@ -402,6 +423,14 @@ export class ProposalService {
         data: { status: 'ACCEPTED' },
         select: this.proposalSelection,
       });
+      const rejectedProposals = await transaction.proposal.findMany({
+        where: {
+          serviceRequestId: request.id,
+          id: { not: proposalId },
+          status: 'PENDING',
+        },
+        select: { id: true, providerId: true },
+      });
       await transaction.proposal.updateMany({
         where: {
           serviceRequestId: request.id,
@@ -438,6 +467,31 @@ export class ProposalService {
           dueAt: contract.initialPaymentDueAt,
         },
       });
+      await this.notifications.createInTransaction(transaction, {
+        userId: proposal.providerId,
+        type: 'PROPOSAL_ACCEPTED',
+        title: 'Sua proposta foi aceita',
+        message:
+          'O cliente aceitou sua proposta. A contratação aguarda o pagamento inicial.',
+        resourceType: 'CONTRACT',
+        resourceId: contract.id,
+        eventKey: `proposal-accepted:${proposal.id}:${proposal.providerId}`,
+        createdAt: now,
+      });
+      await Promise.all(
+        rejectedProposals.map((rejected) =>
+          this.notifications.createInTransaction(transaction, {
+            userId: rejected.providerId,
+            type: 'PROPOSAL_REJECTED',
+            title: 'Proposta não selecionada',
+            message: 'O cliente escolheu outra proposta para esta solicitação.',
+            resourceType: 'PROPOSAL',
+            resourceId: rejected.id,
+            eventKey: `proposal-rejected:${rejected.id}:${rejected.providerId}`,
+            createdAt: now,
+          }),
+        ),
+      );
 
       return { proposal: accepted, contract };
     });
@@ -499,11 +553,24 @@ export class ProposalService {
         );
       }
 
-      return transaction.proposal.update({
+      const updated = await transaction.proposal.update({
         where: { id: proposalId },
         data: { status: nextStatus },
         select: this.proposalSelection,
       });
+      if (nextStatus === 'REJECTED') {
+        await this.notifications.createInTransaction(transaction, {
+          userId: proposal.providerId,
+          type: 'PROPOSAL_REJECTED',
+          title: 'Sua proposta foi recusada',
+          message: 'O cliente recusou sua proposta.',
+          resourceType: 'PROPOSAL',
+          resourceId: proposal.id,
+          eventKey: `proposal-rejected:${proposal.id}:${proposal.providerId}`,
+          createdAt: now,
+        });
+      }
+      return updated;
     });
   }
 

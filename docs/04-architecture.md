@@ -199,3 +199,12 @@ Estes parâmetros registram decisões aprovadas, não implementação concluída
 - O worker recorrente existente processa expiração do INITIAL e lembrete do FINAL. O cancelamento externo só é registrado depois de resposta Staging válida; falha de integração mantém o estado local pendente para nova execução.
 - O painel /contracts apresenta estado, método e histórico de tentativas. A UI informa que o Staging é simulado e não movimenta dinheiro.
 - A aplicação persiste o histórico no PostgreSQL porque o Staging não persiste recursos. Não há webhook confiável ou processamento real de liquidação implementado.
+
+
+## 10. Notificações internas (FEAT-007)
+
+O módulo de notificações mantém registros persistentes no PostgreSQL. Os módulos de propostas, pagamentos e contratações chamam o serviço de notificações dentro da mesma transação que efetiva a mudança de negócio, evitando notificação sem evento confirmado. A chave `eventKey` única torna a criação idempotente.
+
+O módulo expõe operações de listagem paginada, contador de não lidas, leitura individual e leitura em massa. A autorização é sempre derivada da sessão autenticada; o serviço resolve o destino contextual verificando a propriedade/participação no recurso. O navegador não recebe nem controla URLs arbitrárias.
+
+O worker recorrente existente também exclui notificações cujo prazo de retenção de 90 dias venceu. A limpeza não altera solicitações, propostas, contratações, pagamentos ou auditorias. Eventos de ocorrências e reembolsos serão conectados quando esses domínios forem implementados.
