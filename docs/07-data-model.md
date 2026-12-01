@@ -1,6 +1,6 @@
 # Modelo de Dados
 
-> Status: modelo físico implementado para contas/perfis, tokens técnicos, sessões, controles de autenticação, solicitações, anexos, propostas, versões, contratações, pagamentos e tentativas. Ocorrências, mensagens, notificações e demais domínios ainda conceituais permanecem sujeitos às Features correspondentes.
+> Status: modelo físico implementado para contas/perfis, tokens técnicos, sessões, controles de autenticação, solicitações, anexos, propostas, versões, contratações, pagamentos, tentativas e notificações internas. Ocorrências, mensagens e demais domínios conceituais permanecem sujeitos às Features correspondentes.
 
 ## 1. Tecnologia de persistência aprovada
 
