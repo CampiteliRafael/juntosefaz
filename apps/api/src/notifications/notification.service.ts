@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -54,7 +55,7 @@ export class NotificationService {
     const parsedPage = this.parsePositiveInteger(page, 'page');
     const parsedPageSize = this.parsePositiveInteger(pageSize, 'pageSize');
     if (parsedPageSize > MAX_PAGE_SIZE) {
-      throw new RangeError('pageSize exceeds the maximum allowed value.');
+      throw new BadRequestException('pageSize exceeds the maximum allowed value.');
     }
 
     const now = new Date();
@@ -120,13 +121,14 @@ export class NotificationService {
   }
 
   async markAllRead(userId: string) {
+    const now = new Date();
     const result = await this.prisma.notification.updateMany({
       where: {
         userId,
         readAt: null,
-        expiresAt: { gt: new Date() },
+        expiresAt: { gt: now },
       },
-      data: { readAt: new Date() },
+      data: { readAt: now },
     });
     return { updatedCount: result.count };
   }
@@ -140,7 +142,7 @@ export class NotificationService {
 
   private parsePositiveInteger(value: number, name: string) {
     if (!Number.isSafeInteger(value) || value < 1) {
-      throw new RangeError(`${name} must be a positive integer.`);
+      throw new BadRequestException(`${name} must be a positive integer.`);
     }
     return value;
   }
