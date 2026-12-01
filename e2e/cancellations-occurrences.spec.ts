@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const PASSWORD = 'E2e!SecurePassword2026';
 
@@ -60,7 +60,7 @@ async function createRequest(page: Page, title: string) {
   await expect(page.getByRole('status')).toContainText('Solicitação publicada');
 }
 
-async function submitProposal(page: Page, title: string, professionalName: string) {
+async function submitProposal(page: Page, title: string) {
   await page.goto('/requests');
   const request = page.locator('.request-card').filter({
     has: page.getByRole('heading', { name: title }),
@@ -73,7 +73,6 @@ async function submitProposal(page: Page, title: string, professionalName: strin
   await page.getByLabel('Prazo estimado para conclusão').fill(futureDate(4));
   await page.getByRole('button', { name: 'Enviar proposta' }).click();
   await expect(page.getByRole('status')).toContainText('Proposta enviada');
-  void professionalName;
 }
 
 async function acceptProposal(page: Page, title: string, professionalName: string) {
@@ -103,7 +102,6 @@ test('partes abrem ocorrência, trocam manifestação e registram desistência c
   const client = account('OcorrenciaCliente');
   const provider = account('OcorrenciaPrestador');
   const title = `Contratação cancelamento ocorrência ${randomUUID().slice(0, 8)}`;
-  const professionalName = 'Prestador E2E Ocorrências';
 
   await register(page, client, 'CLIENT');
   await createRequest(page, title);
@@ -111,7 +109,7 @@ test('partes abrem ocorrência, trocam manifestação e registram desistência c
   const providerContext = await browser.newContext({ baseURL });
   const providerPage = await providerContext.newPage();
   await register(providerPage, provider, 'PROVIDER');
-  await submitProposal(providerPage, title, professionalName);
+  await submitProposal(providerPage, title);
   await acceptProposal(page, title, provider.fullName);
 
   await page.goto('/contracts');
