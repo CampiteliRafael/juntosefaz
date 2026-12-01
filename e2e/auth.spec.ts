@@ -33,6 +33,25 @@ async function loginWith(
 }
 
 test.describe('autenticação web', () => {
+  test('visitante encontra a página pública e os caminhos de acesso', async ({ page }) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', {
+        name: 'O serviço que você precisa. A oportunidade que você procura.',
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Começar agora' })).toHaveAttribute(
+      'href',
+      '/register',
+    );
+    await expect(page.getByRole('link', { name: 'Já tenho uma conta' })).toHaveAttribute(
+      'href',
+      '/login',
+    );
+    await expect(page.getByRole('heading', { name: 'Do primeiro contato ao serviço realizado.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Diferentes necessidades. Talentos diversos.' })).toBeVisible();
+  });
+
   test('cliente é direcionado à área de solicitações e logout retorna ao login', async ({
     page,
     context,
@@ -54,7 +73,10 @@ test.describe('autenticação web', () => {
     expect(sessionCookie?.httpOnly).toBe(true);
 
     await page.getByRole('link', { name: 'Início' }).click();
-    await expect(page.getByText(`Olá, ${account.fullName}.`)).toBeVisible();
+    await expect(page.getByRole('heading', { name: `Olá, ${account.fullName.split(' ')[0]}.` })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Por onde deseja começar?' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Publicar uma solicitação/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Encontrar prestadores/ })).toBeVisible();
     await page.goto('/login');
     await page.waitForURL('**/requests');
     await expect(
@@ -101,6 +123,10 @@ test.describe('autenticação web', () => {
     await expect(
       page.getByRole('link', { name: 'Minhas propostas' }),
     ).toBeVisible();
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Por onde deseja começar?' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Encontrar oportunidades/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Perfil profissional/ })).toBeVisible();
   });
 
   test('rota protegida redireciona visitante não autenticado para login', async ({
