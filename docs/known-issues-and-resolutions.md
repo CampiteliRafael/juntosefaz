@@ -96,3 +96,20 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Correção adicional:** em `e2e/payments.spec.ts`, restringir a asserção da publicação a `.requests-notice`, mantendo o mesmo texto esperado ("Solicitação publicada"). A expectativa funcional não foi removida, reduzida ou alterada; apenas o alvo foi delimitado ao elemento que apresenta a confirmação. Commit: `ebfbdb78128aaa773ee27c7d5e44306ddcda98e1`.
 - **Lição preventiva adicional:** a auditoria de seletores após mudanças em estados acessíveis deve abranger todas as suítes E2E, não apenas os arquivos inicialmente apontados pelo stack trace. Pesquisar globalmente por `getByRole('status')` e avaliar cada uso em páginas que renderizam status de loading em paralelo a feedbacks de sucesso/erro. O padrão recomendado é localizar o feedback específico mantendo a expectativa de conteúdo e resultado.
 - **Estado da validação atualizado:** correção publicada na branch; CI do commit de correção ainda pendente. Os runs #1132/#1133 falharam no SHA anterior `b804293fca33f895a9e81a69d6290aa3d8d732f3`; não comprovam o resultado do commit corrigido.
+
+
+---
+
+## ERR-007 — Alteração acidental de namespaces criptográficos durante renomeação da marca
+
+- **Data:** 2026-12-01
+- **Contexto:** revisão da renomeação do produto/repositório para Ponte, após a PR #52 ser integrada à `main`.
+- **Evidência:** diff da PR #52, commit `8618ae436ab3e9dfefce791fd51540ac8a76f937`, alterou os domínios usados pelo HKDF em `AuthIdentifierService` e o namespace usado para derivar chaves de advisory lock em `AuthAttemptTransactionService`, além das referências de marca e pacote.
+- **Sintoma/risco identificado na revisão:** os valores de HMAC derivados para o mesmo segredo, versão e identificador mudariam após o rename, embora o campo de versão persistido continuasse igual. Estados de autenticação, eventos e snapshots de alertas já persistidos deixariam de ser encontrados pelos novos digests. Em atualização gradual, instâncias antigas e novas também calculariam advisory locks diferentes para o mesmo identificador lógico, deixando de se serializar mutuamente.
+- **Causa raiz:** namespaces criptográficos e de coordenação distribuída foram tratados como strings de branding, embora sejam constantes estáveis de protocolo e participem diretamente da identidade dos dados persistidos e dos locks PostgreSQL.
+- **Correção nesta branch:** restaurar os domínios históricos `juntosefaz/auth-identifiers/hkdf-salt/v1`, `juntosefaz/auth-identifiers/{version}/{purpose}` e `juntosefaz/auth-attempt-state-lock/v1`. A marca visível, nomes de pacotes, banco, cookies e referências ao repositório continuam como Ponte/`ponte-servicos`.
+- **Regressões adicionadas:** teste unitário fixa o digest HMAC esperado para uma chave e identificador determinísticos; outro teste fixa a chave advisory lock conhecida. Isso detecta futuras alterações acidentais dos domínios.
+- **Arquivos afetados:** `apps/api/src/auth/auth-identifier.service.ts`, `apps/api/src/auth/auth-identifier.service.spec.ts`, `apps/api/src/auth/auth-attempt-transaction.service.ts`, `apps/api/src/auth/auth-attempt-transaction.service.spec.ts`, `docs/adr/0018-versioned-auth-hmac-identifiers.md`.
+- **Commits de correção:** `f902f56990788bd8a31b87660e8bd5cef961d1bc`, `f764de354d8893a8278299ba2c9dda6be97ded3d`, `8f819c2f48e6fa50ccde91c9b12bd24bd098d4be`, `10935c025a73586f2949b3c7d7bfa6e4120ab8a8`.
+- **Prevenção:** renomeações de produto/repositório não devem alterar identificadores criptográficos, namespaces de locks, formatos persistidos ou outros valores que participem de protocolos. Qualquer mudança nesses valores exige versionamento, compatibilidade de leitura, migração de dados e testes entre versões.
+- **Estado da validação:** código e testes adicionados; execução local não disponível nesta sessão. CI da branch ainda pendente.
