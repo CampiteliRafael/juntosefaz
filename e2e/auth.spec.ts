@@ -100,7 +100,9 @@ test.describe('autenticação web', () => {
           name: 'Diferentes necessidades. Talentos diversos.',
         }),
       ).toBeVisible();
-      const pageWidth = await page.locator('body').evaluate((body) => body.scrollWidth);
+      const pageWidth = await page
+        .locator('body')
+        .evaluate((body) => body.scrollWidth);
       expect(pageWidth).toBeLessThanOrEqual(390);
     },
   );
