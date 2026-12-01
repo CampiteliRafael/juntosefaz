@@ -64,7 +64,7 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Contexto:** auditoria da rota `/requests`; branch `feat/home-public-private-experience`.
 - **Sintoma:** a lista podia renderizar “Nenhuma solicitação encontrada” enquanto a primeira chamada ainda estava em andamento.
 - **Causa raiz confirmada por inspeção:** `resultPage` começava como `null` e era usado como condição de vazio, sem um estado separado para o carregamento inicial e para falha de consulta.
-- **Correção proposta nesta branch:** estado explícito de carregamento da lista e estado de erro separado; o vazio só é mostrado após resposta bem-sucedida sem itens.
+- **Correção implementada nesta branch:** estado explícito de carregamento da lista e estado de erro separado; o vazio só é mostrado após resposta bem-sucedida sem itens.
 - **Regressão:** estado de loading/error/empty separado no componente; E2E de jornada existente. Teste automatizado dedicado de atraso/erro da primeira consulta ainda precisa ser incluído.
 - **Prevenção:** estados de loading, error e empty são mutuamente exclusivos; nunca derivar “vazio” de ausência de dados antes da primeira resposta.
 - **Estado:** implementação adicionada; execução E2E/CI ainda pendente.
@@ -75,7 +75,7 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Contexto:** auditoria do componente global de notificações; branch `feat/home-public-private-experience`.
 - **Sintoma:** erro na API do contador era convertido para `unreadCount = 0`, sugerindo ausência real de notificações não lidas.
 - **Causa raiz confirmada por inspeção:** o `catch` do componente `NotificationBell` substituía falha de consulta por valor numérico zero.
-- **Correção proposta nesta branch:** preservar o último valor conhecido e comunicar explicitamente que a contagem está indisponível; nova consulta ocorre em foco da janela ou evento de atualização.
+- **Correção implementada nesta branch:** preservar o último valor conhecido e comunicar explicitamente que a contagem está indisponível; nova consulta ocorre em foco da janela ou evento de atualização.
 - **Regressão:** testar falha e recuperação do contador em E2E ou teste de componente; execução pendente.
 - **Prevenção:** não converter falha de serviço em valor de domínio válido; distinguir indisponibilidade de zero.
 - **Estado:** implementação em revisão; execução E2E/CI ainda pendente.
