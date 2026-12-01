@@ -25,6 +25,11 @@ export function LoginForm() {
   useEffect(() => {
     if (loading || !user) return;
 
+    if (user.passwordChangeRequired) {
+      router.replace('/auth/initial-password');
+      return;
+    }
+
     router.replace(
       user.role === 'CLIENT' || user.role === 'PROVIDER' ? '/requests' : '/',
     );
@@ -37,11 +42,11 @@ export function LoginForm() {
     try {
       const result = await login({ email, password });
       setPassword('');
-      if (result.user.passwordChangeRequired) {
-        router.replace('/auth/initial-password');
-      } else {
-        await refresh();
-      }
+      // The login response confirms the credentials, but the protected layout
+      // reads the session from AuthProvider. Refresh it before navigating so
+      // the layout never sees a stale unauthenticated user and redirects back
+      // to /login while the initial-password route is mounting.
+      await refresh();
     } catch (cause) {
       setError(
         cause instanceof Error
