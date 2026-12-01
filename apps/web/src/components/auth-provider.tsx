@@ -63,7 +63,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, sessionError, refresh, setAuthenticatedUser, signOut }}
+      value={{
+        user,
+        loading,
+        sessionError,
+        refresh,
+        setAuthenticatedUser,
+        signOut,
+      }}
     >
       {children}
       {sessionError ? (
