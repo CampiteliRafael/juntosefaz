@@ -695,7 +695,7 @@ export class OccurrenceService {
       return { updated, refund };
     });
     const refund = result.refund
-      ? await this.registerGatewayRefund(result.refund.id)
+      ? await this.registerGatewayRefund(result.refund.id, actorId)
       : null;
     return { occurrence: result.updated, refund };
   }
