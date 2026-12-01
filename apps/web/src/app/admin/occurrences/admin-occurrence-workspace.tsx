@@ -38,6 +38,9 @@ export function AdminOccurrenceWorkspace() {
   const [occurrences, setOccurrences] = useState<AdminOccurrenceSummary[]>([]);
   const [selected, setSelected] = useState<Occurrence | null>(null);
   const [result, setResult] = useState<OccurrenceResult>('INCONCLUSIVE');
+  const [responsibleParty, setResponsibleParty] = useState<
+    'CLIENT' | 'PROVIDER' | ''
+  >('');
   const [reason, setReason] = useState('');
   const [moderationReasons, setModerationReasons] = useState<
     Record<string, string>
@@ -99,9 +102,19 @@ export function AdminOccurrenceWorkspace() {
     setNotice('');
     try {
       if (isReview) {
-        await decideOccurrenceReview(selected.id, result, reason);
+        await decideOccurrenceReview(
+          selected.id,
+          result,
+          reason,
+          responsibleParty || undefined,
+        );
       } else {
-        await decideOccurrence(selected.id, result, reason);
+        await decideOccurrence(
+          selected.id,
+          result,
+          reason,
+          responsibleParty || undefined,
+        );
       }
       setNotice(isReview ? 'Revisão registrada e ocorrência encerrada.' : 'Decisão publicada.');
       setSelected(await getOccurrence(selected.id));
@@ -288,6 +301,27 @@ export function AdminOccurrenceWorkspace() {
                   </option>
                 ))}
               </select>
+              {result === 'PROCEDENT' ||
+              result === 'PARTIALLY_PROCEDENT' ? (
+                <>
+                  <label htmlFor="occurrence-responsible-party">
+                    Parte responsável
+                  </label>
+                  <select
+                    id="occurrence-responsible-party"
+                    value={responsibleParty}
+                    onChange={(event) =>
+                      setResponsibleParty(
+                        event.target.value as 'CLIENT' | 'PROVIDER' | '',
+                      )
+                    }
+                  >
+                    <option value="">Selecione a parte responsável</option>
+                    <option value="CLIENT">Cliente</option>
+                    <option value="PROVIDER">Prestador</option>
+                  </select>
+                </>
+              ) : null}
               <label htmlFor="occurrence-decision-reason">Fundamentação</label>
               <textarea
                 id="occurrence-decision-reason"
@@ -298,7 +332,13 @@ export function AdminOccurrenceWorkspace() {
               />
               <button
                 className="auth-button"
-                disabled={busy || !reason.trim()}
+                disabled={
+                  busy ||
+                  !reason.trim() ||
+                  ((result === 'PROCEDENT' ||
+                    result === 'PARTIALLY_PROCEDENT') &&
+                    !responsibleParty)
+                }
                 onClick={() => void submitDecision(false)}
                 type="button"
               >
@@ -325,6 +365,27 @@ export function AdminOccurrenceWorkspace() {
                   </option>
                 ))}
               </select>
+              {result === 'PROCEDENT' ||
+              result === 'PARTIALLY_PROCEDENT' ? (
+                <>
+                  <label htmlFor="occurrence-review-responsible-party">
+                    Parte responsável
+                  </label>
+                  <select
+                    id="occurrence-review-responsible-party"
+                    value={responsibleParty}
+                    onChange={(event) =>
+                      setResponsibleParty(
+                        event.target.value as 'CLIENT' | 'PROVIDER' | '',
+                      )
+                    }
+                  >
+                    <option value="">Selecione a parte responsável</option>
+                    <option value="CLIENT">Cliente</option>
+                    <option value="PROVIDER">Prestador</option>
+                  </select>
+                </>
+              ) : null}
               <label htmlFor="occurrence-review-reason">Fundamentação</label>
               <textarea
                 id="occurrence-review-reason"
