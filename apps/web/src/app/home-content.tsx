@@ -120,7 +120,11 @@ export function HomeContent() {
     return (
       <main className="home-public" id="inicio">
         <header className="public-header">
-          <Link className="public-brand" href="/" aria-label="Juntos e Faz, início">
+          <Link
+            className="public-brand"
+            href="/"
+            aria-label="Juntos e Faz, início"
+          >
             <span className="brand-mark" aria-hidden="true">J</span>
             <span>juntos<span className="brand-accent">e</span>faz</span>
           </Link>
@@ -130,34 +134,63 @@ export function HomeContent() {
           </nav>
           <div className="public-header-actions">
             <Link className="public-login-link" href="/login">Entrar</Link>
-            <Link className="public-button public-button-small" href="/register">Criar conta</Link>
+            <Link
+              className="public-button public-button-small"
+              href="/register"
+            >
+              Criar conta
+            </Link>
           </div>
         </header>
 
         <section className="public-hero" aria-labelledby="public-hero-title">
           <div className="public-hero-copy">
-            <span className="eyebrow"><span className="eyebrow-dot" /> Conexões que viram realizações</span>
-            <h1 id="public-hero-title">O serviço que você precisa. A oportunidade que você procura.</h1>
+            <span className="eyebrow">
+              <span className="eyebrow-dot" /> Conexões que viram realizações
+            </span>
+            <h1 id="public-hero-title">
+              O serviço que você precisa. A oportunidade que você procura.
+            </h1>
             <p className="public-hero-description">
               Um espaço para aproximar pessoas que precisam de serviços e profissionais
               que sabem fazer acontecer. Publique uma necessidade ou encontre novas
               oportunidades para o seu trabalho.
             </p>
             <div className="public-hero-actions">
-              <Link className="public-button" href="/register">Começar agora <span aria-hidden="true">↗</span></Link>
-              <Link className="public-text-link" href="/login">Já tenho uma conta <span aria-hidden="true">→</span></Link>
+              <Link className="public-button" href="/register">
+                Começar agora <span aria-hidden="true">↗</span>
+              </Link>
+              <Link className="public-text-link" href="/login">
+                Já tenho uma conta <span aria-hidden="true">→</span>
+              </Link>
             </div>
             <p className="public-hero-note">Cadastro para clientes e prestadores de serviços.</p>
           </div>
-          <div className="public-hero-art" aria-label="Ilustração conceitual de conexão entre clientes e profissionais">
+          <div
+            className="public-hero-art"
+            role="img"
+            aria-label="Ilustração conceitual de conexão entre clientes e profissionais"
+          >
             <div className="hero-orbit hero-orbit-one" />
             <div className="hero-orbit hero-orbit-two" />
             <div className="hero-center">
               <span className="hero-center-symbol">J<span>+</span>F</span>
               <span>Conexões reais,<br />trabalho em movimento.</span>
             </div>
-            <div className="hero-float hero-float-top"><span className="float-icon">↗</span><span><strong>Novas possibilidades</strong><small>Para quem precisa e para quem faz</small></span></div>
-            <div className="hero-float hero-float-bottom"><span className="float-icon float-icon-soft">✓</span><span><strong>Do pedido à realização</strong><small>Uma jornada em um só lugar</small></span></div>
+            <div className="hero-float hero-float-top">
+              <span className="float-icon">↗</span>
+              <span>
+                <strong>Novas possibilidades</strong>
+                <small>Para quem precisa e para quem faz</small>
+              </span>
+            </div>
+            <div className="hero-float hero-float-bottom">
+              <span className="float-icon float-icon-soft">✓</span>
+              <span>
+                <strong>Do pedido à realização</strong>
+                <small>Uma jornada em um só lugar</small>
+              </span>
+            </div>
           </div>
         </section>
 
@@ -219,7 +252,9 @@ export function HomeContent() {
             <h2>O próximo passo pode começar aqui.</h2>
             <p>Crie sua conta e participe da comunidade Juntos e Faz.</p>
           </div>
-          <Link className="public-button public-button-light" href="/register">Criar minha conta <span aria-hidden="true">↗</span></Link>
+          <Link className="public-button public-button-light" href="/register">
+            Criar minha conta <span aria-hidden="true">↗</span>
+          </Link>
         </section>
 
         <footer className="public-footer">
@@ -313,8 +348,20 @@ export function HomeContent() {
       <footer className="private-footer">
         <span>Juntos e Faz · Sua jornada em um só lugar.</span>
         <div>
-          <button className="private-footer-button" onClick={() => void handleCloseOtherSessions()} type="button">Encerrar outras sessões</button>
-          <button className="private-footer-button" onClick={() => void handleSignOut()} type="button">Sair da conta</button>
+          <button
+            className="private-footer-button"
+            onClick={() => void handleCloseOtherSessions()}
+            type="button"
+          >
+            Encerrar outras sessões
+          </button>
+          <button
+            className="private-footer-button"
+            onClick={() => void handleSignOut()}
+            type="button"
+          >
+            Sair
+          </button>
         </div>
       </footer>
     </main>
