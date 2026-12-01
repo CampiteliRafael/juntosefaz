@@ -284,3 +284,17 @@ A criação do Payment INITIAL ocorre na mesma transação do aceite da proposta
 A API Staging não persiste transações. Por isso, Payment e PaymentAttempt são a fonte de histórico da aplicação. O identificador retornado pelo gateway é armazenado para chamadas de ação simulada, sem guardar token, código PIX demonstrativo, dados de cartão ou payloads desnecessários.
 
 **Limitação de borda:** os requisitos não definem valor mínimo para a proposta. Um valor total de um centavo produz etapa INITIAL igual a zero centavos; a API recusa iniciar uma etapa sem valor pagável. Definir um mínimo comercial exige decisão de produto e não foi introduzido implicitamente.
+
+
+## Cancelamentos e ocorrências (FEAT-007)
+
+- `ContractCancellation` mantém cada solicitação, tipo, autor, contraparte, motivo, estado, valor de acordo em centavos e horários de solicitação/resposta. Um índice parcial garante no máximo uma solicitação pendente por contrato.
+- `ContractRefund` mantém valor, motivo, referência única, identificador/status do gateway, ambiente, marcador de simulação e datas. Uma solicitação pode estar associada a um cancelamento ou a uma ocorrência; valores em centavos são positivos. O banco restringe o ambiente a `staging` e `simulated=true`.
+- `Occurrence` mantém participantes, contratação, motivo/descrição, prazo de resposta de 48 horas, estado, responsável, decisão e responsável identificado, revisão única, prazo de publicação/encerramento e vínculo de duplicidade.
+- `OccurrenceMessage` é append-only para participantes/administração. Moderação registra autor, data e justificativa e restringe visualização sem apagar a mensagem.
+- `OccurrenceAttachment` mantém nome sanitizado, MIME validado por assinatura, tamanho e conteúdo binário; limite técnico de três anexos de até 5 MiB por mensagem.
+- `OccurrenceAudit` registra abertura, resposta, mensagens, atribuição, impedimento, decisão, revisão, moderação, duplicidade e reembolso.
+- `OccurrenceAssignment` preserva histórico de responsável anterior/novo, autor da mudança, justificativa e data.
+- `OccurrenceConflict` registra declaração, status, revisor, justificativa e data; índice parcial impede duas declarações pendentes do mesmo administrador na mesma ocorrência.
+
+As relações usam exclusão restrita para preservar histórico e integridade. O serviço usa bloqueios `FOR UPDATE` nas transições concorrentes de contrato/ocorrência e índices únicos/parciais como última barreira contra duplicidade.
