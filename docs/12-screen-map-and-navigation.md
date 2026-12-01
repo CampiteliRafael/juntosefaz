@@ -420,4 +420,4 @@ Os grupos de rota `(public)` e `(authenticated)` separam apresentação e navega
 - Contraste de texto e foco por teclado da landing passaram verificações automatizadas WCAG AA; auditoria completa e validação por tecnologia assistiva permanecem pendentes.
 
 
-- **Primeiro acesso administrativo:** após login com senha temporária, o frontend atualiza o estado do AuthProvider antes de navegar para `/auth/initial-password`; essa rota protegida depende da sessão já sincronizada. A jornada E2E cobre a troca obrigatória de senha.
+- **Primeiro acesso administrativo:** após login com senha temporária, o frontend atualiza o estado do AuthProvider antes de navegar para `/auth/initial-password`; após a troca, consulta novamente a sessão revogada para limpar o usuário antigo do contexto antes de voltar ao login. A jornada E2E cobre a troca obrigatória de senha.
