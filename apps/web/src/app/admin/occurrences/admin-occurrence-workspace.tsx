@@ -82,7 +82,7 @@ export function AdminOccurrenceWorkspace() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.role]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -345,7 +345,8 @@ export function AdminOccurrenceWorkspace() {
             <h3>Responsabilidade administrativa</h3>
             <p>
               Responsável atual:{' '}
-              {assignees.find((admin) => admin.id === selected.assignedAdminId)?.fullName ??
+              {selected.assignedAdmin?.fullName ??
+                assignees.find((admin) => admin.id === selected.assignedAdminId)?.fullName ??
                 selected.assignedAdminId ??
                 'Ainda não atribuído'}
             </p>
