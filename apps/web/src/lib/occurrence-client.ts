@@ -69,6 +69,8 @@ export interface Occurrence {
   reviewDecisionReason: string | null;
   reviewedAt: string | null;
   closedAt: string | null;
+  duplicateOfId: string | null;
+  duplicateReason: string | null;
   createdAt: string;
   messages: OccurrenceMessage[];
 }
@@ -294,5 +296,16 @@ export function reviewOccurrenceConflict(
   return postJson(
     `admin/occurrences/${encodeURIComponent(occurrenceId)}/conflicts/${encodeURIComponent(conflictId)}/review`,
     { decision, reason, ...(newAdminId ? { newAdminId } : {}) },
+  );
+}
+
+export function markOccurrenceDuplicate(
+  occurrenceId: string,
+  duplicateOfId: string,
+  reason: string,
+) {
+  return postJson(
+    `admin/occurrences/${encodeURIComponent(occurrenceId)}/duplicate`,
+    { duplicateOfId, reason },
   );
 }
