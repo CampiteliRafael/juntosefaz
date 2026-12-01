@@ -108,14 +108,14 @@ export function NotificationWorkspace() {
         <div>
           <Link className="auth-brand" href="/">
             Juntos e Faz
-          </a>
+          </Link>
           <h1>Notificações</h1>
           <p>Acompanhe atualizações das suas solicitações e contratações.</p>
         </div>
         <div className="notification-actions">
-          <a className="auth-button auth-button-secondary auth-button-link" href="/requests">
+          <Link className="auth-button auth-button-secondary auth-button-link" href="/requests">
             Voltar
-          </a>
+          </Link>
           <button
             className="auth-button"
             type="button"
