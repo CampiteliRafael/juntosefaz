@@ -113,3 +113,15 @@ Não registre hipóteses como fatos. Não remova incidentes resolvidos: acrescen
 - **Commits de correção:** `f902f56990788bd8a31b87660e8bd5cef961d1bc`, `f764de354d8893a8278299ba2c9dda6be97ded3d`, `8f819c2f48e6fa50ccde91c9b12bd24bd098d4be`, `10935c025a73586f2949b3c7d7bfa6e4120ab8a8`.
 - **Prevenção:** renomeações de produto/repositório não devem alterar identificadores criptográficos, namespaces de locks, formatos persistidos ou outros valores que participem de protocolos. Qualquer mudança nesses valores exige versionamento, compatibilidade de leitura, migração de dados e testes entre versões.
 - **Estado da validação:** código e testes adicionados; execução local não disponível nesta sessão. CI da branch ainda pendente.
+
+
+## ERR-007 — Corrida de estado de sessão no primeiro acesso administrativo
+
+- **Data:** 2026-12-01
+- **Contexto:** CI run #1174 (ID `46694239784`), etapa `End-to-end tests`, teste `e2e/occurrences.spec.ts`.
+- **Sintoma:** a jornada expirava após 300 segundos no primeiro login do SUPER_ADMIN, aguardando o campo `Senha temporária`. O erro ocorria antes da criação de administradores e antes de qualquer etapa de ocorrência.
+- **Causa raiz confirmada por inspeção:** `LoginForm` navegava para `/auth/initial-password` usando o usuário da resposta de login, sem atualizar o estado compartilhado de `AuthProvider`. Como a rota é protegida, o layout ainda podia observar `user=null` da consulta anterior ao login e redirecionar para `/login`, desmontando o formulário. A espera E2E aceitava a mudança transitória de pathname e aguardava indefinidamente um campo que já não podia ser montado. O ciclo também precisava limpar o usuário antigo do contexto após a troca, pois essa operação revoga a sessão temporária.
+- **Correção:** após login bem-sucedido, atualizar o contexto por `refresh()` antes da navegação protegida; determinar o destino pelo usuário já sincronizado (incluindo `passwordChangeRequired`); após a troca inicial, consultar novamente a sessão revogada para limpar o usuário obsoleto; no E2E, aguardar a visibilidade real do campo com timeout local de 15 segundos.
+- **Arquivos:** `apps/web/src/app/(public)/login/login-form.tsx`, `apps/web/src/app/(authenticated)/auth/initial-password/password-form.tsx`, `e2e/occurrences.spec.ts`.
+- **Prevenção:** sincronizar o estado global de autenticação antes de navegar para rotas protegidas e atualizá-lo após operações que revogam a sessão. Em E2E, aguardar elementos de interface realmente montados, não apenas mudanças transitórias de URL.
+- **Validação:** causa identificada nos logs da CI #1174; correção automatizada pendente de execução na CI desta branch.
