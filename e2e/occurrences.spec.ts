@@ -602,7 +602,9 @@ test.describe('jornada de ocorrências e cancelamentos', () => {
         '[E2E][occurrences] decision visible to client; attempting restored account login',
       );
       await signIn(page, client.email, client.password);
-      logOccurrenceStep('login submitted; waiting for authenticated destination');
+      logOccurrenceStep(
+        'login submitted; waiting for authenticated destination',
+      );
       await page.waitForURL('**/requests', { timeout: 30_000 });
       logOccurrenceStep('client login and redirect completed');
     } finally {
