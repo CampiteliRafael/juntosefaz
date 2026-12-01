@@ -89,6 +89,22 @@ export class OccurrenceController {
     return this.occurrences.listAvailableAdmins(session.userId);
   }
 
+  @Post('admin/occurrences/:occurrenceId/duplicate')
+  @HttpCode(HttpStatus.OK)
+  async markDuplicate(
+    @Param('occurrenceId') occurrenceId: string,
+    @Body() body: Record<string, unknown>,
+    @Req() request: IncomingMessage,
+  ) {
+    const session = await this.requireSession(request, true);
+    return this.occurrences.markDuplicate(
+      session.userId,
+      occurrenceId,
+      body?.duplicateOfId,
+      body?.reason,
+    );
+  }
+
   @Post('admin/occurrences/:occurrenceId/assign')
   @HttpCode(HttpStatus.OK)
   async assign(
