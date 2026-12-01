@@ -366,7 +366,12 @@ export class ContractCancellationService {
 
     const refund = await this.prisma.contractRefund.findUnique({
       where: { id: refundId },
-      select: { id: true, status: true, gatewayRefundId: true },
+      select: {
+        id: true,
+        status: true,
+        gatewayRefundId: true,
+        occurrenceId: true,
+      },
     });
     if (!refund) throw new NotFoundException('Refund not found.');
     if (refund.status !== 'PENDING' || !refund.gatewayRefundId) {
@@ -409,7 +414,7 @@ export class ContractCancellationService {
         'The gateway did not confirm the requested refund simulation.',
       );
     }
-    return this.prisma.contractRefund.update({
+    const updated = await this.prisma.contractRefund.update({
       where: { id: refundId },
       data: {
         status: action === 'refund' ? 'REFUNDED' : 'FAILED',
@@ -430,6 +435,20 @@ export class ContractCancellationService {
         completedAt: true,
       },
     });
+    if (refund.occurrenceId) {
+      await this.prisma.occurrenceAudit.create({
+        data: {
+          occurrenceId: refund.occurrenceId,
+          actorId,
+          action: action === 'refund' ? 'REFUND_CONFIRMED' : 'REFUND_FAILED',
+          reason:
+            action === 'refund'
+              ? 'Gateway Staging confirmed the simulated refund.'
+              : 'Gateway Staging declined the simulated refund.',
+        },
+      });
+    }
+    return updated;
   }
 
   private async registerGatewayRefund(refundId: string, now: Date) {
