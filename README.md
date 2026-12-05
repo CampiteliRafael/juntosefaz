@@ -1,153 +1,121 @@
 # Ponte — Plataforma de contratação de serviços
 
-Aplicação Full Stack para conectar clientes e prestadores. O cliente publica uma
-solicitação, recebe propostas, escolhe um prestador e acompanha a contratação e
-seus pagamentos.
+> Projeto full stack desenvolvido a partir de um desafio técnico. Conecta clientes e prestadores em uma jornada de solicitação, proposta, contratação e acompanhamento do serviço.
 
-## O que pode ser testado
+[![CI](https://github.com/CampiteliRafael/ponte-servicos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CampiteliRafael/ponte-servicos/actions/workflows/ci.yml)
 
-- Cadastro e acesso como cliente ou prestador.
-- Publicação de solicitações e envio/aceite de propostas.
-- Contratações, notificações e acompanhamento do serviço.
-- Pagamento demonstrativo dividido em sinal e saldo.
-- Histórico de pagamentos e tratamento de ocorrências.
+## Visão geral
 
-## Gateway de pagamento
+O cliente publica uma solicitação de serviço. Prestadores podem enviar propostas, e o cliente escolhe uma para iniciar a contratação. A aplicação acompanha as etapas do serviço, mantém notificações e histórico, e permite registrar ocorrências.
 
-A integração utiliza o **Juntos Se Faz Gateway**, exclusivamente no ambiente
-Staging. O backend envia as solicitações à API do gateway; as tentativas e seu
-histórico também são registrados no banco local do projeto.
+O projeto foi pensado como uma aplicação demonstrativa e executado localmente com Docker Compose. **Ainda não há uma instância pública hospedada.**
 
-O Staging é uma simulação: não transfere dinheiro, não confirma recebimento real
-e não deve ser usado com dados verdadeiros de pagamento. Para testar pagamentos,
-é necessário configurar um token Staging válido na variável
-`JUNTOS_SE_FAZ_API_TOKEN`, somente no backend. O token não é fornecido nem
-versionado neste repositório.
+## Jornada demonstrável
 
-Documentação do gateway: <https://www.juntosefaz.com.br/gateway/docs>.
+1. Criar contas de cliente e prestador.
+2. Publicar uma solicitação e enviar uma proposta.
+3. Aceitar a proposta e acompanhar a contratação.
+4. Registrar a conclusão do serviço.
+5. Consultar notificações, histórico e ocorrências.
 
-## Executar no seu computador
+A jornada de pagamento é exclusivamente demonstrativa e usa o ambiente **Staging** do Juntos Se Faz Gateway. As simulações de aprovação e recusa **não movimentam dinheiro, não confirmam recebimento real e não devem ser usadas com dados financeiros verdadeiros**.
 
-É necessário ter o **Docker Desktop** instalado e aberto. No PowerShell, na pasta
-do projeto:
+## Destaques técnicos
 
-Se você já tinha um clone do repositório com o nome anterior, atualize o remote
-para o endereço canônico:
+- Monorepo TypeScript com aplicações web e API separadas.
+- API NestJS organizada por módulos de domínio.
+- Interface Next.js com BFF same-origin; autenticação e autorização são aplicadas pela API.
+- PostgreSQL, Prisma ORM e migrations para persistência.
+- Redis e BullMQ para processamento em segundo plano.
+- Integração de pagamento isolada no backend, com token Staging mantido fora do código.
+- Testes unitários, de integração e E2E com Vitest e Playwright.
+- Docker Compose para execução local e GitHub Actions para verificações automatizadas.
+
+## Tecnologias
+
+| Área | Tecnologias |
+| --- | --- |
+| Interface e BFF | React, Next.js, TypeScript |
+| API | NestJS, TypeScript |
+| Persistência | PostgreSQL, Prisma ORM, Prisma Migrate |
+| Filas | Redis, BullMQ |
+| Execução local | Docker Compose |
+| Qualidade | Vitest, Playwright, ESLint, Prettier, GitHub Actions |
+
+## Executar localmente
+
+É necessário ter o Docker Desktop instalado e aberto. Na pasta do projeto, crie a configuração local:
 
 ```powershell
-git remote set-url origin https://github.com/CampiteliRafael/ponte-servicos.git
-git remote -v
+Copy-Item .env.example .env
 ```
 
-Se já existe um arquivo `.env`, não o sobrescreva automaticamente: ele pode
-conter credenciais locais e apontar para um volume PostgreSQL já existente.
-Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) antes de
-alterar os nomes internos do banco.
+Configure os valores locais conforme [Ambiente e Operação](docs/09-environment-and-operations.md). Não sobrescreva um `.env` existente sem conferir seu conteúdo: ele pode conter credenciais locais ou apontar para um volume PostgreSQL existente. Mantenha o arquivo `.env` no computador e nunca publique segredos.
 
-1. Crie o arquivo local de configuração:
+Inicie os serviços:
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+```powershell
+docker compose up --build -d
+docker compose ps
+```
 
-2. Siga [Ambiente e Operação](docs/09-environment-and-operations.md) para
-   substituir as senhas e chaves de exemplo por valores locais próprios. Se for
-   testar pagamentos, preencha `JUNTOS_SE_FAZ_API_TOKEN` com o token Staging
-   recebido de forma privada. Mantenha `.env` somente no seu computador.
-3. Inicie a aplicação:
+Quando estiverem prontos, abra <http://localhost:3000>. Para encerrar sem apagar os dados locais:
 
-   ```powershell
-   docker compose up --build -d
-   docker compose ps
-   ```
+```powershell
+docker compose down
+```
 
-4. Quando os serviços estiverem prontos, abra <http://localhost:3000>.
-5. Para encerrar sem apagar os dados locais:
+A primeira inicialização pode levar alguns minutos para baixar dependências. Consulte [Ambiente e Operação](docs/09-environment-and-operations.md) para configuração detalhada e solução de problemas.
 
-   ```powershell
-   docker compose down
-   ```
+## Pagamentos Staging
 
-Na primeira inicialização, o Docker baixa as dependências e pode levar alguns
-minutos. Para instruções detalhadas e solução de problemas, consulte
-[Ambiente e Operação](docs/09-environment-and-operations.md).
+A integração com o Juntos Se Faz Gateway é executada **somente em Staging**. Para habilitar o fluxo, configure no backend um token Staging válido na variável `JUNTOS_SE_FAZ_API_TOKEN`. O token é privado e não está incluído no repositório.
 
-## Testar o pagamento manualmente
+Use duas sessões de navegador para percorrer a jornada como cliente e prestador. O cliente inicia o pagamento demonstrativo do sinal via PIX; após a conclusão do serviço, inicia a simulação do saldo via cartão. A interface registra os estados e o histórico localmente.
 
-O teste manual não exige criar dados por script: a própria interface permite
-criar as duas contas, a solicitação, a proposta e a contratação. Use duas sessões
-de navegador para alternar entre cliente e prestador e siga o
-[Guia do Usuário](docs/13-user-guide.md), seção **Testar pagamentos manualmente
-no Gateway Staging**.
+- Use somente credenciais de Staging.
+- Não informe dados reais de cartão ou conta.
+- Simulações não representam liquidação, recebimento ou estorno real.
+- Sem token de Staging, as demais funcionalidades continuam disponíveis, mas o fluxo de pagamento não pode ser iniciado.
 
-Resumo da jornada:
+Veja o [Guia do Usuário](docs/13-user-guide.md) para os passos detalhados e a [documentação do gateway](https://www.juntosefaz.com.br/gateway/docs).
 
-1. Cliente publica uma solicitação.
-2. Prestador envia uma proposta.
-3. Cliente aceita a proposta e inicia o pagamento do sinal via PIX.
-4. Cliente escolhe **Simular aprovação no Staging**.
-5. Prestador registra a conclusão do serviço.
-6. Cliente inicia o pagamento do saldo via cartão e simula a aprovação.
-7. A contratação fica quitada na aplicação e as duas etapas aparecem no histórico.
+### Teste automatizado de pagamento
 
-Se não houver token Staging configurado no backend, as demais funcionalidades
-continuam disponíveis, mas não será possível iniciar pagamentos. As aprovações
-são demonstrações, não movimentações financeiras reais.
-
-### Teste automatizado do pagamento
-
-O teste Playwright `e2e/payments.spec.ts` cria contas sintéticas e executa a mesma
-jornada completa. Não é necessário criar um script separado para popular o banco.
-Para executá-lo, além do token, configure um banco de dados isolado para E2E e
-rode:
+O teste Playwright `e2e/payments.spec.ts` percorre a jornada completa com contas sintéticas. Ele requer um banco isolado para E2E e um token Staging:
 
 ```powershell
 pnpm exec playwright test e2e/payments.spec.ts
 ```
 
-Esse teste requer Node.js, pnpm e um banco cujo nome identifique claramente um
-ambiente de teste/E2E. Ele não deve apontar para o banco principal. Veja
-[Testes e CI](docs/08-testing-and-ci.md) para os detalhes de configuração.
-
-## Tecnologias
-
-- **Interface e BFF:** TypeScript, React e Next.js.
-- **API:** TypeScript e NestJS.
-- **Banco de dados:** PostgreSQL, Prisma ORM e Prisma Migrate.
-- **Processamento em segundo plano:** Redis e BullMQ.
-- **Execução local:** Docker Compose.
-- **Testes:** Vitest e Playwright.
+Nunca configure esse teste para usar o banco principal. Consulte [Testes e CI](docs/08-testing-and-ci.md) para os requisitos de ambiente.
 
 ## Documentação
 
-- [Guia do Usuário](docs/13-user-guide.md): como percorrer as funcionalidades.
-- [Ambiente e Operação](docs/09-environment-and-operations.md): configuração e execução local.
-- [Testes e CI](docs/08-testing-and-ci.md): testes automatizados e integração contínua.
-- [Padrões da API](docs/06-api-guidelines.md): rotas, permissões e comportamento da API.
-- [Definição do Produto](docs/01-product-definition.md) e
-  [Requisitos Funcionais](docs/02-functional-requirements.md): objetivo e regras.
-- [Arquitetura](docs/04-architecture.md), [Design System](docs/05-design-system.md)
-  e [Segurança](docs/10-security.md): decisões técnicas do projeto.
+- [Guia do Usuário](docs/13-user-guide.md): fluxos de cliente, prestador e administração.
+- [Arquitetura](docs/04-architecture.md): módulos e decisões arquiteturais.
+- [Padrões da API](docs/06-api-guidelines.md): rotas, contratos e permissões.
+- [Modelo de dados](docs/07-data-model.md): entidades e relações.
+- [Segurança](docs/10-security.md): requisitos e controles de segurança.
+- [Testes e CI](docs/08-testing-and-ci.md): estratégia e evidências de validação.
+- [Ambiente e Operação](docs/09-environment-and-operations.md): configuração e execução.
+- [Definição do produto](docs/01-product-definition.md) e [requisitos funcionais](docs/02-functional-requirements.md): escopo e regras.
+- [Design system](docs/05-design-system.md): princípios de interface.
 
-A API REST está documentada manualmente em
-[Padrões da API](docs/06-api-guidelines.md); o projeto não oferece uma interface
-interativa Swagger/OpenAPI nesta versão.
+A API REST está descrita manualmente nos padrões da API; esta versão não oferece uma interface interativa Swagger/OpenAPI.
 
 ## Uso de inteligência artificial
 
-Foram utilizados **ChatGPT** e **GitHub Copilot (Copilot SDK no VS Code)** como
-apoio à pesquisa e análise da documentação do gateway, organização de requisitos,
-implementação de funcionalidades da interface e da API, testes automatizados,
-documentação e investigação de falhas de integração contínua.
+ChatGPT e GitHub Copilot (Copilot SDK no VS Code) foram usados como apoio à pesquisa da documentação do gateway, organização de requisitos, implementação de funcionalidades, testes, documentação e investigação de falhas de CI. O uso de IA não substitui revisão: decisões e código precisam ser compreendidos e explicáveis pelo responsável pelo projeto.
 
-Entre os trabalhos desenvolvidos com esse apoio estão os fluxos de autenticação,
-layouts e navegação, notificações, integração de pagamentos Staging e testes
-unitários e E2E. O código foi avaliado por leitura das alterações e por
-verificações automatizadas pertinentes, incluindo lint, typecheck, testes e
-execução local da jornada de pagamentos. O responsável pelo projeto deve fazer a
-revisão final, compreender as decisões e estar preparado para explicar o código.
+## Limitações desta versão
 
-## Publicação
+- Não há instância hospedada; a aplicação é executada localmente.
+- Pagamentos e reembolsos são simulações do ambiente Staging, sem movimentação financeira.
+- Recuperação de senha e verificação de e-mail não estão ativas.
+- Notificações são internas; não há envio por e-mail, SMS ou push.
+- A API não possui interface interativa Swagger/OpenAPI.
 
-Não há uma instância hospedada para esta versão; a aplicação é executada
-localmente conforme as instruções acima.
+## Origem
+
+Desafio técnico para Desenvolvedor Full Stack Júnior, desenvolvido e ampliado como projeto de portfólio.
