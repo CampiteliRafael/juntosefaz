@@ -147,9 +147,7 @@ export function HomeContent() {
             <div className="hero-orbit hero-orbit-one" />
             <div className="hero-orbit hero-orbit-two" />
             <div className="hero-center">
-              <span className="hero-center-symbol">
-                P
-              </span>
+              <span className="hero-center-symbol">P</span>
               <span>
                 Conexões reais,
                 <br />
@@ -261,9 +259,7 @@ export function HomeContent() {
             <span className="brand-mark" aria-hidden="true">
               P
             </span>
-            <span>
-              Ponte
-            </span>
+            <span>Ponte</span>
           </Link>
           <span>Conectando quem precisa a quem faz.</span>
           <span>© {new Date().getFullYear()} Ponte</span>

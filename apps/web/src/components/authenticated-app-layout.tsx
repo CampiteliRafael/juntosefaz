@@ -165,9 +165,7 @@ export function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
               <span className="brand-mark" aria-hidden="true">
                 P
               </span>
-              <span>
-                Ponte
-              </span>
+              <span>Ponte</span>
             </Link>
             <div className="app-header-actions">
               {showNotificationButton && !user.passwordChangeRequired ? (

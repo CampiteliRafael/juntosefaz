@@ -16,9 +16,7 @@ function PublicHeader({ pathname }: { pathname: string }) {
           <span className="brand-mark" aria-hidden="true">
             P
           </span>
-          <span>
-            Ponte
-          </span>
+          <span>Ponte</span>
         </Link>
         <nav className="public-site-nav" aria-label="Navegação pública">
           {isHome ? (
