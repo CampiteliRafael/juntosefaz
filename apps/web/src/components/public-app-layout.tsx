@@ -14,10 +14,10 @@ function PublicHeader({ pathname }: { pathname: string }) {
       <div className="public-site-header-inner">
         <Link className="public-brand" href="/" aria-label="Ponte, início">
           <span className="brand-mark" aria-hidden="true">
-            J
+            P
           </span>
           <span>
-            juntos<span className="brand-accent">e</span>faz
+            Ponte
           </span>
         </Link>
         <nav className="public-site-nav" aria-label="Navegação pública">

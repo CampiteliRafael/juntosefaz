@@ -730,10 +730,6 @@ p {
   letter-spacing: 0;
 }
 
-.brand-accent {
-  color: var(--home-brand-700);
-}
-
 .public-nav,
 .public-header-actions,
 .private-nav,
@@ -924,14 +920,6 @@ p {
   font-size: 2.7rem;
   font-weight: 850;
   letter-spacing: -0.1em;
-}
-
-.hero-center-symbol span {
-  color: #52763f;
-}
-
-.private-welcome-mark span {
-  color: var(--home-accent);
 }
 
 .hero-float {

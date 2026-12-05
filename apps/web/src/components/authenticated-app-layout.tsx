@@ -163,10 +163,10 @@ export function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
           <div className="app-header-top">
             <Link className="public-brand" href="/" aria-label="Ponte, início">
               <span className="brand-mark" aria-hidden="true">
-                J
+                P
               </span>
               <span>
-                juntos<span className="brand-accent">e</span>faz
+                Ponte
               </span>
             </Link>
             <div className="app-header-actions">

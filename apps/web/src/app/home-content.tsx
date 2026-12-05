@@ -148,7 +148,7 @@ export function HomeContent() {
             <div className="hero-orbit hero-orbit-two" />
             <div className="hero-center">
               <span className="hero-center-symbol">
-                J<span>+</span>F
+                P
               </span>
               <span>
                 Conexões reais,
@@ -259,10 +259,10 @@ export function HomeContent() {
         <footer className="public-footer">
           <Link className="public-brand public-brand-footer" href="/">
             <span className="brand-mark" aria-hidden="true">
-              J
+              P
             </span>
             <span>
-              juntos<span className="brand-accent">e</span>faz
+              Ponte
             </span>
           </Link>
           <span>Conectando quem precisa a quem faz.</span>
@@ -301,7 +301,7 @@ export function HomeContent() {
           <p>{description}</p>
         </div>
         <div className="private-welcome-mark" aria-hidden="true">
-          J<span>+</span>F
+          P
         </div>
       </section>
 
